@@ -1,0 +1,176 @@
+using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
+
+namespace TrashEmpire
+{
+    internal sealed class ShiftHud
+    {
+        readonly ShiftModel model;
+        readonly Transform actor;
+        readonly Camera camera;
+        readonly HudFactory ui = new();
+        readonly Canvas canvas;
+        readonly RectTransform root, play, joystick, knob, bag, arrow;
+        readonly Text wallet, district, progress, task, load;
+        readonly Image fill;
+        readonly HudMenus menus;
+        readonly GameObject input;
+        bool market;
+        string instruction;
+        bool lastDeliver;
+        int screenWidth, screenHeight;
+        public bool IsOpen { get { if (screenWidth != Screen.width || screenHeight != Screen.height) Resize(); return menus.IsOpen; } }
+        public Vector2 JoystickCenter => joystick.gameObject.activeSelf ? joystick.position : new Vector3(-500, -500);
+        public float JoystickRadius => 54 * canvas.scaleFactor;
+
+        public ShiftHud(ShiftModel model, Camera camera, Transform actor)
+        {
+            this.model = model;
+            this.actor = actor;
+            this.camera = camera;
+            if (!EventSystem.current)
+                input = new GameObject("City input", typeof(EventSystem), typeof(InputSystemUIInputModule));
+            canvas = new GameObject("City HUD", typeof(Canvas), typeof(GraphicRaycaster)).GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            root = ui.Rect(canvas.transform, "Safe area", HudFactory.Center, 0, 0, 0, 0);
+            play = ui.Rect(root, "Shift", HudFactory.Center, 0, 0, 0, 0);
+            play.anchorMin = Vector2.zero;
+            play.anchorMax = Vector2.one;
+            Resize();
+
+            var money = ui.Icon(play, Glyph.Plate, 118, -48, 188, 63, Vector2.up).transform;
+            ui.Icon(money, Glyph.Coin, -71, 0, 72, 72);
+            wallet = ui.Label(money, "", 24, 1, 132, 52, 34);
+
+            var status = ui.Icon(play, Glyph.Plate, 0, -49, 375, 86, HudFactory.Top).transform;
+            ui.Icon(status, Glyph.Trees, -151, 1, 74, 72);
+            district = ui.Label(status, "Жилой квартал", 26, 17, 295, 38, 29);
+            var bar = ui.Icon(status, Glyph.Plate, 24, -17, 282, 29).transform;
+            fill = ui.Icon(bar, Glyph.Green, 0, 0, 274, 20);
+            fill.type = Image.Type.Sliced;
+            fill.pixelsPerUnitMultiplier = 6;
+            fill.rectTransform.pivot = new Vector2(0, .5f);
+            fill.rectTransform.anchoredPosition = new Vector2(-137, 0);
+
+
+            progress = ui.Label(bar, "", 0, 1, 120, 32, 21);
+            var objective = ui.Icon(play, Glyph.Plate, 0, -121, 340, 54, HudFactory.Top).transform;
+            ui.Icon(objective, Glyph.Bottle, -139, 1, 41, 46);
+            task = ui.Label(objective, "", 20, 1, 284, 46, 22);
+
+            joystick = ui.Icon(play, Glyph.Circle, 97, 96, 154, 154, Vector2.zero).rectTransform;
+            joystick.GetComponent<Image>().color = new Color(1, 1, 1, .66f);
+            ui.Icon(joystick, Glyph.Circle, 0, 0, 145, 145).color = new Color(.12f, .19f, .36f, .48f);
+            for (int i = 0; i < 4; i++)
+            {
+                var rotation = Quaternion.Euler(0, 0, i * 90);
+                var offset = rotation * Vector3.up * 58;
+                ui.Icon(joystick, Glyph.Tip, offset.x, offset.y, 24, 24).transform.localRotation = rotation;
+            }
+            knob = ui.Icon(joystick, Glyph.Stick, 0, 0, 70, 70).rectTransform;
+            bag = ui.Icon(play, Glyph.Plate, 0, 0, 124, 46, Vector2.zero).rectTransform;
+            ui.Icon(bag, Glyph.Pack, -38, 2, 46, 46);
+            load = ui.Label(bag, "", 19, 1, 76, 37, 23);
+            arrow = ui.Icon(play, Glyph.Arrow, 0, 0, 45, 45, Vector2.zero).rectTransform;
+            menus = new HudMenus(ui, root, play, camera, model, joystick);
+            AddButton(Glyph.Map, Vector2.one, -152, -49, 96, 76, "", menus.Map);
+            AddButton(Glyph.Gear, Vector2.one, -56, -49, 78, 76, "", menus.Settings);
+            AddButton(Glyph.Shop, Vector2.right, -216, 72, 136, 117, "Магазин", menus.Shop);
+            AddButton(Glyph.Team, Vector2.right, -78, 72, 132, 117, "Бригада", menus.Team);
+        }
+
+        void AddButton(Glyph icon, Vector2 anchor, int x, int y, int w, int h, string title, UnityEngine.Events.UnityAction action)
+        {
+            bool large = title.Length > 0;
+            var button = ui.Button(play, anchor, x, y, w, h, action, large ? Glyph.Blue : Glyph.Plate);
+            ui.Icon(button, icon, 0, large ? 16 : 1, large ? 78 : 56, large ? 72 : 56);
+            if (large) ui.Label(button, title, 0, -30, 130, 38, 23);
+        }
+
+        void Resize()
+        {
+            var area = Screen.safeArea;
+            screenWidth = Screen.width;
+            screenHeight = Screen.height;
+            canvas.scaleFactor = Mathf.Min(area.width / 950f, Mathf.Max(area.width / 1280f, area.height / 720f));
+            root.anchorMin = new Vector2(area.xMin / screenWidth, area.yMin / screenHeight);
+            root.anchorMax = new Vector2(area.xMax / screenWidth, area.yMax / screenHeight);
+        }
+
+        public void TogglePause()
+        {
+            if (IsOpen) menus.Close(); else menus.Settings();
+        }
+
+        public void Refresh()
+        {
+            wallet.text = "$" + model.Cash;
+            load.text = model.Count + "/" + model.Capacity;
+            load.color = model.Full ? new Color32(255, 222, 68, 255) : Color.white;
+            RefreshDistrict();
+            instruction = model.Next switch
+            {
+                Upgrade.Backpack => "Купить рюкзак",
+                Upgrade.Crusher => "Построить дробилку",
+                Upgrade.Assistant => "Нанять уборщика",
+                Upgrade.Park => "Открыть парк",
+                _ => "К супермаркету"
+            };
+            if (model.Next != Upgrade.Complete) instruction += " $" + ShiftModel.Price(model.Next);
+            ShowTask(lastDeliver);
+        }
+
+        void RefreshDistrict()
+        {
+            district.text = market ? "Супермаркет" : "Жилой квартал";
+            float fraction = market ? 0 : (float)model.Cleaned / model.Total;
+            fill.enabled = fraction > 0;
+            fill.rectTransform.sizeDelta = new Vector2(274 * fraction, 20);
+            progress.text = Mathf.FloorToInt(fraction * 100) + "%";
+        }
+
+        void ShowTask(bool deliver)
+        {
+            lastDeliver = deliver;
+            task.text = market ? "Вернуться в квартал" :
+                model.Ready || model.Next == Upgrade.Complete ? instruction :
+                deliver ? (model.Has(Upgrade.Crusher) ? "К дробилке" : "Сдать бутылки") :
+                model.Next == Upgrade.Park && model.Cash >= ShiftModel.Price(Upgrade.Park) ? "Очистить улицу" :
+                model.Capacity == 5 ? "Собери 5 бутылок" : "Собери 10 бутылок";
+        }
+
+        public void Track(Vector2 stick, Vector3 target, bool deliver)
+        {
+
+            knob.anchoredPosition = stick * 37;
+            bool changed = market != (actor.position.z >= 27);
+            if (changed) { market = !market; RefreshDistrict(); }
+            if (changed || deliver != lastDeliver) ShowTask(deliver);
+
+            Vector2 Local(Vector3 world) => ((Vector2)camera.WorldToScreenPoint(world) - Screen.safeArea.min) / canvas.scaleFactor;
+            Vector2 feet = Local(actor.position);
+            bag.anchoredPosition = feet + Vector2.up * (93 + Mathf.Max(0, model.Count - 3) * 6);
+            if (market) target = new Vector3(0, 0, 16);
+            var delta = Local(target) - feet;
+            bool show = delta.magnitude > 90;
+            if (arrow.gameObject.activeSelf != show) arrow.gameObject.SetActive(show);
+            if (!show) return;
+            var pos = Local(target) + Vector2.up * 38;
+            var size = Screen.safeArea.size / canvas.scaleFactor;
+            pos.x = Mathf.Clamp(pos.x, 28, size.x - 28);
+            pos.y = Mathf.Clamp(pos.y, 35, size.y - 168);
+            arrow.anchoredPosition = pos;
+            arrow.localRotation = Quaternion.Euler(0, 0, Vector2.SignedAngle(Vector2.up, delta));
+        }
+
+        public void Dispose()
+        {
+            menus.Close();
+            Object.Destroy(canvas.gameObject);
+            if (input) Object.Destroy(input);
+            ui.Dispose();
+        }
+    }
+}

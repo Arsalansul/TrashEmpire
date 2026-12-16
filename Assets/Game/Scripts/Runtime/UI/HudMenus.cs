@@ -1,0 +1,136 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace TrashEmpire
+{
+    internal sealed class HudMenus
+    {
+        readonly HudFactory ui;
+        readonly RectTransform root, play, joystick;
+        readonly Camera camera;
+        readonly ShiftModel model;
+        RectTransform overlay;
+        Vector3 position;
+        Quaternion rotation;
+        float zoom;
+        public bool IsOpen => overlay && overlay.gameObject.activeSelf;
+
+        public HudMenus(HudFactory ui, RectTransform root, RectTransform play, Camera camera, ShiftModel model, RectTransform joystick)
+        {
+            this.ui = ui;
+            this.root = root;
+            this.play = play;
+            this.camera = camera;
+            this.model = model;
+            this.joystick = joystick;
+        }
+
+        public void Close()
+        {
+            if (!IsOpen) return;
+            if (camera) camera.transform.SetPositionAndRotation(position, rotation);
+            if (camera) camera.orthographicSize = zoom;
+            overlay.gameObject.SetActive(false);
+            Object.Destroy(overlay.gameObject);
+            play.gameObject.SetActive(true);
+        }
+
+        void Open()
+        {
+            position = camera.transform.position;
+            rotation = camera.transform.rotation;
+            zoom = camera.orthographicSize;
+            play.gameObject.SetActive(false);
+            overlay = ui.Rect(root, "Overlay", HudFactory.Center, 0, 0, 0, 0);
+            overlay.anchorMin = Vector2.zero;
+            overlay.anchorMax = Vector2.one;
+        }
+
+        RectTransform Window(string title, Glyph icon)
+        {
+            Open();
+            var shade = overlay.gameObject.AddComponent<Image>();
+            shade.color = new Color(.02f, .05f, .17f, .58f);
+            var card = ui.Icon(overlay, Glyph.Plate, 0, 0, 580, 370).rectTransform;
+            ui.Icon(card, icon, -199, 116, 87, 87);
+            ui.Label(card, title, 0, 116, 310, 66, 39);
+            CloseButton(card);
+            return card;
+        }
+
+        void CloseButton(RectTransform panel)
+        {
+            var close = ui.Button(panel, Vector2.one, -53, -50, 69, 65, Close);
+            ui.Icon(close, Glyph.Close, 0, 0, 38, 38);
+        }
+
+        public void Map()
+        {
+            Open();
+            camera.transform.rotation = Quaternion.Euler(52, 0, 0);
+            camera.transform.position = new Vector3(26, 1, 22) - camera.transform.forward * 77;
+            camera.orthographicSize = Mathf.Max(38, 53 / camera.aspect);
+            var title = ui.Icon(overlay, Glyph.Plate, 0, -50, 350, 76, HudFactory.Top);
+            ui.Label(title.transform, "Карта города", 0, 0, 340, 59, 38);
+            CloseButton(overlay);
+            void Pin(float x, float z, string caption)
+            {
+                var point = camera.WorldToViewportPoint(new Vector3(x, 1, z));
+                var pin = ui.Icon(overlay, Glyph.Plate, 0, 0, 266, 63, new Vector2(point.x, point.y));
+                ui.Label(pin.transform, caption, 0, 1, 260, 55, 22);
+            }
+            Pin(0, 9, "1. Квартал  " + model.Cleaned * 100 / model.Total + "%");
+            Pin(0, 52, model.Has(Upgrade.Park) ? "2. Супермаркет" : "2. Супермаркет · закрыт");
+            Pin(52, 52, "3. Промзона · закрыта");
+            Pin(52, 9, "4. Аэропорт · закрыт");
+            var back = ui.Button(overlay, new Vector2(.5f, 0), 0, 54, 328, 82, Close);
+            ui.Label(back, "Продолжить", 0, 1, 310, 58, 32);
+        }
+
+        public void Settings()
+        {
+            var card = Window("Настройки", Glyph.Gear);
+            Text label = null;
+            var stick = ui.Button(card, HudFactory.Center, 0, 22, 414, 77, ToggleStick);
+            label = ui.Label(stick, "", 0, 0, 400, 56, 29);
+            void UpdateLabel() => label.text = joystick.gameObject.activeSelf ? "Скрыть джойстик" : "Показать джойстик";
+            void ToggleStick()
+            {
+                joystick.gameObject.SetActive(!joystick.gameObject.activeSelf);
+                UpdateLabel();
+            }
+            UpdateLabel();
+            var resume = ui.Button(card, HudFactory.Center, 0, -85, 414, 79, Close);
+            ui.Label(resume, "Продолжить", 0, 0, 390, 49, 30);
+        }
+
+        public void Shop() => Catalog(false);
+        public void Team() => Catalog(true);
+
+        void Catalog(bool team)
+        {
+            var card = Window(team ? "Бригада" : "Магазин", team ? Glyph.Team : Glyph.Shop);
+            var item = team ? Upgrade.Assistant : !model.Has(Upgrade.Backpack) ? Upgrade.Backpack : Upgrade.Crusher;
+            string name = item switch
+            {
+                Upgrade.Assistant => "Уборщик",
+                Upgrade.Backpack => "Рюкзак на 10 мест",
+                _ => "Дробилка"
+            };
+            bool owned = model.Has(item);
+            string info = owned ? team ? "Собирает и сдаёт пластик" : "Все улучшения куплены" :
+                model.Next != item ? "Сначала построй дробилку" :
+                model.Ready ? "Здесь или на зелёной площадке" :
+                "Осталось заработать $" + (ShiftModel.Price(item) - model.Cash);
+            ui.Label(card, name + (owned ? "" : "  $" + ShiftModel.Price(item)), 0, 44, 530, 58, 31);
+            ui.Label(card, info, 0, -10, 540, 44, 24);
+            bool available = !owned && model.Ready && model.Next == item;
+            var action = ui.Button(card, HudFactory.Center, 0, -99, 407, 83, () =>
+            {
+                if (available) model.Buy(item);
+                Close();
+            });
+            ui.Label(action, available ? (team ? "Нанять" : "Купить") : "Продолжить", 0, 0, 390, 57, 30);
+        }
+    }
+}

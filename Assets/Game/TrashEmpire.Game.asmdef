@@ -1,1 +1,1 @@
-{"name":"TrashEmpire.Game","rootNamespace":"TrashEmpire","references":["Unity.InputSystem"]}
+{"name":"TrashEmpire.Game","rootNamespace":"TrashEmpire","references":["Unity.InputSystem","UnityEngine.UI"]}
