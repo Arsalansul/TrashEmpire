@@ -6,15 +6,16 @@ namespace TrashEmpire
     {
         readonly Transform[] items;
         readonly Transform[] bins;
-        int remaining;
+        readonly ScenePool<Transform> pool;
         bool original = true;
         public Transform Reserved { get; private set; }
 
         public BottleField(Transform[] items, Transform[] bins)
         {
+            if (bins.Length == 0) throw new System.ArgumentException("Missing supply bins.", nameof(bins));
             this.items = items;
             this.bins = bins;
-            remaining = items.Length;
+            pool = new ScenePool<Transform>(items);
         }
 
         public Transform Nearest(Vector3 position, float radius = float.PositiveInfinity)
@@ -38,7 +39,7 @@ namespace TrashEmpire
         public bool Take(Transform item)
         {
             if (item == Reserved) Reserved = null;
-            item.gameObject.SetActive(false);
+            pool.Return(item);
             if (original && item.parent.TryGetComponent<MeshRenderer>(out var pile))
             {
                 bool any = false;
@@ -46,20 +47,19 @@ namespace TrashEmpire
                 pile.enabled = any;
             }
             bool fromStreet = original;
-            if (--remaining == 0) Restock();
+            if (pool.Active == 0) Restock();
             return fromStreet;
         }
 
         void Restock()
         {
             original = false;
-            remaining = items.Length;
-            for (int i = 0; i < items.Length; i++)
+            int count = pool.Available;
+            for (int i = 0; i < count; i++)
             {
-                items[i].SetParent(bins[i % bins.Length]);
                 int slot = i / bins.Length;
-                items[i].localPosition = new Vector3((slot % 5 - 2) * .34f, 0, slot < 5 ? -.21f : .21f);
-                items[i].gameObject.SetActive(true);
+                var position = new Vector3((slot % 5 - 2) * .34f, 0, (slot / 5) * .42f - .21f);
+                pool.Rent(bins[i % bins.Length], position);
             }
         }
     }

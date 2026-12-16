@@ -4,9 +4,12 @@ namespace TrashEmpire
     public partial class DistrictBuilder
     {
         static readonly Vector3 DropPoint = new(-12.55f, 0, -15);
+        static readonly Vector3 SalePoint = new(0, 0, -12.44f);
+
         void PlantYard()
         {
 
+            UnloadingBay(SalePoint, 90);
             Slab(0xb09188, -15, -11, 7.7f, 10, .08f);
             for (int i = 0; i < 7; i++)
             {
@@ -22,15 +25,22 @@ namespace TrashEmpire
             Block(-15, -12, 2.6f, 1, 4);
             for (int j = 0; j < 9; j++) B(0x7d91a3, -15, .84f, -10.4f - j * .41f, 2.31f, .11f, .34f);
             for (int j = 0; j < 4; j++) Bush(-15, .95f, -11 - j * .7f, .39f, gold);
-            // Directional chevrons lead from the unloading bay onto the belt.
-            float x = DropPoint.x, z = DropPoint.z;
-            Slab(ivory, x, z, 2.3f, 1.92f, .102f);
-            Slab(teal, x, z, 2.08f, 1.72f, .12f);
+            UnloadingBay(DropPoint, 0);
+        }
+
+        void UnloadingBay(Vector3 point, float yaw)
+        {
+            var rotation = Quaternion.Euler(0, yaw, 0);
+            float x = point.x, z = point.z;
+            Slab(ivory, x, z, 2.3f, 1.92f, .102f, yaw);
+            Slab(teal, x, z, 2.08f, 1.72f, .12f, yaw);
             for (int j = 0; j < 2; j++)
             {
-                float center = x - .31f + j * .62f;
-                Slab(ivory, center, z + .23f, .68f, .18f, .14f, -43);
-                Slab(ivory, center, z - .23f, .68f, .18f, .14f, 43);
+                foreach (int side in new[] { -1, 1 })
+                {
+                    var p = point + rotation * P(-.31f + j * .62f, 0, side * .23f);
+                    Slab(ivory, p.x, p.z, .68f, .18f, .14f, yaw - side * 43);
+                }
             }
         }
 
@@ -164,7 +174,7 @@ namespace TrashEmpire
                     B(ivory, .3f * Mathf.Sin(a), 2.78f + .26f * Mathf.Cos(a), -10.56f, .61f, .16f, .09f, 0, -120 * i);
                 }
             });
-            shift.sale = P(0, 0, -12.44f);
+            shift.sale = SalePoint;
             shift.crusher = DropPoint; shift.gate = P(0, 0, -5);
             Bake("Build pads", PlantYard);
             Bake("Plant shell", () =>
