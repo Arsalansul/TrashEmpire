@@ -1,8 +1,4 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
-using UnityEngine.EventSystems;
-using System.Collections.Generic;
-
 namespace TrashEmpire
 {
     internal sealed class PlayerDriver
@@ -11,47 +7,26 @@ namespace TrashEmpire
         readonly ShiftConfig config;
         readonly CharacterController motor;
         readonly Camera camera;
-        readonly List<RaycastResult> hits = new();
-        Vector2 origin;
-        bool dragging;
+        readonly IShiftInput input;
         public Vector2 Stick { get; private set; }
 
-        public PlayerDriver(Transform actor, Camera camera, ShiftConfig config)
+        [VContainer.Inject]
+        public PlayerDriver(CityShift scene, Camera camera, ShiftConfig config, IShiftInput input)
         {
             this.config = config;
-            this.actor = actor;
+            this.input = input;
+            actor = scene.worker;
             this.camera = camera;
             actor.rotation = Quaternion.Euler(0, config.startYaw, 0);
             motor = actor.GetComponent<CharacterController>();
             camera.orthographicSize = config.introZoom;
         }
 
-        public void CancelDrag() { dragging = false; Stick = default; }
-
-        Vector2 InputDirection(Vector2 joystickCenter, float radius)
-        {
-            var key = Keyboard.current;
-            Vector2 move = key == null ? default : new Vector2(
-                key.dKey.ReadValue() - key.aKey.ReadValue(),
-                key.wKey.ReadValue() - key.sKey.ReadValue());
-            var pointer = Pointer.current;
-            if (pointer != null && pointer.press.wasPressedThisFrame)
-            {
-                origin = pointer.position.ReadValue();
-                var events = EventSystem.current;
-                hits.Clear();
-                if (events) events.RaycastAll(new PointerEventData(events) { position = origin }, hits);
-                dragging = hits.Count == 0;
-                if (Vector2.Distance(origin, joystickCenter) < radius * config.stickSnap) origin = joystickCenter;
-            }
-            if (pointer == null || !pointer.press.isPressed) dragging = false;
-            if (dragging) move = (pointer.position.ReadValue() - origin) / radius;
-            return Vector2.ClampMagnitude(move, 1);
-        }
+        public void CancelDrag() { input.CancelDrag(); Stick = default; }
 
         public void Tick(float dt, bool parkOpen, Vector2 joystickCenter, float radius)
         {
-            Stick = InputDirection(joystickCenter, radius);
+            Stick = input.InputDirection(joystickCenter, radius);
             var heading = Quaternion.Euler(0, camera.transform.eulerAngles.y, 0) * new Vector3(Stick.x, 0, Stick.y);
             if (heading.sqrMagnitude > .001f) actor.forward = heading;
             Vector3 p = actor.position;

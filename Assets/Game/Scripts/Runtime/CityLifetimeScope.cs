@@ -1,0 +1,51 @@
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
+using VContainer;
+using VContainer.Unity;
+
+namespace TrashEmpire
+{
+    [RequireComponent(typeof(CityShift))]
+    public sealed class CityLifetimeScope : LifetimeScope
+    {
+        [SerializeField] Camera gameplayCamera;
+
+        public void BindCamera(Camera sceneCamera)
+        {
+            gameplayCamera = sceneCamera;
+        }
+
+        protected override void Configure(IContainerBuilder builder)
+        {
+            var scene = GetComponent<CityShift>();
+            var config = scene.config;
+            builder.RegisterInstance(scene);
+            builder.RegisterInstance(config);
+            builder.RegisterInstance(gameplayCamera);
+            builder.Register(_ =>
+            {
+                var go = new GameObject("City input", typeof(EventSystem), typeof(InputSystemUIInputModule));
+                go.transform.SetParent(transform, false);
+                return go.GetComponent<EventSystem>();
+            }, Lifetime.Singleton);
+
+            builder.Register<ShiftInput>(Lifetime.Singleton).As<IShiftInput>();
+            builder.Register(_ => new ShiftModel(scene.plastic.Length, config), Lifetime.Singleton);
+            builder.Register(_ => new BottleField(scene.plastic, scene.supplies, config), Lifetime.Singleton);
+            builder.Register<PlayerDriver>(Lifetime.Singleton);
+            builder.Register(_ => new CollectorView(scene.worker, scene.plastic[0], config.backpackCapacity, config),
+                Lifetime.Singleton);
+            builder.Register(resolver =>
+            {
+                var partner = new CollectorView(scene.helper, scene.plastic[0], 1, config);
+                return new AssistantDriver(scene.helper, partner, resolver.Resolve<BottleField>(),
+                    resolver.Resolve<ShiftModel>(), scene.sale);
+            }, Lifetime.Singleton);
+
+            builder.Register<HudFactory>(Lifetime.Singleton);
+            builder.Register<ShiftHud>(Lifetime.Singleton);
+            builder.RegisterEntryPoint<ShiftLoop>();
+        }
+    }
+}

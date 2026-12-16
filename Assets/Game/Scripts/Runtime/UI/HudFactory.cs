@@ -6,13 +6,14 @@ namespace TrashEmpire
 {
     internal enum Glyph { Plate, Blue, Circle, Coin, Trees, Bottle, Pack, Map, Gear, Shop, Team, Stick, Arrow, Tip, Green, Close }
 
-    internal sealed class HudFactory
+    internal sealed class HudFactory : System.IDisposable
     {
         readonly Sprite[] sprites = new Sprite[16];
         readonly Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         public static readonly Vector2 Center = new(.5f, .5f);
         public static readonly Vector2 Top = new(.5f, 1);
 
+        [VContainer.Inject]
         public HudFactory()
         {
             var atlas = Resources.Load<Texture2D>("CityHud");
@@ -81,4 +82,3 @@ namespace TrashEmpire
         }
     }
 }
-

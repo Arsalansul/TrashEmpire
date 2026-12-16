@@ -1,1 +1,1 @@
-{"name":"TrashEmpire.Game.Editor","rootNamespace":"TrashEmpire","references":["TrashEmpire.Game"],"includePlatforms":["Editor"]}
+{"name":"TrashEmpire.Game.Editor","rootNamespace":"TrashEmpire","references":["TrashEmpire.Game","VContainer"],"includePlatforms":["Editor"]}

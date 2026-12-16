@@ -17058,6 +17058,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2125601163}
   - component: {fileID: 2125601162}
+  - component: {fileID: 2125601164}
   m_Layer: 0
   m_Name: City Shift
   m_TagString: Untagged
@@ -17153,6 +17154,23 @@ Transform:
   m_Children: []
   m_Father: {fileID: 583788591}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2125601164
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2125601161}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08d628477efa9804fb7a24f5e98f3f25, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TrashEmpire.Game::TrashEmpire.CityLifetimeScope
+  parentReference:
+    TypeName: 
+  autoRun: 1
+  autoInjectGameObjects: []
+  gameplayCamera: {fileID: 375801387}
 --- !u!1 &2128388612
 GameObject:
   m_ObjectHideFlags: 0

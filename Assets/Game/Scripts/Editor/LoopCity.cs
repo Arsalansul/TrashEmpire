@@ -52,6 +52,7 @@ namespace TrashEmpire
             cam.transform.rotation = Quaternion.Euler(47, 0, 0);
             cam.transform.position = P(0, 1, 0) - cam.transform.forward * 34;
             cam.farClipPlane = 150; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color32(130, 196, 69, 255);
+            shift.gameObject.AddComponent<CityLifetimeScope>().BindCamera(cam);
             CityHierarchy.Apply(scene);
             string path = old.path;
             EditorSceneManager.CloseScene(old, true);

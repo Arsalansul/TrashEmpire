@@ -1,23 +1,21 @@
 using UnityEngine;
 using UnityEngine.UI;
-using UnityEngine.EventSystems;
-using UnityEngine.InputSystem.UI;
 
 namespace TrashEmpire
 {
-    internal sealed class ShiftHud
+    internal sealed class ShiftHud : System.IDisposable
     {
         readonly ShiftModel model;
         readonly Transform actor;
         readonly Camera camera;
-        readonly HudFactory ui = new();
+        readonly HudFactory ui;
         readonly Canvas canvas;
         readonly RectTransform root, play, joystick, knob, bag, arrow;
         readonly Text wallet, district, progress, task, load;
         readonly Image fill;
         readonly HudMenus menus;
         readonly RectTransform shopButton, teamButton;
-        readonly GameObject input;
+
         bool market;
         string instruction;
         bool lastDeliver;
@@ -26,13 +24,13 @@ namespace TrashEmpire
         public Vector2 JoystickCenter => joystick.gameObject.activeSelf ? joystick.position : new Vector3(-500, -500);
         public float JoystickRadius => model.Config.joystickRadius * canvas.scaleFactor;
 
-        public ShiftHud(ShiftModel model, Camera camera, Transform actor)
+        [VContainer.Inject]
+        public ShiftHud(ShiftModel model, Camera camera, CityShift scene, HudFactory ui)
         {
             this.model = model;
-            this.actor = actor;
+            actor = scene.worker;
+            this.ui = ui;
             this.camera = camera;
-            if (!EventSystem.current)
-                input = new GameObject("City input", typeof(EventSystem), typeof(InputSystemUIInputModule));
             canvas = new GameObject("City HUD", typeof(Canvas), typeof(GraphicRaycaster)).GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             root = ui.Rect(canvas.transform, "Safe area", HudFactory.Center, 0, 0, 0, 0);
@@ -54,7 +52,6 @@ namespace TrashEmpire
             fill.pixelsPerUnitMultiplier = 6;
             fill.rectTransform.pivot = new Vector2(0, .5f);
             fill.rectTransform.anchoredPosition = new Vector2(-137, 0);
-
 
             progress = ui.Label(bar, "", 0, 1, 120, 32, 21);
             var objective = ui.Icon(play, Glyph.Plate, 0, -121, 340, 54, HudFactory.Top).transform;
@@ -178,9 +175,7 @@ namespace TrashEmpire
         public void Dispose()
         {
             menus.Close();
-            Object.Destroy(canvas.gameObject);
-            if (input) Object.Destroy(input);
-            ui.Dispose();
+            if (canvas) Object.Destroy(canvas.gameObject);
         }
     }
 }
