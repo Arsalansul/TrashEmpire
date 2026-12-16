@@ -8,6 +8,7 @@ namespace TrashEmpire
     internal sealed class PlayerDriver
     {
         readonly Transform actor;
+        readonly ShiftConfig config;
         readonly CharacterController motor;
         readonly Camera camera;
         readonly List<RaycastResult> hits = new();
@@ -15,13 +16,14 @@ namespace TrashEmpire
         bool dragging;
         public Vector2 Stick { get; private set; }
 
-        public PlayerDriver(Transform actor, Camera camera)
+        public PlayerDriver(Transform actor, Camera camera, ShiftConfig config)
         {
+            this.config = config;
             this.actor = actor;
             this.camera = camera;
-            actor.rotation = Quaternion.Euler(0, 145, 0);
+            actor.rotation = Quaternion.Euler(0, config.startYaw, 0);
             motor = actor.GetComponent<CharacterController>();
-            camera.orthographicSize = 14.25f;
+            camera.orthographicSize = config.introZoom;
         }
 
         public void CancelDrag() { dragging = false; Stick = default; }
@@ -40,7 +42,7 @@ namespace TrashEmpire
                 hits.Clear();
                 if (events) events.RaycastAll(new PointerEventData(events) { position = origin }, hits);
                 dragging = hits.Count == 0;
-                if (Vector2.Distance(origin, joystickCenter) < radius * 1.7f) origin = joystickCenter;
+                if (Vector2.Distance(origin, joystickCenter) < radius * config.stickSnap) origin = joystickCenter;
             }
             if (pointer == null || !pointer.press.isPressed) dragging = false;
             if (dragging) move = (pointer.position.ReadValue() - origin) / radius;
@@ -53,16 +55,16 @@ namespace TrashEmpire
             var heading = Quaternion.Euler(0, camera.transform.eulerAngles.y, 0) * new Vector3(Stick.x, 0, Stick.y);
             if (heading.sqrMagnitude > .001f) actor.forward = heading;
             Vector3 p = actor.position;
-            Vector3 dest = p + heading * (dt * 6);
-            dest.x = Mathf.Clamp(dest.x, -20, 20);
-            dest.z = Mathf.Clamp(dest.z, -17, parkOpen ? 60 : 16);
+            Vector3 dest = p + heading * (dt * config.moveSpeed);
+            dest.x = Mathf.Clamp(dest.x, -config.halfWidth, config.halfWidth);
+            dest.z = Mathf.Clamp(dest.z, config.south, parkOpen ? config.north : config.passageStart);
             // The north passage is narrower than either district.
-            if (dest.z > 16 && dest.z < 27)
+            if (dest.z > config.passageStart && dest.z < config.passageEnd)
             {
-                if (Mathf.Abs(p.x) > 1.8f) dest.z = p.z <= 16 ? 16 : 27;
-                else dest.x = Mathf.Clamp(dest.x, -1.8f, 1.8f);
+                if (Mathf.Abs(p.x) > config.passageHalfWidth) dest.z = p.z <= config.passageStart ? config.passageStart : config.passageEnd;
+                else dest.x = Mathf.Clamp(dest.x, -config.passageHalfWidth, config.passageHalfWidth);
             }
-            dest.y = .09f;
+            dest.y = config.groundHeight;
             motor.Move(dest - p);
             Follow(dt);
         }
@@ -70,10 +72,10 @@ namespace TrashEmpire
         public void Follow(float dt)
         {
             Vector3 p = actor.position;
-            float intro = Mathf.Clamp01((-p.z - 10) / 6f);
-            camera.orthographicSize = Mathf.Lerp(camera.orthographicSize, 10.4f + 3.85f * intro, 1 - Mathf.Exp(-4 * dt));
-            var focus = new Vector3(p.x * .71f, 1, Mathf.Max(-2, p.z + 1));
-            camera.transform.position = focus - camera.transform.forward * 34;
+            float intro = Mathf.Clamp01((config.introStart - p.z) / config.introDistance);
+            camera.orthographicSize = Mathf.Lerp(camera.orthographicSize, Mathf.Lerp(config.zoom, config.introZoom, intro), 1 - Mathf.Exp(-config.zoomSpeed * dt));
+            var focus = new Vector3(p.x * config.horizontalFollow, config.focusHeight, Mathf.Max(config.focusLimit, p.z + config.focusAhead));
+            camera.transform.position = focus - camera.transform.forward * config.cameraDistance;
         }
     }
 }

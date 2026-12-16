@@ -7,6 +7,7 @@ namespace TrashEmpire
     public sealed class CrewMotion : MonoBehaviour
     {
         public Transform Load { get; private set; }
+        internal ShiftConfig.MotionSettings Settings { private get; set; }
         public float Burden { get; set; }
 
         Transform torso, head;
@@ -61,7 +62,7 @@ namespace TrashEmpire
 
         void OnEnable() => previous = transform.position;
         void OnDestroy() { if (skin) Destroy(skin); }
-        public void Pickup() => pickupTime = .24f;
+        public void Pickup() => pickupTime = Settings.pickupDuration;
 
         void LateUpdate()
         {
@@ -71,16 +72,16 @@ namespace TrashEmpire
             previous = transform.position;
             travel.y = 0;
             float distance = travel.magnitude;
-            gait = Mathf.MoveTowards(gait, Mathf.Clamp01(distance / (dt * 3)), dt * 9);
-            weight = Mathf.MoveTowards(weight, Burden, dt * 4);
-            phase = (phase + distance * 2.85f) % (Mathf.PI * 2);
+            gait = Mathf.MoveTowards(gait, Mathf.Clamp01(distance / (dt * Settings.fullStrideSpeed)), dt * Settings.gaitResponse);
+            weight = Mathf.MoveTowards(weight, Burden, dt * Settings.weightResponse);
+            phase = (phase + distance * Settings.strideFrequency) % (Mathf.PI * 2);
             float swing = Mathf.Sin(phase) * gait;
             float bounce = Mathf.Cos(phase) * Mathf.Cos(phase) * gait;
-            float breath = Mathf.Sin(Time.time * 3.2f) * (1 - gait);
+            float breath = Mathf.Sin(Time.time * Settings.breathFrequency) * (1 - gait);
             pickupTime = Mathf.Max(0, pickupTime - dt);
-            reach = Mathf.Lerp(reach, Mathf.Sin(Mathf.PI * pickupTime / .24f), 1 - Mathf.Exp(-20 * dt));
-            float pitch = 5 * gait + 6 * weight + 13 * reach;
-            torso.localPosition = new Vector3(.026f * swing, .58f + .065f * bounce + .016f * breath - .045f * reach, 0);
+            reach = Mathf.Lerp(reach, Mathf.Sin(Mathf.PI * pickupTime / Settings.pickupDuration), 1 - Mathf.Exp(-Settings.reachResponse * dt));
+            float pitch = Settings.pitch.x * gait + Settings.pitch.y * weight + Settings.pitch.z * reach;
+            torso.localPosition = new Vector3(Settings.sway * swing, .58f + Settings.bounce * bounce + Settings.breathing * breath - Settings.bend * reach, 0);
             torso.localRotation = Quaternion.Euler(pitch, 7 * swing, 3 * swing);
             head.localRotation = Quaternion.Euler(-pitch * .62f + 2 * breath, -5 * swing, -2 * swing);
             Load.localRotation = Quaternion.Euler(-pitch * .8f + 2 * bounce, 0, -6 * swing);
@@ -89,9 +90,9 @@ namespace TrashEmpire
                 float side = 2 * i - 1;
                 float stride = swing * side;
                 float lift = Mathf.Max(0, side * Mathf.Cos(phase)) * gait;
-                legs[i].localPosition = new Vector3(side * .165f, .57f + .135f * lift - .07f * stride * stride, 0);
-                legs[i].localRotation = Quaternion.Euler(-39 * stride + 12 * lift, 0, 0);
-                arms[i].localRotation = Quaternion.Euler(34 * stride - 34 * reach - 9 * weight, 0, side * (4 + 3 * breath));
+                legs[i].localPosition = new Vector3(side * .165f, .57f + Settings.footLift * lift - .07f * stride * stride, 0);
+                legs[i].localRotation = Quaternion.Euler(-Settings.legSwing * stride + 12 * lift, 0, 0);
+                arms[i].localRotation = Quaternion.Euler(Settings.armSwing * stride - 34 * reach - 9 * weight, 0, side * (4 + 3 * breath));
             }
         }
     }

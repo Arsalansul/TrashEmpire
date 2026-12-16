@@ -6,33 +6,32 @@ namespace TrashEmpire
 
     public sealed class ShiftModel
     {
-        public const int MaxCapacity = 10;
-        public const int SalePrice = 5;
-        public const int ProcessedPrice = 10;
+        internal ShiftConfig Config { get; }
         public event Action Changed;
         public Upgrade Next { get; private set; }
         public int Cash { get; private set; }
         public int Count { get; private set; }
         public int Cleaned { get; private set; }
         public int Total { get; }
-        public int Capacity => Has(Upgrade.Backpack) ? MaxCapacity : 5;
+        public int Capacity => Has(Upgrade.Backpack) ? Config.backpackCapacity : Config.startingCapacity;
         public bool Full => Count == Capacity;
         public bool Has(Upgrade upgrade) => Next > upgrade;
         public bool Ready => Next != Upgrade.Complete && Cash >= Price(Next)
             && (Next != Upgrade.Park || Cleaned == Total);
 
-        public ShiftModel(int total)
+        public ShiftModel(int total, ShiftConfig config)
         {
             if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
+            Config = config;
             Total = total;
         }
 
-        public static int Price(Upgrade upgrade) => upgrade switch
+        public int Price(Upgrade upgrade) => upgrade switch
         {
-            Upgrade.Backpack => 25,
-            Upgrade.Crusher => 100,
-            Upgrade.Assistant => 200,
-            Upgrade.Park => 500,
+            Upgrade.Backpack => Config.backpackCost,
+            Upgrade.Crusher => Config.crusherCost,
+            Upgrade.Assistant => Config.assistantCost,
+            Upgrade.Park => Config.parkCost,
             _ => throw new ArgumentOutOfRangeException(nameof(upgrade))
         };
 
@@ -48,7 +47,7 @@ namespace TrashEmpire
         {
             if (!assistant && Count == 0) return;
             if (!assistant) Count--;
-            Cash += processed && Has(Upgrade.Crusher) ? ProcessedPrice : SalePrice;
+            Cash += processed && Has(Upgrade.Crusher) ? Config.processedPrice : Config.salePrice;
             Changed?.Invoke();
         }
 

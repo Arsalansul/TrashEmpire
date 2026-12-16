@@ -114,15 +114,15 @@ namespace TrashEmpire
             string name = item switch
             {
                 Upgrade.Assistant => "Уборщик",
-                Upgrade.Backpack => "Рюкзак на 10 мест",
+                Upgrade.Backpack => "Рюкзак · " + model.Config.backpackCapacity,
                 _ => "Дробилка"
             };
             bool owned = model.Has(item);
             string info = owned ? team ? "Собирает и сдаёт пластик" : "Все улучшения куплены" :
                 model.Next != item ? "Сначала построй дробилку" :
                 model.Ready ? "Доступно для покупки" :
-                "Осталось заработать $" + (ShiftModel.Price(item) - model.Cash);
-            ui.Label(card, name + (owned ? "" : "  $" + ShiftModel.Price(item)), 0, 44, 530, 58, 31);
+                "Осталось заработать $" + (model.Price(item) - model.Cash);
+            ui.Label(card, name + (owned ? "" : "  $" + model.Price(item)), 0, 44, 530, 58, 31);
             ui.Label(card, info, 0, -10, 540, 44, 24);
             bool available = !owned && model.Ready && model.Next == item;
             var action = ui.Button(card, HudFactory.Center, 0, -99, 407, 83, () =>

@@ -4,6 +4,14 @@ namespace TrashEmpire.Tests
 {
     public class ShiftModelTests
     {
+        ShiftConfig config;
+
+        [SetUp]
+        public void SetUp() => config = UnityEngine.ScriptableObject.CreateInstance<ShiftConfig>();
+
+        [TearDown]
+        public void TearDown() => UnityEngine.Object.DestroyImmediate(config);
+
         static void Deliver(ShiftModel shift, int count, bool processed)
         {
             for (int i=0; i<count; i++)
@@ -16,7 +24,7 @@ namespace TrashEmpire.Tests
         [Test]
         public void FirstRouteOpensParkWithoutDoubleCharging()
         {
-            var shift = new ShiftModel(40);
+            var shift = new ShiftModel(40, config);
             Assert.That(shift.Capacity, Is.EqualTo(5));
             Deliver(shift,5,true);
             Assert.That(shift.Cash, Is.EqualTo(25));
@@ -36,7 +44,7 @@ namespace TrashEmpire.Tests
         [Test]
         public void ParkNeedsCleanStreetsEvenWithEnoughCash()
         {
-            var shift = new ShiftModel(200);
+            var shift = new ShiftModel(200, config);
             Deliver(shift,165,false);
             Assert.IsFalse(shift.Buy(Upgrade.Assistant));
             shift.Buy(Upgrade.Backpack);
@@ -49,7 +57,7 @@ namespace TrashEmpire.Tests
         [Test]
         public void AssistantCanWorkWhileBackpackIsFull()
         {
-            var shift = new ShiftModel(40);
+            var shift = new ShiftModel(40, config);
             for(int i=0;i<5;i++) shift.Collect(true,false);
             Assert.Throws<System.InvalidOperationException>(()=>shift.Collect(true,false));
             shift.Collect(true,true);

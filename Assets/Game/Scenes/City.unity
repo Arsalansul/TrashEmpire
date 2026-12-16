@@ -17077,6 +17077,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe07bff45e26c8a43ace2b054e3d831e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TrashEmpire.Game::TrashEmpire.CityShift
+  config: {fileID: 11400000, guid: 65bc056067956d246812c2bb01fc91d9, type: 2}
   worker: {fileID: 1843676901}
   helper: {fileID: 269010798}
   line: {fileID: 1878080782}

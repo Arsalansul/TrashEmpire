@@ -30,6 +30,7 @@ namespace TrashEmpire
             mat = AssetDatabase.LoadAssetAtPath<Material>(Dir + "Art/Materials/Daylight.mat");
             if (!AssetDatabase.IsValidFolder(LoopDir.TrimEnd('/'))) AssetDatabase.CreateFolder(Dir + "Art/Meshes", "Districts");
             shift = Root("City Shift").AddComponent<CityShift>();
+            shift.config = AssetDatabase.LoadAssetAtPath<ShiftConfig>(Dir + "Configs/Shift.asset");
             district = Root("01 Residential loop").transform;
             Residential(); GroundDetails();
             district = Root("02 Market square").transform;

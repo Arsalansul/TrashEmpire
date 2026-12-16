@@ -7,14 +7,15 @@ namespace TrashEmpire
         readonly CrewMotion motion;
         readonly Transform[] bottles;
 
-        public CollectorView(Transform actor, Transform bottle, int capacity)
+        public CollectorView(Transform actor, Transform bottle, int capacity, ShiftConfig config)
         {
             motion = actor.gameObject.AddComponent<CrewMotion>();
+            motion.Settings = config.motion;
             bottles = new Transform[capacity];
             for (int i = 0; i < capacity; i++)
             {
                 var item = Object.Instantiate(bottle, motion.Load);
-                item.localPosition = Vector3.up * (i * .34f);
+                item.localPosition = Vector3.up * (i * config.stackSpacing);
                 item.localRotation = Quaternion.Euler(0, 0, 90);
                 item.gameObject.SetActive(false);
                 bottles[i] = item;

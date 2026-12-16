@@ -1,0 +1,54 @@
+using UnityEngine;
+
+namespace TrashEmpire
+{
+    internal sealed class SupplyBin
+    {
+        readonly Transform anchor;
+        readonly Transform[] slots;
+        readonly Vector3[] positions;
+        readonly float interval;
+        int missing;
+        float remaining;
+
+        public SupplyBin(Transform anchor, ShiftConfig config)
+        {
+            this.anchor = anchor;
+            remaining = interval = config.refillSeconds;
+            missing = config.bottlesPerBin;
+            slots = new Transform[missing];
+            positions = new Vector3[missing];
+            int columns = Mathf.Min(config.columns, missing);
+            int rows = Mathf.Min(config.rows, Mathf.CeilToInt((float)missing / columns));
+            for (int i = 0; i < missing; i++)
+            {
+                var cell = new Vector3(i % columns - (columns - 1) * .5f,
+                    i / (columns * rows), i / columns % rows - (rows - 1) * .5f);
+                positions[i] = Vector3.Scale(cell, config.bottleSpacing);
+            }
+        }
+
+        public bool Remove(Transform item)
+        {
+            if (item.parent != anchor) return false;
+            int slot = System.Array.IndexOf(slots, item);
+            if (slot < 0) return false;
+            slots[slot] = null;
+            if (missing++ == 0) remaining = interval;
+            return true;
+        }
+
+        public void Tick(float seconds, ScenePool<Transform> pool)
+        {
+            if (missing == 0) return;
+            remaining -= seconds;
+            if (remaining > 0) return;
+            for (int i = 0; i < slots.Length; i++)
+            {
+                if (slots[i]) continue;
+                slots[i] = pool.Rent(anchor, positions[i]);
+                missing--;
+            }
+        }
+    }
+}

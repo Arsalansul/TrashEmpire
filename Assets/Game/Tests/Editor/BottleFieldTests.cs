@@ -5,13 +5,29 @@ namespace TrashEmpire.Tests
 {
     public class BottleFieldTests
     {
-        Transform root;
+        Transform root, street, a, b;
+        ShiftConfig config;
+        BottleField field;
 
         [SetUp]
-        public void SetUp() => root = new GameObject("Pool test").transform;
+        public void SetUp()
+        {
+            root = new GameObject("Pool test").transform;
+            config = ScriptableObject.CreateInstance<ShiftConfig>();
+            config.refillSeconds = 5;
+            config.bottlesPerBin = 3;
+            street = Child();
+            a = Child();
+            b = Child();
+            field = new BottleField(new[] { street }, new[] { a, b }, config);
+        }
 
         [TearDown]
-        public void TearDown() => Object.DestroyImmediate(root.gameObject);
+        public void TearDown()
+        {
+            Object.DestroyImmediate(root.gameObject);
+            Object.DestroyImmediate(config);
+        }
 
         Transform Child()
         {
@@ -21,31 +37,54 @@ namespace TrashEmpire.Tests
         }
 
         [Test]
-        public void RepeatedDeliveriesReuseTheOriginalFortyAndOnlyCleanOnce()
+        public void DeliveriesStartBeforeCleanupAndDoNotCountAsLitter()
         {
-            var bins = new[] { Child(), Child(), Child(), Child() };
-            var bottles = new Transform[40];
-            for (int i = 0; i < bottles.Length; i++) bottles[i] = Child();
-            var field = new BottleField(bottles, bins);
+            field.Tick(4);
+            Assert.AreEqual(0, a.childCount);
+            field.Tick(1);
+            Assert.AreEqual(3, a.childCount);
+            Assert.AreEqual(3, b.childCount);
+            Assert.IsFalse(field.Take(a.GetChild(0)));
+            Assert.IsTrue(field.Take(street));
+            Assert.AreEqual(2, a.childCount);
+            Assert.IsNull(field.Nearest(Vector3.zero, streetOnly: true));
+        }
+
+        [Test]
+        public void PartialBinsRefillOnIndependentClocksWithoutResettingOnNextPickup()
+        {
+            field.Tick(5);
+            field.Take(a.GetChild(0));
+            field.Tick(2);
+            field.Take(a.GetChild(0));
+            field.Take(b.GetChild(0));
+            field.Tick(3);
+            Assert.AreEqual(3, a.childCount);
+            Assert.AreEqual(2, b.childCount);
+            field.Tick(2);
+            Assert.AreEqual(3, b.childCount);
+            field.Tick(100);
+            Assert.AreEqual(3, a.childCount);
+            Assert.AreEqual(3, b.childCount);
+        }
+
+        [Test]
+        public void RestockKeepsReservedItemAndReusesOnlyPooledInstances()
+        {
+            field.Tick(5);
+            var all = root.GetComponentsInChildren<Transform>(true);
+            field.Take(street);
+            var reserved = field.Reserve(Vector3.zero);
+            var position = reserved.position;
             for (int batch = 0; batch < 3; batch++)
             {
-                var reserved = field.Reserve(Vector3.zero);
-                for (int i = 0; i < 39; i++)
-                {
-                    var item = field.Nearest(Vector3.zero);
-                    Assert.AreNotSame(reserved, item);
-                    Assert.AreEqual(batch == 0, field.Take(item));
-                    Assert.IsFalse(item.gameObject.activeSelf);
-                }
+                for (int i = 0; i < 5; i++)
+                    Assert.IsFalse(field.Take(field.Nearest(Vector3.zero)));
                 Assert.IsNull(field.Nearest(Vector3.zero));
-                Assert.AreEqual(batch == 0, field.Take(reserved));
-                Assert.IsNull(field.Reserved);
-                foreach (var bin in bins) Assert.AreEqual(10, bin.childCount);
-                foreach (var bottle in bottles)
-                {
-                    Assert.IsTrue(bottle.gameObject.activeSelf);
-                    CollectionAssert.Contains(bins, bottle.parent);
-                }
+                field.Tick(5);
+                Assert.AreSame(reserved, field.Reserved);
+                Assert.AreEqual(position, reserved.position);
+                CollectionAssert.AreEquivalent(all, root.GetComponentsInChildren<Transform>(true));
             }
         }
 

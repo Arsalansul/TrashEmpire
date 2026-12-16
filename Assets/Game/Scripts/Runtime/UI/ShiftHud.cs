@@ -24,7 +24,7 @@ namespace TrashEmpire
         int screenWidth, screenHeight;
         public bool IsOpen { get { if (screenWidth != Screen.width || screenHeight != Screen.height) Resize(); return menus.IsOpen; } }
         public Vector2 JoystickCenter => joystick.gameObject.activeSelf ? joystick.position : new Vector3(-500, -500);
-        public float JoystickRadius => 54 * canvas.scaleFactor;
+        public float JoystickRadius => model.Config.joystickRadius * canvas.scaleFactor;
 
         public ShiftHud(ShiftModel model, Camera camera, Transform actor)
         {
@@ -120,7 +120,7 @@ namespace TrashEmpire
                 Upgrade.Park => "Открыть парк",
                 _ => "К супермаркету"
             };
-            if (model.Next != Upgrade.Complete) instruction += " $" + ShiftModel.Price(model.Next);
+            if (model.Next != Upgrade.Complete) instruction += " $" + model.Price(model.Next);
             ShowTask(lastDeliver);
         }
 
@@ -139,21 +139,21 @@ namespace TrashEmpire
             task.text = market ? "Вернуться в квартал" :
                 model.Ready || model.Next == Upgrade.Complete ? instruction :
                 deliver ? (model.Has(Upgrade.Crusher) ? "К дробилке" : "Сдать бутылки") :
-                model.Next == Upgrade.Park && model.Cash >= ShiftModel.Price(Upgrade.Park) ? "Очистить улицу" :
-                model.Capacity == 5 ? "Собери 5 бутылок" : "Собери 10 бутылок";
+                model.Next == Upgrade.Park && model.Cash >= model.Price(Upgrade.Park) ? "Очистить улицу" :
+                "Собери бутылки · " + model.Capacity;
         }
 
         public void Track(Vector2 stick, Vector3 target, bool deliver)
         {
 
-            knob.anchoredPosition = stick * 37;
-            bool changed = market != (actor.position.z >= 27);
+            knob.anchoredPosition = stick * model.Config.stickTravel;
+            bool changed = market != (actor.position.z >= model.Config.passageEnd);
             if (changed) { market = !market; RefreshDistrict(); }
             if (changed || deliver != lastDeliver) ShowTask(deliver);
 
             Vector2 Local(Vector3 world) => ((Vector2)camera.WorldToScreenPoint(world) - Screen.safeArea.min) / canvas.scaleFactor;
             Vector2 feet = Local(actor.position);
-            bag.anchoredPosition = feet + Vector2.up * (93 + Mathf.Max(0, model.Count - 3) * 6);
+            bag.anchoredPosition = feet + Vector2.up * (model.Config.bagOffset + Mathf.Max(0, model.Count - model.Config.visibleStackBase) * model.Config.bagRisePerItem);
             if (model.Ready && model.Next != Upgrade.Park)
             {
                 var button = model.Next == Upgrade.Assistant ? teamButton : shopButton;
@@ -162,9 +162,9 @@ namespace TrashEmpire
                 arrow.localRotation = Quaternion.Euler(0, 0, 180);
                 return;
             }
-            if (market) target = new Vector3(0, 0, 16);
+            if (market) target = new Vector3(0, 0, model.Config.passageStart);
             var delta = Local(target) - feet;
-            bool show = delta.magnitude > 90;
+            bool show = delta.magnitude > model.Config.arrowThreshold;
             if (arrow.gameObject.activeSelf != show) arrow.gameObject.SetActive(show);
             if (!show) return;
             var pos = Local(target) + Vector2.up * 38;

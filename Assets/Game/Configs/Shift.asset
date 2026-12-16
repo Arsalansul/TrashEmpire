@@ -1,0 +1,83 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a223fef7d4834364ba730aa151e1e807, type: 3}
+  m_Name: Shift
+  m_EditorClassIdentifier: TrashEmpire.Game::TrashEmpire.ShiftConfig
+  refillSeconds: 20
+  bottlesPerBin: 10
+  columns: 5
+  rows: 2
+  bottleSpacing: {x: 0.34, y: 0.66, z: 0.42}
+  startingCapacity: 5
+  backpackCapacity: 10
+  salePrice: 5
+  processedPrice: 10
+  backpackCost: 25
+  crusherCost: 100
+  assistantCost: 200
+  parkCost: 500
+  pickupInterval: 0.11
+  saleInterval: 0.08
+  pickupRadius: 1.65
+  saleRadius: 1.12
+  crusherRadius: 1.25
+  gateRadius: 1.6
+  stackSpacing: 0.34
+  moveSpeed: 6
+  assistantSpeed: 4
+  arrivalRadius: 0.3
+  joystickRadius: 54
+  stickSnap: 1.7
+  startYaw: 145
+  zoom: 10.4
+  introZoom: 14.25
+  zoomSpeed: 4
+  cameraDistance: 34
+  horizontalFollow: 0.71
+  introStart: -10
+  introDistance: 6
+  focusHeight: 1
+  focusAhead: 1
+  focusLimit: -2
+  halfWidth: 20
+  south: -17
+  north: 60
+  passageStart: 16
+  passageEnd: 27
+  passageHalfWidth: 1.8
+  marketTarget: 32
+  groundHeight: 0.09
+  directRouteLimit: -8
+  firstTurn: {x: 3, y: -12.5}
+  secondTurn: {x: 11.9, y: -7}
+  lastTurn: 7
+  stickTravel: 37
+  arrowThreshold: 90
+  bagOffset: 93
+  visibleStackBase: 3
+  bagRisePerItem: 6
+  motion:
+    pickupDuration: 0.24
+    fullStrideSpeed: 3
+    gaitResponse: 9
+    weightResponse: 4
+    strideFrequency: 2.85
+    breathFrequency: 3.2
+    reachResponse: 20
+    pitch: {x: 5, y: 6, z: 13}
+    sway: 0.026
+    bounce: 0.065
+    breathing: 0.016
+    bend: 0.045
+    legSwing: 39
+    armSwing: 34
+    footLift: 0.135
