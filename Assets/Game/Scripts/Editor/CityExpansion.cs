@@ -143,7 +143,7 @@ public partial class DistrictBuilder {
         Part("Assistant",()=>Person(teal));
         game.helper=group.transform;
         game.helper.position=P(-9,.09f,-3);
-        game.sale=P(-14,0,-9);
+        game.sale=P(-10,0,-3);
         game.backpack=P(-6,0,-3);
         game.crusher=P(-8,0,-8);
         game.hire=P(-2,0,-4);
@@ -165,6 +165,7 @@ public partial class DistrictBuilder {
             B(0xffd184,0,0,0,.17f,.58f,.69f);
         },new[]{P(-30,.17f,8),P(-31,.17f,7),P(-34,.17f,5),P(25,.12f,5),P(26,.12f,4),P(34,.12f,5)});
         Scatter("Glass",()=>Bottle(0x20895b),new[]{P(28,.12f,5),P(29,.12f,4),P(34,.12f,4),P(35,.12f,5),P(33,.12f,5)});
+        DressCity(game);
         var camera=Find("Main Camera").GetComponent<Camera>();
         camera.orthographicSize=28;
         camera.backgroundColor=new Color32(160,215,81,255);
@@ -175,6 +176,3 @@ public partial class DistrictBuilder {
     }
 }
 }
-
-
-

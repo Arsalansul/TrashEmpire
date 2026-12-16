@@ -64,12 +64,20 @@ public partial class DistrictBuilder {
     var go=new GameObject(name);SceneManager.MoveGameObjectToScene(go,scene);return go;
  }
  void Part(string name,System.Action draw){
-    group=Root(name);draw();
-    var mesh=new Mesh{name=name};
+    group=refreshLayout?GameObject.Find(name):null;
+    if(!group) group=Root(name);
+    else foreach(var box in group.GetComponents<BoxCollider>()) Object.DestroyImmediate(box);
+    draw();
+    var filter=group.GetComponent<MeshFilter>();
+    var mesh=filter?filter.sharedMesh:new Mesh{name=name};
+    mesh.Clear();
     mesh.SetVertices(v);mesh.SetColors(colors);mesh.SetTriangles(indices,0);mesh.RecalculateNormals();
+    if(filter) EditorUtility.SetDirty(mesh);
+    else {
     AssetDatabase.CreateAsset(mesh,Dir+"Art/Meshes/City/"+name+".asset");
     group.AddComponent<MeshFilter>().sharedMesh=mesh;
     group.AddComponent<MeshRenderer>().sharedMaterial=mat;
+    }
     v.Clear();colors.Clear();indices.Clear();
  }
  void House(float x,float z,int paint,int roof){
@@ -99,8 +107,9 @@ public partial class DistrictBuilder {
     Block(0,0,80,.1f,65);
     group.GetComponent<BoxCollider>().center=P(0,-.05f,0);
     B(0x736f78,0,-.21f,1,80,.21f,5);
-    for(int i=-30;i<=30;i+=3)if(Mathf.Abs(i)>2)B(ivory,i,0,1,1.52f,.01f,.13f);
+    for(int i=-30;i<=30;i+=3)if(Mathf.Abs(i)>2 && Mathf.Abs(i+9)>2 && Mathf.Abs(i)<29)B(ivory,i,0,1,1.52f,.01f,.13f);
     for(int i=-3;i<=3;i++)B(ivory,0,0,1+i*.58f,2.7f,.015f,.33f);
+    for(int i=-3;i<=3;i++)B(ivory,-9,0,1+i*.58f,2.7f,.015f,.33f);
     B(0xc4a699,0,-.12f,5.6f,55,.16f,4.2f);
     B(0xb49f94,0,-.12f,-10,55,.16f,17);
     for(int i=-18;i<=18;i++){
@@ -115,6 +124,7 @@ public partial class DistrictBuilder {
     for(int i=-6;i<=6;i++)Tree(i*4,16,1.4f);
     foreach(int x in new[]{-19,-12,-5,2,17,21}){
         Tree(x,7.8f);
+        if(x==-5)continue;
         C(dark,x,0,4,.12f,3,.08f);
         C(dark,x,0,4,.25f,.55f,.15f);
         C(0xffed92,x,3,4,.22f,.52f,.29f,6);
@@ -160,6 +170,7 @@ public partial class DistrictBuilder {
     for(int i=0;i<5;i++)B(0x728398,x,2.38f-i*.24f,z-2.11f,3.67f,.21f,.1f);
     for(int i=-2;i<=2;i++)B(i%2==0?color:ivory,x+i*.95f,2.69f,z-2.51f,.95f,.25f,1.24f);
     for(int i=-1;i<=1;i++)B(blue,x+i,1.66f,z-2.21f,.85f,.48f,.1f);
+    if(x==-14){x=-10;z=1;}
     B(leaf,x,.05f,z-4,3.6f,.08f,2.65f);
     B(ivory,x,.13f,z-4,3.38f,.04f,2.43f);
     B(0x85ef32,x,.17f,z-4,3.18f,.04f,2.24f);
@@ -170,7 +181,7 @@ public partial class DistrictBuilder {
         B(ivory,pos.x+.38f*Mathf.Cos(a*Mathf.Deg2Rad),.21f,pos.z-.38f*Mathf.Sin(a*Mathf.Deg2Rad),.39f,.04f,.26f,a-46);
     }
  }
- void Factory(){
+ void Conveyor(){
     const float z=-11;
     B(dark,-3,.68f,z,15,.36f,1.52f);
     Block(-3,z,15,1,1.6f);
@@ -180,7 +191,10 @@ public partial class DistrictBuilder {
         B(ivory,i,1.14f,z,.11f,i<0?.31f:.85f,.94f);
         if(i%2==0)B(dark,i,0,z,.21f,.71f,1.33f);
     }
-    foreach(int x in new[]{-8,-1}){
+ }
+ void Machine(int x){
+    const float z=-11;
+    {
         int c=x==-8?teal:gold;
         Block(x,z,3,4,3);
         foreach(int side in new[]{-1,1}){
@@ -238,7 +252,7 @@ public partial class DistrictBuilder {
     Part("Collection",()=>Depot(-14,-5,teal));
     Part("Shop",()=>Depot(13,-7,red));
     Part("Garage",()=>Depot(19,-7,teal));
-    Part("Processing",Factory);
+    Part("Processing",Conveyor);
     Part("Transport",Truck);
     var sun=Root("Afternoon").AddComponent<Light>();
     sun.type=LightType.Directional;sun.shadows=LightShadows.Soft;
@@ -256,5 +270,3 @@ public partial class DistrictBuilder {
 }
 }
 #endif
-
-
