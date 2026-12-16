@@ -14,6 +14,8 @@ namespace TrashEmpire
         Vector2 origin;
     
         Transform[] stack;
+        CrewMotion playerMotion, helperMotion;
+        Transform helperBottle;
         int remaining, cash, count, stage, cleaned;
         float nextPickup, nextSale;
         bool[] swept;
@@ -33,10 +35,16 @@ namespace TrashEmpire
 
             swept = new bool[plastic.Length];
 
+            playerMotion=worker.gameObject.AddComponent<CrewMotion>();
+            helperMotion=helper.gameObject.AddComponent<CrewMotion>();
+            helperBottle=Instantiate(plastic[0],helperMotion.Load);
+            helperBottle.localPosition=Vector3.zero;
+            helperBottle.localRotation=Quaternion.Euler(0,0,90);
+            helperBottle.gameObject.SetActive(false);
             stack = new Transform[10];
             for(int i=0;i<10;i++){
-                stack[i]=Instantiate(plastic[0],worker);
-                stack[i].localPosition=new Vector3(0,1.24f+i*.34f,-.59f);
+                stack[i]=Instantiate(plastic[0],playerMotion.Load);
+                stack[i].localPosition=new Vector3(0,i*.34f,0);
                 stack[i].localRotation=Quaternion.Euler(0,0,90);
                 stack[i].gameObject.SetActive(false);
             }
@@ -102,6 +110,7 @@ namespace TrashEmpire
                 int i=Nearest(p,1.65f);
                 if(i>=0){
                     Take(i);
+                    playerMotion.Pickup();
                     stack[count++].gameObject.SetActive(true);
                     nextPickup=Time.time+.11f;
                 }
@@ -120,7 +129,12 @@ namespace TrashEmpire
                 park.SetActive(stage>=4);
                 barrier.SetActive(stage<4);
             }
-            if(stage>=3) Assist(Time.deltaTime);
+            playerMotion.Burden=count/(float)Capacity;
+            if(stage>=3){
+                Assist(Time.deltaTime);
+                helperMotion.Burden=carrying?.5f:0f;
+                if(helperBottle.gameObject.activeSelf!=carrying)helperBottle.gameObject.SetActive(carrying);
+            }
         }
 
         void Assist(float dt)
@@ -133,7 +147,7 @@ namespace TrashEmpire
             if(Distance(helper.position,goal)>.3f)helper.LookAt(goal);
             else if(waypoint<2)waypoint++;
             else if(carrying){cash+=5;carrying=false;waypoint=0;}
-            else{Take(reserved);reserved=-1;carrying=true;waypoint=0;}
+            else{helperMotion.Pickup();Take(reserved);reserved=-1;carrying=true;waypoint=0;}
         }
 
         void Panel(Rect area,string label)
@@ -161,7 +175,3 @@ namespace TrashEmpire
         }
     }
 }
-
-
-
-

@@ -12,9 +12,12 @@ public partial class DistrictBuilder {
         var pivot=P(0,1.54f,0);
         var tilt=Quaternion.Euler(-15,0,0);
         bool head=false;
+        // The opaque district shader leaves vertex alpha free for rigid bone IDs.
+        byte bone=0;
         void Oval(int color,float x,float y,float z,float w,float h,float d,int sides=8,float angle=0){
             var rgb=new Color((color>>16)/255f,((color>>8)&255)/255f,(color&255)/255f);
             Color32 tint=QualitySettings.activeColorSpace==ColorSpace.Linear?rgb.linear:rgb;
+            tint.a=bone;
             int start=v.Count, rows=sides/2;
             var spin=Quaternion.Euler(0,0,angle);
             void Vertex(Vector3 offset){
@@ -52,13 +55,16 @@ public partial class DistrictBuilder {
         Oval(trim,0,1.06f,-.48f,.28f,.115f,.093f);
         Oval(navy,0,.835f,-.507f,.23f,.105f,.058f);
         foreach(int s in new[]{-1,1}){
-            float step=s*.052f;
+            bone=(byte)(s<0?1:2);
+            float step=0;
             Oval(jeans,s*.165f,.385f,step,.158f,.299f,.16f,8,s*6);
             Oval(navy,s*.19f,.075f,.068f+step,.18f,.075f,.257f);
             Oval(shoe,s*.19f,.152f,.06f+step,.178f,.137f,.24f);
             Oval(0xb7713e,s*.19f,.214f,step,.174f,.068f,.169f);
+            bone=0;
             Oval(c,s*.187f,.942f,.055f,.17f,.332f,.223f,10,-s*9);
             Oval(ivory,s*.186f,.841f,.075f,.174f,.052f,.227f);
+            bone=(byte)(s<0?3:4);
             Oval(navy,s*.358f,1.042f,0,.135f,.169f,.152f,8,s*18);
             Oval(skin,s*.424f,.893f,.045f,.104f,.19f,.116f,8,s*16);
             Oval(trim,s*.445f,.795f,.09f,.122f,.066f,.134f);
@@ -66,6 +72,7 @@ public partial class DistrictBuilder {
             Oval(dark,s*.374f,.733f,.227f,.071f,.082f,.073f,6);
         }
         head=true;
+        bone=5;
         Oval(hair,0,1.56f,-.075f,.458f,.435f,.414f,12);
         Oval(skin,0,1.51f,.055f,.435f,.396f,.405f,16);
         foreach(int s in new[]{-1,1}){
