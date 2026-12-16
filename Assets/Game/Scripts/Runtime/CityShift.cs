@@ -6,6 +6,7 @@ namespace TrashEmpire
     public sealed class CityShift : MonoBehaviour
     {
         public ShiftConfig config;
+        public Transform bottlePrefab;
         public Transform worker, helper;
         public GameObject line, park, barrier;
         public Transform[] plastic, supplies;

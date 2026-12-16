@@ -112,9 +112,9 @@ namespace TrashEmpire
         }
 
         // Unknown additions stay dynamic until explicitly classified.
-        static bool IsScenery(string name) => name is
+        internal static bool IsScenery(string name) => name is
             "Ring street" or "North cottages" or "West villas" or "East villas" or "Garden" or
-            "Corner services" or "Build pads" or "Plant shell" or "Supply bins" or "Street furniture" or
+            "Corner services" or "Build pads" or "Plant shell" or "Supply bin" or "Street furniture" or
             "Market lanes" or "Supermarket facade" or "Shopping carts" or "Sorting works" or
             "Sorting yard" or "Terminal" or "Airfield equipment" or "Canal" or
             "Orchard 00" or "Orchard 00(Clone)" or "Orchard 10" or "Orchard 10(Clone)";
@@ -129,7 +129,7 @@ namespace TrashEmpire
             "Open gates" or "Locked gates" => "Gameplay/Park gates",
             "Recycling kiosk" or "Cardboard press" => "Gameplay/Production",
             "Airliner" => "Gameplay/Dismantling",
-            _ when name.StartsWith("Supply ", StringComparison.Ordinal) && name != "Supply bins"
+            _ when name.StartsWith("Supply ", StringComparison.Ordinal) && name != "Supply bin"
                 => "Gameplay/Restock points",
             _ => null
         };

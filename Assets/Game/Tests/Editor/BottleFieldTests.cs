@@ -19,7 +19,7 @@ namespace TrashEmpire.Tests
             street = Child();
             a = Child();
             b = Child();
-            field = new BottleField(new[] { street }, new[] { a, b }, config);
+            field = new BottleField(new[] { street }, new[] { a, b }, street, root, config);
         }
 
         [TearDown]

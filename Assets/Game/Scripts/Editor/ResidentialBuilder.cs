@@ -193,7 +193,6 @@ namespace TrashEmpire
             shift.line = Bake("Recycling kiosk", RecyclingKiosk);
             shift.worker = Model("Collector", 0, -16).transform;
             shift.worker.position += Vector3.up * .09f;
-            var motor = shift.worker.gameObject.AddComponent<CharacterController>(); motor.radius = .36f; motor.height = 2; motor.center = Vector3.up;
             shift.helper = Model("Assistant", -5, -12).transform;
             shift.helper.position += Vector3.up * .09f;
             WasteLoop();
@@ -226,20 +225,22 @@ namespace TrashEmpire
                     BottleAt(pos.x + r * Mathf.Sin(a), pos.z + .26f - r * Mathf.Cos(a), pile.transform);
                 }
             }
-            Bake("Supply bins", () =>
+            for (int i = 0; i < shift.supplies.Length; i++)
             {
-                for (int i = 0; i < 4; i++)
+                var bin = Bake("Supply bin", () =>
                 {
-                    float x = i % 2 == 0 ? -9.8f : 9.8f, z = i < 2 ? -9.47f : 9.43f;
+                    const float x = 0, z = 0;
                     B(0x137962, x, .1f, z, 1.92f, 1.12f, 1.03f);
                     B(teal, x, 1.17f, z, 2, .16f, 1.13f);
                     B(dark, x, 1.33f, z, 1.81f, .04f, .94f);
                     B(ivory, x, .46f, z - .53f, .27f, .51f, .04f);
                     Block(x, z, 1.94f, 1.4f, 1.05f);
-                    shift.supplies[i] = Obj("Supply " + i, x, z).transform;
-                    shift.supplies[i].localPosition += Vector3.up * 1.36f;
-                }
-            });
+                    var stock = new GameObject("Stock").transform;
+                    stock.SetParent(group.transform, false);
+                    stock.localPosition = Vector3.up * 1.36f;
+                }, i % 2 == 0 ? -9.8f : 9.8f, i < 2 ? -9.47f : 9.43f);
+                shift.supplies[i] = bin.transform.Find("Stock");
+            }
         }
         void Link()
         {
@@ -282,7 +283,7 @@ namespace TrashEmpire
             for (int row = 0; row < 2; row++)
             {
 
-                Bake("Orchard " + row + "0", () =>
+                void DrawOrchard()
                 {
                     foreach (int s in new[] { -1, 1 })
                     {
@@ -294,9 +295,9 @@ namespace TrashEmpire
                         for (int i = -6; i <= 6; i++) if (Mathf.Abs(i) > 1)
                                 Tree(s * 21.95f, i * 2.7f, 1.06f);
                     }
-                }, 0, 44 * row);
-                var twin = UnityEngine.Object.Instantiate(group, district);
-                twin.transform.localPosition += Vector3.right * 52;
+                }
+                Bake("Orchard " + row + "0", DrawOrchard, 0, 44 * row);
+                Bake("Orchard " + row + "0", DrawOrchard, 52, 44 * row);
             }
         }
     }

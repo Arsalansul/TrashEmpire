@@ -12,7 +12,7 @@ namespace TrashEmpire
         readonly bool[] original;
         public Transform Reserved { get; private set; }
 
-        public BottleField(Transform[] street, Transform[] containers, ShiftConfig config)
+        public BottleField(Transform[] street, Transform[] containers, Transform bottlePrefab, Transform poolParent, ShiftConfig config)
         {
             if (street.Length == 0 || containers.Length == 0)
                 throw new ArgumentException("Missing street bottles or supply bins.");
@@ -27,9 +27,9 @@ namespace TrashEmpire
             Array.Copy(street, items, street.Length);
             Array.Fill(original, true, 0, street.Length);
             storage = new GameObject("Bottle pool").transform;
-            storage.SetParent(containers[0].parent, false);
+            storage.SetParent(poolParent, false);
             for (int i = street.Length; i < items.Length; i++)
-                items[i] = UnityEngine.Object.Instantiate(street[0], storage);
+                items[i] = UnityEngine.Object.Instantiate(bottlePrefab, storage);
             pool = new ScenePool<Transform>(items);
             for (int i = street.Length; i < items.Length; i++) pool.Return(items[i]);
         }

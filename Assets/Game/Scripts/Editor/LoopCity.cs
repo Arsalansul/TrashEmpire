@@ -20,7 +20,7 @@ namespace TrashEmpire
             if (old.isDirty || Application.isPlaying || SceneManager.sceneCount != 1 || old.path != Dir + "Scenes/City.unity")
                 throw new InvalidOperationException("Open the saved City scene alone first");
 
-            if (EditorUtility.DisplayDialog("City 0.2", "Replace City and generated meshes? Manual changes will be lost.", "Rebuild", "Cancel"))
+            if (EditorUtility.DisplayDialog("City 0.2", "Replace City using existing prefabs? Scene overrides will be lost.", "Rebuild", "Cancel"))
                 new DistrictBuilder().Generate(old);
         }
         void Generate(Scene old)
@@ -33,6 +33,7 @@ namespace TrashEmpire
             shift.config = AssetDatabase.LoadAssetAtPath<ShiftConfig>(Dir + "Configs/Shift.asset");
             district = Root("01 Residential loop").transform;
             Residential(); GroundDetails();
+            shift.bottlePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath("Plastic")).transform;
             district = Root("02 Market square").transform;
             district.position = P(0, 0, 44);
             MarketSquare(); CommerceDetails();
@@ -54,6 +55,13 @@ namespace TrashEmpire
             cam.farClipPlane = 150; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color32(130, 196, 69, 255);
             shift.gameObject.AddComponent<CityLifetimeScope>().BindCamera(cam);
             CityHierarchy.Apply(scene);
+            foreach (var root in scene.GetRootGameObjects())
+            foreach (var t in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (!PrefabUtility.IsAnyPrefabInstanceRoot(t.gameObject)) continue;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(t);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(t.gameObject);
+            }
             string path = old.path;
             EditorSceneManager.CloseScene(old, true);
             if (!EditorSceneManager.SaveScene(scene, path)) throw new InvalidOperationException(path);
@@ -72,15 +80,22 @@ namespace TrashEmpire
         }
         GameObject Model(string name, float x, float z, float scale = 1, float yaw = 0)
         {
-            var go = Obj(name, x, z);
-            Render(go, AssetDatabase.LoadAssetAtPath<Mesh>(Dir + "Art/Meshes/City/" + name + ".asset"));
+            var go = Place(name, x, z, source =>
+            {
+                Render(source, AssetDatabase.LoadAssetAtPath<Mesh>(Dir + "Art/Meshes/City/" + name + ".asset"));
+                if (name is "Collector" or "Assistant") source.AddComponent<CrewMotion>();
+                if (name != "Collector") return;
+                var motor = source.AddComponent<CharacterController>();
+                motor.radius = .36f;
+                motor.height = 2;
+                motor.center = Vector3.up;
+            });
             go.transform.localScale = Vector3.one * scale;
             go.transform.localRotation = Quaternion.Euler(0, yaw, 0);
             return go;
         }
-        GameObject Bake(string label, Action draw, float x = 0, float z = 0)
+        void SaveMesh(string label)
         {
-            group = Obj(label, x, z); draw();
             string path = LoopDir + label + ".asset";
             var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
             if (!mesh) mesh = new Mesh { name = label };
@@ -91,7 +106,6 @@ namespace TrashEmpire
             else EditorUtility.SetDirty(mesh);
             Render(group, mesh);
             v.Clear(); indices.Clear(); colors.Clear();
-            return group;
         }
         void Slab(int c, float x, float z, float w, float d, float y = .05f, float yaw = 0) => B(c, x, y - .04f, z, w, .04f, d, yaw);
         void Ring(float w, float h, float radius, float width)

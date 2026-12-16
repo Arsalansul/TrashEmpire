@@ -9,8 +9,8 @@ namespace TrashEmpire
 
         public CollectorView(Transform actor, Transform bottle, int capacity, ShiftConfig config)
         {
-            motion = actor.gameObject.AddComponent<CrewMotion>();
-            motion.Settings = config.motion;
+            motion = actor.GetComponent<CrewMotion>();
+            motion.Initialize(config.motion);
             bottles = new Transform[capacity];
             for (int i = 0; i < capacity; i++)
             {

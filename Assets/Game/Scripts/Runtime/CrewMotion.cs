@@ -7,7 +7,7 @@ namespace TrashEmpire
     public sealed class CrewMotion : MonoBehaviour
     {
         public Transform Load { get; private set; }
-        internal ShiftConfig.MotionSettings Settings { private get; set; }
+        ShiftConfig.MotionSettings Settings;
         public float Burden { get; set; }
 
         Transform torso, head;
@@ -24,8 +24,9 @@ namespace TrashEmpire
             return joint;
         }
 
-        void Awake()
+        internal void Initialize(ShiftConfig.MotionSettings settings)
         {
+            Settings = settings;
             torso = Joint(transform, "Spine", new Vector3(0, .58f, 0));
             head = Joint(torso, "Head", new Vector3(0, .67f, 0));
             for (int i = 0; i < 2; i++)
@@ -67,7 +68,7 @@ namespace TrashEmpire
         void LateUpdate()
         {
             float dt = Time.deltaTime;
-            if (dt <= 0) return;
+            if (!skin || dt <= 0) return;
             Vector3 travel = transform.position - previous;
             previous = transform.position;
             travel.y = 0;
