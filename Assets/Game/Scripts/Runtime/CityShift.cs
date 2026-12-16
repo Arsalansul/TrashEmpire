@@ -10,7 +10,7 @@ namespace TrashEmpire
         public GameObject line, park, barrier;
         public Transform[] plastic, supplies;
         public GameObject[] piles;
-        public Vector3 sale, backpack, crusher, hire, gate;
+        public Vector3 sale, crusher, gate;
 
         ShiftModel model;
         BottleField field;
@@ -50,14 +50,6 @@ namespace TrashEmpire
             hud?.Dispose();
         }
 
-        Vector3 Target => model.Next switch
-        {
-            Upgrade.Backpack => backpack,
-            Upgrade.Crusher => crusher,
-            Upgrade.Assistant => hire,
-            _ => gate
-        };
-
         bool Near(Vector3 point, float radius)
         {
             var d = worker.position - point;
@@ -70,14 +62,14 @@ namespace TrashEmpire
             if (hud.IsOpen) { player.CancelDrag(); return; }
             player.Tick(Time.deltaTime, park.activeSelf, hud.JoystickCenter, hud.JoystickRadius);
             TryCollect();
-            bool processed = line.activeSelf && Near(crusher, 2);
+            bool processed = line.activeSelf && Near(crusher, 1.25f);
             bool selling = processed || Near(sale, 1.12f);
             if (model.Count > 0 && selling && Time.time >= nextSale)
             {
                 model.Sell(processed, false);
                 nextSale = Time.time + .08f;
             }
-            if (model.Ready && Near(Target, 1.6f)) model.Buy(model.Next);
+            if (model.Next == Upgrade.Park && Near(gate, 1.6f)) model.Buy(Upgrade.Park);
             if (helper.gameObject.activeSelf) assistant.Tick(Time.deltaTime);
             Guide(selling);
         }
@@ -97,7 +89,7 @@ namespace TrashEmpire
             var item = field.Nearest(worker.position);
             bool deliver = model.Full || !item || (selling && model.Count > 0);
             var target = model.Next == Upgrade.Complete ? new Vector3(0, 0, 32)
-                : model.Ready ? Target
+                : model.Ready ? gate
                 : deliver ? (line.activeSelf ? crusher : sale) : item.position;
             hud.Track(player.Stick, target, deliver);
         }

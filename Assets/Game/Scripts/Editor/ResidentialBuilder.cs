@@ -3,6 +3,37 @@ namespace TrashEmpire
 {
     public partial class DistrictBuilder
     {
+        static readonly Vector3 DropPoint = new(-12.55f, 0, -15);
+        void PlantYard()
+        {
+
+            Slab(0xb09188, -15, -11, 7.7f, 10, .08f);
+            for (int i = 0; i < 7; i++)
+            {
+                B(dark, -18.8f, 0, -6.75f - 1.51f * i, .13f, .86f, .13f);
+                B(gold, -18.8f, .61f, -6.75f - 1.51f * i, .13f, .14f, 1.52f);
+            }
+        }
+
+        void RecyclingKiosk()
+        {
+
+            B(navy, -15, .34f, -12, 2.62f, .5f, 4);
+            Block(-15, -12, 2.6f, 1, 4);
+            for (int j = 0; j < 9; j++) B(0x7d91a3, -15, .84f, -10.4f - j * .41f, 2.31f, .11f, .34f);
+            for (int j = 0; j < 4; j++) Bush(-15, .95f, -11 - j * .7f, .39f, gold);
+            // Directional chevrons lead from the unloading bay onto the belt.
+            float x = DropPoint.x, z = DropPoint.z;
+            Slab(ivory, x, z, 2.3f, 1.92f, .102f);
+            Slab(teal, x, z, 2.08f, 1.72f, .12f);
+            for (int j = 0; j < 2; j++)
+            {
+                float center = x - .31f + j * .62f;
+                Slab(ivory, center, z + .23f, .68f, .18f, .14f, -43);
+                Slab(ivory, center, z - .23f, .68f, .18f, .14f, 43);
+            }
+        }
+
         void ParkLoop()
         {
             Slab(lawn, 0, 0, 17.4f, 8.6f, .088f);
@@ -133,23 +164,9 @@ namespace TrashEmpire
                     B(ivory, .3f * Mathf.Sin(a), 2.78f + .26f * Mathf.Cos(a), -10.56f, .61f, .16f, .09f, 0, -120 * i);
                 }
             });
-            shift.sale = P(0, 0, -12.44f); shift.backpack = P(4.4f, 0, -12.35f);
-            shift.crusher = P(-10, 0, -12); shift.hire = P(-5.9f, 0, -12.5f); shift.gate = P(0, 0, -5);
-            Bake("Build pads", () =>
-            {
-                foreach (var p in new[] { shift.backpack, shift.crusher, shift.hire })
-                {
-                    Slab(ivory, p.x, p.z, 2.52f, 2.18f, .09f);
-                    Slab(0x80d633, p.x, p.z, 2.29f, 1.98f, .11f);
-                    Slab(ivory, p.x, p.z, 1.23f, .27f, .13f); Slab(ivory, p.x, p.z, .27f, 1.23f, .13f);
-                }
-                Slab(0xb09188, -15, -11, 7.7f, 10, .08f);
-                for (int i = 0; i < 7; i++)
-                {
-                    B(dark, -18.8f, 0, -6.75f - 1.51f * i, .13f, .86f, .13f);
-                    B(gold, -18.8f, .61f, -6.75f - 1.51f * i, .13f, .14f, 1.52f);
-                }
-            });
+            shift.sale = P(0, 0, -12.44f);
+            shift.crusher = DropPoint; shift.gate = P(0, 0, -5);
+            Bake("Build pads", PlantYard);
             Bake("Plant shell", () =>
             {
                 B(teal, -15, 0, -8, 6, 4.1f, 4); Block(-15, -8, 6, 4, 4);
@@ -163,13 +180,7 @@ namespace TrashEmpire
                     B(blue, -14 + i * 1.15f, 4.57f, -8, .85f, .13f, 2);
                 }
             });
-            shift.line = Bake("Recycling kiosk", () =>
-            {
-                B(navy, -15, .34f, -12, 2.62f, .5f, 4);
-                Block(-15, -12, 2.6f, 1, 4);
-                for (int j = 0; j < 9; j++) B(0x7d91a3, -15, .84f, -10.4f - j * .41f, 2.31f, .11f, .34f);
-                for (int j = 0; j < 4; j++) Bush(-15, .95f, -11 - j * .7f, .39f, gold);
-            });
+            shift.line = Bake("Recycling kiosk", RecyclingKiosk);
             shift.worker = Model("Collector", 0, -16).transform;
             shift.worker.position += Vector3.up * .09f;
             var motor = shift.worker.gameObject.AddComponent<CharacterController>(); motor.radius = .36f; motor.height = 2; motor.center = Vector3.up;

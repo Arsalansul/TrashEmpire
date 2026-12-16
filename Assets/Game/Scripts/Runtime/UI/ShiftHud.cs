@@ -16,6 +16,7 @@ namespace TrashEmpire
         readonly Text wallet, district, progress, task, load;
         readonly Image fill;
         readonly HudMenus menus;
+        readonly RectTransform shopButton, teamButton;
         readonly GameObject input;
         bool market;
         string instruction;
@@ -77,16 +78,17 @@ namespace TrashEmpire
             menus = new HudMenus(ui, root, play, camera, model, joystick);
             AddButton(Glyph.Map, Vector2.one, -152, -49, 96, 76, "", menus.Map);
             AddButton(Glyph.Gear, Vector2.one, -56, -49, 78, 76, "", menus.Settings);
-            AddButton(Glyph.Shop, Vector2.right, -216, 72, 136, 117, "Магазин", menus.Shop);
-            AddButton(Glyph.Team, Vector2.right, -78, 72, 132, 117, "Бригада", menus.Team);
+            shopButton = AddButton(Glyph.Shop, Vector2.right, -216, 72, 136, 117, "Магазин", menus.Shop);
+            teamButton = AddButton(Glyph.Team, Vector2.right, -78, 72, 132, 117, "Бригада", menus.Team);
         }
 
-        void AddButton(Glyph icon, Vector2 anchor, int x, int y, int w, int h, string title, UnityEngine.Events.UnityAction action)
+        RectTransform AddButton(Glyph icon, Vector2 anchor, int x, int y, int w, int h, string title, UnityEngine.Events.UnityAction action)
         {
             bool large = title.Length > 0;
             var button = ui.Button(play, anchor, x, y, w, h, action, large ? Glyph.Blue : Glyph.Plate);
             ui.Icon(button, icon, 0, large ? 16 : 1, large ? 78 : 56, large ? 72 : 56);
             if (large) ui.Label(button, title, 0, -30, 130, 38, 23);
+            return button;
         }
 
         void Resize()
@@ -152,6 +154,14 @@ namespace TrashEmpire
             Vector2 Local(Vector3 world) => ((Vector2)camera.WorldToScreenPoint(world) - Screen.safeArea.min) / canvas.scaleFactor;
             Vector2 feet = Local(actor.position);
             bag.anchoredPosition = feet + Vector2.up * (93 + Mathf.Max(0, model.Count - 3) * 6);
+            if (model.Ready && model.Next != Upgrade.Park)
+            {
+                var button = model.Next == Upgrade.Assistant ? teamButton : shopButton;
+                arrow.gameObject.SetActive(true);
+                arrow.position = button.position + Vector3.up * (button.rect.height / 2 + 20) * canvas.scaleFactor;
+                arrow.localRotation = Quaternion.Euler(0, 0, 180);
+                return;
+            }
             if (market) target = new Vector3(0, 0, 16);
             var delta = Local(target) - feet;
             bool show = delta.magnitude > 90;
