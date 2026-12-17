@@ -24,7 +24,11 @@ namespace TrashEmpire
             B(navy, -15, .34f, -12, 2.62f, .5f, 4);
             Block(-15, -12, 2.6f, 1, 4);
             for (int j = 0; j < 9; j++) B(0x7d91a3, -15, .84f, -10.4f - j * .41f, 2.31f, .11f, .34f);
-            for (int j = 0; j < 4; j++) Bush(-15, .95f, -11 - j * .7f, .39f, gold);
+            var output = group.AddComponent<ConveyorView>().pickup;
+            Slab(ivory, output.x, output.z, 2.18f, 1.94f, .105f);
+            Slab(gold, output.x, output.z, 2, 1.76f, .13f);
+            for (int side = -1; side <= 1; side += 2)
+                Slab(ivory, output.x, output.z + side * .23f, .72f, .18f, .14f, -side * 43);
             UnloadingBay(DropPoint, 0);
         }
 

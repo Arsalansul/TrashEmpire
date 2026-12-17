@@ -17,6 +17,8 @@ namespace TrashEmpire.Tests
                 var city = scene.GetRootGameObjects()
                     .SelectMany(root => root.GetComponentsInChildren<CityShift>(true)).Single();
                 Assert.IsTrue(PrefabUtility.IsPartOfPrefabAsset(city.bottlePrefab));
+                Assert.IsTrue(PrefabUtility.IsPartOfPrefabAsset(city.config.crusherRecipe.product));
+                Assert.IsTrue(city.line.GetComponent<ConveyorView>());
                 Assert.IsNotEmpty(city.plastic);
                 foreach (var bottle in city.plastic)
                     Assert.AreEqual(city.bottlePrefab, PrefabUtility.GetCorrespondingObjectFromSource(bottle));

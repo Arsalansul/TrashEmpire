@@ -31,10 +31,13 @@ namespace TrashEmpire
             }, Lifetime.Singleton);
 
             builder.Register<ShiftInput>(Lifetime.Singleton).As<IShiftInput>();
-            builder.Register(_ => new ShiftModel(scene.plastic.Length, config), Lifetime.Singleton);
+            builder.RegisterInstance(scene.line.GetComponent<ConveyorView>());
+            builder.RegisterInstance(config.crusherRecipe);
+            builder.Register<ProductionLine>(Lifetime.Singleton);
+            builder.Register(r => new ShiftModel(scene.plastic.Length, config, r.Resolve<ProductionLine>()), Lifetime.Singleton);
             builder.Register(_ => new BottleField(scene.plastic, scene.supplies, scene.bottlePrefab, scene.transform, config), Lifetime.Singleton);
             builder.Register<PlayerDriver>(Lifetime.Singleton);
-            builder.Register(_ => new CollectorView(scene.worker, scene.bottlePrefab, config.backpackCapacity, config),
+            builder.Register(_ => new CollectorView(scene.worker, scene.bottlePrefab, config.backpackCapacity, config, config.crusherRecipe.product),
                 Lifetime.Singleton);
             builder.Register(resolver =>
             {

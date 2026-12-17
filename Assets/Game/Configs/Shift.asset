@@ -20,7 +20,7 @@ MonoBehaviour:
   startingCapacity: 5
   backpackCapacity: 10
   salePrice: 5
-  processedPrice: 10
+  crusherRecipe: {fileID: 11400000, guid: 36a03b5c48bbd2d47a30820bb4d2a52a, type: 2}
   backpackCost: 25
   crusherCost: 100
   assistantCost: 200

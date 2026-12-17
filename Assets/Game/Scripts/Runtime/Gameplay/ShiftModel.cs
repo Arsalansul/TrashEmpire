@@ -10,6 +10,8 @@ namespace TrashEmpire
         public event Action Changed;
         public Upgrade Next { get; private set; }
         public int Cash { get; private set; }
+        public ProductionLine Line { get; }
+        public bool CarryingProduct { get; private set; }
         public int Count { get; private set; }
         public int Cleaned { get; private set; }
         public int Total { get; }
@@ -19,10 +21,11 @@ namespace TrashEmpire
         public bool Ready => Next != Upgrade.Complete && Cash >= Price(Next)
             && (Next != Upgrade.Park || Cleaned == Total);
 
-        public ShiftModel(int total, ShiftConfig config)
+        public ShiftModel(int total, ShiftConfig config, ProductionLine line)
         {
             if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
             Config = config;
+            Line = line;
             Total = total;
         }
 
@@ -37,17 +40,43 @@ namespace TrashEmpire
 
         public void Collect(bool original, bool assistant)
         {
-            if (!assistant && Full) throw new InvalidOperationException("Backpack full");
+            if (!assistant && (Full || CarryingProduct)) throw new InvalidOperationException("Backpack full");
             if (!assistant) Count++;
             if (original) Cleaned++;
             Changed?.Invoke();
         }
 
-        public void Sell(bool processed, bool assistant)
+        public void AdvanceProduction(float dt)
+        {
+            if (Line.Advance(dt)) Changed?.Invoke();
+        }
+
+        public bool Deposit()
+        {
+            if (!Has(Upgrade.Crusher) || Count == 0 || CarryingProduct || !Line.Load()) return false;
+            Count--;
+            Changed?.Invoke();
+            return true;
+        }
+
+        public bool PickUpProduct()
+        {
+            if (Full || (Count > 0 && !CarryingProduct) || !Line.Take()) return false;
+            CarryingProduct = true;
+            Count++;
+            Changed?.Invoke();
+            return true;
+        }
+
+        public void Sell(bool assistant)
         {
             if (!assistant && Count == 0) return;
-            if (!assistant) Count--;
-            Cash += processed && Has(Upgrade.Crusher) ? Config.processedPrice : Config.salePrice;
+            Cash += !assistant && CarryingProduct ? Line.Recipe.unitPrice : Config.salePrice;
+            if (!assistant)
+            {
+                Count--;
+                if (Count == 0) CarryingProduct = false;
+            }
             Changed?.Invoke();
         }
 

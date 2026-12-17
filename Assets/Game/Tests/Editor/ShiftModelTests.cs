@@ -7,26 +7,106 @@ namespace TrashEmpire.Tests
         ShiftConfig config;
 
         [SetUp]
-        public void SetUp() => config = UnityEngine.ScriptableObject.CreateInstance<ShiftConfig>();
+        public void SetUp()
+        {
+            config = UnityEngine.ScriptableObject.CreateInstance<ShiftConfig>();
+            config.crusherRecipe = UnityEngine.ScriptableObject.CreateInstance<ProductionRecipe>();
+        }
 
         [TearDown]
-        public void TearDown() => UnityEngine.Object.DestroyImmediate(config);
+        public void TearDown()
+        {
+            UnityEngine.Object.DestroyImmediate(config.crusherRecipe);
+            UnityEngine.Object.DestroyImmediate(config);
+        }
+
+        ShiftModel Create(int total) => new(total, config, new ProductionLine(config.crusherRecipe));
 
         static void Deliver(ShiftModel shift, int count, bool processed)
         {
             for (int i=0; i<count; i++)
             {
                 shift.Collect(shift.Cleaned < shift.Total, false);
-                shift.Sell(processed, false);
+                if (!processed) shift.Sell(false);
+                else
+                {
+                    Assert.IsTrue(shift.Deposit());
+                    if (!shift.Line.Running) continue;
+                    shift.AdvanceProduction(4);
+                    while (shift.PickUpProduct()) shift.Sell(false);
+                }
             }
+        }
+
+        ShiftModel WithCrusher()
+        {
+            var model = Create(40);
+            Deliver(model, 25, false);
+            Assert.IsTrue(model.Buy(Upgrade.Backpack));
+            Assert.IsTrue(model.Buy(Upgrade.Crusher));
+            return model;
+        }
+
+        [Test]
+        public void PartialBatchWaitsAndPaysOnlyOnSale()
+        {
+            var model = WithCrusher();
+            Deliver(model, 9, true);
+            model.AdvanceProduction(60);
+            Assert.AreEqual(9, model.Line.Input);
+            Assert.IsFalse(model.PickUpProduct());
+            model.Collect(true, false);
+            Assert.IsTrue(model.Deposit());
+            model.AdvanceProduction(3.99f);
+            Assert.IsFalse(model.PickUpProduct());
+            model.AdvanceProduction(.02f);
+            Assert.AreEqual(10, model.Line.Output);
+            Assert.IsTrue(model.PickUpProduct());
+            Assert.IsFalse(model.Deposit());
+            Assert.AreEqual(0, model.Cash);
+            model.Sell(true);
+            Assert.AreEqual(5, model.Cash);
+            Assert.AreEqual(1, model.Count);
+            model.Sell(false);
+            model.Sell(false);
+            Assert.AreEqual(15, model.Cash);
+            Assert.AreEqual(9, model.Line.Output);
+        }
+
+        [Test]
+        public void FullStorageKeepsRawCargoUntilAnotherBatchFits()
+        {
+            config.crusherRecipe.inputCount = 2;
+            config.crusherRecipe.outputCount = 3;
+            config.crusherRecipe.seconds = 1;
+            var model = WithCrusher();
+            for (int i = 0; i < 2; i++)
+            {
+                model.Collect(false, false);
+                model.Collect(false, false);
+                Assert.IsTrue(model.Deposit());
+                Assert.IsTrue(model.Deposit());
+                model.AdvanceProduction(10);
+            }
+            Assert.AreEqual(6, model.Line.Output);
+            model.Collect(false, false);
+            Assert.IsFalse(model.Deposit());
+            Assert.IsFalse(model.PickUpProduct());
+            Assert.AreEqual(1, model.Count);
+            model.Sell(false);
+            Assert.IsTrue(model.PickUpProduct());
+            Assert.IsFalse(model.Line.CanLoad);
+            Assert.IsTrue(model.PickUpProduct());
+            Assert.IsTrue(model.PickUpProduct());
+            Assert.IsTrue(model.Line.CanLoad);
         }
 
         [Test]
         public void FirstRouteOpensParkWithoutDoubleCharging()
         {
-            var shift = new ShiftModel(40, config);
+            var shift = Create(40);
             Assert.That(shift.Capacity, Is.EqualTo(5));
-            Deliver(shift,5,true);
+            Deliver(shift,5,false);
             Assert.That(shift.Cash, Is.EqualTo(25));
             Assert.IsTrue(shift.Buy(Upgrade.Backpack));
             Assert.That(shift.Capacity, Is.EqualTo(10));
@@ -44,7 +124,7 @@ namespace TrashEmpire.Tests
         [Test]
         public void ParkNeedsCleanStreetsEvenWithEnoughCash()
         {
-            var shift = new ShiftModel(200, config);
+            var shift = Create(200);
             Deliver(shift,165,false);
             Assert.IsFalse(shift.Buy(Upgrade.Assistant));
             shift.Buy(Upgrade.Backpack);
@@ -57,11 +137,11 @@ namespace TrashEmpire.Tests
         [Test]
         public void AssistantCanWorkWhileBackpackIsFull()
         {
-            var shift = new ShiftModel(40, config);
+            var shift = Create(40);
             for(int i=0;i<5;i++) shift.Collect(true,false);
             Assert.Throws<System.InvalidOperationException>(()=>shift.Collect(true,false));
             shift.Collect(true,true);
-            shift.Sell(false,true);
+            shift.Sell(true);
             Assert.AreEqual(5,shift.Count);
             Assert.AreEqual(6,shift.Cleaned);
             Assert.AreEqual(5,shift.Cash);

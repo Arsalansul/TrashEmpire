@@ -4,9 +4,12 @@ using VContainer.Unity;
 
 namespace TrashEmpire
 {
+    internal enum Destination { Gather, Sell, Load, Pickup, Wait }
+
     internal sealed class ShiftLoop : IStartable, ITickable, IDisposable
     {
         readonly CityShift scene;
+        readonly ConveyorView conveyor;
         readonly ShiftConfig config;
         readonly ShiftModel model;
         readonly BottleField field;
@@ -18,10 +21,11 @@ namespace TrashEmpire
         float nextPickup, nextSale;
 
         [VContainer.Inject]
-        public ShiftLoop(CityShift scene, ShiftConfig config, ShiftModel model, BottleField field,
+        public ShiftLoop(ConveyorView conveyor, CityShift scene, ShiftConfig config, ShiftModel model, BottleField field,
             PlayerDriver player, AssistantDriver assistant, CollectorView avatar, ShiftHud hud, IShiftInput input)
         {
             this.scene = scene;
+            this.conveyor = conveyor;
             this.config = config;
             this.model = model;
             this.field = field;
@@ -34,6 +38,7 @@ namespace TrashEmpire
 
         public void Start()
         {
+            conveyor.Initialize(model.Line, scene.bottlePrefab);
             model.Changed += Refresh;
             Refresh();
         }
@@ -44,7 +49,8 @@ namespace TrashEmpire
             scene.helper.gameObject.SetActive(model.Has(Upgrade.Assistant));
             scene.park.SetActive(model.Has(Upgrade.Park));
             scene.barrier.SetActive(!scene.park.activeSelf);
-            avatar.SetLoad(model.Count, model.Capacity);
+            avatar.SetLoad(model.Count, model.Capacity, model.CarryingProduct);
+            conveyor.Draw();
             hud.Refresh();
         }
 
@@ -65,22 +71,27 @@ namespace TrashEmpire
             if (hud.IsOpen) { player.CancelDrag(); return; }
             field.Tick(Time.deltaTime);
             player.Tick(Time.deltaTime, scene.park.activeSelf, hud.JoystickCenter, hud.JoystickRadius);
-            TryCollect();
-            bool processed = scene.line.activeSelf && Near(scene.crusher, config.crusherRadius);
-            bool selling = processed || Near(scene.sale, config.saleRadius);
-            if (model.Count > 0 && selling && Time.time >= nextSale)
+            model.AdvanceProduction(Time.deltaTime);
+            if (model.Line.Running) conveyor.Draw();
+            bool loading = scene.line.activeSelf && Near(scene.crusher, config.crusherRadius);
+            bool pickup = scene.line.activeSelf && Near(conveyor.transform.TransformPoint(conveyor.pickup), config.crusherRadius);
+            bool selling = Near(scene.sale, config.saleRadius);
+            if (!pickup && !loading && !selling) TryCollect();
+            if (Time.time >= nextSale)
             {
-                model.Sell(processed, false);
-                nextSale = Time.time + config.saleInterval;
+                if (selling && model.Count > 0) model.Sell(false);
+                else if (loading) model.Deposit();
+                else if (pickup && model.PickUpProduct()) avatar.Pickup();
+                if (selling || loading || pickup) nextSale = Time.time + config.saleInterval;
             }
             if (model.Next == Upgrade.Park && Near(scene.gate, config.gateRadius)) model.Buy(Upgrade.Park);
             if (scene.helper.gameObject.activeSelf) assistant.Tick(Time.deltaTime);
-            Guide(selling);
+            Guide(selling, loading, pickup);
         }
 
         void TryCollect()
         {
-            if (model.Full || Time.time < nextPickup) return;
+            if (model.Full || model.CarryingProduct || Time.time < nextPickup) return;
             var item = field.Nearest(scene.worker.position, config.pickupRadius);
             if (!item) return;
             model.Collect(field.Take(item), false);
@@ -88,14 +99,39 @@ namespace TrashEmpire
             nextPickup = Time.time + config.pickupInterval;
         }
 
-        void Guide(bool selling)
+        Destination ChooseDestination(bool selling, bool loading, bool pickup, bool hasItem)
+        {
+            var line = model.Line;
+            if (model.Count == 0)
+            {
+                if (line.Output > 0) return Destination.Pickup;
+                return line.Running ? Destination.Wait : Destination.Gather;
+            }
+            if (selling) return Destination.Sell;
+            if (model.CarryingProduct)
+                return pickup && !model.Full && line.Output > 0 ? Destination.Pickup : Destination.Sell;
+
+            bool canProcess = scene.line.activeSelf && line.CanLoad;
+            if (canProcess && (loading || model.Count + line.Input >= line.Recipe.inputCount))
+                return Destination.Load;
+            if (!model.Full && hasItem) return Destination.Gather;
+            return canProcess ? Destination.Load : Destination.Sell;
+        }
+
+        void Guide(bool selling, bool loading, bool pickup)
         {
             var item = field.Nearest(scene.worker.position, streetOnly: model.Cleaned < model.Total) ?? field.Nearest(scene.worker.position);
-            bool deliver = model.Full || !item || (selling && model.Count > 0);
-            var target = model.Next == Upgrade.Complete ? new Vector3(0, 0, config.marketTarget)
-                : model.Ready ? scene.gate
-                : deliver ? (scene.line.activeSelf ? scene.crusher : scene.sale) : item.position;
-            hud.Track(player.Stick, target, deliver);
+            var goal = ChooseDestination(selling, loading, pickup, item != null);
+            var target = goal switch
+            {
+                Destination.Pickup or Destination.Wait => conveyor.transform.TransformPoint(conveyor.pickup),
+                Destination.Load => scene.crusher,
+                Destination.Sell => scene.sale,
+                _ => item ? item.position : scene.worker.position
+            };
+            if (model.Next == Upgrade.Complete) target = new Vector3(0, 0, config.marketTarget);
+            else if (model.Ready) target = scene.gate;
+            hud.Track(player.Stick, target, goal);
         }
     }
 }

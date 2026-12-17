@@ -120,6 +120,7 @@ namespace TrashEmpire
             bool owned = model.Has(item);
             string info = owned ? team ? "Собирает и сдаёт пластик" : "Все улучшения куплены" :
                 model.Next != item ? "Сначала построй дробилку" :
+                item == Upgrade.Crusher ? $"{model.Line.Recipe.inputCount} бут. → {model.Line.Recipe.outputCount} порций за {model.Line.Recipe.seconds} с · ${model.Line.Recipe.unitPrice}/шт." :
                 model.Ready ? "Доступно для покупки" :
                 "Осталось заработать $" + (model.Price(item) - model.Cash);
             ui.Label(card, name + (owned ? "" : "  $" + model.Price(item)), 0, 44, 530, 58, 31);

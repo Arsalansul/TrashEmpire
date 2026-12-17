@@ -16,7 +16,7 @@ namespace TrashEmpire
         [Min(1)] public int startingCapacity = 5;
         [Min(1)] public int backpackCapacity = 10;
         [Min(1)] public int salePrice = 5;
-        [Min(1)] public int processedPrice = 10;
+        public ProductionRecipe crusherRecipe;
         [Min(0)] public int backpackCost = 25;
         [Min(0)] public int crusherCost = 100;
         [Min(0)] public int assistantCost = 200;

@@ -49,7 +49,7 @@ namespace TrashEmpire
             waypoint = 0;
             if (returning)
             {
-                model.Sell(false, true);
+                model.Sell(true);
                 view.SetLoad(0, 1);
                 state = State.Searching;
             }

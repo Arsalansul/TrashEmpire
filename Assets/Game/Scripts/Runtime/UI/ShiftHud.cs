@@ -18,7 +18,8 @@ namespace TrashEmpire
 
         bool market;
         string instruction;
-        bool lastDeliver;
+        Destination lastGoal;
+        int lastSeconds;
         int screenWidth, screenHeight;
         public bool IsOpen { get { if (screenWidth != Screen.width || screenHeight != Screen.height) Resize(); return menus.IsOpen; } }
         public Vector2 JoystickCenter => joystick.gameObject.activeSelf ? joystick.position : new Vector3(-500, -500);
@@ -118,7 +119,7 @@ namespace TrashEmpire
                 _ => "К супермаркету"
             };
             if (model.Next != Upgrade.Complete) instruction += " $" + model.Price(model.Next);
-            ShowTask(lastDeliver);
+            ShowTask(lastGoal);
         }
 
         void RefreshDistrict()
@@ -130,23 +131,29 @@ namespace TrashEmpire
             progress.text = Mathf.FloorToInt(fraction * 100) + "%";
         }
 
-        void ShowTask(bool deliver)
+        void ShowTask(Destination goal)
         {
-            lastDeliver = deliver;
+            lastGoal = goal;
+            bag.gameObject.SetActive(model.Count > 0 || goal is not (Destination.Wait or Destination.Pickup));
+            lastSeconds = Mathf.CeilToInt(model.Line.Remaining);
             task.text = market ? "Вернуться в квартал" :
                 model.Ready || model.Next == Upgrade.Complete ? instruction :
-                deliver ? (model.Has(Upgrade.Crusher) ? "К дробилке" : "Сдать бутылки") :
+                goal == Destination.Sell ? (model.CarryingProduct ? $"Продать пластик · ${model.Line.Recipe.unitPrice}/шт." : $"Сдать бутылки · ${model.Config.salePrice}/шт.") :
+                goal == Destination.Load ? $"Дробилка · {model.Line.Input}/{model.Line.Recipe.inputCount}" :
+                goal == Destination.Wait ? $"Дробление · {lastSeconds} с" :
+                goal == Destination.Pickup ? $"Забрать пластик · {model.Line.Output}" :
+                model.Line.Input > 0 && !model.Line.Running ? $"Донеси бутылки · {model.Line.Recipe.inputCount - model.Line.Input}" :
                 model.Next == Upgrade.Park && model.Cash >= model.Price(Upgrade.Park) ? "Очистить улицу" :
                 "Собери бутылки · " + model.Capacity;
         }
 
-        public void Track(Vector2 stick, Vector3 target, bool deliver)
+        public void Track(Vector2 stick, Vector3 target, Destination goal)
         {
 
             knob.anchoredPosition = stick * model.Config.stickTravel;
             bool changed = market != (actor.position.z >= model.Config.passageEnd);
             if (changed) { market = !market; RefreshDistrict(); }
-            if (changed || deliver != lastDeliver) ShowTask(deliver);
+            if (changed || goal != lastGoal || lastSeconds != Mathf.CeilToInt(model.Line.Remaining)) ShowTask(goal);
 
             Vector2 Local(Vector3 world) => ((Vector2)camera.WorldToScreenPoint(world) - Screen.safeArea.min) / canvas.scaleFactor;
             Vector2 feet = Local(actor.position);

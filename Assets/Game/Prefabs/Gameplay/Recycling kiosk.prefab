@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 7029367756240809102}
   - component: {fileID: 6429980295905532564}
   - component: {fileID: 8184837012457670213}
+  - component: {fileID: 6867949328061652747}
   m_Layer: 0
   m_Name: Recycling kiosk
   m_TagString: Untagged
@@ -112,3 +113,22 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &6867949328061652747
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5629892312181934903}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 87c086adaa2c3a74688a3a1667336fcc, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: TrashEmpire.Game::TrashEmpire.ConveyorView
+  start: {x: -15, y: 0.97, z: -13.65}
+  end: {x: -15, y: 0.97, z: -10.1}
+  pickup: {x: -12.55, y: 0, z: -11.65}
+  outputHeight: 0.16
+  spacing: {x: 0.61, y: 0.32, z: 0.5}
+  columns: 3
+  rows: 3

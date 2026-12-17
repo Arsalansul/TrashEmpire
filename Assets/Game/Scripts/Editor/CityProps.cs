@@ -27,41 +27,40 @@ namespace TrashEmpire
             C(navy, x, y + .81f, z, .64f, .07f, .64f);
             for (int i = -2; i <= 2; i++) B(0x9baeba, x + i * .21f, y + .89f, z, .08f, .04f, .92f);
         }
-        void GroundDetails()
-        {
-            Bake("Street furniture", () =>
-            {
-                foreach (int s in new[] { -1, 1 })
-                {
-                    for (int i = 0; i < 5; i++)
-                    {
-                        var x = s * (15.62f + i * 1.1f);
-                        B(ivory, x, 1.02f, .705f, .93f, 1.13f, .12f);
-                        B(blue, x, 1.12f, .62f, .78f, .92f, .08f);
-                        B(ivory, x, 3.12f, .705f, .93f, 1.13f, .12f);
-                        B(blue, x, 3.22f, .62f, .78f, .92f, .08f);
-                    }
-                    for (int i = 0; i < 5; i++)
-                    {
-                        Bush(s * (15.93f + i * .93f), .03f, .18f, .67f, leaf);
-                        Bush(s * (15.93f + i * .93f), .88f, .02f, .16f, i % 2 == 0 ? gold : ivory);
-                    }
-                    for (int k = 0; k < 4; k++)
-                    {
-                        Bush(s * (1.94f + k * .71f), .08f, 3.54f, .46f, leaf);
-                        Bush(s * (1.94f + k * .71f), .68f, 3.41f, .145f, k % 2 == 0 ? ivory : gold);
-                    }
-                    for (int i = 0; i < 5; i++) Slab(ivory, s * 1.65f, 12.31f + i * .98f, .22f, .92f, .081f);
-                    Tree(19.73f * s, -14.91f);
-                    Tree(19.73f * s, -6.66f);
-                    Lamp(14.37f * s, 6.8f);
-                    B(gold, s * 1.57f, 0, 16, .17f, 1.69f, .17f);
-                }
+        void GroundDetails() => Bake("Street furniture", StreetFurniture);
 
-                Crate(-12.52f, -11.1f, 2); Crate(-12.52f, -12.45f, 1);
-                Barrier(-18.42f, -16.4f, 12);
-                for (int j = 0; j < 3; j++) C(dark, 19, .1f + j * .32f, -7.8f, .54f, .31f, .54f);
-            });
+        void StreetFurniture()
+        {
+            foreach (int s in new[] { -1, 1 })
+            {
+                for (int i = 0; i < 5; i++)
+                {
+                    var x = s * (15.62f + i * 1.1f);
+                    B(ivory, x, 1.02f, .705f, .93f, 1.13f, .12f);
+                    B(blue, x, 1.12f, .62f, .78f, .92f, .08f);
+                    B(ivory, x, 3.12f, .705f, .93f, 1.13f, .12f);
+                    B(blue, x, 3.22f, .62f, .78f, .92f, .08f);
+                }
+                for (int i = 0; i < 5; i++)
+                {
+                    Bush(s * (15.93f + i * .93f), .03f, .18f, .67f, leaf);
+                    Bush(s * (15.93f + i * .93f), .88f, .02f, .16f, i % 2 == 0 ? gold : ivory);
+                }
+                for (int k = 0; k < 4; k++)
+                {
+                    Bush(s * (1.94f + k * .71f), .08f, 3.54f, .46f, leaf);
+                    Bush(s * (1.94f + k * .71f), .68f, 3.41f, .145f, k % 2 == 0 ? ivory : gold);
+                }
+                for (int i = 0; i < 5; i++) Slab(ivory, s * 1.65f, 12.31f + i * .98f, .22f, .92f, .081f);
+                Tree(19.73f * s, -14.91f);
+                Tree(19.73f * s, -6.66f);
+                Lamp(14.37f * s, 6.8f);
+                B(gold, s * 1.57f, 0, 16, .17f, 1.69f, .17f);
+            }
+
+            Crate(-17.57f, -11.1f, 2); Crate(-17.57f, -12.45f, 1);
+            Barrier(-18.42f, -16.4f, 12);
+            for (int j = 0; j < 3; j++) C(dark, 19, .1f + j * .32f, -7.8f, .54f, .31f, .54f);
         }
         void CommerceDetails()
         {
