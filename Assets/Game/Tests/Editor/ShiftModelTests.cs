@@ -10,12 +10,14 @@ namespace TrashEmpire.Tests
         public void SetUp()
         {
             config = UnityEngine.ScriptableObject.CreateInstance<ShiftConfig>();
+            config.district = UnityEngine.ScriptableObject.CreateInstance<DistrictPlan>();
             config.crusherRecipe = UnityEngine.ScriptableObject.CreateInstance<ProductionRecipe>();
         }
 
         [TearDown]
         public void TearDown()
         {
+            UnityEngine.Object.DestroyImmediate(config.district);
             UnityEngine.Object.DestroyImmediate(config.crusherRecipe);
             UnityEngine.Object.DestroyImmediate(config);
         }
@@ -109,6 +111,68 @@ namespace TrashEmpire.Tests
         }
 
         [Test]
+        public void SaveRestoresContributionsAndDoesNotRepeatRewards()
+        {
+            config.district.quests = new[]
+            {
+                new DistrictPlan.Quest { goal = DistrictPlan.Goal.Sales, target = 5, reward = 10 },
+                new DistrictPlan.Quest { goal = DistrictPlan.Goal.Purchase, upgrade = Upgrade.Backpack, reward = 5 }
+            };
+            var model = Create(40);
+            Deliver(model, 5, false);
+            Assert.IsTrue(model.Buy(Upgrade.Backpack));
+            Assert.IsTrue(model.Buy(Upgrade.Crusher));
+            Assert.IsFalse(model.Has(Upgrade.Crusher));
+            Assert.AreEqual(15, model.Paid);
+            var data = model.Capture();
+            data.street = new bool[40];
+            var restored = Create(40);
+            restored.Restore(UnityEngine.JsonUtility.FromJson<ShiftSnapshot>(UnityEngine.JsonUtility.ToJson(data)));
+            Deliver(restored, 17, false);
+            Assert.AreEqual(85, restored.Cash);
+            Assert.AreEqual(2, restored.Completed);
+            Assert.IsTrue(restored.Buy(Upgrade.Crusher));
+            Assert.AreEqual(0, restored.Cash);
+            Assert.AreEqual(0, restored.Paid);
+        }
+
+        [Test]
+        public void SaveResumesProductionWithoutDuplicatingStock()
+        {
+            var model = WithCrusher();
+            model.Collect(false, false);
+            model.Deposit();
+            model.AdvanceProduction(.2f);
+            var data = model.Capture();
+            data.street = new bool[40];
+            var restored = Create(40);
+            restored.Restore(data);
+            restored.AdvanceProduction(.2f);
+            Assert.IsTrue(restored.PickUpProduct());
+            Assert.IsFalse(restored.PickUpProduct());
+            Assert.AreEqual(1, restored.Count);
+        }
+
+        [Test]
+        public void ConveyorPaysOnceWhenDeliveryReachesKiosk()
+        {
+            var model = WithCrusher();
+            Deliver(model, 20, true);
+            model.Buy(Upgrade.Assistant);
+            Deliver(model, 30, true);
+            Assert.IsTrue(model.Buy(Upgrade.Conveyor));
+            model.Collect(false, false);
+            model.Deposit();
+            model.AdvanceProduction(.4f);
+            Assert.IsFalse(model.PickUpProduct());
+            Assert.AreEqual(0, model.Cash);
+            model.AdvanceProduction(.4f);
+            model.AdvanceProduction(1);
+            Assert.AreEqual(10, model.Cash);
+            Assert.AreEqual(0, model.Line.Output);
+        }
+
+        [Test]
         public void FirstRouteOpensParkWithoutDoubleCharging()
         {
             var shift = Create(40);
@@ -121,6 +185,8 @@ namespace TrashEmpire.Tests
             Assert.IsTrue(shift.Buy(Upgrade.Crusher));
             Deliver(shift,20,true);
             Assert.IsTrue(shift.Buy(Upgrade.Assistant));
+            Deliver(shift,30,true);
+            Assert.IsTrue(shift.Buy(Upgrade.Conveyor));
             Deliver(shift,50,true);
             Assert.IsTrue(shift.Buy(Upgrade.Park));
             Assert.IsFalse(shift.Buy(Upgrade.Park));
@@ -138,6 +204,7 @@ namespace TrashEmpire.Tests
             shift.Buy(Upgrade.Crusher);
             shift.Buy(Upgrade.Assistant);
             Assert.AreEqual(500,shift.Cash);
+            Assert.IsFalse(shift.Buy(Upgrade.Conveyor));
             Assert.IsFalse(shift.Buy(Upgrade.Park));
         }
 

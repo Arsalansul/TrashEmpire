@@ -7,6 +7,8 @@ namespace TrashEmpire
         public Vector3 start = new(-15, .97f, -13.65f);
         public Vector3 end = new(-15, .97f, -10.1f);
         public Vector3 pickup = new(-12.55f, 0, -11.65f);
+        public Vector3 deliveryStart = new(-12, .42f, -11.48f);
+        public Vector3 deliveryEnd = new(-1.55f, .42f, -11.48f);
         public float outputHeight = .16f;
         public Vector3 spacing = new(.61f, .32f, .5f);
         [Min(1)] public int columns = 3;
@@ -22,7 +24,7 @@ namespace TrashEmpire
             goods = new Stock(transform, line.Recipe.product, line.Capacity);
         }
 
-        internal void Draw()
+        internal void Draw(float deliveryProgress)
         {
             belt.Resize(line.Input);
             goods.Resize(line.Output);
@@ -35,7 +37,9 @@ namespace TrashEmpire
                 belt.Items[i].localPosition = i == 0 ? head : queue;
             }
             for (int i = 0; i < line.Output; i++)
-                goods.Items[i].localPosition = pickup + Slot(i) + Vector3.up * outputHeight;
+                goods.Items[i].localPosition = i == 0 && deliveryProgress > 0
+                    ? Vector3.Lerp(deliveryStart, deliveryEnd, deliveryProgress)
+                    : pickup + Slot(i) + Vector3.up * outputHeight;
         }
 
         Vector3 Slot(int i) => new(

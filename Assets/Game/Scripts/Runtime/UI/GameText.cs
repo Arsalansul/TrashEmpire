@@ -7,17 +7,18 @@ namespace TrashEmpire
 {
     internal sealed class GameText
     {
-        const string LanguageKey = "TrashEmpire.Language";
+        readonly CityStorage storage;
         readonly ShiftConfig config;
         StringTable table;
         CultureInfo culture;
         public event Action Changed;
 
         [VContainer.Inject]
-        public GameText(ShiftConfig config)
+        public GameText(ShiftConfig config, CityStorage storage)
         {
             this.config = config;
-            Select(PlayerPrefs.GetString(LanguageKey, "ru") == "en" ? config.english : config.russian);
+            this.storage = storage;
+            Select(storage.Read(CityStorage.Language, value => value is "en" or "ru") == "en" ? config.english : config.russian);
         }
 
         public string this[string key] => table.GetEntry(key)?.Value ?? key;
@@ -28,8 +29,7 @@ namespace TrashEmpire
         public void Toggle()
         {
             Select(table == config.russian ? config.english : config.russian);
-            PlayerPrefs.SetString(LanguageKey, table.LocaleIdentifier.Code);
-            PlayerPrefs.Save();
+            storage.Write(CityStorage.Language, table.LocaleIdentifier.Code);
             Changed?.Invoke();
         }
 

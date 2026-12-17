@@ -11,7 +11,7 @@ namespace TrashEmpire
         readonly HudFactory ui;
         readonly Canvas canvas;
         readonly RectTransform root, play, joystick, knob, bag, arrow;
-        readonly Text wallet, district, progress, task, load;
+        readonly Text wallet, district, progress, task, load, quest;
         readonly Image fill;
         readonly HudMenus menus;
         readonly RectTransform shopButton, teamButton;
@@ -44,6 +44,9 @@ namespace TrashEmpire
             var money = ui.Icon(play, Glyph.Plate, 118, -48, 188, 63, Vector2.up).transform;
             ui.Icon(money, Glyph.Coin, -71, 0, 72, 72);
             wallet = ui.Label(money, "", 24, 1, 132, 52, 34);
+
+            var mission = ui.Icon(play, Glyph.Plate, 143, -111, 258, 52, Vector2.up);
+            quest = ui.Label(mission.transform, "", 0, 0, 238, 41, 20);
 
             var status = ui.Icon(play, Glyph.Plate, 0, -49, 375, 86, HudFactory.Top).transform;
             ui.Icon(status, Glyph.Trees, -151, 1, 74, 72);
@@ -119,15 +122,30 @@ namespace TrashEmpire
             load.text = text.Format("load", model.Count, model.Capacity);
             load.color = model.Full ? new Color32(255, 222, 68, 255) : Color.white;
             RefreshDistrict();
+            var quests = model.Config.district.quests;
+            if (model.Completed == quests.Length)
+                quest.text = text.Format("goal.done", Mathf.FloorToInt(model.Elapsed / 60), (int)model.Elapsed % 60);
+            else
+            {
+                var current = quests[model.Completed];
+                quest.text = current.goal switch
+                {
+                    DistrictPlan.Goal.Sales => text.Format(current.key, model.Sold, current.target),
+                    DistrictPlan.Goal.Cleanup => text.Format(current.key, model.Cleaned, model.Total),
+                    _ when model.Paid > 0 => text.Format("goal.paid", text[current.key], model.Paid, model.Price(model.Next)),
+                    _ => text[current.key]
+                };
+            }
             instruction = model.Next switch
             {
                 Upgrade.Backpack => text["task.bag"],
                 Upgrade.Crusher => text["task.crusher"],
                 Upgrade.Assistant => text["task.assistant"],
+                Upgrade.Conveyor => text["task.conveyor"],
                 Upgrade.Park => text["task.park"],
                 _ => text["task.market"]
             };
-            if (model.Next != Upgrade.Complete) instruction = text.Format("price", instruction, model.Price(model.Next));
+            if (model.Next != Upgrade.Complete) instruction = text.Format("price", instruction, model.Remaining);
             ShowTask(lastGoal);
         }
 
@@ -151,7 +169,7 @@ namespace TrashEmpire
                 goal == Destination.Wait ? text.Format("task.wait", model.Line.Input) :
                 goal == Destination.Pickup ? text.Format("task.take", model.Line.Output) :
                 model.Line.Output == model.Line.Capacity ? text["task.full"] :
-                model.Next == Upgrade.Park && model.Cash >= model.Price(Upgrade.Park) ? text["task.clean"] :
+                model.Next == Upgrade.Conveyor && !model.Unlocked ? text["task.clean"] :
                 text.Format("task.gather", model.Capacity);
         }
 

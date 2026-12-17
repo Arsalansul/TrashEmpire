@@ -191,6 +191,46 @@ MonoBehaviour:
     m_Key: task.full
     m_Metadata:
       m_Items: []
+  - m_Id: 107987916419072
+    m_Key: goal.sales
+    m_Metadata:
+      m_Items: []
+  - m_Id: 107987996110848
+    m_Key: goal.clean
+    m_Metadata:
+      m_Items: []
+  - m_Id: 107987996110849
+    m_Key: goal.paid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 107987996110850
+    m_Key: goal.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 107987996110851
+    m_Key: task.conveyor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 107987996110852
+    m_Key: conveyor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 107987996110853
+    m_Key: conveyor.info
+    m_Metadata:
+      m_Items: []
+  - m_Id: 107987996110854
+    m_Key: need.assistant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 107987996110855
+    m_Key: paid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 107987996110856
+    m_Key: invest
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

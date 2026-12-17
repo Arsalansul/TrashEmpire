@@ -22,6 +22,10 @@ namespace TrashEmpire
             var config = scene.config;
             builder.RegisterInstance(scene);
             builder.RegisterInstance(config);
+            builder.RegisterInstance(config.district);
+            builder.Register<DistrictView>(Lifetime.Singleton);
+            builder.RegisterInstance(new CityStorage());
+            builder.Register<ShiftSave>(Lifetime.Singleton);
             builder.RegisterInstance(gameplayCamera);
             builder.Register(_ =>
             {

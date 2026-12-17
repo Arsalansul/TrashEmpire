@@ -26,6 +26,8 @@ MonoBehaviour:
   backpackCost: 25
   crusherCost: 100
   assistantCost: 200
+  conveyorCost: 300
+  district: {fileID: 11400000, guid: 8df4fd4b957204141986092a4b19ad52, type: 2}
   parkCost: 500
   pickupInterval: 0.11
   saleInterval: 0.08

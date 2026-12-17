@@ -28,6 +28,25 @@ namespace TrashEmpire
             }
         }
 
+        internal BinSave Capture() => new()
+        {
+            remaining = remaining,
+            occupied = System.Array.ConvertAll(slots, t => t != null)
+        };
+
+        internal bool Compatible(BinSave data) => data?.occupied?.Length == slots.Length;
+
+        internal void Restore(BinSave data, ScenePool<Transform> pool)
+        {
+            remaining = data.remaining;
+            for (int i = 0; i < slots.Length; i++)
+            {
+                if (!data.occupied[i]) continue;
+                slots[i] = pool.Rent(anchor, positions[i]);
+                missing--;
+            }
+        }
+
         public bool Remove(Transform item)
         {
             if (item.parent != anchor) return false;

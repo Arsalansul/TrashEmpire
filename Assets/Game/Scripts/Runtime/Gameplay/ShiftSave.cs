@@ -1,0 +1,104 @@
+using System;
+using UnityEngine;
+
+namespace TrashEmpire
+{
+    [Serializable]
+    internal sealed class BinSave
+    {
+        public bool[] occupied;
+        public float remaining;
+    }
+
+    [Serializable]
+    internal sealed class ShiftSnapshot
+    {
+        public Upgrade next;
+        public int cash, paid, count, completed, sold, input, output;
+        public float progress, elapsed, delivery;
+        public bool processed, returning;
+        public Vector3 player, helper;
+        public bool[] street;
+        public BinSave[] bins;
+    }
+
+    internal sealed class ShiftSave : IDisposable
+    {
+        readonly CityStorage storage;
+        readonly CityShift city;
+        readonly BottleField field;
+        readonly AssistantDriver assistant;
+        readonly ShiftModel model;
+        bool active, dirty;
+        float timer;
+
+        [VContainer.Inject]
+        public ShiftSave(CityStorage storage, CityShift city, BottleField field, AssistantDriver assistant, ShiftModel model)
+        {
+            this.storage = storage;
+            this.city = city;
+            this.field = field;
+            this.assistant = assistant;
+            this.model = model;
+        }
+
+        public void Start()
+        {
+            ShiftSnapshot state = null;
+            bool Compatible(string json)
+            {
+                if (string.IsNullOrEmpty(json)) return false;
+                try { state = JsonUtility.FromJson<ShiftSnapshot>(json); }
+                catch (ArgumentException) { return false; }
+                return state != null && field.Compatible(state) && model.Compatible(state);
+            }
+
+            if (storage.Read(CityStorage.Progress, Compatible) != null)
+            {
+                field.Restore(state);
+                model.Restore(state);
+                var motor = city.worker.GetComponent<CharacterController>();
+                motor.enabled = false;
+                city.worker.position = state.player;
+                motor.enabled = true;
+                city.helper.position = state.helper;
+                assistant.Restore(state.returning);
+            }
+            active = true;
+            model.Changed += MarkDirty;
+            Application.focusChanged += Focus;
+            Application.quitting += Flush;
+        }
+
+        void MarkDirty() => dirty = true;
+        void Focus(bool focused) { if (!focused) Flush(); }
+
+        public void Tick(float dt)
+        {
+            timer += dt;
+            if (dirty || timer >= city.config.district.autosaveSeconds) Flush();
+        }
+
+        public void Flush()
+        {
+            if (!active || !city || !city.worker || !city.helper) return;
+            var state = model.Capture();
+            state.player = city.worker.position;
+            state.helper = city.helper.position;
+            state.returning = assistant.Returning;
+            field.Capture(state);
+            storage.Write(CityStorage.Progress, JsonUtility.ToJson(state));
+            dirty = false;
+            timer = 0;
+        }
+
+        public void Dispose()
+        {
+            Flush();
+            active = false;
+            model.Changed -= MarkDirty;
+            Application.focusChanged -= Focus;
+            Application.quitting -= Flush;
+        }
+    }
+}

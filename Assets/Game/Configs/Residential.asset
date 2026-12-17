@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c2772a86b7587740b2cff0313716906, type: 3}
+  m_Name: Residential
+  m_EditorClassIdentifier: TrashEmpire.Game::TrashEmpire.DistrictPlan
+  quests:
+  - key: goal.sales
+    goal: 0
+    upgrade: 0
+    target: 5
+    reward: 0
+  - key: task.bag
+    goal: 1
+    upgrade: 0
+    target: 0
+    reward: 0
+  - key: task.crusher
+    goal: 1
+    upgrade: 1
+    target: 0
+    reward: 10
+  - key: task.assistant
+    goal: 1
+    upgrade: 2
+    target: 0
+    reward: 15
+  - key: goal.clean
+    goal: 2
+    upgrade: 0
+    target: 0
+    reward: 25
+  - key: task.conveyor
+    goal: 1
+    upgrade: 3
+    target: 0
+    reward: 0
+  - key: task.park
+    goal: 1
+    upgrade: 4
+    target: 0
+    reward: 0
+  stages:
+  - percent: 25
+    prefab: {fileID: 7424444589542810713, guid: eb8ffed1006b19248965a0a105f5e5c6, type: 3}
+  - percent: 50
+    prefab: {fileID: 6400700502383436701, guid: a5966cb5cd991bb47b6b59bb9d0acb17, type: 3}
+  - percent: 75
+    prefab: {fileID: 1443888965153549476, guid: 1d769dc24c973df4d94eed51d3e5673d, type: 3}
+  - percent: 100
+    prefab: {fileID: 6648177762833841671, guid: 985e102611e6ef944aa8d5e463c39ed4, type: 3}
+  conveyor: {fileID: 7261721274922331302, guid: 8dd90b64d22a25c40a1e7fdb062f98b5, type: 3}
+  deliveryInterval: 0.4
+  autosaveSeconds: 5
+  targetSeconds: 300

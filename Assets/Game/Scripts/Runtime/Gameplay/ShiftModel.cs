@@ -2,7 +2,7 @@ using System;
 
 namespace TrashEmpire
 {
-    public enum Upgrade { Backpack, Crusher, Assistant, Park, Complete }
+    public enum Upgrade { Backpack, Crusher, Assistant, Conveyor, Park, Complete }
 
     public sealed class ShiftModel
     {
@@ -10,6 +10,17 @@ namespace TrashEmpire
         public event Action Changed;
         public Upgrade Next { get; private set; }
         public int Cash { get; private set; }
+        public int Sold { get; private set; }
+        public int Paid { get; private set; }
+        public int Completed { get; private set; }
+        public int Remaining => Next == Upgrade.Complete ? 0 : Math.Max(0, Price(Next) - Paid);
+        public bool CanBuild => Next is Upgrade.Crusher or Upgrade.Conveyor or Upgrade.Park;
+        public bool Unlocked => Next != Upgrade.Complete &&
+            (Next is not (Upgrade.Conveyor or Upgrade.Park) || Cleaned == Total);
+        public float Elapsed { get; private set; }
+        float delivery;
+        public float DeliveryProgress => Has(Upgrade.Conveyor) && Line.Output > 0
+            ? delivery / Config.district.deliveryInterval : 0;
         public ProductionLine Line { get; }
         public bool CarryingProduct { get; private set; }
         public int Count { get; private set; }
@@ -18,8 +29,7 @@ namespace TrashEmpire
         public int Capacity => Has(Upgrade.Backpack) ? Config.backpackCapacity : Config.startingCapacity;
         public bool Full => Count == Capacity;
         public bool Has(Upgrade upgrade) => Next > upgrade;
-        public bool Ready => Next != Upgrade.Complete && Cash >= Price(Next)
-            && (Next != Upgrade.Park || Cleaned == Total);
+        public bool Ready => Unlocked && Cash >= Remaining;
 
         public ShiftModel(int total, ShiftConfig config, ProductionLine line)
         {
@@ -34,6 +44,7 @@ namespace TrashEmpire
             Upgrade.Backpack => Config.backpackCost,
             Upgrade.Crusher => Config.crusherCost,
             Upgrade.Assistant => Config.assistantCost,
+            Upgrade.Conveyor => Config.conveyorCost,
             Upgrade.Park => Config.parkCost,
             _ => throw new ArgumentOutOfRangeException(nameof(upgrade))
         };
@@ -43,49 +54,112 @@ namespace TrashEmpire
             if (!assistant && (Full || CarryingProduct)) throw new InvalidOperationException("Backpack full");
             if (!assistant) Count++;
             if (original) Cleaned++;
-            Changed?.Invoke();
+            Notify();
         }
 
         public void AdvanceProduction(float dt)
         {
-            if (Line.Advance(dt)) Changed?.Invoke();
+            if (Next != Upgrade.Complete) Elapsed += dt;
+            bool changed = false;
+            if (Has(Upgrade.Conveyor) && Line.Output > 0)
+            {
+                delivery += dt;
+                while (delivery >= Config.district.deliveryInterval && Line.Take())
+                {
+                    delivery -= Config.district.deliveryInterval;
+                    Cash += Line.Recipe.unitPrice;
+                    Sold++;
+                    changed = true;
+                }
+            }
+            if (Line.Output == 0) delivery = 0;
+            changed |= Line.Advance(dt);
+            if (changed) Notify();
         }
 
         public bool Deposit()
         {
             if (!Has(Upgrade.Crusher) || Count == 0 || CarryingProduct || !Line.Load()) return false;
             Count--;
-            Changed?.Invoke();
+            Notify();
             return true;
         }
 
         public bool PickUpProduct()
         {
-            if (Full || (Count > 0 && !CarryingProduct) || !Line.Take()) return false;
+            if (Has(Upgrade.Conveyor) || Full || (Count > 0 && !CarryingProduct) || !Line.Take()) return false;
             CarryingProduct = true;
             Count++;
-            Changed?.Invoke();
+            Notify();
             return true;
         }
 
         public void Sell(bool assistant)
         {
             if (!assistant && Count == 0) return;
+            Sold++;
             Cash += !assistant && CarryingProduct ? Line.Recipe.unitPrice : Config.salePrice;
             if (!assistant)
             {
                 Count--;
                 if (Count == 0) CarryingProduct = false;
             }
+            Notify();
+        }
+
+        internal ShiftSnapshot Capture() => new()
+        {
+            next = Next, cash = Cash, paid = Paid, completed = Completed, sold = Sold,
+            count = Count, processed = CarryingProduct, elapsed = Elapsed, delivery = delivery,
+            input = Line.Input, output = Line.Output, progress = Line.Progress
+        };
+
+        internal bool Compatible(ShiftSnapshot data) =>
+            data.next >= Upgrade.Backpack && data.next <= Upgrade.Complete &&
+            data.cash >= 0 && data.paid >= 0 && data.completed >= 0 &&
+            data.completed <= Config.district.quests.Length &&
+            data.count >= 0 && data.count <= Config.backpackCapacity &&
+            data.input >= 0 && data.input <= Line.Recipe.inputCapacity &&
+            data.output >= 0 && data.output <= Line.Capacity && data.progress is >= 0 and <= 1;
+
+        internal void Restore(ShiftSnapshot data)
+        {
+            Next = data.next;
+            Cash = data.cash;
+            Paid = data.paid;
+            Completed = data.completed;
+            Sold = data.sold;
+            Count = data.count;
+            CarryingProduct = data.processed;
+            Elapsed = data.elapsed;
+            delivery = data.delivery;
+            Cleaned = Array.FindAll(data.street, present => !present).Length;
+            Line.Restore(data.input, data.output, data.progress);
+        }
+
+        void Notify()
+        {
+            if (Config.district)
+            {
+                var quests = Config.district.quests;
+                while (Completed < quests.Length && quests[Completed].Met(this))
+                    Cash += quests[Completed++].reward;
+            }
             Changed?.Invoke();
         }
 
         public bool Buy(Upgrade upgrade)
         {
-            if (Next != upgrade || !Ready) return false;
-            Cash -= Price(Next);
-            Next++;
-            Changed?.Invoke();
+            if (Next != upgrade || !Unlocked || (!Ready && (!CanBuild || Cash == 0))) return false;
+            int contribution = Math.Min(Cash, Remaining);
+            Paid += contribution;
+            Cash -= contribution;
+            if (Remaining == 0)
+            {
+                Next++;
+                Paid = 0;
+            }
+            Notify();
             return true;
         }
     }

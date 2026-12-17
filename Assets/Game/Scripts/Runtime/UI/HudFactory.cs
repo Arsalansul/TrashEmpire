@@ -9,7 +9,7 @@ namespace TrashEmpire
     internal sealed class HudFactory : System.IDisposable
     {
         readonly Sprite[] sprites = new Sprite[16];
-        readonly Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        readonly Font font = Resources.Load<Font>("DejaVuSans");
         public static readonly Vector2 Center = new(.5f, .5f);
         public static readonly Vector2 Top = new(.5f, 1);
 

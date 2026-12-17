@@ -10,6 +10,7 @@ namespace TrashEmpire
         readonly ScenePool<Transform> pool;
         readonly SupplyBin[] bins;
         readonly bool[] original;
+        readonly int streetCount;
         public Transform Reserved { get; private set; }
 
         public BottleField(Transform[] street, Transform[] containers, Transform bottlePrefab, Transform poolParent, ShiftConfig config)
@@ -23,6 +24,7 @@ namespace TrashEmpire
 
             // Reserve enough stock even when no street items have been collected.
             items = new Transform[street.Length + bins.Length * config.bottlesPerBin];
+            streetCount = street.Length;
             original = new bool[items.Length];
             Array.Copy(street, items, street.Length);
             Array.Fill(original, true, 0, street.Length);
@@ -32,6 +34,28 @@ namespace TrashEmpire
                 items[i] = UnityEngine.Object.Instantiate(bottlePrefab, storage);
             pool = new ScenePool<Transform>(items);
             for (int i = street.Length; i < items.Length; i++) pool.Return(items[i]);
+        }
+
+        internal void Capture(ShiftSnapshot data)
+        {
+            data.street = new bool[streetCount];
+            Array.Copy(original, data.street, streetCount);
+            data.bins = Array.ConvertAll(bins, bin => bin.Capture());
+        }
+
+        internal bool Compatible(ShiftSnapshot data)
+        {
+            if (data.street?.Length != streetCount || data.bins?.Length != bins.Length) return false;
+            for (int i = 0; i < bins.Length; i++)
+                if (!bins[i].Compatible(data.bins[i])) return false;
+            return true;
+        }
+
+        internal void Restore(ShiftSnapshot data)
+        {
+            for (int i = 0; i < streetCount; i++)
+                if (!data.street[i]) Take(items[i]);
+            for (int i = 0; i < bins.Length; i++) bins[i].Restore(data.bins[i], pool);
         }
 
         public void Tick(float seconds)

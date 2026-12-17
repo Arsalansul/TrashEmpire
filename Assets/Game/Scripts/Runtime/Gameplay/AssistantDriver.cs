@@ -25,6 +25,16 @@ namespace TrashEmpire
             this.sale = sale;
         }
 
+        public bool Returning => state == State.Returning;
+
+        public void Restore(bool returning)
+        {
+            if (!returning) return;
+            SetPath(actor.position);
+            state = State.Returning;
+            view.SetLoad(1, 1);
+        }
+
         public void Tick(float dt)
         {
             if (state == State.Searching)

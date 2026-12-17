@@ -1,6 +1,6 @@
 {
   "name": "TrashEmpire.Tests",
-  "references": ["TrashEmpire.Game"],
+  "references": ["TrashEmpire.Game", "TrashEmpire.Game.Editor"],
   "includePlatforms": ["Editor"],
   "optionalUnityReferences": ["TestAssemblies"]
 }

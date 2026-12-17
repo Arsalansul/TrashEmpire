@@ -1,0 +1,87 @@
+using System;
+using System.IO;
+using System.IO.Compression;
+using System.Text;
+using NUnit.Framework;
+using TrashEmpire.Editor;
+
+namespace TrashEmpire.Tests
+{
+    public sealed class WebReleaseTests
+    {
+        string mount;
+
+        [SetUp]
+        public void SetUp() => mount = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"))).FullName;
+
+        [TearDown]
+        public void TearDown() => Directory.Delete(mount, true);
+
+        [Test]
+        public void ImportsBothWebPrefsFromOldUrlAndKeepsOriginal()
+        {
+            var old = Directory.CreateDirectory(Path.Combine(mount, Guid.NewGuid().ToString("N")));
+            var file = Path.Combine(old.FullName, "PlayerPrefs");
+            string json = new string('x', 400);
+            using (var writer = new BinaryWriter(File.Create(file)))
+            {
+                writer.Write(Encoding.ASCII.GetBytes("UnityPrf"));
+                writer.Write(new byte[8]);
+                writer.Write(CityStorage.Progress);
+                writer.Write((byte)128);
+                writer.Write(json.Length);
+                writer.Write(Encoding.ASCII.GetBytes(json));
+                writer.Write(CityStorage.Language);
+                writer.Write("en");
+            }
+            var store = new CityStorage(mount);
+            Assert.AreEqual(json, store.Read(CityStorage.Progress, s => s == json));
+            Assert.AreEqual("en", store.Read(CityStorage.Language, s => s == "en"));
+            store.Write(CityStorage.Progress, "new");
+            Assert.AreEqual("new", new CityStorage(mount).Read(CityStorage.Progress, s => !string.IsNullOrEmpty(s)));
+            Assert.IsTrue(File.Exists(file));
+        }
+
+        [Test]
+        public void InvalidCurrentFileFallsBackToLastGoodSave()
+        {
+            var store = new CityStorage(mount);
+            store.Write(CityStorage.Progress, "first");
+            store.Write(CityStorage.Progress, "second");
+            store.Write(CityStorage.Progress, "invalid");
+            Assert.AreEqual("second", store.Read(CityStorage.Progress, s => s != "invalid"));
+        }
+
+        [TestCase("// config.autoSyncPersistentDataPath = true;")]
+        [TestCase("createUnityInstance(document.querySelector(\"#unity-canvas\"), {")]
+        public void SyncIsEnabledOnce(string template)
+        {
+            string patched = WebSaveSync.EnableSync(template);
+            StringAssert.Contains("true", patched);
+            Assert.AreEqual(patched, WebSaveSync.EnableSync(patched));
+        }
+
+        [Test]
+        public void StoreSwitchPreservesOtherSymbolsAndIncrementsVersion()
+        {
+            var symbols = StoreBuildWindow.SelectSymbols(new[] { "ITCH", "GAME" }, StoreBuildWindow.Store.Yandex);
+            CollectionAssert.AreEqual(new[] { "GAME", "YANDEX" }, symbols);
+            Assert.AreEqual("1.2.4", StoreBuildWindow.NextVersion("1.2.3", StoreBuildWindow.Increment.Patch));
+            Assert.AreEqual("1.3.0", StoreBuildWindow.NextVersion("1.2.3", StoreBuildWindow.Increment.Minor));
+            Assert.AreEqual("2.0.0", StoreBuildWindow.NextVersion("1.2.3", StoreBuildWindow.Increment.Major));
+        }
+
+        [Test]
+        public void WebArchiveHasIndexAndAddressablesAtRoot()
+        {
+            var root = Directory.CreateDirectory(Path.Combine(mount, "release")).FullName;
+            Directory.CreateDirectory(Path.Combine(root, "StreamingAssets", "aa"));
+            File.WriteAllText(Path.Combine(root, "index.html"), "html");
+            File.WriteAllText(Path.Combine(root, "StreamingAssets", "aa", "settings.json"), "{}");
+            StoreBuildWindow.Package(root);
+            using var archive = ZipFile.OpenRead(root + ".zip");
+            Assert.NotNull(archive.GetEntry("index.html"));
+            Assert.NotNull(archive.GetEntry("StreamingAssets/aa/settings.json"));
+        }
+    }
+}

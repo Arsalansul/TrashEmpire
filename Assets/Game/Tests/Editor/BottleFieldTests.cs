@@ -37,6 +37,28 @@ namespace TrashEmpire.Tests
         }
 
         [Test]
+        public void ReloadPreservesStreetAndIndependentBinTimers()
+        {
+            field.Take(street);
+            field.Tick(5);
+            field.Take(a.GetChild(0));
+            field.Tick(2);
+            field.Take(b.GetChild(0));
+            var data = new ShiftSnapshot();
+            field.Capture(data);
+            var x = Child();
+            var y = Child();
+            var other = Child();
+            var copy = new BottleField(new[] { other }, new[] { x, y }, other, root, config);
+            Assert.IsTrue(copy.Compatible(data));
+            copy.Restore(data);
+            Assert.IsNull(copy.Nearest(Vector3.zero, streetOnly: true));
+            copy.Tick(3);
+            Assert.AreEqual(3, x.childCount);
+            Assert.AreEqual(2, y.childCount);
+        }
+
+        [Test]
         public void DeliveriesStartBeforeCleanupAndDoNotCountAsLitter()
         {
             field.Tick(4);

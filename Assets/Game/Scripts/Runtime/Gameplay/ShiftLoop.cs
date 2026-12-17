@@ -9,6 +9,8 @@ namespace TrashEmpire
     internal sealed class ShiftLoop : IStartable, ITickable, IDisposable
     {
         readonly CityShift scene;
+        readonly ShiftSave save;
+        readonly DistrictView district;
         readonly ConveyorView conveyor;
         readonly ShiftConfig config;
         readonly ShiftModel model;
@@ -21,10 +23,12 @@ namespace TrashEmpire
         float nextPickup, nextSale;
 
         [VContainer.Inject]
-        public ShiftLoop(ConveyorView conveyor, CityShift scene, ShiftConfig config, ShiftModel model, BottleField field,
+        public ShiftLoop(ShiftSave save, DistrictView district, ConveyorView conveyor, CityShift scene, ShiftConfig config, ShiftModel model, BottleField field,
             PlayerDriver player, AssistantDriver assistant, CollectorView avatar, ShiftHud hud, IShiftInput input)
         {
             this.scene = scene;
+            this.save = save;
+            this.district = district;
             this.conveyor = conveyor;
             this.config = config;
             this.model = model;
@@ -38,6 +42,7 @@ namespace TrashEmpire
 
         public void Start()
         {
+            save.Start();
             conveyor.Initialize(model.Line, scene.bottlePrefab);
             model.Changed += Refresh;
             Refresh();
@@ -45,12 +50,13 @@ namespace TrashEmpire
 
         void Refresh()
         {
+            district.Refresh(model);
             scene.line.SetActive(model.Has(Upgrade.Crusher));
             scene.helper.gameObject.SetActive(model.Has(Upgrade.Assistant));
             scene.park.SetActive(model.Has(Upgrade.Park));
             scene.barrier.SetActive(!scene.park.activeSelf);
             avatar.SetLoad(model.Count, model.Capacity, model.CarryingProduct);
-            conveyor.Draw();
+            conveyor.Draw(model.DeliveryProgress);
             hud.Refresh();
         }
 
@@ -72,9 +78,9 @@ namespace TrashEmpire
             field.Tick(Time.deltaTime);
             player.Tick(Time.deltaTime, scene.park.activeSelf, hud.JoystickCenter, hud.JoystickRadius);
             model.AdvanceProduction(Time.deltaTime);
-            if (model.Line.Running) conveyor.Draw();
+            if (model.Line.Running || model.DeliveryProgress > 0) conveyor.Draw(model.DeliveryProgress);
             bool loading = scene.line.activeSelf && Near(scene.crusher, config.crusherRadius);
-            bool pickup = scene.line.activeSelf && Near(conveyor.transform.TransformPoint(conveyor.pickup), config.crusherRadius);
+            bool pickup = scene.line.activeSelf && !model.Has(Upgrade.Conveyor) && Near(conveyor.transform.TransformPoint(conveyor.pickup), config.crusherRadius);
             bool selling = Near(scene.sale, config.saleRadius);
             if (!pickup && !loading && !selling) TryCollect();
             if (Time.time >= nextSale)
@@ -87,6 +93,7 @@ namespace TrashEmpire
             if (model.Next == Upgrade.Park && Near(scene.gate, config.gateRadius)) model.Buy(Upgrade.Park);
             if (scene.helper.gameObject.activeSelf) assistant.Tick(Time.deltaTime);
             Guide(selling, loading, pickup);
+            save.Tick(Time.deltaTime);
         }
 
         void TryCollect()
@@ -104,6 +111,7 @@ namespace TrashEmpire
             var line = model.Line;
             if (model.Count == 0)
             {
+                if (model.Has(Upgrade.Conveyor)) return Destination.Gather;
                 if (line.Output > 0) return Destination.Pickup;
                 return line.Running ? Destination.Wait : Destination.Gather;
             }

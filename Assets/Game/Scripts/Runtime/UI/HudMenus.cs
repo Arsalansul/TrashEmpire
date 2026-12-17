@@ -119,28 +119,34 @@ namespace TrashEmpire
         void Catalog(bool team)
         {
             var card = Window(team ? text["team"] : text["shop"], team ? Glyph.Team : Glyph.Shop);
-            var item = team ? Upgrade.Assistant : !model.Has(Upgrade.Backpack) ? Upgrade.Backpack : Upgrade.Crusher;
+            var item = team ? Upgrade.Assistant : !model.Has(Upgrade.Backpack) ? Upgrade.Backpack : !model.Has(Upgrade.Crusher) ? Upgrade.Crusher : Upgrade.Conveyor;
             string name = item switch
             {
                 Upgrade.Assistant => text["assistant"],
+                Upgrade.Conveyor => text["conveyor"],
                 Upgrade.Backpack => text.Format("backpack", model.Config.backpackCapacity),
                 _ => text["crusher"]
             };
             bool owned = model.Has(item);
             string info = owned ? team ? text["assistant.info"] : text["owned"] :
-                model.Next != item ? text["prerequisite"] :
+                model.Next != item ? text[team ? "prerequisite" : "need.assistant"] :
+                !model.Unlocked ? text["task.clean"] :
+                model.Paid > 0 ? text.Format("paid", model.Paid, model.Price(item)) :
+                item == Upgrade.Conveyor ? text["conveyor.info"] :
                 item == Upgrade.Crusher ? text.Format("rate", model.Line.Recipe.secondsPerItem, model.Line.Recipe.unitPrice) :
                 model.Ready ? text["available"] :
                 text.Format("needed", model.Price(item) - model.Cash);
             ui.Label(card, owned ? name : text.Format("price", name, model.Price(item)), 0, 44, 530, 58, 31);
             ui.Label(card, info, 0, -10, 540, 44, 24);
-            bool available = !owned && model.Ready && model.Next == item;
+            bool available = !owned && model.Next == item && model.Unlocked &&
+                (model.Ready || model.CanBuild && model.Cash > 0);
             var action = ui.Button(card, HudFactory.Center, 0, -99, 407, 83, () =>
             {
                 if (available) model.Buy(item);
                 Close();
             });
-            ui.Label(action, available ? (team ? text["hire"] : text["buy"]) : text["resume"], 0, 0, 390, 57, 30);
+            var caption = !available ? text["resume"] : team ? text["hire"] : model.CanBuild ? text.Format("invest", Mathf.Min(model.Remaining, model.Cash)) : text["buy"];
+            ui.Label(action, caption, 0, 0, 390, 57, 30);
         }
     }
 }

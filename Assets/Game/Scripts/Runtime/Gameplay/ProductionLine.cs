@@ -16,6 +16,13 @@ namespace TrashEmpire
             Recipe = recipe;
         }
 
+        internal void Restore(int input, int output, float progress)
+        {
+            Input = input;
+            Output = output;
+            elapsed = progress * Recipe.secondsPerItem;
+        }
+
         internal bool Load()
         {
             if (!CanLoad) return false;

@@ -194,6 +194,46 @@ MonoBehaviour:
     m_Localized: Output full
     m_Metadata:
       m_Items: []
+  - m_Id: 107987916419072
+    m_Localized: "Sell bottles \xB7 {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 107987996110848
+    m_Localized: "Clean streets \xB7 {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 107987996110849
+    m_Localized: "{0} \xB7 ${1}/${2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 107987996110850
+    m_Localized: "District done \xB7 {0}:{1:00}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 107987996110851
+    m_Localized: Connect conveyor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 107987996110852
+    m_Localized: Conveyor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 107987996110853
+    m_Localized: Sends plastic to the kiosk automatically
+    m_Metadata:
+      m_Items: []
+  - m_Id: 107987996110854
+    m_Localized: Hire a cleaner first
+    m_Metadata:
+      m_Items: []
+  - m_Id: 107987996110855
+    m_Localized: Paid ${0} of ${1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 107987996110856
+    m_Localized: Pay ${0}
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
