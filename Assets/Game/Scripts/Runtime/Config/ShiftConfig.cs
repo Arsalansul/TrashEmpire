@@ -26,6 +26,7 @@ namespace TrashEmpire
         [Min(0)] public int assistantCost = 200;
         [Min(0)] public int conveyorCost = 300;
         public DistrictPlan district;
+        public ParkPlan park;
         [Min(0)] public int parkCost = 500;
 
         [Header("Interactions")]

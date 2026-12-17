@@ -48,38 +48,6 @@ namespace TrashEmpire
             }
         }
 
-        void ParkLoop()
-        {
-            Slab(lawn, 0, 0, 17.4f, 8.6f, .088f);
-            Slab(0xffdb9f, 0, 0, 16.1f, 1.42f, .098f);
-            Slab(0xffdb9f, 0, 0, 1.9f, 8.61f, .099f);
-            C(paving, 0, .101f, 0, 2.48f, .025f, 2.48f, 20);
-            C(ivory, 0, .13f, 0, 1.64f, .3f, 1.66f, 20);
-            C(leaf, 0, .43f, 0, 1.51f, .24f, 1.52f, 20);
-            Block(0, 0, 2.7f, .8f, 2.7f);
-            for (int i = 0; i < 12; i++)
-            {
-                var f = Quaternion.Euler(0, i * 30, 0) * Vector3.forward * 1.08f;
-                Bush(f.x, .65f, f.z, .22f, i % 2 == 0 ? gold : ivory);
-            }
-            Bush(0, .65f, 0, .68f, leaf);
-            foreach (int s in new[] { -1, 1 })
-            {
-                Fence(5 * s, -4.21f, 18); Fence(5 * s, 4.21f, 18);
-                Fence(8.49f * s, 0, 22, true);
-                Lamp(5 * s, -3.56f); Lamp(5 * s, 3.56f);
-                foreach (int t in new[] { -1, 1 })
-                {
-                    Tree(6.88f * s, 2.43f * t, .92f);
-                    float x = s * 3.3f, z = t * 2.22f;
-                    for (int i = -1; i <= 1; i++) B(wood, x, .51f, z + i * .22f, 2.12f, .12f, .19f);
-                    B(wood, x, .85f, z + t * .34f, 2.12f, .37f, .12f);
-                    foreach (int k in new[] { -1, 1 }) B(dark, x + k * .77f, .1f, z, .12f, .45f, .66f);
-                    Block(x, z, 2.12f, 1, .78f);
-                }
-            }
-        }
-
         void Residential()
         {
             Bake("Ring street", () =>

@@ -16,7 +16,8 @@ namespace TrashEmpire
         public Upgrade next;
         public int cash, paid, count, completed, sold, input, output;
         public float progress, elapsed, delivery;
-        public bool processed, returning;
+        public bool processed, returning, glass;
+        public ParkState park;
         public Vector3 player, helper;
         public bool[] street;
         public BinSave[] bins;
@@ -25,6 +26,7 @@ namespace TrashEmpire
     internal sealed class ShiftSave : IDisposable
     {
         readonly CityStorage storage;
+        readonly ParkSession park;
         readonly CityShift city;
         readonly BottleField field;
         readonly AssistantDriver assistant;
@@ -33,8 +35,9 @@ namespace TrashEmpire
         float timer;
 
         [VContainer.Inject]
-        public ShiftSave(CityStorage storage, CityShift city, BottleField field, AssistantDriver assistant, ShiftModel model)
+        public ShiftSave(ParkSession park, CityStorage storage, CityShift city, BottleField field, AssistantDriver assistant, ShiftModel model)
         {
+            this.park = park;
             this.storage = storage;
             this.city = city;
             this.field = field;
@@ -57,6 +60,7 @@ namespace TrashEmpire
             {
                 field.Restore(state);
                 model.Restore(state);
+                park.Restore(state.park);
                 var motor = city.worker.GetComponent<CharacterController>();
                 motor.enabled = false;
                 city.worker.position = state.player;
@@ -83,6 +87,7 @@ namespace TrashEmpire
         {
             if (!active || !city || !city.worker || !city.helper) return;
             var state = model.Capture();
+            state.park = park.Capture();
             state.player = city.worker.position;
             state.helper = city.helper.position;
             state.returning = assistant.Returning;

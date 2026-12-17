@@ -234,6 +234,46 @@ MonoBehaviour:
     m_Localized: Pay ${0}
     m_Metadata:
       m_Items: []
+  - m_Id: 183301904396288
+    m_Localized: City park
+    m_Metadata:
+      m_Items: []
+  - m_Id: 183302042808320
+    m_Localized: "Clean paths \xB7 {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 183302042808321
+    m_Localized: "Clean caf\xE9 \xB7 {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 183302042808322
+    m_Localized: Start fountain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 183302042808323
+    m_Localized: "Caf\xE9 supplies glass"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 183302042808324
+    m_Localized: "Sell glass \xB7 ${0} each"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 183302047002624
+    m_Localized: Stand on the blue pad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 183302047002625
+    m_Localized: Vacuum the terrace
+    m_Metadata:
+      m_Items: []
+  - m_Id: 183302047002626
+    m_Localized: Follow the left path
+    m_Metadata:
+      m_Items: []
+  - m_Id: 184526771187712
+    m_Localized: Park restored
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -16,18 +16,20 @@ namespace TrashEmpire
         readonly HudMenus menus;
         readonly RectTransform shopButton, teamButton;
 
-        bool market;
+        bool market, inside;
         string instruction;
         Destination lastGoal;
         readonly GameText text;
+        readonly ParkSession park;
         int screenWidth, screenHeight;
         public bool IsOpen { get { if (screenWidth != Screen.width || screenHeight != Screen.height) Resize(); return menus.IsOpen; } }
         public Vector2 JoystickCenter => joystick.gameObject.activeSelf ? joystick.position : new Vector3(-500, -500);
         public float JoystickRadius => model.Config.joystickRadius * canvas.scaleFactor;
 
         [VContainer.Inject]
-        public ShiftHud(GameText text, ShiftModel model, Camera camera, CityShift scene, HudFactory ui)
+        public ShiftHud(ParkSession park, GameText text, ShiftModel model, Camera camera, CityShift scene, HudFactory ui)
         {
+            this.park = park;
             this.text = text;
             this.model = model;
             actor = scene.worker;
@@ -123,7 +125,9 @@ namespace TrashEmpire
             load.color = model.Full ? new Color32(255, 222, 68, 255) : Color.white;
             RefreshDistrict();
             var quests = model.Config.district.quests;
-            if (model.Completed == quests.Length)
+            if (park.Open)
+                quest.text = park.Running ? text["park.ready"] : park.Clean == park.Total ? text[park.Objective] : text.Format(park.Objective, park.Done, park.Goal);
+            else if (model.Completed == quests.Length)
                 quest.text = text.Format("goal.done", Mathf.FloorToInt(model.Elapsed / 60), (int)model.Elapsed % 60);
             else
             {
@@ -151,8 +155,8 @@ namespace TrashEmpire
 
         void RefreshDistrict()
         {
-            district.text = market ? text["market"] : text["district"];
-            float fraction = market ? 0 : (float)model.Cleaned / model.Total;
+            district.text = market ? text["market"] : park.Open ? text["park.name"] : text["district"];
+            float fraction = market ? 0 : park.Open ? (float)park.Clean / park.Total : (float)model.Cleaned / model.Total;
             fill.enabled = fraction > 0;
             fill.rectTransform.sizeDelta = new Vector2(274 * fraction, 20);
             progress.text = text.Format("percent", Mathf.FloorToInt(fraction * 100));
@@ -161,9 +165,12 @@ namespace TrashEmpire
         void ShowTask(Destination goal)
         {
             lastGoal = goal;
-            bag.gameObject.SetActive(model.Count > 0 || goal is not (Destination.Wait or Destination.Pickup));
+            inside = park.Inside;
+            bag.gameObject.SetActive(model.Count > 0 || !park.Open && goal is not (Destination.Wait or Destination.Pickup));
             task.text = market ? text["task.return"] :
-                model.Ready || model.Next == Upgrade.Complete ? instruction :
+                model.Ready ? instruction :
+                model.Glass ? text.Format("park.sell", model.Config.park.glassPrice) :
+                park.Open && goal == Destination.Gather ? text[park.Running ? park.Inside ? "park.glass" : "task.market" : park.Clean == park.Total ? "park.valve" : park.Vacuum ? "park.suck" : "park.walk"] :
                 goal == Destination.Sell ? (model.CarryingProduct ? text.Format("task.product", model.Line.Recipe.unitPrice) : text.Format("task.bottles", model.Config.salePrice)) :
                 goal == Destination.Load ? text.Format("task.load", model.Line.Input, model.Line.Recipe.inputCapacity) :
                 goal == Destination.Wait ? text.Format("task.wait", model.Line.Input) :
@@ -179,7 +186,7 @@ namespace TrashEmpire
             knob.anchoredPosition = stick * model.Config.stickTravel;
             bool changed = market != (actor.position.z >= model.Config.passageEnd);
             if (changed) { market = !market; RefreshDistrict(); }
-            if (changed || goal != lastGoal) ShowTask(goal);
+            if (changed || goal != lastGoal || park.Running && inside != park.Inside) ShowTask(goal);
 
             Vector2 Local(Vector3 world) => ((Vector2)camera.WorldToScreenPoint(world) - Screen.safeArea.min) / canvas.scaleFactor;
             Vector2 feet = Local(actor.position);

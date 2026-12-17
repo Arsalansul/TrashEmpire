@@ -22,6 +22,16 @@ namespace TrashEmpire
         public float DeliveryProgress => Has(Upgrade.Conveyor) && Line.Output > 0
             ? delivery / Config.district.deliveryInterval : 0;
         public ProductionLine Line { get; }
+        public bool Glass { get; private set; }
+        internal void ParkChanged() => Notify();
+        internal void CollectGlass()
+        {
+            if (Full || Count > 0 && !Glass) throw new InvalidOperationException("Incompatible cargo");
+            Glass = true;
+            Count++;
+            Notify();
+        }
+
         public bool CarryingProduct { get; private set; }
         public int Count { get; private set; }
         public int Cleaned { get; private set; }
@@ -51,7 +61,7 @@ namespace TrashEmpire
 
         public void Collect(bool original, bool assistant)
         {
-            if (!assistant && (Full || CarryingProduct)) throw new InvalidOperationException("Backpack full");
+            if (!assistant && (Full || Glass || CarryingProduct)) throw new InvalidOperationException("Backpack full");
             if (!assistant) Count++;
             if (original) Cleaned++;
             Notify();
@@ -79,7 +89,7 @@ namespace TrashEmpire
 
         public bool Deposit()
         {
-            if (!Has(Upgrade.Crusher) || Count == 0 || CarryingProduct || !Line.Load()) return false;
+            if (!Has(Upgrade.Crusher) || Count == 0 || Glass || CarryingProduct || !Line.Load()) return false;
             Count--;
             Notify();
             return true;
@@ -98,11 +108,11 @@ namespace TrashEmpire
         {
             if (!assistant && Count == 0) return;
             Sold++;
-            Cash += !assistant && CarryingProduct ? Line.Recipe.unitPrice : Config.salePrice;
+            Cash += !assistant && Glass ? Config.park.glassPrice : !assistant && CarryingProduct ? Line.Recipe.unitPrice : Config.salePrice;
             if (!assistant)
             {
                 Count--;
-                if (Count == 0) CarryingProduct = false;
+                if (Count == 0) Glass = CarryingProduct = false;
             }
             Notify();
         }
@@ -110,7 +120,7 @@ namespace TrashEmpire
         internal ShiftSnapshot Capture() => new()
         {
             next = Next, cash = Cash, paid = Paid, completed = Completed, sold = Sold,
-            count = Count, processed = CarryingProduct, elapsed = Elapsed, delivery = delivery,
+            count = Count, glass = Glass, processed = CarryingProduct, elapsed = Elapsed, delivery = delivery,
             input = Line.Input, output = Line.Output, progress = Line.Progress
         };
 
@@ -130,6 +140,7 @@ namespace TrashEmpire
             Completed = data.completed;
             Sold = data.sold;
             Count = data.count;
+            Glass = data.glass;
             CarryingProduct = data.processed;
             Elapsed = data.elapsed;
             delivery = data.delivery;

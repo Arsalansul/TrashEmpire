@@ -1,0 +1,95 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee2d0c5aa956e8f438854ba82e0c42b3, type: 3}
+  m_Name: Park
+  m_EditorClassIdentifier: TrashEmpire.Game::TrashEmpire.ParkPlan
+  halfSize: {x: 8.49, y: 4.21}
+  paths:
+  - {x: -4.2400002, y: -2.96}
+  - {x: -3.8200002, y: -2.96}
+  - {x: -3.4, y: -2.96}
+  - {x: -2.98, y: -2.96}
+  - {x: -2.5600002, y: -2.96}
+  - {x: -4.2400002, y: -2.44}
+  - {x: -3.8200002, y: -2.44}
+  - {x: -3.4, y: -2.44}
+  - {x: -2.98, y: -2.44}
+  - {x: -2.5600002, y: -2.44}
+  - {x: -7.6400003, y: -0.26}
+  - {x: -7.2200003, y: -0.26}
+  - {x: -6.8, y: -0.26}
+  - {x: -6.38, y: -0.26}
+  - {x: -5.96, y: -0.26}
+  - {x: -7.6400003, y: 0.26}
+  - {x: -7.2200003, y: 0.26}
+  - {x: -6.8, y: 0.26}
+  - {x: -6.38, y: 0.26}
+  - {x: -5.96, y: 0.26}
+  - {x: -4.34, y: 2.22}
+  - {x: -3.92, y: 2.22}
+  - {x: -3.5, y: 2.22}
+  - {x: -3.08, y: 2.22}
+  - {x: -2.66, y: 2.22}
+  - {x: -4.34, y: 2.74}
+  - {x: -3.92, y: 2.74}
+  - {x: -3.5, y: 2.74}
+  - {x: -3.08, y: 2.74}
+  - {x: -2.66, y: 2.74}
+  terrace:
+  - {x: 2.71, y: -2.91}
+  - {x: 3.1299999, y: -2.91}
+  - {x: 3.55, y: -2.91}
+  - {x: 3.97, y: -2.91}
+  - {x: 4.39, y: -2.91}
+  - {x: 2.71, y: -2.39}
+  - {x: 3.1299999, y: -2.39}
+  - {x: 3.55, y: -2.39}
+  - {x: 3.97, y: -2.39}
+  - {x: 4.39, y: -2.39}
+  - {x: 4.7599998, y: -1.81}
+  - {x: 5.18, y: -1.81}
+  - {x: 5.6, y: -1.81}
+  - {x: 6.02, y: -1.81}
+  - {x: 6.44, y: -1.81}
+  - {x: 4.7599998, y: -1.29}
+  - {x: 5.18, y: -1.29}
+  - {x: 5.6, y: -1.29}
+  - {x: 6.02, y: -1.29}
+  - {x: 6.44, y: -1.29}
+  - {x: 2.66, y: 0.04000002}
+  - {x: 3.08, y: 0.04000002}
+  - {x: 3.5, y: 0.04000002}
+  - {x: 3.92, y: 0.04000002}
+  - {x: 4.34, y: 0.04000002}
+  - {x: 2.66, y: 0.56}
+  - {x: 3.08, y: 0.56}
+  - {x: 3.5, y: 0.56}
+  - {x: 3.92, y: 0.56}
+  - {x: 4.34, y: 0.56}
+  valve: {x: 0, y: -2.15}
+  recycling: {x: 3.95, y: 1.45}
+  glass: {fileID: 7855343641543439942, guid: e413b5e56188826429b45d531c5264bd, type: 3}
+  visitors: {fileID: 3402309371500270334, guid: 5d0fe4a95419eaf41999a03abb9eec7d, type: 3}
+  water: {fileID: 5679566068141658836, guid: 683d89c394d74ca4eb1301e687e9d5a1, type: 3}
+  awning: {fileID: 861752432260220510, guid: 5067b888d02c19f4b996f7e435831a4b, type: 3}
+  vacuum: {fileID: 2550601858302370394, guid: aabce4e55750130488baa57e36ec8a09, type: 3}
+  bin: {fileID: 6505809388821699011, guid: 0616c4b9227cacf4da68f8978acd9471, type: 3}
+  glassPrice: 7
+  glassCapacity: 5
+  glassDelay: 20
+  suctionRadius: 3
+  pullSpeed: 10
+  valveRadius: 0.85
+  cafeOpens: 0.75
+  glassSpacing: 0.34
+  stockHeight: 1.36
+  litterHeight: 0.14

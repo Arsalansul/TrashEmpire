@@ -10,6 +10,7 @@ namespace TrashEmpire
     {
         readonly CityShift scene;
         readonly ShiftSave save;
+        readonly ParkSession park;
         readonly DistrictView district;
         readonly ConveyorView conveyor;
         readonly ShiftConfig config;
@@ -23,10 +24,11 @@ namespace TrashEmpire
         float nextPickup, nextSale;
 
         [VContainer.Inject]
-        public ShiftLoop(ShiftSave save, DistrictView district, ConveyorView conveyor, CityShift scene, ShiftConfig config, ShiftModel model, BottleField field,
+        public ShiftLoop(ParkSession park, ShiftSave save, DistrictView district, ConveyorView conveyor, CityShift scene, ShiftConfig config, ShiftModel model, BottleField field,
             PlayerDriver player, AssistantDriver assistant, CollectorView avatar, ShiftHud hud, IShiftInput input)
         {
             this.scene = scene;
+            this.park = park;
             this.save = save;
             this.district = district;
             this.conveyor = conveyor;
@@ -51,11 +53,12 @@ namespace TrashEmpire
         void Refresh()
         {
             district.Refresh(model);
+            park.Refresh();
             scene.line.SetActive(model.Has(Upgrade.Crusher));
             scene.helper.gameObject.SetActive(model.Has(Upgrade.Assistant));
             scene.park.SetActive(model.Has(Upgrade.Park));
             scene.barrier.SetActive(!scene.park.activeSelf);
-            avatar.SetLoad(model.Count, model.Capacity, model.CarryingProduct);
+            avatar.SetLoad(model.Count, model.Capacity, model.CarryingProduct, model.Glass);
             conveyor.Draw(model.DeliveryProgress);
             hud.Refresh();
         }
@@ -76,6 +79,7 @@ namespace TrashEmpire
             if (input.PausePressed) hud.TogglePause();
             if (hud.IsOpen) { player.CancelDrag(); return; }
             field.Tick(Time.deltaTime);
+            park.Tick(Time.deltaTime);
             player.Tick(Time.deltaTime, scene.park.activeSelf, hud.JoystickCenter, hud.JoystickRadius);
             model.AdvanceProduction(Time.deltaTime);
             if (model.Line.Running || model.DeliveryProgress > 0) conveyor.Draw(model.DeliveryProgress);
@@ -99,6 +103,16 @@ namespace TrashEmpire
         void TryCollect()
         {
             if (model.Full || model.CarryingProduct || Time.time < nextPickup) return;
+            if (park.Open && park.Inside)
+            {
+                if (park.TryCollect(Time.deltaTime))
+                {
+                    avatar.Pickup();
+                    nextPickup = Time.time + config.pickupInterval;
+                }
+                return;
+            }
+            if (model.Glass || park.Open && !park.Running && !model.Full && Near(scene.gate, config.gateRadius)) return;
             var item = field.Nearest(scene.worker.position, config.pickupRadius);
             if (!item) return;
             model.Collect(field.Take(item), false);
@@ -115,7 +129,8 @@ namespace TrashEmpire
                 if (line.Output > 0) return Destination.Pickup;
                 return line.Running ? Destination.Wait : Destination.Gather;
             }
-            if (selling) return Destination.Sell;
+            if (selling || model.Glass || park.Running && park.Inside && !model.Full) return Destination.Sell;
+            if (park.Open && !park.Running && !model.Full && !model.CarryingProduct && !loading) return Destination.Gather;
             if (model.CarryingProduct)
                 return pickup && !model.Full && line.Output > 0 ? Destination.Pickup : Destination.Sell;
 
@@ -138,7 +153,8 @@ namespace TrashEmpire
                 Destination.Sell => scene.sale,
                 _ => item ? item.position : scene.worker.position
             };
-            if (model.Next == Upgrade.Complete) target = new Vector3(0, 0, config.marketTarget);
+            if (park.Open && goal == Destination.Gather)
+                target = park.Running && !park.Inside ? new Vector3(0, 0, config.marketTarget) : park.Target();
             else if (model.Ready) target = scene.gate;
             hud.Track(player.Stick, target, goal);
         }
