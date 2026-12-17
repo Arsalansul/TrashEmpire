@@ -1,0 +1,242 @@
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace TrashEmpire
+{
+    internal sealed class Playground
+    {
+        readonly PlaygroundPlan p;
+        readonly ParkSession park;
+        readonly ShiftModel model;
+        readonly Transform actor, root, ride, press, truck, gate, family, bin, stock, load;
+        readonly Transform[] blocks, bales;
+        readonly Transform[] boxes, seats;
+        float next;
+        public Workshop State { get; private set; }
+        public bool Active => park.Running;
+        public bool Inside => Active && actor.position.x < p.origin.x + p.halfSize.x;
+        public bool Reserve => Active && Hired && State.NeedsPlastic(p,model);
+        public bool Built => State.paid >= p.pressCost;
+        public bool Hired => State.hired >= p.loaderCost;
+        public bool Finished => State.installed >= p.seats && State.Clean == boxes.Length;
+        public int Total => boxes.Length;
+        public bool EntryClear
+        {
+            get
+            {
+                for (int i = 0; i < p.pileSize; i++) if (!State.cleared[i]) return false;
+                return true;
+            }
+        }
+
+        [VContainer.Inject]
+        public Playground(PlaygroundPlan plan, ParkSession park, ShiftModel model, CityShift city)
+        {
+            p = plan;
+            this.park = park;
+            this.model = model;
+            actor = city.worker;
+            root = new GameObject("Playground").transform;
+            root.SetParent(city.transform, false);
+            root.position = p.origin;
+            Transform Place(Transform source, Vector3 at)
+            {
+                var t = Object.Instantiate(source, root);
+                t.localPosition = at;
+                return t;
+            }
+            Place(p.ground, Vector3.zero);
+            Place(p.slide, new Vector3(-8,0,5));
+            Place(p.swing, new Vector3(-8,0,-5));
+            Place(p.kiosk, p.sale + Vector3.forward * 1.7f);
+            gate = Place(p.gate, Vector3.left * p.halfSize.x);
+            family = Place(p.family, Vector3.zero);
+            ride = Place(p.ride, p.carousel);
+            press = Place(p.pressView, p.press);
+            bin = Place(p.bin, p.supply);
+            stock = Place(p.cardboard, p.supply + Vector3.up);
+            truck = Place(p.loader, Vector3.zero);
+            load = Object.Instantiate(model.Line.Recipe.product, truck);
+            load.localPosition = new Vector3(0,1,0);
+            Transform[] CreateStacks(Transform prefab, int columns, float z)
+            {
+                var items = new Transform[columns * p.stackHeight];
+                for (int i = 0; i < items.Length; i++)
+                {
+                    float x = (i / p.stackHeight - (columns - 1) * .5f) * p.bundleSpacing.x;
+                    float y = p.floor + i % p.stackHeight * p.bundleSpacing.y;
+                    items[i] = Place(prefab, p.output + new Vector3(x, y, z));
+                }
+                return items;
+            }
+            blocks = CreateStacks(p.block, Mathf.CeilToInt((float)p.seats / p.stackHeight), p.bundleSpacing.z * .5f);
+            bales = CreateStacks(p.bale, p.baleColumns, -p.bundleSpacing.z * .5f);
+            seats = new Transform[p.seats];
+            for (int i=0; i<seats.Length; i++)
+            {
+                var t = seats[i] = Object.Instantiate(p.seat, ride);
+                t.localRotation = Quaternion.Euler(0,i*360f/p.seats,0);
+                t.localPosition = t.localRotation * Vector3.forward * p.seatRadius;
+            }
+            boxes = new Transform[p.piles.Length*p.pileSize];
+            for (int i=0; i<boxes.Length; i++)
+            {
+                var center = p.piles[i/p.pileSize];
+                int j = i%p.pileSize;
+                boxes[i] = Place(p.cardboard, new Vector3(center.x+(j%5-2)*p.spacing,p.floor,center.y+(j/5-.5f)*p.spacing*1.55f));
+                boxes[i].localScale *= .76f + .04f * (i%3);
+                boxes[i].localRotation = Quaternion.Euler(0, (i*17)%31-15, 0);
+            }
+            Restore(null);
+        }
+
+        public void Restore(Workshop saved)
+        {
+            State = saved ?? new Workshop { truck = p.truckRoute[0], refill = p.refill };
+            System.Array.Resize(ref State.cleared, boxes.Length);
+            Refresh();
+        }
+
+        public void Refresh()
+        {
+            root.gameObject.SetActive(Active);
+            if (!Active) return;
+            press.gameObject.SetActive(Built);
+            truck.gameObject.SetActive(Hired);
+            truck.position = State.truck;
+            load.gameObject.SetActive(State.shipment > 0);
+            for (int i = 0; i < blocks.Length; i++) blocks[i].gameObject.SetActive(i < State.blocks);
+            for (int i = 0; i < bales.Length; i++) bales[i].gameObject.SetActive(i < State.bales);
+            family.gameObject.SetActive(Finished);
+            gate.gameObject.SetActive(!Finished);
+            bin.gameObject.SetActive(EntryClear);
+            stock.gameObject.SetActive(EntryClear && State.stock > 0);
+            for(int i=0;i<boxes.Length;i++) boxes[i].gameObject.SetActive(!State.cleared[i]);
+            for(int i=0;i<seats.Length;i++) seats[i].gameObject.SetActive(i<State.installed);
+        }
+
+        public int Due(bool team) => team ? p.loaderCost-State.hired : p.pressCost-State.paid;
+        public bool CanBuy(bool team) => Active && EntryClear && (!team || Built) && Due(team)>0 && model.Cash>0;
+        public void Buy(bool team)
+        {
+            if (!CanBuy(team)) return;
+            int amount = model.Pay(Due(team));
+            if (team) State.hired += amount; else State.paid += amount;
+            model.ParkChanged();
+        }
+
+        void Transport(float dt)
+        {
+            var s = State;
+            if (!s.returning && s.waypoint == 0)
+            {
+                if (!s.NeedsPlastic(p,model) && s.shipment == 0) return;
+                if (s.shipment < p.truckCapacity && s.NeedsPlastic(p,model) && model.Line.Take())
+                {
+                    s.shipment++;
+                    model.ParkChanged();
+                }
+                if (s.shipment == 0 || s.shipment < p.truckCapacity && (model.Line.Running || model.Line.Output>0) && s.NeedsPlastic(p,model)) return;
+                s.waypoint++;
+            }
+            var target = p.truckRoute[s.waypoint];
+            s.truck = Vector3.MoveTowards(s.truck,target,p.truckSpeed*dt);
+            truck.position = s.truck;
+            if (s.truck != target) { truck.LookAt(target); return; }
+            if (s.waypoint == p.truckRoute.Length-1)
+            {
+                s.flakes += s.shipment;
+                s.shipment = 0;
+                s.returning = true;
+                model.ParkChanged();
+            }
+            if (s.waypoint == 0) s.returning = false;
+            else s.waypoint += s.returning ? -1 : 1;
+        }
+
+        bool Near(Vector3 local) => Vector3.Distance(actor.position,root.position+local)<p.radius;
+        public int Nearest()
+        {
+            int best=-1;
+            float distance=float.MaxValue;
+            for(int i=0;i<(EntryClear?boxes.Length:p.pileSize);i++)
+            {
+                if(State.cleared[i]) continue;
+                float d=(actor.position-boxes[i].position).sqrMagnitude;
+                if(d<distance){best=i;distance=d;}
+            }
+            return best;
+        }
+
+        public void Tick(float dt)
+        {
+            if (!Active) return;
+            var s=State;
+            if (Finished) ride.Rotate(Vector3.up,p.turnSpeed*dt);
+            if (Hired) Transport(dt);
+            if (Built && s.Tick(p,dt)) model.ParkChanged();
+            if (EntryClear && s.stock < p.pileSize && (s.refill-=dt)<=0)
+            {
+                s.stock=p.pileSize;
+                s.refill=p.refill;
+                model.ParkChanged();
+            }
+            next -= dt;
+            if(!Inside || next>0) return;
+            if(Near(p.sale) && model.Count>0) model.Sell(false);
+            else if(Built && Near(p.intake) && model.Load==Cargo.Cardboard)
+            {
+                s.boxes++;
+                model.Remove();
+            }
+            else if(Near(p.repair) && model.Load==Cargo.Block && s.installed<p.seats)
+            {
+                s.installed++;
+                model.Remove();
+            }
+            else if(Near(p.output) && s.blocks>0 && model.CanCarry(Cargo.Block))
+            {
+                s.blocks--;
+                model.Add(Cargo.Block);
+            }
+            else if(Near(p.output) && s.bales>0 && model.CanCarry(Cargo.Bale))
+            {
+                s.bales--;
+                model.Add(Cargo.Bale);
+            }
+            else if(model.CanCarry(Cargo.Cardboard) && !Near(p.sale) && !Near(p.intake) && !Near(p.output))
+            {
+                int i=Nearest();
+                if(i>=0 && Vector3.Distance(boxes[i].position,actor.position)<model.Config.park.suctionRadius)
+                    s.cleared[i]=true;
+                else if(EntryClear && Near(p.supply) && s.stock>0) s.stock--;
+                else return;
+                model.Add(Cargo.Cardboard);
+            }
+            else return;
+            next=model.Config.pickupInterval;
+        }
+
+        public string Goal => Finished ? "yard.done" : !EntryClear ? "yard.entry" : !Built ? "yard.press" :
+            !Hired ? "yard.loader" : State.installed<p.seats ? "yard.repair" : "yard.clean";
+
+        public Vector3 Guide(out string key)
+        {
+            key="yard.go";
+            if(!Inside)
+            {
+                if (actor.position.x < -model.Config.halfWidth) return root.position+Vector3.right*(p.halfSize.x-1);
+                return new Vector3(-model.Config.halfWidth,0,p.origin.z);
+            }
+            if(model.Load==Cargo.Block && State.installed<p.seats){key="yard.fit";return root.position+p.repair;}
+            if(model.Load==Cargo.Cardboard && Built && (model.Full || Near(p.intake))){key="yard.feed";return root.position+p.intake;}
+            if(model.Count>0 && (model.Load!=Cargo.Cardboard || model.Full || Nearest()<0)){key="yard.sell";return root.position+p.sale;}
+            if(model.Count==0 && State.blocks+State.bales>0){key="yard.take";return root.position+p.output;}
+            int i=Nearest();
+            if(i>=0){key="yard.collect";return boxes[i].position;}
+            if(Reserve){key="yard.plastic";return root.position+Vector3.right*p.halfSize.x;}
+            key="yard.bin";
+            return root.position+p.supply;
+        }
+    }
+}

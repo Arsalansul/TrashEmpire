@@ -22,17 +22,36 @@ namespace TrashEmpire
         public float DeliveryProgress => Has(Upgrade.Conveyor) && Line.Output > 0
             ? delivery / Config.district.deliveryInterval : 0;
         public ProductionLine Line { get; }
-        public bool Glass { get; private set; }
+        public Cargo Load { get; private set; }
+        public bool Glass => Load == Cargo.Glass;
+        internal bool CanCarry(Cargo kind) => !Full && (Count == 0 || Load == kind);
+        internal void Add(Cargo kind)
+        {
+            if (!CanCarry(kind)) throw new InvalidOperationException("Incompatible cargo");
+            Load = kind;
+            Count++;
+            Notify();
+        }
+        internal void Remove()
+        {
+            if (Count == 0) throw new InvalidOperationException("Empty backpack");
+            if (--Count == 0) Load = Cargo.Bottle;
+            Notify();
+        }
+        internal int Pay(int due)
+        {
+            int amount = Math.Min(Cash, due);
+            Cash -= amount;
+            return amount;
+        }
         internal void ParkChanged() => Notify();
         internal void CollectGlass()
         {
             if (Full || Count > 0 && !Glass) throw new InvalidOperationException("Incompatible cargo");
-            Glass = true;
-            Count++;
-            Notify();
+            Add(Cargo.Glass);
         }
 
-        public bool CarryingProduct { get; private set; }
+        public bool CarryingProduct => Load == Cargo.Flakes;
         public int Count { get; private set; }
         public int Cleaned { get; private set; }
         public int Total { get; }
@@ -61,17 +80,17 @@ namespace TrashEmpire
 
         public void Collect(bool original, bool assistant)
         {
-            if (!assistant && (Full || Glass || CarryingProduct)) throw new InvalidOperationException("Backpack full");
+            if (!assistant && !CanCarry(Cargo.Bottle)) throw new InvalidOperationException("Backpack full");
             if (!assistant) Count++;
             if (original) Cleaned++;
             Notify();
         }
 
-        public void AdvanceProduction(float dt)
+        public void AdvanceProduction(float dt, bool reserve = false)
         {
             if (Next != Upgrade.Complete) Elapsed += dt;
             bool changed = false;
-            if (Has(Upgrade.Conveyor) && Line.Output > 0)
+            if (!reserve && Has(Upgrade.Conveyor) && Line.Output > 0)
             {
                 delivery += dt;
                 while (delivery >= Config.district.deliveryInterval && Line.Take())
@@ -89,7 +108,7 @@ namespace TrashEmpire
 
         public bool Deposit()
         {
-            if (!Has(Upgrade.Crusher) || Count == 0 || Glass || CarryingProduct || !Line.Load()) return false;
+            if (!Has(Upgrade.Crusher) || Count == 0 || Load != Cargo.Bottle || !Line.Load()) return false;
             Count--;
             Notify();
             return true;
@@ -98,9 +117,7 @@ namespace TrashEmpire
         public bool PickUpProduct()
         {
             if (Has(Upgrade.Conveyor) || Full || (Count > 0 && !CarryingProduct) || !Line.Take()) return false;
-            CarryingProduct = true;
-            Count++;
-            Notify();
+            Add(Cargo.Flakes);
             return true;
         }
 
@@ -108,11 +125,19 @@ namespace TrashEmpire
         {
             if (!assistant && Count == 0) return;
             Sold++;
-            Cash += !assistant && Glass ? Config.park.glassPrice : !assistant && CarryingProduct ? Line.Recipe.unitPrice : Config.salePrice;
+            Cash += assistant ? Config.salePrice : Load switch
+            {
+                Cargo.Glass => Config.park.glassPrice,
+                Cargo.Flakes => Line.Recipe.unitPrice,
+                Cargo.Cardboard => Config.playground.boxPrice,
+                Cargo.Block => Config.playground.blockPrice,
+                Cargo.Bale => Config.playground.balePrice,
+                _ => Config.salePrice
+            };
             if (!assistant)
             {
                 Count--;
-                if (Count == 0) Glass = CarryingProduct = false;
+                if (Count == 0) Load = Cargo.Bottle;
             }
             Notify();
         }
@@ -120,7 +145,7 @@ namespace TrashEmpire
         internal ShiftSnapshot Capture() => new()
         {
             next = Next, cash = Cash, paid = Paid, completed = Completed, sold = Sold,
-            count = Count, glass = Glass, processed = CarryingProduct, elapsed = Elapsed, delivery = delivery,
+            cargo = Load, count = Count, glass = Glass, processed = CarryingProduct, elapsed = Elapsed, delivery = delivery,
             input = Line.Input, output = Line.Output, progress = Line.Progress
         };
 
@@ -140,8 +165,7 @@ namespace TrashEmpire
             Completed = data.completed;
             Sold = data.sold;
             Count = data.count;
-            Glass = data.glass;
-            CarryingProduct = data.processed;
+            Load = data.glass ? Cargo.Glass : data.processed ? Cargo.Flakes : data.cargo;
             Elapsed = data.elapsed;
             delivery = data.delivery;
             Cleaned = Array.FindAll(data.street, present => !present).Length;

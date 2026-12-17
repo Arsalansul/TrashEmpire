@@ -1,0 +1,170 @@
+using UnityEditor;
+using UnityEngine;
+
+namespace TrashEmpire
+{
+    public partial class DistrictBuilder
+    {
+        [MenuItem("Trash Empire/Create playground")]
+        static void CreatePlayground()
+        {
+            const string path = Dir + "Configs/Playground.asset";
+            if (AssetDatabase.LoadAssetAtPath<PlaygroundPlan>(path)) return;
+            var builder = new DistrictBuilder { mat = AssetDatabase.LoadAssetAtPath<Material>(Dir+"Art/Materials/Daylight.mat") };
+            builder.InstallYard(path);
+        }
+
+        void InstallYard(string path)
+        {
+            var p = ScriptableObject.CreateInstance<PlaygroundPlan>();
+            p.piles = new Vector2[] { new(8.5f,0),new(3.8f,2),new(3.4f,6),new(-1,5.6f),
+                new(-5,3.4f),new(-8,0),new(-5,-3.3f),new(-1,-6) };
+            p.truckRoute = new[]{ P(-12.55f,0,-11.65f),P(-10.9f,0,-11.5f),P(-10.9f,0,-2.3f),
+                P(-26.4f,0,-2.3f),p.origin+p.intake };
+            p.cardboard = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath("Cardboard")).transform;
+            p.bin = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath("Supply bin")).transform;
+            p.ground = Module("Playground paths",()=>YardGround(p)).transform;
+            p.ride = Module("Carousel",Carousel).transform;
+            p.seat = Module("Carousel seat",Seat).transform;
+            p.swing = Module("Swings",Swings).transform;
+            p.slide = Module("Slide",Slide).transform;
+            p.gate = Module("West gate",()=>Fence(0,0,8,true)).transform;
+            p.pressView = Module("Twin press",Press).transform;
+            p.loader = Module("Loader cart",Cart).transform;
+            p.block = Module("Plastic block",()=>Bundle(teal)).transform;
+            p.bale = Module("Paper bale",()=>Bundle(0xcf8749)).transform;
+            p.kiosk = Module("Playground sales",()=>
+            {
+                B(teal,0,.1f,0,2,1.35f,1);
+                B(gold,0,1.45f,0,2.2f,.23f,1.15f);
+                B(navy,0,.78f,-.52f,1.55f,.44f,.09f);
+                Block(0,0,2,1.6f,1);
+            }).transform;
+            p.family = Module("Playground family",()=>
+            {
+                for(int i=0;i<3;i++)
+                {
+                    float x=-6+i*.78f,h=i==1?.72f:1;
+                    foreach(int s in new[]{-1,1}) B(navy,x+s*.13f,.12f,2,.21f,.5f*h,.22f);
+                    B(i==0?red:i==1?gold:blue,x,.12f+.5f*h,2,.59f,.55f*h,.4f);
+                    B(0xffbc89,x,.12f+1.05f*h,2,.53f,.5f,.48f);
+                    B(wood,x,.52f+1.05f*h,2,.57f,.21f,.53f);
+                    foreach(int s in new[]{-1,1}) B(navy,x+s*.12f,.32f+1.05f*h,1.75f,.055f,.07f,.04f);
+                }
+            }).transform;
+            AssetDatabase.CreateAsset(p,path);
+            var config=AssetDatabase.LoadAssetAtPath<ShiftConfig>(Dir+"Configs/Shift.asset");
+            config.playground=p;
+            EditorUtility.SetDirty(config);
+            AssetDatabase.SaveAssets();
+        }
+
+        void YardGround(PlaygroundPlan p)
+        {
+            Slab(lawn,0,0,30,24,.05f);
+            Slab(0x62bdeb,0,0,22,16,.08f);
+            Slab(0xffce4c,-5.5f,-4,11,8,.09f);
+            Slab(0xff808e,5.5f,-4,11,8,.09f);
+            Slab(paving,1,0,29,3.3f,.105f);
+            Slab(paving,-1,0,3,16,.11f);
+            C(paving,-1,.1f,0,4.6f,.02f,4.6f,36);
+            foreach(int s in new[]{-1,1})
+            {
+                Fence(0,s*7.97f,58);
+                foreach(int t in new[]{-1,1})
+                {
+                    Fence(s*10.96f,t*4.77f,17,true);
+                    Tree(s*12,t*6.3f);
+                    Tree(s*7,t*9.6f);
+                    Flowers(s*3,t*8.9f);
+                }
+            }
+            void Pad(Vector3 at,int color)
+            {
+                C(ivory,at.x,.12f,at.z,1,.03f,1,12);
+                C(color,at.x,.15f,at.z,.88f,.03f,.88f,12);
+                foreach(int s in new[]{-1,1}) Slab(ivory,at.x,at.z+s*.17f,.51f,.14f,.2f,s*42);
+            }
+            Pad(p.intake,teal); Pad(p.output,gold); Pad(p.sale,green); Pad(p.repair,red);
+        }
+
+        void Carousel()
+        {
+            C(gold,0,.12f,0,2.63f,.29f,2.63f,32);
+            C(red,0,.41f,0,2.51f,.09f,2.51f,32);
+            C(gold,0,.5f,0,.35f,2.55f,.35f);
+            C(gold,0,2.94f,0,2.63f,.18f,2.63f,20);
+            Vector3 Rim(int i)=>Quaternion.Euler(0,i*18,0)*P(0,3.12f,2.64f);
+            for(int i=0;i<20;i++)
+            {
+                Face(i%2==0?red:ivory,Rim(i),Rim(i+1),P(0,4.22f,0));
+                var edge=Rim(i);
+                Bush(edge.x,2.75f,edge.z,.24f,gold);
+            }
+            Bush(0,4.08f,0,.36f,gold);
+            Block(0,0,4.5f,3,4.5f);
+        }
+
+        void Seat()
+        {
+            C(gold,0,.5f,0,.06f,2.5f,.06f);
+            B(teal,0,.78f,0,.83f,.22f,.72f);
+            B(teal,0,1,-.32f,.84f,.47f,.14f);
+            foreach(int s in new[]{-1,1}) B(0x27d7bc,s*.38f,1,0,.12f,.31f,.68f);
+        }
+
+        void Swings()
+        {
+            B(gold,0,2.96f,0,4,.23f,.25f);
+            foreach(int s in new[]{-1,1})
+            {
+                B(red,s*1.8f,.1f,0,.23f,2.91f,.25f);
+                B(teal,s*.87f,.65f,0,1.07f,.17f,.6f);
+                foreach(int t in new[]{-1,1}) B(ivory,s*.87f+t*.43f,.8f,0,.06f,2.18f,.06f);
+            }
+            Block(0,0,3.95f,3,.8f);
+        }
+
+        void Slide()
+        {
+            for(int i=0;i<6;i++) B(teal,-1.3f,.13f+i*.36f,-1.6f+i*.34f,1.24f,.24f,.38f);
+            B(gold,-1.3f,2,.71f,1.5f,.16f,1.65f);
+            C(red,-1.3f,3.45f,.7f,1.52f,.83f,0,4);
+            foreach(int s in new[]{-1,1})
+            {
+                B(gold,-1.3f+s*.63f,.12f,1.14f,.19f,3.52f,.19f);
+                B(gold,.65f,1.04f,.57f+s*.54f,3.16f,.38f,.14f,0,-36);
+            }
+            B(0xffce37,.65f,1,.57f,3.16f,.15f,1.06f,0,-36);
+            Block(0,0,4,3,3);
+        }
+
+        void Press()
+        {
+            B(teal,0,.12f,0,3,2.35f,2);
+            B(gold,0,2.47f,0,2.4f,.62f,1.7f);
+            B(navy,0,.45f,-1,2.4f,1.52f,.15f);
+            B(wood,0,.48f,-1.14f,2,.77f,.5f);
+            foreach(int s in new[]{-1,1}) B(ivory,s*.6f,.48f,-1.15f,.14f,.78f,.52f);
+            for(int i=0;i<3;i++) B(navy,0,2.55f+i*.18f,-.86f,1.24f,.07f,.04f);
+            Block(0,0,3,3,2);
+        }
+
+        void Bundle(int color)
+        {
+            B(color,0,0,0,.76f,.29f,.57f);
+            foreach(int s in new[]{-1,1}) B(ivory,s*.21f,0,0,.09f,.31f,.59f);
+        }
+
+        void Cart()
+        {
+            B(navy,0,.29f,0,1.13f,.37f,1.78f);
+            B(gold,0,.63f,0,1.16f,.27f,1.76f);
+            B(teal,0,.9f,-.48f,.96f,.62f,.52f);
+            B(0xffbd87,0,1.52f,-.48f,.52f,.48f,.5f);
+            C(gold,0,1.94f,-.48f,.44f,.22f,.32f);
+            foreach(int s in new[]{-1,1})
+            foreach(int t in new[]{-1,1}) C(dark,s*.57f,.39f,t*.56f,.32f,.17f,.32f,10,true);
+        }
+    }
+}

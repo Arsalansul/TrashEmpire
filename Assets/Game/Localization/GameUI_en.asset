@@ -274,6 +274,66 @@ MonoBehaviour:
     m_Localized: Park restored
     m_Metadata:
       m_Items: []
+  - m_Id: 212594407632896
+    m_Localized: Playground
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212594470547456
+    m_Localized: Head west
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212594470547457
+    m_Localized: Clear the entrance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212594470547458
+    m_Localized: Build press
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212594470547459
+    m_Localized: Hire loader
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212594470547460
+    m_Localized: "Seats \xB7 {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212594470547461
+    m_Localized: Clear cardboard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212594470547462
+    m_Localized: Carousel restored
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212594470547463
+    m_Localized: Install block
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212594470547464
+    m_Localized: Load press
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212594470547465
+    m_Localized: Sell at kiosk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212594470547466
+    m_Localized: Collect goods
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212594470547467
+    m_Localized: Collect cardboard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212594470547468
+    m_Localized: Feed crusher
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212594470547469
+    m_Localized: Cardboard bin
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

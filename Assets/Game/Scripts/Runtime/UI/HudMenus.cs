@@ -7,6 +7,7 @@ namespace TrashEmpire
     {
         readonly HudFactory ui;
         readonly GameText text;
+        readonly Playground yard;
         readonly RectTransform root, play, joystick;
         readonly Camera camera;
         readonly ShiftModel model;
@@ -16,8 +17,9 @@ namespace TrashEmpire
         float zoom;
         public bool IsOpen => overlay && overlay.gameObject.activeSelf;
 
-        public HudMenus(HudFactory ui, RectTransform root, RectTransform play, Camera camera, ShiftModel model, RectTransform joystick, GameText text)
+        public HudMenus(HudFactory ui, RectTransform root, RectTransform play, Camera camera, ShiftModel model, RectTransform joystick, GameText text, Playground yard)
         {
+            this.yard = yard;
             this.text = text;
             this.ui = ui;
             this.root = root;
@@ -70,8 +72,8 @@ namespace TrashEmpire
         {
             Open();
             camera.transform.rotation = Quaternion.Euler(52, 0, 0);
-            camera.transform.position = new Vector3(26, 1, 22) - camera.transform.forward * 77;
-            camera.orthographicSize = Mathf.Max(38, 53 / camera.aspect);
+            camera.transform.position = new Vector3(11, 1, 22) - camera.transform.forward * 77;
+            camera.orthographicSize = Mathf.Max(38, 66 / camera.aspect);
             var title = ui.Icon(overlay, Glyph.Plate, 0, -50, 350, 76, HudFactory.Top);
             ui.Label(title.transform, text["map"], 0, 0, 340, 59, 38);
             CloseButton(overlay);
@@ -81,6 +83,7 @@ namespace TrashEmpire
                 var pin = ui.Icon(overlay, Glyph.Plate, 0, 0, 266, 63, new Vector2(point.x, point.y));
                 ui.Label(pin.transform, caption, 0, 1, 260, 55, 22);
             }
+            Pin(model.Config.playground.origin.x, 0, text["yard.name"]);
             Pin(0, 9, text.Format("map.district", model.Cleaned * 100 / model.Total));
             Pin(0, 52, model.Has(Upgrade.Park) ? text["map.market"] : text["map.marketLocked"]);
             Pin(52, 52, text["map.industry"]);
@@ -119,6 +122,17 @@ namespace TrashEmpire
         void Catalog(bool team)
         {
             var card = Window(team ? text["team"] : text["shop"], team ? Glyph.Team : Glyph.Shop);
+            if (yard.Active)
+            {
+                var due = yard.Due(team);
+                bool enabled = yard.CanBuy(team);
+                ui.Label(card, text[team ? "yard.loader" : "yard.press"],0,44,530,58,31);
+                var infoKey = due == 0 ? "owned" : !yard.EntryClear ? "yard.entry" : team && !yard.Built ? "yard.press" : "needed";
+                ui.Label(card, text.Format(infoKey,due),0,-10,540,44,24);
+                var pay = ui.Button(card,HudFactory.Center,0,-99,407,83,() => { if(enabled) yard.Buy(team); Close(); });
+                ui.Label(pay,enabled ? text.Format("invest",Mathf.Min(model.Cash,due)) : text["resume"],0,0,390,57,30);
+                return;
+            }
             var item = team ? Upgrade.Assistant : !model.Has(Upgrade.Backpack) ? Upgrade.Backpack : !model.Has(Upgrade.Crusher) ? Upgrade.Crusher : Upgrade.Conveyor;
             string name = item switch
             {

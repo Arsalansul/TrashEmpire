@@ -18,6 +18,8 @@ namespace TrashEmpire
         public float progress, elapsed, delivery;
         public bool processed, returning, glass;
         public ParkState park;
+        public Workshop workshop;
+        public Cargo cargo;
         public Vector3 player, helper;
         public bool[] street;
         public BinSave[] bins;
@@ -27,6 +29,7 @@ namespace TrashEmpire
     {
         readonly CityStorage storage;
         readonly ParkSession park;
+        readonly Playground yard;
         readonly CityShift city;
         readonly BottleField field;
         readonly AssistantDriver assistant;
@@ -35,8 +38,9 @@ namespace TrashEmpire
         float timer;
 
         [VContainer.Inject]
-        public ShiftSave(ParkSession park, CityStorage storage, CityShift city, BottleField field, AssistantDriver assistant, ShiftModel model)
+        public ShiftSave(Playground yard, ParkSession park, CityStorage storage, CityShift city, BottleField field, AssistantDriver assistant, ShiftModel model)
         {
+            this.yard = yard;
             this.park = park;
             this.storage = storage;
             this.city = city;
@@ -61,6 +65,7 @@ namespace TrashEmpire
                 field.Restore(state);
                 model.Restore(state);
                 park.Restore(state.park);
+                yard.Restore(state.workshop);
                 var motor = city.worker.GetComponent<CharacterController>();
                 motor.enabled = false;
                 city.worker.position = state.player;
@@ -88,6 +93,7 @@ namespace TrashEmpire
             if (!active || !city || !city.worker || !city.helper) return;
             var state = model.Capture();
             state.park = park.Capture();
+            state.workshop = yard.State;
             state.player = city.worker.position;
             state.helper = city.helper.position;
             state.returning = assistant.Returning;

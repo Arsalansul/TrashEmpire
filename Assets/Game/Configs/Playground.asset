@@ -1,0 +1,73 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 612428e2e3f3cb64faced9f76aef15d4, type: 3}
+  m_Name: Playground
+  m_EditorClassIdentifier: TrashEmpire.Game::TrashEmpire.PlaygroundPlan
+  origin: {x: -35, y: 0, z: -2.3}
+  press: {x: 6, y: 0, z: -4}
+  intake: {x: 8.6, y: 0, z: -4}
+  output: {x: 3.65, y: 0, z: -4}
+  sale: {x: 7, y: 0, z: 4}
+  repair: {x: 1.25, y: 0, z: -2.4}
+  carousel: {x: -1, y: 0, z: 0}
+  supply: {x: 9, y: 0, z: 5.6}
+  halfSize: {x: 11, y: 8}
+  piles:
+  - {x: 8.5, y: 0}
+  - {x: 3.8, y: 2}
+  - {x: 3.4, y: 6}
+  - {x: -1, y: 5.6}
+  - {x: -5, y: 3.4}
+  - {x: -8, y: 0}
+  - {x: -5, y: -3.3}
+  - {x: -1, y: -6}
+  truckRoute:
+  - {x: -12.55, y: 0, z: -11.65}
+  - {x: -10.9, y: 0, z: -11.5}
+  - {x: -10.9, y: 0, z: -2.3}
+  - {x: -26.4, y: 0, z: -2.3}
+  - {x: -26.4, y: 0, z: -6.3}
+  ground: {fileID: 3311907051738681929, guid: 8360aed8f5102b4458647b7853bf896b, type: 3}
+  ride: {fileID: 8049810121084069384, guid: fbbc8d3bd8667d34ca5e1fa9920c22db, type: 3}
+  seat: {fileID: 5580401860032158832, guid: 5e1d4bfef1ebc444a969f5afd8ab5e38, type: 3}
+  pressView: {fileID: 6450428108023467832, guid: 31f230976b8a5924790691eca73e0f8d, type: 3}
+  loader: {fileID: 7897589823273526057, guid: ee865910f3987304085f9d6907e8c66e, type: 3}
+  family: {fileID: 8195613280464625419, guid: d8d486c387dd3454ebd0e07d3aa62420, type: 3}
+  gate: {fileID: 2875087412070210277, guid: b7b6d1821f16c314a9f02e2204e7cf33, type: 3}
+  cardboard: {fileID: 6334339944941940896, guid: 64974bcaa1e4db645a1a652ce23def18, type: 3}
+  block: {fileID: 7674376454108370354, guid: 48513152ade12814fae61e132fc0d431, type: 3}
+  bale: {fileID: 3395651242680045032, guid: 5a2958ac711d7b54c87bbea35c113f6e, type: 3}
+  bin: {fileID: 6505809388821699011, guid: 0616c4b9227cacf4da68f8978acd9471, type: 3}
+  slide: {fileID: 5590648145337782799, guid: 8a981c1904e21604d84428eb69e1c08f, type: 3}
+  swing: {fileID: 2667452451473883245, guid: c1166fb7165d9d74dbed92e56bd605dc, type: 3}
+  kiosk: {fileID: 6642185946564835234, guid: 678f794a2152fd14f9b99e5f707b9344, type: 3}
+  pileSize: 10
+  seats: 5
+  pressCost: 750
+  loaderCost: 1000
+  boxPrice: 4
+  blockPrice: 35
+  balePrice: 18
+  inputPerUnit: 2
+  truckCapacity: 5
+  pressSeconds: 1
+  truckSpeed: 7
+  refill: 20
+  radius: 1.25
+  turnSpeed: 32
+  stackHeight: 5
+  baleColumns: 2
+  bundleSpacing: {x: 0.84, y: 0.32, z: 0.76}
+  passageHalfWidth: 1.5
+  seatRadius: 1.84
+  floor: 0.125
+  spacing: 0.55

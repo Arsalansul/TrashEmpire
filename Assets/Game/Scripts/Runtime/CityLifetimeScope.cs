@@ -24,6 +24,8 @@ namespace TrashEmpire
             builder.RegisterInstance(config);
             builder.RegisterInstance(config.district);
             builder.RegisterInstance(config.park);
+            builder.RegisterInstance(config.playground);
+            builder.Register<Playground>(Lifetime.Singleton);
             builder.Register<ParkSession>(Lifetime.Singleton);
             builder.Register<DistrictView>(Lifetime.Singleton);
             builder.RegisterInstance(new CityStorage());

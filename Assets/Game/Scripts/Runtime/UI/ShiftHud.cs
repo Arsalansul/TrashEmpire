@@ -12,7 +12,7 @@ namespace TrashEmpire
         readonly Canvas canvas;
         readonly RectTransform root, play, joystick, knob, bag, arrow;
         readonly Text wallet, district, progress, task, load, quest;
-        readonly Image fill;
+        readonly Image fill, bottleHint, cargoHint;
         readonly HudMenus menus;
         readonly RectTransform shopButton, teamButton;
 
@@ -21,14 +21,17 @@ namespace TrashEmpire
         Destination lastGoal;
         readonly GameText text;
         readonly ParkSession park;
+        readonly Playground yard;
+        string hint;
         int screenWidth, screenHeight;
         public bool IsOpen { get { if (screenWidth != Screen.width || screenHeight != Screen.height) Resize(); return menus.IsOpen; } }
         public Vector2 JoystickCenter => joystick.gameObject.activeSelf ? joystick.position : new Vector3(-500, -500);
         public float JoystickRadius => model.Config.joystickRadius * canvas.scaleFactor;
 
         [VContainer.Inject]
-        public ShiftHud(ParkSession park, GameText text, ShiftModel model, Camera camera, CityShift scene, HudFactory ui)
+        public ShiftHud(Playground yard, ParkSession park, GameText text, ShiftModel model, Camera camera, CityShift scene, HudFactory ui)
         {
+            this.yard = yard;
             this.park = park;
             this.text = text;
             this.model = model;
@@ -62,7 +65,9 @@ namespace TrashEmpire
 
             progress = ui.Label(bar, "", 0, 1, 120, 32, 21);
             var objective = ui.Icon(play, Glyph.Plate, 0, -121, 340, 54, HudFactory.Top).transform;
-            ui.Icon(objective, Glyph.Bottle, -139, 1, 41, 46);
+            bottleHint = ui.Icon(objective, Glyph.Bottle, -139, 1, 41, 46);
+            cargoHint = ui.Icon(objective, Glyph.Pack, -139, 1, 41, 46);
+            cargoHint.enabled = false;
             task = ui.Label(objective, "", 20, 1, 284, 46, 22);
 
             joystick = ui.Icon(play, Glyph.Circle, 97, 96, 154, 154, Vector2.zero).rectTransform;
@@ -79,7 +84,7 @@ namespace TrashEmpire
             ui.Icon(bag, Glyph.Pack, -38, 2, 46, 46);
             load = ui.Label(bag, "", 19, 1, 76, 37, 23);
             arrow = ui.Icon(play, Glyph.Arrow, 0, 0, 45, 45, Vector2.zero).rectTransform;
-            menus = new HudMenus(ui, root, play, camera, model, joystick, text);
+            menus = new HudMenus(ui, root, play, camera, model, joystick, text, yard);
             AddButton(Glyph.Map, Vector2.one, -152, -49, 96, 76, "", menus.Map);
             AddButton(Glyph.Gear, Vector2.one, -56, -49, 78, 76, "", menus.Settings);
             shopButton = AddButton(Glyph.Shop, Vector2.right, -216, 72, 136, 117, text["shop"], menus.Shop);
@@ -125,7 +130,9 @@ namespace TrashEmpire
             load.color = model.Full ? new Color32(255, 222, 68, 255) : Color.white;
             RefreshDistrict();
             var quests = model.Config.district.quests;
-            if (park.Open)
+            if (yard.Active)
+                quest.text = text.Format(yard.Goal, yard.State.installed, model.Config.playground.seats);
+            else if (park.Open)
                 quest.text = park.Running ? text["park.ready"] : park.Clean == park.Total ? text[park.Objective] : text.Format(park.Objective, park.Done, park.Goal);
             else if (model.Completed == quests.Length)
                 quest.text = text.Format("goal.done", Mathf.FloorToInt(model.Elapsed / 60), (int)model.Elapsed % 60);
@@ -155,8 +162,8 @@ namespace TrashEmpire
 
         void RefreshDistrict()
         {
-            district.text = market ? text["market"] : park.Open ? text["park.name"] : text["district"];
-            float fraction = market ? 0 : park.Open ? (float)park.Clean / park.Total : (float)model.Cleaned / model.Total;
+            district.text = yard.Active && !market ? text["yard.name"] : market ? text["market"] : park.Open ? text["park.name"] : text["district"];
+            float fraction = market ? 0 : yard.Active ? (float)yard.State.Clean / yard.Total : park.Open ? (float)park.Clean / park.Total : (float)model.Cleaned / model.Total;
             fill.enabled = fraction > 0;
             fill.rectTransform.sizeDelta = new Vector2(274 * fraction, 20);
             progress.text = text.Format("percent", Mathf.FloorToInt(fraction * 100));
@@ -168,6 +175,7 @@ namespace TrashEmpire
             inside = park.Inside;
             bag.gameObject.SetActive(model.Count > 0 || !park.Open && goal is not (Destination.Wait or Destination.Pickup));
             task.text = market ? text["task.return"] :
+                hint != null ? text[hint] :
                 model.Ready ? instruction :
                 model.Glass ? text.Format("park.sell", model.Config.park.glassPrice) :
                 park.Open && goal == Destination.Gather ? text[park.Running ? park.Inside ? "park.glass" : "task.market" : park.Clean == park.Total ? "park.valve" : park.Vacuum ? "park.suck" : "park.walk"] :
@@ -180,13 +188,17 @@ namespace TrashEmpire
                 text.Format("task.gather", model.Capacity);
         }
 
-        public void Track(Vector2 stick, Vector3 target, Destination goal)
+        public void Track(Vector2 stick, Vector3 target, Destination goal, string prompt)
         {
 
             knob.anchoredPosition = stick * model.Config.stickTravel;
             bool changed = market != (actor.position.z >= model.Config.passageEnd);
             if (changed) { market = !market; RefreshDistrict(); }
-            if (changed || goal != lastGoal || park.Running && inside != park.Inside) ShowTask(goal);
+            bool newHint = hint != prompt;
+            hint = prompt;
+            cargoHint.enabled = prompt != null && prompt.StartsWith("yard.", System.StringComparison.Ordinal) && prompt != "yard.plastic";
+            bottleHint.enabled = !cargoHint.enabled;
+            if (newHint || changed || goal != lastGoal || park.Running && inside != park.Inside) ShowTask(goal);
 
             Vector2 Local(Vector3 world) => ((Vector2)camera.WorldToScreenPoint(world) - Screen.safeArea.min) / canvas.scaleFactor;
             Vector2 feet = Local(actor.position);

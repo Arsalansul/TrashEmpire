@@ -11,6 +11,7 @@ namespace TrashEmpire
         readonly CityShift scene;
         readonly ShiftSave save;
         readonly ParkSession park;
+        readonly Playground yard;
         readonly DistrictView district;
         readonly ConveyorView conveyor;
         readonly ShiftConfig config;
@@ -24,11 +25,12 @@ namespace TrashEmpire
         float nextPickup, nextSale;
 
         [VContainer.Inject]
-        public ShiftLoop(ParkSession park, ShiftSave save, DistrictView district, ConveyorView conveyor, CityShift scene, ShiftConfig config, ShiftModel model, BottleField field,
+        public ShiftLoop(Playground yard, ParkSession park, ShiftSave save, DistrictView district, ConveyorView conveyor, CityShift scene, ShiftConfig config, ShiftModel model, BottleField field,
             PlayerDriver player, AssistantDriver assistant, CollectorView avatar, ShiftHud hud, IShiftInput input)
         {
             this.scene = scene;
             this.park = park;
+            this.yard = yard;
             this.save = save;
             this.district = district;
             this.conveyor = conveyor;
@@ -54,11 +56,12 @@ namespace TrashEmpire
         {
             district.Refresh(model);
             park.Refresh();
+            yard.Refresh();
             scene.line.SetActive(model.Has(Upgrade.Crusher));
             scene.helper.gameObject.SetActive(model.Has(Upgrade.Assistant));
             scene.park.SetActive(model.Has(Upgrade.Park));
             scene.barrier.SetActive(!scene.park.activeSelf);
-            avatar.SetLoad(model.Count, model.Capacity, model.CarryingProduct, model.Glass);
+            avatar.SetLoad(model.Count, model.Capacity, model.Load);
             conveyor.Draw(model.DeliveryProgress);
             hud.Refresh();
         }
@@ -81,12 +84,13 @@ namespace TrashEmpire
             field.Tick(Time.deltaTime);
             park.Tick(Time.deltaTime);
             player.Tick(Time.deltaTime, scene.park.activeSelf, hud.JoystickCenter, hud.JoystickRadius);
-            model.AdvanceProduction(Time.deltaTime);
+            yard.Tick(Time.deltaTime);
+            model.AdvanceProduction(Time.deltaTime, yard.Reserve);
             if (model.Line.Running || model.DeliveryProgress > 0) conveyor.Draw(model.DeliveryProgress);
             bool loading = scene.line.activeSelf && Near(scene.crusher, config.crusherRadius);
             bool pickup = scene.line.activeSelf && !model.Has(Upgrade.Conveyor) && Near(conveyor.transform.TransformPoint(conveyor.pickup), config.crusherRadius);
             bool selling = Near(scene.sale, config.saleRadius);
-            if (!pickup && !loading && !selling) TryCollect();
+            if (!yard.Inside && !pickup && !loading && !selling) TryCollect();
             if (Time.time >= nextSale)
             {
                 if (selling && model.Count > 0) model.Sell(false);
@@ -102,7 +106,7 @@ namespace TrashEmpire
 
         void TryCollect()
         {
-            if (model.Full || model.CarryingProduct || Time.time < nextPickup) return;
+            if (model.Load >= Cargo.Cardboard || model.Full || model.CarryingProduct || Time.time < nextPickup) return;
             if (park.Open && park.Inside)
             {
                 if (park.TryCollect(Time.deltaTime))
@@ -129,7 +133,7 @@ namespace TrashEmpire
                 if (line.Output > 0) return Destination.Pickup;
                 return line.Running ? Destination.Wait : Destination.Gather;
             }
-            if (selling || model.Glass || park.Running && park.Inside && !model.Full) return Destination.Sell;
+            if (selling || model.Load >= Cargo.Cardboard || model.Glass || park.Running && park.Inside && !model.Full) return Destination.Sell;
             if (park.Open && !park.Running && !model.Full && !model.CarryingProduct && !loading) return Destination.Gather;
             if (model.CarryingProduct)
                 return pickup && !model.Full && line.Output > 0 ? Destination.Pickup : Destination.Sell;
@@ -156,7 +160,17 @@ namespace TrashEmpire
             if (park.Open && goal == Destination.Gather)
                 target = park.Running && !park.Inside ? new Vector3(0, 0, config.marketTarget) : park.Target();
             else if (model.Ready) target = scene.gate;
-            hud.Track(player.Stick, target, goal);
+            string hint = null;
+            if (yard.Active && (yard.Inside || model.Count == 0 && !yard.Finished))
+            {
+                target = yard.Guide(out hint);
+                if (!yard.Inside && yard.Reserve && model.Line.Input + model.Line.Output == 0)
+                {
+                    hint = "yard.plastic";
+                    target = item ? item.position : scene.crusher;
+                }
+            }
+            hud.Track(player.Stick, target, goal, hint);
         }
     }
 }

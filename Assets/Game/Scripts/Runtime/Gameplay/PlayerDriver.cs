@@ -8,11 +8,13 @@ namespace TrashEmpire
         readonly CharacterController motor;
         readonly Camera camera;
         readonly IShiftInput input;
+        readonly Playground yard;
         public Vector2 Stick { get; private set; }
 
         [VContainer.Inject]
-        public PlayerDriver(CityShift scene, Camera camera, ShiftConfig config, IShiftInput input)
+        public PlayerDriver(Playground yard, CityShift scene, Camera camera, ShiftConfig config, IShiftInput input)
         {
+            this.yard = yard;
             this.config = config;
             this.input = input;
             actor = scene.worker;
@@ -31,7 +33,20 @@ namespace TrashEmpire
             if (heading.sqrMagnitude > .001f) actor.forward = heading;
             Vector3 p = actor.position;
             Vector3 dest = p + heading * (dt * config.moveSpeed);
-            dest.x = Mathf.Clamp(dest.x, -config.halfWidth, config.halfWidth);
+            var area = config.playground;
+            float west = area.origin.x - area.halfSize.x;
+            float east = area.origin.x + area.halfSize.x;
+            dest.x = Mathf.Clamp(dest.x, yard.Active ? west + (yard.Finished ? -3 : .4f) : -config.halfWidth, config.halfWidth);
+            if (dest.x < -config.halfWidth)
+            {
+                if (dest.x > east || dest.x < west)
+                {
+                    if (Mathf.Abs(p.z-area.origin.z)>area.passageHalfWidth)
+                        dest.x = p.x >= -config.halfWidth ? -config.halfWidth : Mathf.Clamp(p.x,west,east);
+                    else dest.z = Mathf.Clamp(dest.z,area.origin.z-area.passageHalfWidth,area.origin.z+area.passageHalfWidth);
+                }
+                else dest.z = Mathf.Clamp(dest.z,area.origin.z-area.halfSize.y,area.origin.z+area.halfSize.y);
+            }
             dest.z = Mathf.Clamp(dest.z, config.south, parkOpen ? config.north : config.passageStart);
             // The north passage is narrower than either district.
             if (dest.z > config.passageStart && dest.z < config.passageEnd)
@@ -49,7 +64,9 @@ namespace TrashEmpire
             Vector3 p = actor.position;
             float intro = Mathf.Clamp01((config.introStart - p.z) / config.introDistance);
             camera.orthographicSize = Mathf.Lerp(camera.orthographicSize, Mathf.Lerp(config.zoom, config.introZoom, intro), 1 - Mathf.Exp(-config.zoomSpeed * dt));
-            var focus = new Vector3(p.x * config.horizontalFollow, config.focusHeight, Mathf.Max(config.focusLimit, p.z + config.focusAhead));
+            float blend = Mathf.InverseLerp(-config.halfWidth, config.playground.origin.x+config.playground.halfSize.x,p.x);
+            var focus = new Vector3(Mathf.Lerp(p.x*config.horizontalFollow,p.x,blend),config.focusHeight,
+                Mathf.Lerp(Mathf.Max(config.focusLimit,p.z+config.focusAhead),p.z+config.focusAhead,blend));
             camera.transform.position = focus - camera.transform.forward * config.cameraDistance;
         }
     }
