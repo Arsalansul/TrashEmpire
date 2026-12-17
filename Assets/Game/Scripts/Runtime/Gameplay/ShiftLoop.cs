@@ -112,8 +112,9 @@ namespace TrashEmpire
                 return pickup && !model.Full && line.Output > 0 ? Destination.Pickup : Destination.Sell;
 
             bool canProcess = scene.line.activeSelf && line.CanLoad;
-            if (canProcess && (loading || model.Count + line.Input >= line.Recipe.inputCount))
+            if (canProcess && loading)
                 return Destination.Load;
+            if (loading && line.Running) return Destination.Wait;
             if (!model.Full && hasItem) return Destination.Gather;
             return canProcess ? Destination.Load : Destination.Sell;
         }

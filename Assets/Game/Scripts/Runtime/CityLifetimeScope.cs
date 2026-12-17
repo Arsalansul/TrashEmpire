@@ -46,6 +46,7 @@ namespace TrashEmpire
                     resolver.Resolve<ShiftModel>(), scene.sale);
             }, Lifetime.Singleton);
 
+            builder.Register<GameText>(Lifetime.Singleton);
             builder.Register<HudFactory>(Lifetime.Singleton);
             builder.Register<ShiftHud>(Lifetime.Singleton);
             builder.RegisterEntryPoint<ShiftLoop>();

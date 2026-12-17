@@ -61,6 +61,10 @@ namespace TrashEmpire
             text.font = font;
             text.fontStyle = FontStyle.Bold;
             text.fontSize = size;
+            text.resizeTextForBestFit = true;
+            text.resizeTextMaxSize = size;
+            text.resizeTextMinSize = Mathf.RoundToInt(size * .75f);
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
             text.alignment = TextAnchor.MiddleCenter;
             text.raycastTarget = false;
             text.text = value;

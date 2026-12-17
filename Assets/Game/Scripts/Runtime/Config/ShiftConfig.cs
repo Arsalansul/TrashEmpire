@@ -1,10 +1,14 @@
 using UnityEngine;
+using UnityEngine.Localization.Tables;
 
 namespace TrashEmpire
 {
     [CreateAssetMenu(menuName = "Trash Empire/Shift config")]
     public sealed class ShiftConfig : ScriptableObject
     {
+        [Header("Localization")]
+        public StringTable russian, english;
+
         [Header("Container deliveries")]
         [Min(.01f)] public float refillSeconds = 20;
         [Min(1)] public int bottlesPerBin = 10;

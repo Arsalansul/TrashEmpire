@@ -12,6 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a223fef7d4834364ba730aa151e1e807, type: 3}
   m_Name: Shift
   m_EditorClassIdentifier: TrashEmpire.Game::TrashEmpire.ShiftConfig
+  russian: {fileID: 11400000, guid: fb97bf38cbcc5da4bb60d09493759493, type: 2}
+  english: {fileID: 11400000, guid: 6a5a53054d398354f9b0162f9c93fc12, type: 2}
   refillSeconds: 20
   bottlesPerBin: 10
   columns: 5

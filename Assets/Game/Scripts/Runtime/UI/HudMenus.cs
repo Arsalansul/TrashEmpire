@@ -6,6 +6,7 @@ namespace TrashEmpire
     internal sealed class HudMenus
     {
         readonly HudFactory ui;
+        readonly GameText text;
         readonly RectTransform root, play, joystick;
         readonly Camera camera;
         readonly ShiftModel model;
@@ -15,8 +16,9 @@ namespace TrashEmpire
         float zoom;
         public bool IsOpen => overlay && overlay.gameObject.activeSelf;
 
-        public HudMenus(HudFactory ui, RectTransform root, RectTransform play, Camera camera, ShiftModel model, RectTransform joystick)
+        public HudMenus(HudFactory ui, RectTransform root, RectTransform play, Camera camera, ShiftModel model, RectTransform joystick, GameText text)
         {
+            this.text = text;
             this.ui = ui;
             this.root = root;
             this.play = play;
@@ -71,7 +73,7 @@ namespace TrashEmpire
             camera.transform.position = new Vector3(26, 1, 22) - camera.transform.forward * 77;
             camera.orthographicSize = Mathf.Max(38, 53 / camera.aspect);
             var title = ui.Icon(overlay, Glyph.Plate, 0, -50, 350, 76, HudFactory.Top);
-            ui.Label(title.transform, "Карта города", 0, 0, 340, 59, 38);
+            ui.Label(title.transform, text["map"], 0, 0, 340, 59, 38);
             CloseButton(overlay);
             void Pin(float x, float z, string caption)
             {
@@ -79,29 +81,36 @@ namespace TrashEmpire
                 var pin = ui.Icon(overlay, Glyph.Plate, 0, 0, 266, 63, new Vector2(point.x, point.y));
                 ui.Label(pin.transform, caption, 0, 1, 260, 55, 22);
             }
-            Pin(0, 9, "1. Квартал  " + model.Cleaned * 100 / model.Total + "%");
-            Pin(0, 52, model.Has(Upgrade.Park) ? "2. Супермаркет" : "2. Супермаркет · закрыт");
-            Pin(52, 52, "3. Промзона · закрыта");
-            Pin(52, 9, "4. Аэропорт · закрыт");
+            Pin(0, 9, text.Format("map.district", model.Cleaned * 100 / model.Total));
+            Pin(0, 52, model.Has(Upgrade.Park) ? text["map.market"] : text["map.marketLocked"]);
+            Pin(52, 52, text["map.industry"]);
+            Pin(52, 9, text["map.airport"]);
             var back = ui.Button(overlay, new Vector2(.5f, 0), 0, 54, 328, 82, Close);
-            ui.Label(back, "Продолжить", 0, 1, 310, 58, 32);
+            ui.Label(back, text["resume"], 0, 1, 310, 58, 32);
         }
 
         public void Settings()
         {
-            var card = Window("Настройки", Glyph.Gear);
+            var card = Window(text["settings"], Glyph.Gear);
             Text label = null;
-            var stick = ui.Button(card, HudFactory.Center, 0, 22, 414, 77, ToggleStick);
+            var stick = ui.Button(card, HudFactory.Center, 0, 43, 414, 63, ToggleStick);
             label = ui.Label(stick, "", 0, 0, 400, 56, 29);
-            void UpdateLabel() => label.text = joystick.gameObject.activeSelf ? "Скрыть джойстик" : "Показать джойстик";
+            void UpdateLabel() => label.text = joystick.gameObject.activeSelf ? text["hide"] : text["show"];
             void ToggleStick()
             {
                 joystick.gameObject.SetActive(!joystick.gameObject.activeSelf);
                 UpdateLabel();
             }
             UpdateLabel();
-            var resume = ui.Button(card, HudFactory.Center, 0, -85, 414, 79, Close);
-            ui.Label(resume, "Продолжить", 0, 0, 390, 49, 30);
+            var language = ui.Button(card, HudFactory.Center, 0, -31, 414, 63, () =>
+            {
+                Close();
+                text.Toggle();
+                Settings();
+            });
+            ui.Label(language, text["language"], 0, 0, 400, 49, 28);
+            var resume = ui.Button(card, HudFactory.Center, 0, -106, 414, 63, Close);
+            ui.Label(resume, text["resume"], 0, 0, 390, 49, 30);
         }
 
         public void Shop() => Catalog(false);
@@ -109,21 +118,21 @@ namespace TrashEmpire
 
         void Catalog(bool team)
         {
-            var card = Window(team ? "Бригада" : "Магазин", team ? Glyph.Team : Glyph.Shop);
+            var card = Window(team ? text["team"] : text["shop"], team ? Glyph.Team : Glyph.Shop);
             var item = team ? Upgrade.Assistant : !model.Has(Upgrade.Backpack) ? Upgrade.Backpack : Upgrade.Crusher;
             string name = item switch
             {
-                Upgrade.Assistant => "Уборщик",
-                Upgrade.Backpack => "Рюкзак · " + model.Config.backpackCapacity,
-                _ => "Дробилка"
+                Upgrade.Assistant => text["assistant"],
+                Upgrade.Backpack => text.Format("backpack", model.Config.backpackCapacity),
+                _ => text["crusher"]
             };
             bool owned = model.Has(item);
-            string info = owned ? team ? "Собирает и сдаёт пластик" : "Все улучшения куплены" :
-                model.Next != item ? "Сначала построй дробилку" :
-                item == Upgrade.Crusher ? $"{model.Line.Recipe.inputCount} бут. → {model.Line.Recipe.outputCount} порций за {model.Line.Recipe.seconds} с · ${model.Line.Recipe.unitPrice}/шт." :
-                model.Ready ? "Доступно для покупки" :
-                "Осталось заработать $" + (model.Price(item) - model.Cash);
-            ui.Label(card, name + (owned ? "" : "  $" + model.Price(item)), 0, 44, 530, 58, 31);
+            string info = owned ? team ? text["assistant.info"] : text["owned"] :
+                model.Next != item ? text["prerequisite"] :
+                item == Upgrade.Crusher ? text.Format("rate", model.Line.Recipe.secondsPerItem, model.Line.Recipe.unitPrice) :
+                model.Ready ? text["available"] :
+                text.Format("needed", model.Price(item) - model.Cash);
+            ui.Label(card, owned ? name : text.Format("price", name, model.Price(item)), 0, 44, 530, 58, 31);
             ui.Label(card, info, 0, -10, 540, 44, 24);
             bool available = !owned && model.Ready && model.Next == item;
             var action = ui.Button(card, HudFactory.Center, 0, -99, 407, 83, () =>
@@ -131,7 +140,7 @@ namespace TrashEmpire
                 if (available) model.Buy(item);
                 Close();
             });
-            ui.Label(action, available ? (team ? "Нанять" : "Купить") : "Продолжить", 0, 0, 390, 57, 30);
+            ui.Label(action, available ? (team ? text["hire"] : text["buy"]) : text["resume"], 0, 0, 390, 57, 30);
         }
     }
 }

@@ -12,9 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cdc808fb482fb8a42b8941fb85619d2d, type: 3}
   m_Name: Plastic crushing
   m_EditorClassIdentifier: TrashEmpire.Game::TrashEmpire.ProductionRecipe
-  inputCount: 10
-  outputCount: 10
-  seconds: 4
-  storageBatches: 2
+  inputCapacity: 10
+  outputCapacity: 20
+  secondsPerItem: 0.4
   unitPrice: 10
   product: {fileID: 107628973323950183, guid: c8fe310560214ac47927e4e0ce81c0f6, type: 3}

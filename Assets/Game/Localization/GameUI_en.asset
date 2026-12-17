@@ -1,0 +1,199 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: GameUI_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: 8132da87db6b1284283e2314f1c0c662, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 1722150912
+    m_Localized: Residential area
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1801842688
+    m_Localized: Shop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806036992
+    m_Localized: Crew
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806036993
+    m_Localized: Buy backpack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806036994
+    m_Localized: Build crusher
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806036995
+    m_Localized: Hire cleaner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806036996
+    m_Localized: Unlock park
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806036997
+    m_Localized: Go to supermarket
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806036998
+    m_Localized: Supermarket
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806036999
+    m_Localized: Return to neighborhood
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806037000
+    m_Localized: Clean the street
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806037001
+    m_Localized: City map
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806037002
+    m_Localized: 2. Supermarket
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806037003
+    m_Localized: "2. Supermarket \xB7 locked"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806037004
+    m_Localized: "3. Industry \xB7 locked"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806037005
+    m_Localized: "4. Airport \xB7 locked"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806037006
+    m_Localized: Continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806037007
+    m_Localized: Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806037008
+    m_Localized: Hide joystick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806037009
+    m_Localized: Show joystick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806037010
+    m_Localized: Cleaner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806037011
+    m_Localized: Crusher
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806037012
+    m_Localized: Collects and sells bottles
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806037013
+    m_Localized: All upgrades purchased
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806037014
+    m_Localized: Build the crusher first
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806037015
+    m_Localized: Ready to buy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806037016
+    m_Localized: Hire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806037017
+    m_Localized: Buy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806037018
+    m_Localized: "Language \xB7 English"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806037019
+    m_Localized: ${0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806037020
+    m_Localized: '{0}/{1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806037021
+    m_Localized: '{0}%'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806037022
+    m_Localized: '{0} ${1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806037023
+    m_Localized: "1. Neighborhood \xB7 {0}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806037024
+    m_Localized: "Backpack \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806037025
+    m_Localized: Earn ${0} more
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806037026
+    m_Localized: "{0} s per bottle \xB7 ${1} each"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806037027
+    m_Localized: "Sell plastic \xB7 ${0} each"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806037028
+    m_Localized: "Sell bottles \xB7 ${0} each"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806037029
+    m_Localized: "In queue \xB7 {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806037030
+    m_Localized: "Crushing \xB7 {0} left"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806037031
+    m_Localized: "Pick up plastic \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806037032
+    m_Localized: "Collect bottles \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806037033
+    m_Localized: Output full
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

@@ -18,7 +18,7 @@ namespace TrashEmpire
         internal void Initialize(ProductionLine production, Transform bottle)
         {
             line = production;
-            belt = new Stock(transform, bottle, line.Recipe.inputCount);
+            belt = new Stock(transform, bottle, line.Recipe.inputCapacity);
             goods = new Stock(transform, line.Recipe.product, line.Capacity);
         }
 
@@ -26,13 +26,13 @@ namespace TrashEmpire
         {
             belt.Resize(line.Input);
             goods.Resize(line.Output);
-            float progress = line.Running ? 1 - line.Remaining / line.Recipe.seconds : 0;
-            float length = (line.Recipe.inputCount - 1) / columns * spacing.z;
-            var pos = Vector3.Lerp(start, end - Vector3.forward * length, progress);
+            var head = Vector3.Lerp(start, end, line.Progress);
             for (int i = 0; i < line.Input; i++)
             {
-                var offset = Slot(i);
-                belt.Items[i].localPosition = pos + new Vector3(offset.x, 0, i / columns * spacing.z);
+                // Keep the centre lane clear for the bottle being processed.
+                int side = i % 2 == 0 ? 1 : -1;
+                var queue = start + new Vector3(side * spacing.x, 0, (i - 1) / 2 * spacing.z);
+                belt.Items[i].localPosition = i == 0 ? head : queue;
             }
             for (int i = 0; i < line.Output; i++)
                 goods.Items[i].localPosition = pickup + Slot(i) + Vector3.up * outputHeight;

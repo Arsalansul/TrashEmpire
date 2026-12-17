@@ -19,15 +19,16 @@ namespace TrashEmpire
         bool market;
         string instruction;
         Destination lastGoal;
-        int lastSeconds;
+        readonly GameText text;
         int screenWidth, screenHeight;
         public bool IsOpen { get { if (screenWidth != Screen.width || screenHeight != Screen.height) Resize(); return menus.IsOpen; } }
         public Vector2 JoystickCenter => joystick.gameObject.activeSelf ? joystick.position : new Vector3(-500, -500);
         public float JoystickRadius => model.Config.joystickRadius * canvas.scaleFactor;
 
         [VContainer.Inject]
-        public ShiftHud(ShiftModel model, Camera camera, CityShift scene, HudFactory ui)
+        public ShiftHud(GameText text, ShiftModel model, Camera camera, CityShift scene, HudFactory ui)
         {
+            this.text = text;
             this.model = model;
             actor = scene.worker;
             this.ui = ui;
@@ -46,7 +47,7 @@ namespace TrashEmpire
 
             var status = ui.Icon(play, Glyph.Plate, 0, -49, 375, 86, HudFactory.Top).transform;
             ui.Icon(status, Glyph.Trees, -151, 1, 74, 72);
-            district = ui.Label(status, "Жилой квартал", 26, 17, 295, 38, 29);
+            district = ui.Label(status, text["district"], 26, 17, 295, 38, 29);
             var bar = ui.Icon(status, Glyph.Plate, 24, -17, 282, 29).transform;
             fill = ui.Icon(bar, Glyph.Green, 0, 0, 274, 20);
             fill.type = Image.Type.Sliced;
@@ -73,11 +74,12 @@ namespace TrashEmpire
             ui.Icon(bag, Glyph.Pack, -38, 2, 46, 46);
             load = ui.Label(bag, "", 19, 1, 76, 37, 23);
             arrow = ui.Icon(play, Glyph.Arrow, 0, 0, 45, 45, Vector2.zero).rectTransform;
-            menus = new HudMenus(ui, root, play, camera, model, joystick);
+            menus = new HudMenus(ui, root, play, camera, model, joystick, text);
             AddButton(Glyph.Map, Vector2.one, -152, -49, 96, 76, "", menus.Map);
             AddButton(Glyph.Gear, Vector2.one, -56, -49, 78, 76, "", menus.Settings);
-            shopButton = AddButton(Glyph.Shop, Vector2.right, -216, 72, 136, 117, "Магазин", menus.Shop);
-            teamButton = AddButton(Glyph.Team, Vector2.right, -78, 72, 132, 117, "Бригада", menus.Team);
+            shopButton = AddButton(Glyph.Shop, Vector2.right, -216, 72, 136, 117, text["shop"], menus.Shop);
+            teamButton = AddButton(Glyph.Team, Vector2.right, -78, 72, 132, 117, text["team"], menus.Team);
+            text.Changed += Translate;
         }
 
         RectTransform AddButton(Glyph icon, Vector2 anchor, int x, int y, int w, int h, string title, UnityEngine.Events.UnityAction action)
@@ -87,6 +89,13 @@ namespace TrashEmpire
             ui.Icon(button, icon, 0, large ? 16 : 1, large ? 78 : 56, large ? 72 : 56);
             if (large) ui.Label(button, title, 0, -30, 130, 38, 23);
             return button;
+        }
+
+        void Translate()
+        {
+            shopButton.GetComponentInChildren<Text>(true).text = text["shop"];
+            teamButton.GetComponentInChildren<Text>(true).text = text["team"];
+            Refresh();
         }
 
         void Resize()
@@ -106,45 +115,44 @@ namespace TrashEmpire
 
         public void Refresh()
         {
-            wallet.text = "$" + model.Cash;
-            load.text = model.Count + "/" + model.Capacity;
+            wallet.text = text.Format("cash", model.Cash);
+            load.text = text.Format("load", model.Count, model.Capacity);
             load.color = model.Full ? new Color32(255, 222, 68, 255) : Color.white;
             RefreshDistrict();
             instruction = model.Next switch
             {
-                Upgrade.Backpack => "Купить рюкзак",
-                Upgrade.Crusher => "Построить дробилку",
-                Upgrade.Assistant => "Нанять уборщика",
-                Upgrade.Park => "Открыть парк",
-                _ => "К супермаркету"
+                Upgrade.Backpack => text["task.bag"],
+                Upgrade.Crusher => text["task.crusher"],
+                Upgrade.Assistant => text["task.assistant"],
+                Upgrade.Park => text["task.park"],
+                _ => text["task.market"]
             };
-            if (model.Next != Upgrade.Complete) instruction += " $" + model.Price(model.Next);
+            if (model.Next != Upgrade.Complete) instruction = text.Format("price", instruction, model.Price(model.Next));
             ShowTask(lastGoal);
         }
 
         void RefreshDistrict()
         {
-            district.text = market ? "Супермаркет" : "Жилой квартал";
+            district.text = market ? text["market"] : text["district"];
             float fraction = market ? 0 : (float)model.Cleaned / model.Total;
             fill.enabled = fraction > 0;
             fill.rectTransform.sizeDelta = new Vector2(274 * fraction, 20);
-            progress.text = Mathf.FloorToInt(fraction * 100) + "%";
+            progress.text = text.Format("percent", Mathf.FloorToInt(fraction * 100));
         }
 
         void ShowTask(Destination goal)
         {
             lastGoal = goal;
             bag.gameObject.SetActive(model.Count > 0 || goal is not (Destination.Wait or Destination.Pickup));
-            lastSeconds = Mathf.CeilToInt(model.Line.Remaining);
-            task.text = market ? "Вернуться в квартал" :
+            task.text = market ? text["task.return"] :
                 model.Ready || model.Next == Upgrade.Complete ? instruction :
-                goal == Destination.Sell ? (model.CarryingProduct ? $"Продать пластик · ${model.Line.Recipe.unitPrice}/шт." : $"Сдать бутылки · ${model.Config.salePrice}/шт.") :
-                goal == Destination.Load ? $"Дробилка · {model.Line.Input}/{model.Line.Recipe.inputCount}" :
-                goal == Destination.Wait ? $"Дробление · {lastSeconds} с" :
-                goal == Destination.Pickup ? $"Забрать пластик · {model.Line.Output}" :
-                model.Line.Input > 0 && !model.Line.Running ? $"Донеси бутылки · {model.Line.Recipe.inputCount - model.Line.Input}" :
-                model.Next == Upgrade.Park && model.Cash >= model.Price(Upgrade.Park) ? "Очистить улицу" :
-                "Собери бутылки · " + model.Capacity;
+                goal == Destination.Sell ? (model.CarryingProduct ? text.Format("task.product", model.Line.Recipe.unitPrice) : text.Format("task.bottles", model.Config.salePrice)) :
+                goal == Destination.Load ? text.Format("task.load", model.Line.Input, model.Line.Recipe.inputCapacity) :
+                goal == Destination.Wait ? text.Format("task.wait", model.Line.Input) :
+                goal == Destination.Pickup ? text.Format("task.take", model.Line.Output) :
+                model.Line.Output == model.Line.Capacity ? text["task.full"] :
+                model.Next == Upgrade.Park && model.Cash >= model.Price(Upgrade.Park) ? text["task.clean"] :
+                text.Format("task.gather", model.Capacity);
         }
 
         public void Track(Vector2 stick, Vector3 target, Destination goal)
@@ -153,7 +161,7 @@ namespace TrashEmpire
             knob.anchoredPosition = stick * model.Config.stickTravel;
             bool changed = market != (actor.position.z >= model.Config.passageEnd);
             if (changed) { market = !market; RefreshDistrict(); }
-            if (changed || goal != lastGoal || lastSeconds != Mathf.CeilToInt(model.Line.Remaining)) ShowTask(goal);
+            if (changed || goal != lastGoal) ShowTask(goal);
 
             Vector2 Local(Vector3 world) => ((Vector2)camera.WorldToScreenPoint(world) - Screen.safeArea.min) / canvas.scaleFactor;
             Vector2 feet = Local(actor.position);
@@ -181,6 +189,7 @@ namespace TrashEmpire
 
         public void Dispose()
         {
+            text.Changed -= Translate;
             menus.Close();
             if (canvas) Object.Destroy(canvas.gameObject);
         }

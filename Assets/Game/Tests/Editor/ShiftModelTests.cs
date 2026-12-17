@@ -31,8 +31,7 @@ namespace TrashEmpire.Tests
                 else
                 {
                     Assert.IsTrue(shift.Deposit());
-                    if (!shift.Line.Running) continue;
-                    shift.AdvanceProduction(4);
+                    shift.AdvanceProduction(shift.Line.Recipe.secondsPerItem);
                     while (shift.PickUpProduct()) shift.Sell(false);
                 }
             }
@@ -48,19 +47,19 @@ namespace TrashEmpire.Tests
         }
 
         [Test]
-        public void PartialBatchWaitsAndPaysOnlyOnSale()
+        public void SingleBottleStartsImmediatelyAndLoadingDoesNotResetProgress()
         {
             var model = WithCrusher();
-            Deliver(model, 9, true);
-            model.AdvanceProduction(60);
-            Assert.AreEqual(9, model.Line.Input);
-            Assert.IsFalse(model.PickUpProduct());
             model.Collect(true, false);
             Assert.IsTrue(model.Deposit());
-            model.AdvanceProduction(3.99f);
+            Assert.IsTrue(model.Line.Running);
+            model.AdvanceProduction(.2f);
+            model.Collect(true, false);
+            Assert.IsTrue(model.Deposit());
             Assert.IsFalse(model.PickUpProduct());
-            model.AdvanceProduction(.02f);
-            Assert.AreEqual(10, model.Line.Output);
+            model.AdvanceProduction(.2f);
+            Assert.AreEqual(1, model.Line.Output);
+            Assert.AreEqual(1, model.Line.Input);
             Assert.IsTrue(model.PickUpProduct());
             Assert.IsFalse(model.Deposit());
             Assert.AreEqual(0, model.Cash);
@@ -70,35 +69,43 @@ namespace TrashEmpire.Tests
             model.Sell(false);
             model.Sell(false);
             Assert.AreEqual(15, model.Cash);
-            Assert.AreEqual(9, model.Line.Output);
         }
 
         [Test]
-        public void FullStorageKeepsRawCargoUntilAnotherBatchFits()
+        public void FullStoragePausesQueueUntilPickup()
         {
-            config.crusherRecipe.inputCount = 2;
-            config.crusherRecipe.outputCount = 3;
-            config.crusherRecipe.seconds = 1;
+            config.crusherRecipe.outputCapacity = 1;
             var model = WithCrusher();
             for (int i = 0; i < 2; i++)
             {
                 model.Collect(false, false);
-                model.Collect(false, false);
                 Assert.IsTrue(model.Deposit());
-                Assert.IsTrue(model.Deposit());
-                model.AdvanceProduction(10);
             }
-            Assert.AreEqual(6, model.Line.Output);
-            model.Collect(false, false);
-            Assert.IsFalse(model.Deposit());
-            Assert.IsFalse(model.PickUpProduct());
-            Assert.AreEqual(1, model.Count);
-            model.Sell(false);
-            Assert.IsTrue(model.PickUpProduct());
+            model.AdvanceProduction(20);
+            Assert.AreEqual(1, model.Line.Output);
+            Assert.AreEqual(1, model.Line.Input);
             Assert.IsFalse(model.Line.CanLoad);
             Assert.IsTrue(model.PickUpProduct());
-            Assert.IsTrue(model.PickUpProduct());
-            Assert.IsTrue(model.Line.CanLoad);
+            Assert.IsTrue(model.Line.Running);
+            model.AdvanceProduction(.39f);
+            Assert.AreEqual(0, model.Line.Output);
+            model.AdvanceProduction(.02f);
+            Assert.AreEqual(1, model.Line.Output);
+        }
+
+        [Test]
+        public void TenBottlesFinishInFourSeconds()
+        {
+            var model = WithCrusher();
+            for (int i = 0; i < 10; i++)
+            {
+                model.Collect(false, false);
+                Assert.IsTrue(model.Deposit());
+            }
+            Assert.IsFalse(model.Line.CanLoad);
+            model.AdvanceProduction(4);
+            Assert.AreEqual(10, model.Line.Output);
+            Assert.AreEqual(0, model.Line.Input);
         }
 
         [Test]
