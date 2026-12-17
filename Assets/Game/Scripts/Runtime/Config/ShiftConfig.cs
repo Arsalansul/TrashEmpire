@@ -6,6 +6,8 @@ namespace TrashEmpire
     [CreateAssetMenu(menuName = "Trash Empire/Shift config")]
     public sealed class ShiftConfig : ScriptableObject
     {
+        public AudioPlan audio = new();
+
         [Header("Localization")]
         public StringTable russian, english;
 

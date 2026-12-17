@@ -1,0 +1,63 @@
+namespace TrashEmpire
+{
+    // Compare consecutive notifications so restoring a save never plays rewards.
+    internal sealed class ShiftAudio
+    {
+        readonly IGameAudio audio;
+        readonly ShiftModel model;
+        readonly Playground yard;
+        readonly ParkSession park;
+        readonly CityShift scene;
+
+        (int count, int sold, int input, int ready, int installed, Cargo cargo,
+            Upgrade upgrade, bool press, bool loader, bool fountain, bool carousel) last;
+
+        [VContainer.Inject]
+        public ShiftAudio(IGameAudio audio, ShiftModel model, Playground yard, ParkSession park, CityShift scene)
+        {
+            this.audio = audio;
+            this.model = model;
+            this.yard = yard;
+            this.park = park;
+            this.scene = scene;
+        }
+
+        public void UpdateMusic()
+        {
+            audio.SetMusic(yard.Inside ? MusicZone.Playground :
+                scene.worker.position.z >= model.Config.passageEnd ? MusicZone.Market :
+                park.Open && park.Inside ? MusicZone.Park : MusicZone.City);
+        }
+
+        public void Remember()
+        {
+            var state = yard.State;
+            last = (model.Count, model.Sold, model.Line.Input, state.blocks + state.bales, state.installed,
+                model.Load, model.Next, yard.Built, yard.Hired, park.Running, yard.Finished);
+        }
+
+        public void OnChanged()
+        {
+            var before = last;
+            Remember();
+            if (last.count > before.count)
+                audio.Play(last.cargo switch
+                {
+                    Cargo.Bottle => Sound.Bottle,
+                    Cargo.Glass => Sound.Glass,
+                    Cargo.Cardboard => Sound.Cardboard,
+                    _ => Sound.Product
+                });
+            if (last.sold > before.sold) audio.Play(Sound.Sale);
+            if (last.input > before.input) audio.Play(Sound.Crusher);
+            if (last.ready > before.ready) audio.Play(Sound.PressReady);
+            if (before.cargo == Cargo.Cardboard && last.count < before.count && last.sold == before.sold)
+                audio.Play(Sound.PressFeed);
+            if (last.installed > before.installed) audio.Play(Sound.Install);
+            if (last.upgrade != before.upgrade || last.press != before.press || last.loader != before.loader)
+                audio.Play(Sound.Upgrade);
+            if (last.fountain != before.fountain || last.carousel != before.carousel)
+                audio.Play(Sound.Restored);
+        }
+    }
+}

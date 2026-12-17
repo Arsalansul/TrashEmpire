@@ -8,14 +8,16 @@ namespace TrashEmpire
 
     internal sealed class HudFactory : System.IDisposable
     {
+        readonly IGameAudio audio;
         readonly Sprite[] sprites = new Sprite[16];
         readonly Font font = Resources.Load<Font>("DejaVuSans");
         public static readonly Vector2 Center = new(.5f, .5f);
         public static readonly Vector2 Top = new(.5f, 1);
 
         [VContainer.Inject]
-        public HudFactory()
+        public HudFactory(IGameAudio audio)
         {
+            this.audio = audio;
             var atlas = Resources.Load<Texture2D>("CityHud");
             for (int i = 0; i < sprites.Length; i++)
             {
@@ -81,6 +83,7 @@ namespace TrashEmpire
             var button = image.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
             button.navigation = new Navigation { mode = Navigation.Mode.None };
+            button.onClick.AddListener(() => audio.Play(Sound.Click));
             button.onClick.AddListener(callback);
             return image.rectTransform;
         }

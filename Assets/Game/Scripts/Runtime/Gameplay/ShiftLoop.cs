@@ -8,6 +8,7 @@ namespace TrashEmpire
 
     internal sealed class ShiftLoop : IStartable, ITickable, IDisposable
     {
+        readonly ShiftAudio audio;
         readonly CityShift scene;
         readonly ShiftSave save;
         readonly ParkSession park;
@@ -25,9 +26,10 @@ namespace TrashEmpire
         float nextPickup, nextSale;
 
         [VContainer.Inject]
-        public ShiftLoop(Playground yard, ParkSession park, ShiftSave save, DistrictView district, ConveyorView conveyor, CityShift scene, ShiftConfig config, ShiftModel model, BottleField field,
+        public ShiftLoop(ShiftAudio audio, Playground yard, ParkSession park, ShiftSave save, DistrictView district, ConveyorView conveyor, CityShift scene, ShiftConfig config, ShiftModel model, BottleField field,
             PlayerDriver player, AssistantDriver assistant, CollectorView avatar, ShiftHud hud, IShiftInput input)
         {
+            this.audio = audio;
             this.scene = scene;
             this.park = park;
             this.yard = yard;
@@ -48,6 +50,8 @@ namespace TrashEmpire
         {
             save.Start();
             conveyor.Initialize(model.Line, scene.bottlePrefab);
+            audio.Remember();
+            model.Changed += audio.OnChanged;
             model.Changed += Refresh;
             Refresh();
         }
@@ -68,6 +72,7 @@ namespace TrashEmpire
 
         public void Dispose()
         {
+            model.Changed -= audio.OnChanged;
             model.Changed -= Refresh;
         }
 
@@ -84,6 +89,7 @@ namespace TrashEmpire
             field.Tick(Time.deltaTime);
             park.Tick(Time.deltaTime);
             player.Tick(Time.deltaTime, scene.park.activeSelf, hud.JoystickCenter, hud.JoystickRadius);
+            audio.UpdateMusic();
             yard.Tick(Time.deltaTime);
             model.AdvanceProduction(Time.deltaTime, yard.Reserve);
             if (model.Line.Running || model.DeliveryProgress > 0) conveyor.Draw(model.DeliveryProgress);
