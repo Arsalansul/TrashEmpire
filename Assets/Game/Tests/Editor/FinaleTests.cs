@@ -73,8 +73,9 @@ namespace TrashEmpire.Tests
                     if (driver.Returning && !restored)
                     {
                         int load = driver.Load;
+                        int step = driver.ReturnStep;
                         driver = new AssistantDriver(actor,new View(),field,m,sale.position);
-                        driver.Restore(true,load);
+                        driver.Restore(true,load,step);
                         Assert.AreEqual(load,driver.Load);
                         restored = true;
                     }

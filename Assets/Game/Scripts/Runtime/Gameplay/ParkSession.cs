@@ -22,6 +22,7 @@ namespace TrashEmpire
         readonly Transform[] bottles, stock;
         ParkState state;
         int pending = -1;
+        public Transform FountainView => water;
         public int Clean { get; private set; }
         public int Total => bottles.Length;
         public bool Open => model.Has(Upgrade.Park);

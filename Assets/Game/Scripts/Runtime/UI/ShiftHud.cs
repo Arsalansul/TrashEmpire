@@ -5,6 +5,9 @@ namespace TrashEmpire
 {
     internal sealed class ShiftHud : System.IDisposable
     {
+        public Transform Play => play;
+        public Transform Pack => bag;
+        public Transform Money => wallet.transform.parent;
         readonly ShiftModel model;
         readonly Transform actor;
         readonly Camera camera;
@@ -274,15 +277,18 @@ namespace TrashEmpire
                 hint == "works.insert" || hint == "works.wait" ? text.Format(hint, factory.State.blocks, model.Config.factory.blocksPerCrate) :
                 hint == "works.pick" ? text.Format(hint, factory.State.sorted) :
                 hint != null ? text[hint] :
-                model.Ready ? instruction :
+                model.Ready && (model.Next != Upgrade.Park || model.Count == 0) ? instruction :
                 model.Glass ? text.Format("park.sell", model.Config.park.glassPrice) :
                 park.Open && goal == Destination.Gather ? text[park.Running ? park.Inside ? "park.glass" : "task.market" : park.Clean == park.Total ? "park.valve" : park.Vacuum ? "park.suck" : "park.walk"] :
+                goal == Destination.Sell && model.Next == Upgrade.Backpack ? text["learn.sell"] :
                 goal == Destination.Sell ? (model.CarryingProduct ? text.Format("task.product", model.Line.Recipe.unitPrice) : text.Format("task.bottles", model.Config.salePrice)) :
                 goal == Destination.Load ? text.Format("task.load", model.Line.Input, model.Line.Recipe.inputCapacity) :
                 goal == Destination.Wait ? text.Format("task.wait", model.Line.Input) :
                 goal == Destination.Pickup ? text.Format("task.take", model.Line.Output) :
                 model.Line.Output == model.Line.Capacity ? text["task.full"] :
                 model.Next == Upgrade.Conveyor && !model.Unlocked ? text["task.clean"] :
+                model.Cleaned == 0 ? text["learn.move"] :
+                model.Next == Upgrade.Backpack ? text.Format("learn.collect",model.Count,model.Capacity) :
                 text.Format("task.gather", model.Capacity);
         }
 
@@ -325,7 +331,9 @@ namespace TrashEmpire
             bool show = delta.magnitude > model.Config.arrowThreshold;
             if (arrow.gameObject.activeSelf != show) arrow.gameObject.SetActive(show);
             if (!show) return;
-            var pos = Local(target) + Vector2.up * (delivery.Driving ? 0 : 38);
+            var feedback = model.Config.feedback;
+            float bounce = feedback.arrowBounce * Mathf.Sin(Time.time * feedback.arrowFrequency);
+            var pos = Local(target) + Vector2.up * (delivery.Driving ? 0 : 38 + bounce);
             var size = Screen.safeArea.size / canvas.scaleFactor;
             pos.x = Mathf.Clamp(pos.x, 28, size.x - 28);
             pos.y = Mathf.Clamp(pos.y, 35, size.y - 168);

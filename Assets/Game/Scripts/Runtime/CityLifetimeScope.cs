@@ -64,6 +64,7 @@ namespace TrashEmpire
 
             builder.Register<GameText>(Lifetime.Singleton);
             builder.Register<HudFactory>(Lifetime.Singleton);
+            builder.Register<ShiftFeedback>(Lifetime.Singleton);
             builder.Register<ShiftFinale>(Lifetime.Singleton);
             builder.Register<ShiftHud>(Lifetime.Singleton);
             builder.RegisterEntryPoint<ShiftLoop>();

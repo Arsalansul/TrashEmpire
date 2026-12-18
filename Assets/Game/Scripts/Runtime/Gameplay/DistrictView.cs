@@ -7,6 +7,7 @@ namespace TrashEmpire
         readonly DistrictPlan plan;
         readonly GameObject[] stages;
         readonly GameObject conveyor;
+        public Transform Conveyor => conveyor.transform;
 
         [VContainer.Inject]
         public DistrictView(CityShift city, DistrictPlan plan)

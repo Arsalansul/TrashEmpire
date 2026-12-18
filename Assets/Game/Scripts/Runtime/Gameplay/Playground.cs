@@ -12,6 +12,9 @@ namespace TrashEmpire
         readonly Transform[] blocks, bales;
         readonly Transform[] boxes, seats;
         float next;
+        public Transform RideView => ride;
+        public Transform TruckView => truck;
+        public Transform PressView => press;
         public Workshop State { get; private set; }
         public bool Active => park.Running;
         public bool Inside => Active && actor.position.x < p.origin.x + p.halfSize.x;
@@ -230,8 +233,9 @@ namespace TrashEmpire
                 if (actor.position.x < -model.Config.halfWidth) return root.position+Vector3.right*(p.halfSize.x-1);
                 return new Vector3(-model.Config.halfWidth,0,p.origin.z);
             }
+            if(model.Count>0 && Near(p.sale)){key="yard.sell";return root.position+p.sale;}
             if(model.Load==Cargo.Block && State.installed<p.seats){key="yard.fit";return root.position+p.repair;}
-            if(model.Load==Cargo.Cardboard && Built && (model.Full || Near(p.intake))){key="yard.feed";return root.position+p.intake;}
+            if(model.Load==Cargo.Cardboard && Built && (model.Full || Near(p.intake) || Nearest()<0)){key="yard.feed";return root.position+p.intake;}
             if(model.Count>0 && (model.Load!=Cargo.Cardboard || model.Full || Nearest()<0)){key="yard.sell";return root.position+p.sale;}
             if(model.Count==0 && State.blocks+State.bales>0){key="yard.take";return root.position+p.output;}
             int i=Nearest();

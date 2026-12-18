@@ -519,6 +519,122 @@ MonoBehaviour:
     m_Key: end.play
     m_Metadata:
       m_Items: []
+  - m_Id: 489755542679552
+    m_Key: learn.move
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371328
+    m_Key: learn.collect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371329
+    m_Key: learn.sell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371330
+    m_Key: learn.exit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371331
+    m_Key: recipe.plastic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371332
+    m_Key: recipe.paper
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371333
+    m_Key: recipe.blocks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371334
+    m_Key: recipe.glass
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371335
+    m_Key: recipe.crate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371336
+    m_Key: recipe.stock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371337
+    m_Key: recipe.full
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371338
+    m_Key: fx.cash
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371339
+    m_Key: fx.pick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371340
+    m_Key: fx.crusher
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371341
+    m_Key: fx.helper
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371342
+    m_Key: fx.belt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371343
+    m_Key: fx.park
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371344
+    m_Key: fx.pack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371345
+    m_Key: fx.mold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371346
+    m_Key: fx.sorter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371347
+    m_Key: fx.sort
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371348
+    m_Key: fx.seat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371349
+    m_Key: fx.loader
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371350
+    m_Key: fx.press
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371351
+    m_Key: fx.fountain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371352
+    m_Key: fx.vacuum
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371353
+    m_Key: fx.quest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371354
+    m_Key: fx.clean
+    m_Metadata:
+      m_Items: []
+  - m_Id: 490442435457024
+    m_Key: learn.bottles
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

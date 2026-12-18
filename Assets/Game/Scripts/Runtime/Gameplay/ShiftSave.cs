@@ -17,7 +17,7 @@ namespace TrashEmpire
         public int cash, paid, count, completed, sold, input, output;
         public float progress, elapsed, delivery;
         public bool processed, returning, glass;
-        public int assistantLoad;
+        public int assistantLoad, assistantStep;
         public bool shiftFinished, resultsSeen, fullTimer;
         public ParkState park;
         public Workshop workshop;
@@ -77,7 +77,7 @@ namespace TrashEmpire
                 city.worker.position = state.player;
                 motor.enabled = true;
                 city.helper.position = state.helper;
-                assistant.Restore(state.returning, state.assistantLoad);
+                assistant.Restore(state.returning, state.assistantLoad, state.assistantStep);
             }
             active = true;
             model.Changed += MarkDirty;
@@ -105,6 +105,7 @@ namespace TrashEmpire
             state.helper = city.helper.position;
             state.returning = assistant.Returning;
             state.assistantLoad = assistant.Load;
+            state.assistantStep = assistant.ReturnStep;
             field.Capture(state);
             storage.Write(CityStorage.Progress, JsonUtility.ToJson(state));
             dirty = false;

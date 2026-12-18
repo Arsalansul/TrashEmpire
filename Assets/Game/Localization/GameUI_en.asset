@@ -522,6 +522,122 @@ MonoBehaviour:
     m_Localized: Keep playing
     m_Metadata:
       m_Items: []
+  - m_Id: 489755542679552
+    m_Localized: WASD or drag to bottles
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371328
+    m_Localized: "Walk closer \xB7 {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371329
+    m_Localized: Stand at the kiosk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371330
+    m_Localized: "Bag full \xB7 exit park"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371331
+    m_Localized: "{0} bottle = 1 flake \xB7 {1:0.#} s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371332
+    m_Localized: "{0} boxes = 1 bale \xB7 {1:0.#} s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371333
+    m_Localized: "{0} flakes = 1 block \xB7 {1:0.#} s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371334
+    m_Localized: "Glass sorting \xB7 {1:0.#} s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371335
+    m_Localized: "{0} blocks = 1 crate \xB7 {1:0.#} s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371336
+    m_Localized: "Input \xB7 {0}     Ready \xB7 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371337
+    m_Localized: "Output full \xB7 collect goods"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371338
+    m_Localized: +${0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371339
+    m_Localized: +{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371340
+    m_Localized: Crusher online!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371341
+    m_Localized: Cleaner hired!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371342
+    m_Localized: Conveyor online!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371343
+    m_Localized: Park unlocked!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371344
+    m_Localized: Bag upgraded!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371345
+    m_Localized: Molder online!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371346
+    m_Localized: Sorter hired!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371347
+    m_Localized: Sorting online!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371348
+    m_Localized: Seat installed!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371349
+    m_Localized: Loader hired!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371350
+    m_Localized: Press online!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371351
+    m_Localized: Fountain restored!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371352
+    m_Localized: Vacuum unlocked!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371353
+    m_Localized: Task complete!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489755622371354
+    m_Localized: District cleaned!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 490442435457024
+    m_Localized: Collect bottles
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

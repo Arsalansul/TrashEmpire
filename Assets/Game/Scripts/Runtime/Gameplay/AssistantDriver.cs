@@ -21,6 +21,7 @@ namespace TrashEmpire
         State state;
         int waypoint;
         int length;
+        float searchDelay;
 
         public AssistantDriver(Transform actor, IAssistantView view, BottleField field, ShiftModel model, Vector3 sale)
         {
@@ -31,13 +32,15 @@ namespace TrashEmpire
             this.sale = sale;
         }
 
+        public int ReturnStep => Returning ? waypoint : 0;
         public int Load { get; private set; }
         public bool Returning => state == State.Returning;
 
-        public void Restore(bool returning, int count = 0)
+        public void Restore(bool returning, int count = 0, int step = 0)
         {
             if (!returning) return;
             SetPath(actor.position);
+            waypoint = Mathf.Clamp(step,0,length);
             state = State.Returning;
             Load = Mathf.Clamp(count, 1, Config.assistantCapacity);
             view.SetLoad(Load, Config.assistantCapacity);
@@ -47,8 +50,14 @@ namespace TrashEmpire
         {
             if (state == State.Searching)
             {
+                searchDelay -= dt;
+                if (searchDelay > 0) return;
                 var item = field.Reserve(actor.position);
-                if (!item) return;
+                if (!item)
+                {
+                    searchDelay = Config.feedback.helperSearchInterval;
+                    return;
+                }
                 SetPath(item.position);
                 state = State.Collecting;
             }
@@ -57,8 +66,12 @@ namespace TrashEmpire
             Vector3 goal = waypoint < length ? path[returning ? length - 1 - waypoint : waypoint]
                 : returning ? sale : field.Reserved.position;
             goal.y = actor.position.y;
-            actor.position = Vector3.MoveTowards(actor.position, goal, Config.assistantSpeed * dt);
-            if ((goal - actor.position).sqrMagnitude > Config.arrivalRadius * Config.arrivalRadius)
+            // Stop within reach of the last bottle instead of walking into its bin.
+            bool reaching = !returning && waypoint == length;
+            float reach = reaching ? Mathf.Min(Config.feedback.helperReach,Config.pickupRadius) : Config.arrivalRadius;
+            if (!reaching || Vector3.Distance(actor.position,goal)>reach)
+                actor.position = Vector3.MoveTowards(actor.position, goal, Config.assistantSpeed * dt);
+            if ((goal - actor.position).sqrMagnitude > reach * reach)
             {
                 actor.LookAt(goal);
                 return;

@@ -8,6 +8,8 @@ namespace TrashEmpire
 
     internal sealed class ShiftLoop : IStartable, ITickable, IDisposable
     {
+        readonly GameText text;
+        readonly ShiftFeedback feedback;
         readonly ShiftFinale finale;
         readonly DeliverySession delivery;
         readonly FactorySession factory;
@@ -30,9 +32,11 @@ namespace TrashEmpire
         float nextPickup, nextSale;
 
         [VContainer.Inject]
-        public ShiftLoop(ShiftFinale finale, DeliverySession delivery, FactorySession factory, MarketSession market, ShiftAudio audio, Playground yard, ParkSession park, ShiftSave save, DistrictView district, ConveyorView conveyor, CityShift scene, ShiftConfig config, ShiftModel model, BottleField field,
+        public ShiftLoop(GameText text, ShiftFeedback feedback, ShiftFinale finale, DeliverySession delivery, FactorySession factory, MarketSession market, ShiftAudio audio, Playground yard, ParkSession park, ShiftSave save, DistrictView district, ConveyorView conveyor, CityShift scene, ShiftConfig config, ShiftModel model, BottleField field,
             PlayerDriver player, AssistantDriver assistant, CollectorView avatar, ShiftHud hud, IShiftInput input)
         {
+            this.text = text;
+            this.feedback = feedback;
             this.finale = finale;
             this.delivery = delivery;
             this.factory = factory;
@@ -59,6 +63,9 @@ namespace TrashEmpire
             save.Start();
             conveyor.Initialize(model.Line, scene.bottlePrefab);
             audio.Remember();
+            feedback.Remember();
+            text.Changed += feedback.Translate;
+            model.Changed += feedback.OnChanged;
             model.Changed += audio.OnChanged;
             model.Changed += Refresh;
             Refresh();
@@ -82,6 +89,8 @@ namespace TrashEmpire
 
         public void Dispose()
         {
+            text.Changed -= feedback.Translate;
+            model.Changed -= feedback.OnChanged;
             model.Changed -= audio.OnChanged;
             model.Changed -= Refresh;
         }
@@ -97,6 +106,7 @@ namespace TrashEmpire
             if (!hud.IsOpen && finale.Tick(Time.deltaTime)) return;
             if (input.PausePressed) hud.TogglePause();
             if (hud.IsOpen) { player.CancelDrag(); return; }
+            feedback.Tick(Time.deltaTime);
             field.Tick(Time.deltaTime);
             park.Tick(Time.deltaTime);
             if (delivery.Driving)
@@ -190,14 +200,19 @@ namespace TrashEmpire
             };
             if (park.Open && goal == Destination.Gather)
                 target = park.Running && !park.Inside ? new Vector3(0, 0, config.marketTarget) : park.Target();
-            else if (model.Ready) target = scene.gate;
+            if (model.Ready && model.Next == Upgrade.Park && model.Count == 0) target = scene.gate;
             string hint = null;
+            if (park.Open && !park.Running && model.Full && park.Inside && model.Load == Cargo.Bottle)
+            {
+                hint = "learn.exit";
+                target = scene.gate;
+            }
             if (yard.Active && (yard.Inside || model.Count == 0 && !yard.Finished))
             {
                 target = yard.Guide(out hint);
                 if (!yard.Inside && yard.Reserve && model.Line.Input + model.Line.Output == 0)
                 {
-                    hint = "yard.plastic";
+                    hint = item ? "learn.bottles" : "yard.plastic";
                     target = item ? item.position : scene.crusher;
                 }
             }
@@ -206,6 +221,10 @@ namespace TrashEmpire
             if (factory.Open)
                 factory.Guide(ref target, ref hint, item);
             delivery.Guide(ref target, ref hint);
+            if (park.Inside && target.z < -config.park.halfSize.y)
+                target = scene.gate;
+            if (yard.Inside && target.x > -config.halfWidth)
+                target = new Vector3(-config.halfWidth,0,config.playground.origin.z);
             hud.Track(player.Stick, target, goal, hint);
         }
     }

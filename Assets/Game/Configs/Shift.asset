@@ -12,6 +12,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a223fef7d4834364ba730aa151e1e807, type: 3}
   m_Name: Shift
   m_EditorClassIdentifier: TrashEmpire.Game::TrashEmpire.ShiftConfig
+  feedback:
+    stationRadius: 3.95
+    noticeSeconds: 2.1
+    collectionSeconds: 0.45
+    paymentSeconds: 1.15
+    constructionSeconds: 0.58
+    pulse: 0.16
+    coinSeconds: 0.52
+    coinArc: 76
+    arrowBounce: 7
+    arrowFrequency: 5
+    helperSearchInterval: 0.25
+    helperReach: 0.82
   finale:
     travelSeconds: 1.55
     holdSeconds: 1.2

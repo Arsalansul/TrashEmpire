@@ -7,6 +7,7 @@ namespace TrashEmpire
         readonly CrewMotion motion;
         readonly Transform[][] stacks;
         Cargo shown;
+        int visible;
 
         public CollectorView(Transform actor, Transform bottle, int capacity, ShiftConfig config, Transform product = null)
         {
@@ -35,10 +36,11 @@ namespace TrashEmpire
         {
             motion.Burden = count / (float)capacity;
             if (shown != cargo)
-                foreach (var item in stacks[(int)shown]) item.gameObject.SetActive(false);
+                while (visible > 0) stacks[(int)shown][--visible].gameObject.SetActive(false);
             shown = cargo;
             var stack = stacks[(int)cargo];
-            for (int i = 0; i < stack.Length; i++) stack[i].gameObject.SetActive(i < count);
+            while (visible < count) stack[visible++].gameObject.SetActive(true);
+            while (visible > count) stack[--visible].gameObject.SetActive(false);
         }
     }
 }

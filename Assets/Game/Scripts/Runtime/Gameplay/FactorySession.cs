@@ -19,6 +19,9 @@ namespace TrashEmpire
         readonly Vector3[] route;
         float cooldown;
 
+        public Transform SorterView => sorter;
+        public Transform MoldView => mold;
+        public Transform WorkerView => worker;
         public FactoryState State => yard.State.factory;
         public bool Open => market.Open && market.Clear;
         public bool Sorting => State.sortingPaid >= p.sortingCost;
@@ -131,6 +134,13 @@ namespace TrashEmpire
 
         bool Near(Vector3 target) => Vector3.Distance(city.worker.position,target) < p.radius;
 
+        Vector3 YardEntrance()
+        {
+            var plan = model.Config.playground;
+            return city.worker.position.x > -model.Config.halfWidth ?
+                new Vector3(-model.Config.halfWidth,0,plan.origin.z) : plan.origin+plan.output;
+        }
+
         public void Guide(ref Vector3 target, ref string hint, Transform bottle)
         {
             var s = State;
@@ -157,6 +167,11 @@ namespace TrashEmpire
                 hint = "yard.sell";
                 target = city.sale;
             }
+            else if (model.Count>0 && !model.Full && bottle && Vector3.Distance(city.worker.position,city.crusher)>model.Config.crusherRadius)
+            {
+                hint = "learn.bottles";
+                target = bottle.position;
+            }
             else if (model.Count>0)
             {
                 hint = "yard.plastic";
@@ -180,17 +195,17 @@ namespace TrashEmpire
             else if (Molding && yard.State.blocks > 0)
             {
                 hint = "yard.take";
-                target = model.Config.playground.origin + model.Config.playground.output;
+                target = YardEntrance();
             }
             else if (Molding && yard.Reserve && bottle)
             {
-                hint = "yard.plastic";
+                hint = "learn.bottles";
                 target = bottle.position;
             }
             else if (Molding)
             {
                 hint = "yard.go";
-                target = new Vector3(model.Config.playground.origin.x,0,model.Config.playground.origin.z);
+                target = YardEntrance();
             }
             else
             {

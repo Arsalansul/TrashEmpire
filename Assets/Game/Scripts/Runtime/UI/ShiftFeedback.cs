@@ -1,0 +1,177 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace TrashEmpire
+{
+    // Reuse one set of effects for the whole shift, including rapid sales and vacuum pickups.
+    internal sealed class ShiftFeedback
+    {
+        readonly ConveyorView conveyor;
+        readonly DistrictView district;
+        readonly ShiftHud hud;
+        readonly ShiftModel model;
+        readonly CityShift city;
+        readonly Playground yard;
+        readonly FactorySession factory;
+        readonly MarketSession market;
+        readonly ParkSession park;
+        readonly DeliverySession delivery;
+        readonly GameText text;
+        readonly FeedbackPlan plan;
+        readonly ProductionReadout readout;
+        readonly Text amount, pickup, message;
+        readonly RectTransform coin;
+        float coinTime;
+        Vector3 coinOrigin;
+        readonly RectTransform notice;
+        readonly CanvasGroup fade;
+        float cashTime, pickupTime, noticeTime, buildTime;
+        int income, collected;
+        Transform building;
+        Vector3 scale;
+        (int cash,int count,int quests,int seats,int cleared,Upgrade next,bool fountain,bool ride,
+            bool press,bool loader,bool sorting,bool hired,bool molding,bool vacuum,bool market) last;
+
+        [VContainer.Inject]
+        public ShiftFeedback(ConveyorView conveyor, DistrictView district, ShiftHud hud, HudFactory ui, ShiftModel model, CityShift city, Playground yard,
+            FactorySession factory, MarketSession market, ParkSession park, DeliverySession delivery, GameText text)
+        {
+            this.conveyor = conveyor;
+            this.district = district;
+            this.hud = hud;
+            this.model = model;
+            this.city = city;
+            this.yard = yard;
+            this.factory = factory;
+            this.market = market;
+            this.park = park;
+            this.delivery = delivery;
+            this.text = text;
+            plan = model.Config.feedback;
+            readout = new ProductionReadout(ui,hud.Play,text);
+            amount = ui.Label(hud.Money,"",0,0,105,44,22);
+            coin = ui.Icon(hud.Play,Glyph.Coin,0,0,34,34).rectTransform;
+            coin.gameObject.SetActive(false);
+            amount.color = new Color32(255,231,82,255);
+            pickup = ui.Label(hud.Pack,"",0,0,104,44,29);
+            pickup.color = new Color32(188,255,110,255);
+            notice = ui.Icon(hud.Play,Glyph.Plate,146,-185,266,72,Vector2.up).rectTransform;
+            message = ui.Label(notice,"",0,0,248,62,21);
+            message.color = new Color32(193,255,124,255);
+            fade = notice.gameObject.AddComponent<CanvasGroup>();
+            fade.alpha = 0;
+            fade.blocksRaycasts = false;
+        }
+
+        public void Remember()
+        {
+            last = (model.Cash,model.Count,model.Completed,yard.State.installed,model.Cleaned,model.Next,
+                park.Running,yard.Finished,yard.Built,yard.Hired,factory.Sorting,factory.Hired,factory.Molding,
+                park.Vacuum,market.Clear);
+        }
+
+        public void OnChanged()
+        {
+            var old = last;
+            Remember();
+            if (last.cash > old.cash)
+            {
+                if (last.count < old.count || delivery.Driving)
+                {
+                    if (coinTime<=0 && plan.coinSeconds>0)
+                    {
+                        coinTime = plan.coinSeconds;
+                        coinOrigin = delivery.Driving ? hud.Play.position : hud.Pack.position;
+                        coin.gameObject.SetActive(true);
+                    }
+                }
+                income = (cashTime>0 ? income : 0) + last.cash-old.cash;
+                cashTime = plan.paymentSeconds;
+                amount.text = text.Format("fx.cash",income);
+            }
+            if (last.count > old.count)
+            {
+                collected = (pickupTime>0 ? collected : 0) + last.count-old.count;
+                pickupTime = plan.collectionSeconds;
+                pickup.text = text.Format("fx.pick",collected);
+            }
+            else if (last.count < old.count) pickupTime = 0;
+
+            if (last.next!=old.next)
+            {
+                switch (old.next)
+                {
+                    case Upgrade.Crusher: Celebrate("fx.crusher",city.line.transform); break;
+                    case Upgrade.Assistant: Celebrate("fx.helper",city.helper); break;
+                    case Upgrade.Conveyor: Celebrate("fx.belt",district.Conveyor); break;
+                    case Upgrade.Park: Celebrate("fx.park",city.park.transform); break;
+                    default: Celebrate("fx.pack"); break;
+                }
+            }
+            else if (!old.molding && last.molding) Celebrate("fx.mold",factory.MoldView);
+            else if (!old.hired && last.hired) Celebrate("fx.sorter",factory.WorkerView);
+            else if (!old.sorting && last.sorting) Celebrate("fx.sort",factory.SorterView);
+            else if (!old.market && last.market) Celebrate("trade.done");
+            else if (!old.ride && last.ride) Celebrate("yard.done",yard.RideView);
+            else if (last.seats>old.seats) Celebrate("fx.seat",yard.RideView);
+            else if (!old.loader && last.loader) Celebrate("fx.loader",yard.TruckView);
+            else if (!old.press && last.press) Celebrate("fx.press",yard.PressView);
+            else if (!old.fountain && last.fountain) Celebrate("fx.fountain",park.FountainView);
+            else if (!old.vacuum && last.vacuum) Celebrate("fx.vacuum");
+            else if (last.quests>old.quests) Celebrate("fx.quest");
+            else if (last.cleared!=old.cleared && last.cleared==model.Total) Celebrate("fx.clean");
+        }
+
+        void Celebrate(string key, Transform view = null)
+        {
+            noticeTime = plan.noticeSeconds;
+            message.text = text[key];
+            if (!view) return;
+            if (building) building.localScale = scale;
+            building = view;
+            scale = view.localScale;
+            buildTime = plan.constructionSeconds;
+        }
+
+        public void Translate()
+        {
+            readout.Invalidate();
+            noticeTime = 0;
+        }
+
+        public void Tick(float dt)
+        {
+            if (coinTime>0)
+            {
+                coinTime = Mathf.Max(0,coinTime-dt);
+                float progress = 1-coinTime/plan.coinSeconds;
+                coin.position = Vector3.Lerp(coinOrigin,hud.Money.position,progress)
+                    + Vector3.up*(plan.coinArc*Mathf.Sin(progress*Mathf.PI)*hud.Play.lossyScale.y);
+                if (coinTime<=0) coin.gameObject.SetActive(false);
+            }
+            cashTime = Mathf.Max(0,cashTime-dt);
+            pickupTime = Mathf.Max(0,pickupTime-dt);
+            noticeTime = Mathf.Max(0,noticeTime-dt);
+            float cash = cashTime/plan.paymentSeconds;
+            float count = pickupTime/plan.collectionSeconds;
+            amount.enabled = cash>0;
+            pickup.enabled = count>0;
+            amount.rectTransform.anchoredPosition = new Vector2(132,14*(1-cash));
+            pickup.rectTransform.anchoredPosition = new Vector2(85,36*(1-count));
+            hud.Money.localScale = Vector3.one*(1+plan.pulse*.45f*cash*cash);
+            hud.Pack.localScale = Vector3.one*(1+plan.pulse*count*count);
+            float t = noticeTime/plan.noticeSeconds;
+            fade.alpha = Mathf.Clamp01(t*5);
+            notice.localScale = Vector3.one*(1+plan.pulse*t*t);
+            if (building)
+            {
+                buildTime = Mathf.Max(0,buildTime-dt);
+                float u = 1-buildTime/plan.constructionSeconds;
+                float rise = 1-Mathf.Cos(u*Mathf.PI*2)*(1-u)*(1-u);
+                building.localScale = Vector3.Scale(scale,new Vector3(1,Mathf.Max(.05f,rise),1));
+                if (buildTime<=0) { building.localScale = scale; building = null; }
+            }
+            readout.Draw(delivery.Driving ? default : StationStatus.Nearby(city,model,yard,factory,conveyor));
+        }
+    }
+}
