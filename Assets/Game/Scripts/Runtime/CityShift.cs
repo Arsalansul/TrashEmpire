@@ -7,6 +7,8 @@ namespace TrashEmpire
     {
         public ShiftConfig config;
         public Transform bottlePrefab;
+        public Transform marketSale;
+        public BoxCollider[] marketPiles;
         public Transform worker, helper;
         public GameObject line, park, barrier;
         public Transform[] plastic, supplies;

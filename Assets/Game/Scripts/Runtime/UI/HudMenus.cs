@@ -85,7 +85,7 @@ namespace TrashEmpire
             }
             Pin(model.Config.playground.origin.x, 0, text["yard.name"]);
             Pin(0, 9, text.Format("map.district", model.Cleaned * 100 / model.Total));
-            Pin(0, 52, model.Has(Upgrade.Park) ? text["map.market"] : text["map.marketLocked"]);
+            Pin(0, 52, yard.Finished ? text["map.market"] : text["trade.locked"]);
             Pin(52, 52, text["map.industry"]);
             Pin(52, 9, text["map.airport"]);
             var back = ui.Button(overlay, new Vector2(.5f, 0), 0, 54, 328, 82, Close);

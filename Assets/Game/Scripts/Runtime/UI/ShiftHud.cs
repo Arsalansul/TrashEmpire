@@ -17,10 +17,12 @@ namespace TrashEmpire
         readonly RectTransform shopButton, teamButton;
 
         bool market, inside;
+        int lastSection = -1, lastRemaining = -1;
         string instruction;
         Destination lastGoal;
         readonly GameText text;
         readonly ParkSession park;
+        readonly MarketSession trade;
         readonly Playground yard;
         string hint;
         int screenWidth, screenHeight;
@@ -29,8 +31,9 @@ namespace TrashEmpire
         public float JoystickRadius => model.Config.joystickRadius * canvas.scaleFactor;
 
         [VContainer.Inject]
-        public ShiftHud(Playground yard, ParkSession park, GameText text, ShiftModel model, Camera camera, CityShift scene, HudFactory ui)
+        public ShiftHud(MarketSession trade, Playground yard, ParkSession park, GameText text, ShiftModel model, Camera camera, CityShift scene, HudFactory ui)
         {
+            this.trade = trade;
             this.yard = yard;
             this.park = park;
             this.text = text;
@@ -130,7 +133,9 @@ namespace TrashEmpire
             load.color = model.Full ? new Color32(255, 222, 68, 255) : Color.white;
             RefreshDistrict();
             var quests = model.Config.district.quests;
-            if (yard.Active)
+            if (trade.Open)
+                quest.text = trade.Clear ? text["trade.done"] : text.Format("trade.goal", trade.Clean, trade.Total);
+            else if (yard.Active)
                 quest.text = text.Format(yard.Goal, yard.State.installed, model.Config.playground.seats);
             else if (park.Open)
                 quest.text = park.Running ? text["park.ready"] : park.Clean == park.Total ? text[park.Objective] : text.Format(park.Objective, park.Done, park.Goal);
@@ -163,7 +168,7 @@ namespace TrashEmpire
         void RefreshDistrict()
         {
             district.text = yard.Active && !market ? text["yard.name"] : market ? text["market"] : park.Open ? text["park.name"] : text["district"];
-            float fraction = market ? 0 : yard.Active ? (float)yard.State.Clean / yard.Total : park.Open ? (float)park.Clean / park.Total : (float)model.Cleaned / model.Total;
+            float fraction = market ? (float)trade.Clean / trade.Total : yard.Active ? (float)yard.State.Clean / yard.Total : park.Open ? (float)park.Clean / park.Total : (float)model.Cleaned / model.Total;
             fill.enabled = fraction > 0;
             fill.rectTransform.sizeDelta = new Vector2(274 * fraction, 20);
             progress.text = text.Format("percent", Mathf.FloorToInt(fraction * 100));
@@ -171,10 +176,11 @@ namespace TrashEmpire
 
         void ShowTask(Destination goal)
         {
+            lastSection = -1;
             lastGoal = goal;
             inside = park.Inside;
             bag.gameObject.SetActive(model.Count > 0 || !park.Open && goal is not (Destination.Wait or Destination.Pickup));
-            task.text = market ? text["task.return"] :
+            task.text = market && !trade.Open ? text["task.return"] :
                 hint != null ? text[hint] :
                 model.Ready ? instruction :
                 model.Glass ? text.Format("park.sell", model.Config.park.glassPrice) :
@@ -196,7 +202,7 @@ namespace TrashEmpire
             if (changed) { market = !market; RefreshDistrict(); }
             bool newHint = hint != prompt;
             hint = prompt;
-            cargoHint.enabled = prompt != null && prompt.StartsWith("yard.", System.StringComparison.Ordinal) && prompt != "yard.plastic";
+            cargoHint.enabled = prompt != null && (prompt.StartsWith("yard.", System.StringComparison.Ordinal) || prompt.StartsWith("trade.", System.StringComparison.Ordinal)) && prompt != "yard.plastic";
             bottleHint.enabled = !cargoHint.enabled;
             if (newHint || changed || goal != lastGoal || park.Running && inside != park.Inside) ShowTask(goal);
 
@@ -211,7 +217,17 @@ namespace TrashEmpire
                 arrow.localRotation = Quaternion.Euler(0, 0, 180);
                 return;
             }
-            if (market) target = new Vector3(0, 0, model.Config.passageStart);
+            if (market && hint == "trade.collect")
+            {
+                int section = trade.Closest();
+                if (section >= 0 && (section != lastSection || trade.Left(section) != lastRemaining || newHint || changed))
+                {
+                    lastSection = section;
+                    lastRemaining = trade.Left(section);
+                    task.text = text.Format("trade.section", section + 1, lastRemaining);
+                }
+            }
+            if (market && !trade.Open) target = new Vector3(0, 0, model.Config.passageStart);
             var delta = Local(target) - feet;
             bool show = delta.magnitude > model.Config.arrowThreshold;
             if (arrow.gameObject.activeSelf != show) arrow.gameObject.SetActive(show);

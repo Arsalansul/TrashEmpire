@@ -26,7 +26,7 @@ namespace TrashEmpire
 
         public void CancelDrag() { input.CancelDrag(); Stick = default; }
 
-        public void Tick(float dt, bool parkOpen, Vector2 joystickCenter, float radius)
+        public void Tick(float dt, Vector2 joystickCenter, float radius)
         {
             Stick = input.InputDirection(joystickCenter, radius);
             var heading = Quaternion.Euler(0, camera.transform.eulerAngles.y, 0) * new Vector3(Stick.x, 0, Stick.y);
@@ -47,7 +47,7 @@ namespace TrashEmpire
                 }
                 else dest.z = Mathf.Clamp(dest.z,area.origin.z-area.halfSize.y,area.origin.z+area.halfSize.y);
             }
-            dest.z = Mathf.Clamp(dest.z, config.south, parkOpen ? config.north : config.passageStart);
+            dest.z = Mathf.Clamp(dest.z, config.south, yard.Finished || p.z > config.passageStart ? config.north : config.passageStart);
             // The north passage is narrower than either district.
             if (dest.z > config.passageStart && dest.z < config.passageEnd)
             {
@@ -63,10 +63,12 @@ namespace TrashEmpire
         {
             Vector3 p = actor.position;
             float intro = Mathf.Clamp01((config.introStart - p.z) / config.introDistance);
-            camera.orthographicSize = Mathf.Lerp(camera.orthographicSize, Mathf.Lerp(config.zoom, config.introZoom, intro), 1 - Mathf.Exp(-config.zoomSpeed * dt));
+            float market = Mathf.InverseLerp(config.passageStart, config.passageEnd, p.z);
+            float zoom = Mathf.Lerp(Mathf.Lerp(config.zoom, config.introZoom, intro), config.marketZoom, market);
+            camera.orthographicSize = Mathf.Lerp(camera.orthographicSize, zoom, 1 - Mathf.Exp(-config.zoomSpeed * dt));
             float blend = Mathf.InverseLerp(-config.halfWidth, config.playground.origin.x+config.playground.halfSize.x,p.x);
             var focus = new Vector3(Mathf.Lerp(p.x*config.horizontalFollow,p.x,blend),config.focusHeight,
-                Mathf.Lerp(Mathf.Max(config.focusLimit,p.z+config.focusAhead),p.z+config.focusAhead,blend));
+                Mathf.Lerp(Mathf.Max(config.focusLimit,p.z+Mathf.Lerp(config.focusAhead,config.marketLookAhead,market)),p.z+config.focusAhead,blend));
             camera.transform.position = focus - camera.transform.forward * config.cameraDistance;
         }
     }

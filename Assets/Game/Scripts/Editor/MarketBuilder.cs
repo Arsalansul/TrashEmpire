@@ -52,8 +52,7 @@ namespace TrashEmpire
                 Block(-16, 4, 4.5f, 4, 13);
             });
             Bake("Cardboard press", () => Machine(-1), -12, 0);
-            for (int j = 0; j < 16; j++) Model("Cardboard", -7 + j % 8 * 2, -10 - j % 3, 1.36f, j * 47);
-            Bake("Delivery van", Truck, 7, 9);
+            Bake("Delivery van", Truck, 2, 12);
         }
     }
 }

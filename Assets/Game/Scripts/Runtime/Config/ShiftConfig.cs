@@ -68,6 +68,8 @@ namespace TrashEmpire
         public float passageStart = 16;
         public float passageEnd = 27;
         public float passageHalfWidth = 1.8f;
+        [Min(.1f)] public float marketSaleRadius = 1.45f;
+        public float marketZoom = 13.5f, marketLookAhead = 4f;
         public float marketTarget = 32;
         public float groundHeight = .09f;
         public float directRouteLimit = -8;

@@ -55,6 +55,7 @@ namespace TrashEmpire
             cam.farClipPlane = 150; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color32(130, 196, 69, 255);
             shift.gameObject.AddComponent<CityLifetimeScope>().BindCamera(cam);
             CityHierarchy.Apply(scene);
+            AddMarket();
             foreach (var root in scene.GetRootGameObjects())
             foreach (var t in root.GetComponentsInChildren<Transform>(true))
             {

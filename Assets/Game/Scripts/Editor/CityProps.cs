@@ -64,12 +64,15 @@ namespace TrashEmpire
         }
         void CommerceDetails()
         {
-            Bake("Shopping carts", () =>
-            {
+            Bake("Shopping carts", DrawMarketProps);
+        }
+
+        void DrawMarketProps()
+        {
                 foreach (int s in new[] { -1, 1 })
                 {
                     AirUnit(s * 8, 5.97f, 10); AirUnit(s * 5.33f, 5.97f, 10);
-                    Lamp(8 * s, -10); Flowers(6 * s, -13.7f);
+                    Lamp(8 * s, -12.25f); Flowers(6 * s, -13.7f);
                     for (int i = 0; i < 3; i++)
                     {
                         C(gold, 11 * s + i * .58f, 0, 5.96f, .11f, .85f, .11f);
@@ -90,17 +93,14 @@ namespace TrashEmpire
                     }
                 for (int i = 0; i < 3; i++)
                 {
-                    Crate(-18 + i * 1.53f, -4.43f, 3 - i); Crate(10 + i * 1.53f, -9.5f, i + 1);
-                    Crate(16, -7 + i * 1.6f, 2);
+                    Crate(-18 + i * 1.53f, -4.43f, 3 - i);
                     B(blue, -16, 4.48f, i * 3.87f, 5.7f, .13f, 2.1f);
                 }
-                Barrier(9.2f, -11, 10);
                 for (int j = 0; j < 3; j++)
                 {
-                    B(0xaec9db, 12 + j * 1.47f, .1f, -14, 1.44f, .17f, 2.4f);
-                    for (int k = 0; k < 6; k++) B(navy, 11.35f + j * 1.47f + .25f * k, .21f, -15.18f, .06f, 1.46f, .08f);
+                    B(0xaec9db, 8 + j * 1.47f, .1f, -14, 1.44f, .17f, 2.4f);
+                    for (int k = 0; k < 6; k++) B(navy, 7.35f + j * 1.47f + .25f * k, .21f, -15.18f, .06f, 1.46f, .08f);
                 }
-            });
         }
         void PlantDetails()
         {

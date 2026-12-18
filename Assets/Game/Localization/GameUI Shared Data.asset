@@ -331,6 +331,34 @@ MonoBehaviour:
     m_Key: yard.bin
     m_Metadata:
       m_Items: []
+  - m_Id: 297238524194816
+    m_Key: trade.go
+    m_Metadata:
+      m_Items: []
+  - m_Id: 297238599692288
+    m_Key: trade.goal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 297238599692289
+    m_Key: trade.sell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 297238599692290
+    m_Key: trade.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 297238599692291
+    m_Key: trade.locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 297238599692292
+    m_Key: trade.collect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 297238599692293
+    m_Key: trade.section
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

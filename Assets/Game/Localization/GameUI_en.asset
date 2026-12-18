@@ -334,6 +334,34 @@ MonoBehaviour:
     m_Localized: Cardboard bin
     m_Metadata:
       m_Items: []
+  - m_Id: 297238524194816
+    m_Localized: Head north to market
+    m_Metadata:
+      m_Items: []
+  - m_Id: 297238599692288
+    m_Localized: "Market \xB7 {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 297238599692289
+    m_Localized: Sell at kiosk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 297238599692290
+    m_Localized: Road cleared
+    m_Metadata:
+      m_Items: []
+  - m_Id: 297238599692291
+    m_Localized: Restore carousel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 297238599692292
+    m_Localized: Clear boxes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 297238599692293
+    m_Localized: "Stack {0} \xB7 {1} left"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

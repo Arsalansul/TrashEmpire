@@ -8,6 +8,7 @@ namespace TrashEmpire
 
     internal sealed class ShiftLoop : IStartable, ITickable, IDisposable
     {
+        readonly MarketSession market;
         readonly ShiftAudio audio;
         readonly CityShift scene;
         readonly ShiftSave save;
@@ -26,9 +27,10 @@ namespace TrashEmpire
         float nextPickup, nextSale;
 
         [VContainer.Inject]
-        public ShiftLoop(ShiftAudio audio, Playground yard, ParkSession park, ShiftSave save, DistrictView district, ConveyorView conveyor, CityShift scene, ShiftConfig config, ShiftModel model, BottleField field,
+        public ShiftLoop(MarketSession market, ShiftAudio audio, Playground yard, ParkSession park, ShiftSave save, DistrictView district, ConveyorView conveyor, CityShift scene, ShiftConfig config, ShiftModel model, BottleField field,
             PlayerDriver player, AssistantDriver assistant, CollectorView avatar, ShiftHud hud, IShiftInput input)
         {
+            this.market = market;
             this.audio = audio;
             this.scene = scene;
             this.park = park;
@@ -88,15 +90,16 @@ namespace TrashEmpire
             if (hud.IsOpen) { player.CancelDrag(); return; }
             field.Tick(Time.deltaTime);
             park.Tick(Time.deltaTime);
-            player.Tick(Time.deltaTime, scene.park.activeSelf, hud.JoystickCenter, hud.JoystickRadius);
+            player.Tick(Time.deltaTime, hud.JoystickCenter, hud.JoystickRadius);
             audio.UpdateMusic();
             yard.Tick(Time.deltaTime);
+            if (market.Tick(Time.deltaTime)) avatar.Pickup();
             model.AdvanceProduction(Time.deltaTime, yard.Reserve);
             if (model.Line.Running || model.DeliveryProgress > 0) conveyor.Draw(model.DeliveryProgress);
             bool loading = scene.line.activeSelf && Near(scene.crusher, config.crusherRadius);
             bool pickup = scene.line.activeSelf && !model.Has(Upgrade.Conveyor) && Near(conveyor.transform.TransformPoint(conveyor.pickup), config.crusherRadius);
             bool selling = Near(scene.sale, config.saleRadius);
-            if (!yard.Inside && !pickup && !loading && !selling) TryCollect();
+            if (!market.Inside && !yard.Inside && !pickup && !loading && !selling) TryCollect();
             if (Time.time >= nextSale)
             {
                 if (selling && model.Count > 0) model.Sell(false);
@@ -176,6 +179,8 @@ namespace TrashEmpire
                     target = item ? item.position : scene.crusher;
                 }
             }
+            if (market.Open && (market.Inside || !market.Clear && model.Count == 0))
+                target = market.Guide(out hint);
             hud.Track(player.Stick, target, goal, hint);
         }
     }

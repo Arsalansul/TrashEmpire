@@ -81,6 +81,9 @@ MonoBehaviour:
   passageStart: 16
   passageEnd: 27
   passageHalfWidth: 1.8
+  marketSaleRadius: 1.45
+  marketZoom: 13.5
+  marketLookAhead: 4
   marketTarget: 32
   groundHeight: 0.09
   directRouteLimit: -8
