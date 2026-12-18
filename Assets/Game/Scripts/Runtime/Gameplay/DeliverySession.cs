@@ -135,7 +135,7 @@ namespace TrashEmpire
             {
                 speed = 0;
                 int before = s.loaded;
-                s.Unload(p,model,dt);
+                s.Unload(p,model,dt * model.Efficiency(3));
                 if (before != s.loaded) audio.Play(Sound.Sale);
             }
             else

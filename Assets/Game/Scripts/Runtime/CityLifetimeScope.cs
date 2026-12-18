@@ -37,6 +37,7 @@ namespace TrashEmpire
             builder.Register<ParkSession>(Lifetime.Singleton);
             builder.Register<DistrictView>(Lifetime.Singleton);
             builder.RegisterInstance(new CityStorage());
+            builder.Register<CityUpkeep>(Lifetime.Singleton);
             builder.Register<ShiftSave>(Lifetime.Singleton);
             builder.RegisterInstance(gameplayCamera);
             builder.Register(_ =>

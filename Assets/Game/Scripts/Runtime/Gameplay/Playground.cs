@@ -183,20 +183,23 @@ namespace TrashEmpire
             return best;
         }
 
+        internal void Refill(float dt)
+        {
+            if (!Active || !EntryClear || State.stock >= p.pileSize || (State.refill -= dt) > 0) return;
+            State.stock = p.pileSize;
+            State.refill = p.refill;
+            model.ParkChanged();
+        }
+
         public void Tick(float dt)
         {
             if (!Active) return;
             var s=State;
             if (Finished) ride.Rotate(Vector3.up,p.turnSpeed*dt);
             if (Hired) Transport(dt);
-            if (Built && s.Tick(p,dt)) model.ParkChanged();
+            if (Built && s.Tick(p,dt * model.Efficiency(2))) model.ParkChanged();
             if (Built && hydraulic) hydraulic.Draw(s,p);
-            if (EntryClear && s.stock < p.pileSize && (s.refill-=dt)<=0)
-            {
-                s.stock=p.pileSize;
-                s.refill=p.refill;
-                model.ParkChanged();
-            }
+            Refill(dt);
             next -= dt;
             if(!Inside || next>0) return;
             if(Near(p.sale) && model.Count>0) model.Sell(false);

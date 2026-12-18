@@ -12,6 +12,37 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a223fef7d4834364ba730aa151e1e807, type: 3}
   m_Name: Shift
   m_EditorClassIdentifier: TrashEmpire.Game::TrashEmpire.ShiftConfig
+  residents:
+    tutorialSeconds: 600
+    litterSlots: 6
+    litterSeconds: 60
+    overflowDelay: 60
+    angerPerMinute: 5
+    reliefPerItem: 2
+    cleanBonus: 15
+    complaints: 40
+    warning: 70
+    critical: 100
+    afterIncident: 50
+    protectionSeconds: 600
+    cityCooldown: 600
+    markerHeight: 2.5
+    repairSeconds: 15
+    repairRadius: 2
+    damagedSpeed: 0.5
+    crusherCost: 100
+    fountainCost: 300
+    pressCost: 200
+    dockCost: 500
+    sweepCost: 50
+    safeMinutes: 30
+    angerPerHour: 5
+    maxIncrease: 30
+    offlineLimit: 90
+    maxHours: 8
+    helperSeconds: 90
+    reportSeconds: 60
+    returnProtection: 60
   feedback:
     stationRadius: 3.95
     noticeSeconds: 2.1

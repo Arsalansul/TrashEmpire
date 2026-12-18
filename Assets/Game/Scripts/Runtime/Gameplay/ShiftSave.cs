@@ -13,6 +13,7 @@ namespace TrashEmpire
     [Serializable]
     internal sealed class ShiftSnapshot
     {
+        public ResidentState residents;
         public Upgrade next;
         public int cash, paid, count, completed, sold, input, output;
         public float progress, elapsed, delivery;
@@ -30,6 +31,9 @@ namespace TrashEmpire
 
     internal sealed class ShiftSave : IDisposable
     {
+        readonly CityUpkeep upkeep;
+        public bool Suspended { get; private set; }
+        static long Now => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         readonly CityStorage storage;
         readonly ParkSession park;
         readonly MarketSession market;
@@ -42,8 +46,9 @@ namespace TrashEmpire
         float timer;
 
         [VContainer.Inject]
-        public ShiftSave(MarketSession market, Playground yard, ParkSession park, CityStorage storage, CityShift city, BottleField field, AssistantDriver assistant, ShiftModel model)
+        public ShiftSave(CityUpkeep upkeep, MarketSession market, Playground yard, ParkSession park, CityStorage storage, CityShift city, BottleField field, AssistantDriver assistant, ShiftModel model)
         {
+            this.upkeep = upkeep;
             this.market = market;
             this.yard = yard;
             this.park = park;
@@ -68,6 +73,9 @@ namespace TrashEmpire
             if (storage.Read(CityStorage.Progress, Compatible) != null)
             {
                 field.Restore(state);
+                if (state.residents?.districts?.Length == ResidentState.Areas &&
+                    Array.TrueForAll(state.residents.districts, d => d != null))
+                    model.Residents = state.residents;
                 model.Restore(state);
                 park.Restore(state.park);
                 yard.Restore(state.workshop);
@@ -80,13 +88,28 @@ namespace TrashEmpire
                 assistant.Restore(state.returning, state.assistantLoad, state.assistantStep);
             }
             active = true;
+            upkeep.Resume(Now, field);
+            Flush();
+            upkeep.Serviced += Flush;
             model.Changed += MarkDirty;
             Application.focusChanged += Focus;
             Application.quitting += Flush;
         }
 
         void MarkDirty() => dirty = true;
-        void Focus(bool focused) { if (!focused) Flush(); }
+        void Focus(bool focused)
+        {
+            if (focused != Suspended) return;
+            if (!focused)
+            {
+                Flush();
+                Suspended = true;
+                return;
+            }
+            Suspended = false;
+            upkeep.Resume(Now, field);
+            Flush();
+        }
 
         public void Tick(float dt)
         {
@@ -96,8 +119,10 @@ namespace TrashEmpire
 
         public void Flush()
         {
-            if (!active || !city || !city.worker || !city.helper) return;
+            if (Suspended || !active || !city || !city.worker || !city.helper) return;
             var state = model.Capture();
+            state.residents = model.Residents;
+            state.residents.utc = Math.Max(state.residents.utc, Now);
             state.park = park.Capture();
             state.workshop = yard.State;
             state.marketRemoved = market.Capture();
@@ -116,6 +141,7 @@ namespace TrashEmpire
         {
             Flush();
             active = false;
+            upkeep.Serviced -= Flush;
             model.Changed -= MarkDirty;
             Application.focusChanged -= Focus;
             Application.quitting -= Flush;

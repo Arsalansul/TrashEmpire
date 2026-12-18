@@ -17,6 +17,8 @@ namespace TrashEmpire
         readonly Text wallet, district, progress, task, load, quest;
         readonly Image fill, bottleHint, cargoHint;
         readonly HudMenus menus;
+        readonly CityPanel cityPanel;
+        public void UpdateDistricts() => cityPanel.Tick();
         readonly RectTransform shopButton, teamButton;
 
         bool market, inside, inYard;
@@ -37,7 +39,7 @@ namespace TrashEmpire
         public float JoystickRadius => model.Config.joystickRadius * canvas.scaleFactor;
 
         [VContainer.Inject]
-        public ShiftHud(DeliverySession delivery, FactorySession factory, MarketSession trade, Playground yard, ParkSession park, GameText text, ShiftModel model, Camera camera, CityShift scene, HudFactory ui)
+        public ShiftHud(CityUpkeep upkeep, DeliverySession delivery, FactorySession factory, MarketSession trade, Playground yard, ParkSession park, GameText text, ShiftModel model, Camera camera, CityShift scene, HudFactory ui)
         {
             this.delivery = delivery;
             this.factory = factory;
@@ -96,6 +98,7 @@ namespace TrashEmpire
             load = ui.Label(bag, "", 19, 1, 76, 37, 23);
             arrow = ui.Icon(play, Glyph.Arrow, 0, 0, 45, 45, Vector2.zero).rectTransform;
             menus = new HudMenus(ui, root, play, camera, model, joystick, text, yard, factory, delivery);
+            cityPanel = new CityPanel(ui, play, text, model, upkeep, menus, camera);
             AddButton(Glyph.Map, Vector2.one, -152, -49, 96, 76, "", menus.Map);
             AddButton(Glyph.Gear, Vector2.one, -56, -49, 78, 76, "", menus.Settings);
             shopButton = AddButton(Glyph.Shop, Vector2.right, -216, 72, 136, 117, text["shop"], menus.Shop);

@@ -17,6 +17,7 @@ namespace TrashEmpire
         readonly ShiftAudio audio;
         readonly CityShift scene;
         readonly ShiftSave save;
+        readonly CityUpkeep upkeep;
         readonly ParkSession park;
         readonly Playground yard;
         readonly DistrictView district;
@@ -32,9 +33,10 @@ namespace TrashEmpire
         float nextPickup, nextSale;
 
         [VContainer.Inject]
-        public ShiftLoop(GameText text, ShiftFeedback feedback, ShiftFinale finale, DeliverySession delivery, FactorySession factory, MarketSession market, ShiftAudio audio, Playground yard, ParkSession park, ShiftSave save, DistrictView district, ConveyorView conveyor, CityShift scene, ShiftConfig config, ShiftModel model, BottleField field,
+        public ShiftLoop(CityUpkeep upkeep, GameText text, ShiftFeedback feedback, ShiftFinale finale, DeliverySession delivery, FactorySession factory, MarketSession market, ShiftAudio audio, Playground yard, ParkSession park, ShiftSave save, DistrictView district, ConveyorView conveyor, CityShift scene, ShiftConfig config, ShiftModel model, BottleField field,
             PlayerDriver player, AssistantDriver assistant, CollectorView avatar, ShiftHud hud, IShiftInput input)
         {
+            this.upkeep = upkeep;
             this.text = text;
             this.feedback = feedback;
             this.finale = finale;
@@ -103,9 +105,13 @@ namespace TrashEmpire
 
         public void Tick()
         {
+            if (save.Suspended) return;
             if (!hud.IsOpen && finale.Tick(Time.deltaTime)) return;
             if (input.PausePressed) hud.TogglePause();
             if (hud.IsOpen) { player.CancelDrag(); return; }
+            upkeep.Tick(Time.deltaTime, delivery.Driving);
+            hud.UpdateDistricts();
+            if (hud.IsOpen) return;
             feedback.Tick(Time.deltaTime);
             field.Tick(Time.deltaTime);
             park.Tick(Time.deltaTime);
@@ -228,6 +234,11 @@ namespace TrashEmpire
             if (factory.Open)
                 factory.Guide(ref target, ref hint, item);
             delivery.Guide(ref target, ref hint);
+            if (upkeep.Target >= 0)
+            {
+                target = upkeep.Site(upkeep.Target);
+                hint = "civic.fix" + upkeep.Target;
+            }
             if (park.Inside && target.z < -config.park.halfSize.y)
                 target = scene.gate;
             if (yard.Inside && target.x > -config.halfWidth)

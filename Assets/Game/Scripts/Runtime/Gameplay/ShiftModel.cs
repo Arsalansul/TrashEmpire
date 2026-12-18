@@ -6,6 +6,8 @@ namespace TrashEmpire
 
     public sealed class ShiftModel
     {
+        internal ResidentState Residents { get; set; } = new();
+        internal float Efficiency(int area) => Residents.districts[area].broken ? Config.residents.damagedSpeed : 1;
         internal ShiftConfig Config { get; }
         public event Action Changed;
         public Upgrade Next { get; private set; }
@@ -119,7 +121,7 @@ namespace TrashEmpire
                 }
             }
             if (reserve || Line.Output == 0) delivery = 0;
-            changed |= Line.Advance(dt);
+            changed |= Line.Advance(dt * Efficiency(0));
             if (changed) Notify();
         }
 

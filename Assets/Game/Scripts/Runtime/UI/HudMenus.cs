@@ -54,6 +54,17 @@ namespace TrashEmpire
             overlay.anchorMax = Vector2.one;
         }
 
+        internal RectTransform Districts(string title)
+        {
+            Open();
+            overlay.gameObject.AddComponent<Image>().color = new Color(.02f, .05f, .17f, .65f);
+            var card = ui.Icon(overlay, Glyph.Plate, 0, 0, 842, 486).rectTransform;
+            ui.Icon(card, Glyph.Trees, -363, 187, 65, 65);
+            ui.Label(card, title, 0, 187, 625, 54, 34);
+            CloseButton(card);
+            return card;
+        }
+
         RectTransform Window(string title, Glyph icon)
         {
             Open();

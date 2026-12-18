@@ -86,7 +86,7 @@ namespace TrashEmpire
             root.gameObject.SetActive(Open);
             vacuum.gameObject.SetActive(Open && Vacuum);
             visitors.gameObject.SetActive(Running);
-            water.gameObject.SetActive(Running);
+            water.gameObject.SetActive(Running && !model.Residents.districts[1].broken);
             awning.gameObject.SetActive(Clean >= Total * plan.cafeOpens);
             bin.gameObject.SetActive(Running);
             for (int i = 0; i < stock.Length; i++) stock[i].gameObject.SetActive(i < state.glass);
@@ -114,15 +114,20 @@ namespace TrashEmpire
             return index >= 0 ? bottles[index].position : Running ? bin.position : Point(plan.valve);
         }
 
-        public void Tick(float dt)
+        internal void Refill(float dt)
         {
-            if (!Open) return;
-            if (Running && state.glass < stock.Length && (state.refill -= dt) <= 0)
+            if (Running && state.glass < stock.Length && (state.refill -= dt * model.Efficiency(1)) <= 0)
             {
                 state.glass = stock.Length;
                 state.refill = plan.glassDelay;
                 model.ParkChanged();
             }
+        }
+
+        public void Tick(float dt)
+        {
+            if (!Open) return;
+            Refill(dt);
             if (!Running && Clean == Total && Vector3.Distance(city.worker.position, Point(plan.valve)) < plan.valveRadius)
             {
                 state.running = true;

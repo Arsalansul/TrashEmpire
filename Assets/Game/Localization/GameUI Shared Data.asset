@@ -691,6 +691,118 @@ MonoBehaviour:
     m_Key: trade.cargo
     m_Metadata:
       m_Items: []
+  - m_Id: 620736807301120
+    m_Key: civic.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187200
+    m_Key: civic.away
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187201
+    m_Key: civic.summary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187202
+    m_Key: civic.work
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187203
+    m_Key: civic.broken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187204
+    m_Key: civic.level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187205
+    m_Key: civic.area0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187206
+    m_Key: civic.area1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187207
+    m_Key: civic.area2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187208
+    m_Key: civic.area3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187209
+    m_Key: civic.damage0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187210
+    m_Key: civic.damage1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187211
+    m_Key: civic.damage2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187212
+    m_Key: civic.damage3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187213
+    m_Key: civic.fix0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187214
+    m_Key: civic.fix1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187215
+    m_Key: civic.fix2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187216
+    m_Key: civic.fix3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187217
+    m_Key: civic.help
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187218
+    m_Key: civic.lock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187219
+    m_Key: civic.trash
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187220
+    m_Key: civic.walk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187221
+    m_Key: civic.cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187222
+    m_Key: civic.pay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187223
+    m_Key: civic.sweep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187224
+    m_Key: civic.tip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 621535167901696
+    m_Key: civic.warning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 621535272759296
+    m_Key: civic.complaints
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

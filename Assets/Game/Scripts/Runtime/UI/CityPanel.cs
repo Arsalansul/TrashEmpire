@@ -1,0 +1,124 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace TrashEmpire
+{
+    internal sealed class CityPanel
+    {
+        readonly HudFactory ui;
+        readonly GameText text;
+        readonly ShiftModel model;
+        readonly CityUpkeep city;
+        readonly HudMenus menus;
+        readonly RectTransform button;
+        readonly Text caption;
+        readonly Camera camera;
+        readonly Text[] markers = new Text[ResidentState.Areas];
+        readonly Color alert = new Color32(255,117,87,255);
+        readonly Color concern = new Color32(255,212,75,255);
+        readonly Color calm = new Color32(122,244,187,255);
+        (int level, int broken, int work, int area, string locale) last;
+
+        public CityPanel(HudFactory ui, Transform play, GameText text, ShiftModel model, CityUpkeep city, HudMenus menus, Camera camera)
+        {
+            this.ui = ui;
+            this.text = text;
+            this.model = model;
+            this.city = city;
+            this.menus = menus;
+            this.camera = camera;
+            for (int i = 0; i < markers.Length; i++)
+            {
+                var badge = ui.Icon(play,Glyph.Plate,0,0,164,38);
+                markers[i] = ui.Label(badge.transform,"",0,0,154,32,16);
+                markers[i].color = alert;
+                badge.gameObject.SetActive(false);
+            }
+            button = ui.Button(play, Vector2.one,-121,-122,220,56,()=>Show(false),Glyph.Plate);
+            caption = ui.Label(button,"",0,0,199,44,20);
+            button.gameObject.SetActive(false);
+        }
+
+        Color Tint(float anger) => anger >= city.Plan.warning ? alert :
+            anger >= city.Plan.complaints ? concern : calm;
+
+        public void Tick()
+        {
+            if (city.Open == 0) return;
+            if (!button.gameObject.activeSelf) button.gameObject.SetActive(true);
+            if (city.Report)
+            {
+                city.Report = false;
+                Show(true);
+            }
+            int worst = 0, broken = 0;
+            for (int i = 0; i < city.Open; i++)
+            {
+                var d = city.State.districts[i];
+                worst = Mathf.Max(worst, Mathf.FloorToInt(d.anger));
+                var badge = markers[i].transform.parent;
+                if (badge.gameObject.activeSelf != d.broken) badge.gameObject.SetActive(d.broken);
+                if (!d.broken) continue;
+                broken++;
+                markers[i].text = text["civic.damage"+i];
+                badge.position = camera.WorldToScreenPoint(city.Site(i) + Vector3.up * city.Plan.markerHeight);
+            }
+            int work = city.Work > 0 ? Mathf.CeilToInt(city.Plan.repairSeconds - city.Work) : 0;
+            var key = (worst, broken, work, city.Target, text["civic.title"]);
+            if (last == key) return;
+            last = key;
+            caption.color = broken > 0 ? alert : Tint(worst);
+            caption.text = work > 0 ? text.Format("civic.work",work) :
+                broken > 0 ? text.Format("civic.broken",broken) :
+                text.Format(worst >= city.Plan.warning ? "civic.warning" :
+                    worst >= city.Plan.complaints ? "civic.complaints" : "civic.level",worst);
+        }
+
+        void Show(bool report)
+        {
+            var card = menus.Districts(text[report ? "civic.away" : "civic.title"]);
+            var p = city.Plan;
+            string intro = report ? text.Format("civic.summary",city.AwaySeconds/60,city.Collected,city.Earnings) :
+                text.Format("civic.help",p.critical,Mathf.RoundToInt(p.damagedSpeed*100),model.Cash);
+            ui.Label(card,intro,0,137,760,36,21).color = concern;
+            for (int i = 0; i < ResidentState.Areas; i++)
+            {
+                int area = i;
+                int y = 79 - i*68;
+                var d = city.State.districts[i];
+                var row = ui.Icon(card,Glyph.Plate,0,y,772,66).transform;
+                ui.Label(row,text["civic.area"+i],-284,0,180,46,21);
+                if (i >= city.Open)
+                {
+                    ui.Label(row,text["civic.lock"],60,0,470,42,19).color = Color.gray;
+                    continue;
+                }
+                var status = ui.Label(row,Mathf.FloorToInt(d.anger)+"%",-147,0,80,40,23);
+                status.color = Tint(d.anger);
+                string info = d.broken ? text["civic.damage"+i] :
+                    text.Format("civic.trash",d.Count,p.litterSlots);
+                ui.Label(row,info,-10,0,190,54,19).color = d.broken ? alert : Color.white;
+                if (d.broken)
+                {
+                    var guide = ui.Button(row,HudFactory.Center,142,0,108,50,() =>
+                    {
+                        city.Select(city.Target == area ? -1 : area);
+                        menus.Close();
+                    });
+                    ui.Label(guide,text[city.Target == i ? "civic.cancel" : "civic.walk"],0,0,99,40,17);
+                }
+                else if (d.litter == 0) continue;
+                int cost = d.broken ? p.Cost(i) : p.sweepCost;
+                var action = ui.Button(row,HudFactory.Center,285,0,166,50,() =>
+                {
+                    if (!city.Service(area)) return;
+                    menus.Close();
+                    Show(false);
+                });
+                action.GetComponent<Button>().interactable = model.Cash >= cost;
+                ui.Label(action,text.Format(d.broken ? "civic.pay" : "civic.sweep",cost),0,0,154,42,18);
+            }
+            ui.Label(card,text.Format("civic.tip",p.repairSeconds),0,-187,750,52,19);
+        }
+    }
+}

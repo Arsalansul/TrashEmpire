@@ -694,6 +694,119 @@ MonoBehaviour:
     m_Localized: Deliver {0} plastic crates by truck
     m_Metadata:
       m_Items: []
+  - m_Id: 620736807301120
+    m_Localized: Resident dissatisfaction
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187200
+    m_Localized: While you were away
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187201
+    m_Localized: "Counted {0} min \xB7 Collected {1} \xB7 Income +${2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187202
+    m_Localized: "Repair \xB7 {0}s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187203
+    m_Localized: "Damage \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187204
+    m_Localized: Unrest {0}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187205
+    m_Localized: Residential
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187206
+    m_Localized: Park
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187207
+    m_Localized: Playground
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187208
+    m_Localized: Supermarket
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187209
+    m_Localized: Crusher damaged
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187210
+    m_Localized: Fountain broken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187211
+    m_Localized: Press damaged
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187212
+    m_Localized: Dock damaged
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187213
+    m_Localized: Repair the crusher
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187214
+    m_Localized: Go to fountain valve
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187215
+    m_Localized: Repair the press
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187216
+    m_Localized: Repair the dock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187217
+    m_Localized: "Vandalism at {0}% \xB7 Damaged speed {1}% \xB7 ${2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187218
+    m_Localized: Restore this district first
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187219
+    m_Localized: Litter {0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187220
+    m_Localized: Walk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187221
+    m_Localized: Cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187222
+    m_Localized: Repair ${0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187223
+    m_Localized: Clean ${0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 620736891187224
+    m_Localized: Clear litter before the district fills up. Stand by the damaged
+      site for {0}s to repair it for free.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 621535167901696
+    m_Localized: "Warning \xB7 {0}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 621535272759296
+    m_Localized: "Complaints \xB7 {0}%"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
