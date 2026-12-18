@@ -12,6 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a223fef7d4834364ba730aa151e1e807, type: 3}
   m_Name: Shift
   m_EditorClassIdentifier: TrashEmpire.Game::TrashEmpire.ShiftConfig
+  finale:
+    travelSeconds: 1.55
+    holdSeconds: 1.2
+    market: {x: 0, y: 43}
+    park: {x: 0, y: 0}
+    marketSize: 14
+    parkSize: 8
+    playgroundSize: 10
+  assistantCapacity: 5
   audio:
     musicVolume: 0.35
     effectsVolume: 0.75

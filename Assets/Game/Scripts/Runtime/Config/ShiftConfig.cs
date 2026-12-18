@@ -6,6 +6,8 @@ namespace TrashEmpire
     [CreateAssetMenu(menuName = "Trash Empire/Shift config")]
     public sealed class ShiftConfig : ScriptableObject
     {
+        public FinalePlan finale = new();
+        [Min(1)] public int assistantCapacity = 5;
         public AudioPlan audio = new();
 
         [Header("Localization")]

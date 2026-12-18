@@ -126,6 +126,52 @@ namespace TrashEmpire
             root.anchorMax = new Vector2(area.xMax / screenWidth, area.yMax / screenHeight);
         }
 
+        RectTransform finale;
+        Text caption;
+
+        public void BeginTour(string key, UnityEngine.Events.UnityAction skip)
+        {
+            play.gameObject.SetActive(false);
+            finale = ui.Rect(root,"Finale",HudFactory.Center,0,0,0,0);
+            finale.anchorMin = Vector2.zero;
+            finale.anchorMax = Vector2.one;
+            var ribbon = ui.Icon(finale,Glyph.Plate,0,-64,560,76,HudFactory.Top);
+            caption = ui.Label(ribbon.transform,text[key],0,0,525,66,30);
+            var button = ui.Button(finale,Vector2.right,-125,56,210,64,skip);
+            ui.Label(button,text["end.skip"],0,0,195,50,23);
+        }
+
+        public void Caption(string key) => caption.text = text[key];
+
+        public void ShowResults(int cleaned, UnityEngine.Events.UnityAction resume)
+        {
+            EndTour();
+            play.gameObject.SetActive(false);
+            finale = ui.Rect(root,"Shift results",HudFactory.Center,0,0,0,0);
+            finale.anchorMin = Vector2.zero;
+            finale.anchorMax = Vector2.one;
+            var shade = finale.gameObject.AddComponent<Image>();
+            shade.color = new Color(.02f,.05f,.14f,.42f);
+            var card = ui.Icon(finale,Glyph.Plate,0,0,620,440).transform;
+            ui.Icon(card,Glyph.Trees,0,217,106,102);
+            ui.Label(card,text["end.title"],0,129,565,69,40);
+            var line = ui.Label(card,text.Format("end.cleaned",cleaned),0,66,570,47,28);
+            line.color = new Color32(174,247,94,255);
+            ui.Label(card,text.Format("end.goods",factory.State.made,delivery.State.completed),0,13,562,48,25);
+            string time = model.FullTimer ? text.Format("end.time",(int)model.Elapsed/60,(int)model.Elapsed%60)
+                : text["end.legacy"];
+            ui.Label(card,time,0,-39,550,46,25);
+            var next = ui.Button(card,HudFactory.Center,0,-138,455,86,resume);
+            ui.Label(next,text["end.play"],0,0,440,74,31);
+        }
+
+        public void EndTour()
+        {
+            finale.gameObject.SetActive(false);
+            Object.Destroy(finale.gameObject);
+            play.gameObject.SetActive(true);
+        }
+
         public void TogglePause()
         {
             if (IsOpen) menus.Close(); else menus.Settings();

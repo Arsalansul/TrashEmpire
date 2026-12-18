@@ -8,6 +8,7 @@ namespace TrashEmpire
 
     internal sealed class ShiftLoop : IStartable, ITickable, IDisposable
     {
+        readonly ShiftFinale finale;
         readonly DeliverySession delivery;
         readonly FactorySession factory;
         readonly MarketSession market;
@@ -29,9 +30,10 @@ namespace TrashEmpire
         float nextPickup, nextSale;
 
         [VContainer.Inject]
-        public ShiftLoop(DeliverySession delivery, FactorySession factory, MarketSession market, ShiftAudio audio, Playground yard, ParkSession park, ShiftSave save, DistrictView district, ConveyorView conveyor, CityShift scene, ShiftConfig config, ShiftModel model, BottleField field,
+        public ShiftLoop(ShiftFinale finale, DeliverySession delivery, FactorySession factory, MarketSession market, ShiftAudio audio, Playground yard, ParkSession park, ShiftSave save, DistrictView district, ConveyorView conveyor, CityShift scene, ShiftConfig config, ShiftModel model, BottleField field,
             PlayerDriver player, AssistantDriver assistant, CollectorView avatar, ShiftHud hud, IShiftInput input)
         {
+            this.finale = finale;
             this.delivery = delivery;
             this.factory = factory;
             this.market = market;
@@ -92,6 +94,7 @@ namespace TrashEmpire
 
         public void Tick()
         {
+            if (!hud.IsOpen && finale.Tick(Time.deltaTime)) return;
             if (input.PausePressed) hud.TogglePause();
             if (hud.IsOpen) { player.CancelDrag(); return; }
             field.Tick(Time.deltaTime);

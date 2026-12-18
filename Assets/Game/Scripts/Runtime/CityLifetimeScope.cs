@@ -57,13 +57,14 @@ namespace TrashEmpire
                 Lifetime.Singleton);
             builder.Register(resolver =>
             {
-                var partner = new CollectorView(scene.helper, scene.bottlePrefab, 1, config);
+                var partner = new CollectorView(scene.helper, scene.bottlePrefab, config.assistantCapacity, config);
                 return new AssistantDriver(scene.helper, partner, resolver.Resolve<BottleField>(),
                     resolver.Resolve<ShiftModel>(), scene.sale);
             }, Lifetime.Singleton);
 
             builder.Register<GameText>(Lifetime.Singleton);
             builder.Register<HudFactory>(Lifetime.Singleton);
+            builder.Register<ShiftFinale>(Lifetime.Singleton);
             builder.Register<ShiftHud>(Lifetime.Singleton);
             builder.RegisterEntryPoint<ShiftLoop>();
         }

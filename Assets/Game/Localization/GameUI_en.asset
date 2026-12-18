@@ -478,6 +478,50 @@ MonoBehaviour:
     m_Localized: "Paid \xB7 ${0}"
     m_Metadata:
       m_Items: []
+  - m_Id: 437199143563264
+    m_Localized: Market deliveries restored
+    m_Metadata:
+      m_Items: []
+  - m_Id: 437199214866432
+    m_Localized: The fountain is running
+    m_Metadata:
+      m_Items: []
+  - m_Id: 437199214866433
+    m_Localized: The carousel is spinning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 437199214866434
+    m_Localized: City cleaned up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 437199214866435
+    m_Localized: View results
+    m_Metadata:
+      m_Items: []
+  - m_Id: 437199214866436
+    m_Localized: Shift complete!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 437199214866437
+    m_Localized: "Items collected \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 437199214866438
+    m_Localized: "Crates \xB7 {0}     Trips \xB7 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 437199214866439
+    m_Localized: "Shift time \xB7 {0}:{1:00}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 437199214866440
+    m_Localized: First delivery complete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 437199219060736
+    m_Localized: Keep playing
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

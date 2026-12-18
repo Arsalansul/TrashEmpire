@@ -18,6 +18,23 @@ namespace TrashEmpire
         public bool Unlocked => Next != Upgrade.Complete &&
             (Next is not (Upgrade.Conveyor or Upgrade.Park) || Cleaned == Total);
         public float Elapsed { get; private set; }
+        public bool Finished { get; private set; }
+        public bool ResultsSeen { get; private set; }
+        public bool FullTimer { get; private set; } = true;
+
+        internal void Finish()
+        {
+            if (Finished) return;
+            Finished = true;
+            Notify();
+        }
+
+        internal void AcknowledgeResults()
+        {
+            if (!Finished || ResultsSeen) return;
+            ResultsSeen = true;
+            Notify();
+        }
         float delivery;
         public float DeliveryProgress => Has(Upgrade.Conveyor) && Line.Output > 0
             ? delivery / Config.district.deliveryInterval : 0;
@@ -88,7 +105,7 @@ namespace TrashEmpire
 
         public void AdvanceProduction(float dt, bool reserve = false)
         {
-            if (Next != Upgrade.Complete) Elapsed += dt;
+            if (!Finished) Elapsed += dt;
             bool changed = false;
             if (!reserve && Has(Upgrade.Conveyor) && Line.Output > 0)
             {
@@ -127,6 +144,14 @@ namespace TrashEmpire
             Notify();
         }
 
+        internal void SellAssistantBatch(int count)
+        {
+            if (count <= 0) return;
+            Sold += count;
+            Cash += count * Config.salePrice;
+            Notify();
+        }
+
         public void Sell(bool assistant)
         {
             if (!assistant && Count == 0) return;
@@ -154,6 +179,7 @@ namespace TrashEmpire
         {
             next = Next, cash = Cash, paid = Paid, completed = Completed, sold = Sold,
             cargo = Load, count = Count, glass = Glass, processed = CarryingProduct, elapsed = Elapsed, delivery = delivery,
+            shiftFinished = Finished, resultsSeen = ResultsSeen, fullTimer = FullTimer,
             input = Line.Input, output = Line.Output, progress = Line.Progress
         };
 
@@ -175,6 +201,9 @@ namespace TrashEmpire
             Count = data.count;
             Load = data.glass ? Cargo.Glass : data.processed ? Cargo.Flakes : data.cargo;
             Elapsed = data.elapsed;
+            Finished = data.shiftFinished;
+            ResultsSeen = Finished && data.resultsSeen;
+            FullTimer = data.fullTimer || data.next != Upgrade.Complete;
             delivery = data.delivery;
             Cleaned = Array.FindAll(data.street, present => !present).Length;
             Line.Restore(data.input, data.output, data.progress);

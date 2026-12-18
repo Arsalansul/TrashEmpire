@@ -2,11 +2,17 @@ using UnityEngine;
 
 namespace TrashEmpire
 {
+    internal interface IAssistantView
+    {
+        void Pickup();
+        void SetLoad(int count, int capacity, Cargo cargo = Cargo.Bottle);
+    }
+
     internal sealed class AssistantDriver
     {
         enum State { Searching, Collecting, Returning }
         readonly Transform actor;
-        readonly CollectorView view;
+        readonly IAssistantView view;
         readonly BottleField field;
         readonly ShiftModel model;
         readonly Vector3 sale;
@@ -16,7 +22,7 @@ namespace TrashEmpire
         int waypoint;
         int length;
 
-        public AssistantDriver(Transform actor, CollectorView view, BottleField field, ShiftModel model, Vector3 sale)
+        public AssistantDriver(Transform actor, IAssistantView view, BottleField field, ShiftModel model, Vector3 sale)
         {
             this.actor = actor;
             this.view = view;
@@ -25,14 +31,16 @@ namespace TrashEmpire
             this.sale = sale;
         }
 
+        public int Load { get; private set; }
         public bool Returning => state == State.Returning;
 
-        public void Restore(bool returning)
+        public void Restore(bool returning, int count = 0)
         {
             if (!returning) return;
             SetPath(actor.position);
             state = State.Returning;
-            view.SetLoad(1, 1);
+            Load = Mathf.Clamp(count, 1, Config.assistantCapacity);
+            view.SetLoad(Load, Config.assistantCapacity);
         }
 
         public void Tick(float dt)
@@ -59,15 +67,24 @@ namespace TrashEmpire
             waypoint = 0;
             if (returning)
             {
-                model.Sell(true);
-                view.SetLoad(0, 1);
+                int count = Load;
+                Load = 0;
+                model.SellAssistantBatch(count);
+                view.SetLoad(0, Config.assistantCapacity);
                 state = State.Searching;
             }
             else
             {
-                model.Collect(field.Take(field.Reserved), true);
+                var item = field.Reserved;
+                do
+                {
+                    Load++;
+                    model.Collect(field.Take(item), true);
+                    if (Load >= Config.assistantCapacity) break;
+                    item = field.Nearest(actor.position, Config.pickupRadius);
+                } while (item);
                 view.Pickup();
-                view.SetLoad(1, 1);
+                view.SetLoad(Load, Config.assistantCapacity);
                 state = State.Returning;
             }
         }

@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace TrashEmpire
 {
-    internal sealed class CollectorView
+    internal sealed class CollectorView : IAssistantView
     {
         readonly CrewMotion motion;
         readonly Transform[][] stacks;
