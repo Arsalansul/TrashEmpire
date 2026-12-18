@@ -35,6 +35,16 @@ MonoBehaviour:
     height: 0.72
     ground: 0.13
     cameraMargin: 0.12
+    shoppingRadius: 1.65
+    shoppingPause: 0.8
+    drinkSeconds: 7
+    shoppingCooldown: 12
+    northWalk:
+    - {x: -10, y: 8.2}
+    - {x: 10, y: 8.2}
+    - {x: 10, y: 7.4}
+    - {x: -10, y: 7.4}
+    northShare: 0.375
     residential:
       count: 8
       points:
@@ -43,10 +53,12 @@ MonoBehaviour:
       - {x: 0, y: -14.75}
       - {x: 7, y: -14.75}
       - {x: 8, y: -14}
+      - {x: 8.35, y: -9.47}
       - {x: 8, y: -8.35}
       - {x: 1, y: -8.35}
       - {x: -3, y: -8.35}
       - {x: -8, y: -8.35}
+      - {x: -8.35, y: -9.47}
       - {x: -8, y: -11}
       - {x: -12, y: -13.2}
       impact: {x: -13.75, y: -14.85}
@@ -93,8 +105,9 @@ MonoBehaviour:
       facing: {x: 0, y: 1}
   residents:
     tutorialSeconds: 600
-    litterSlots: 6
-    litterSeconds: 60
+    litterSlots: 18
+    litterCycle: 000000000300000002000000000000000000000000000000
+    litterSeconds: 1.5
     overflowDelay: 60
     angerPerMinute: 5
     reliefPerItem: 2

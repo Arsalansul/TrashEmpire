@@ -53,7 +53,7 @@ namespace TrashEmpire
             builder.RegisterInstance(config.crusherRecipe);
             builder.Register<ProductionLine>(Lifetime.Singleton);
             builder.Register(r => new ShiftModel(scene.plastic.Length, config, r.Resolve<ProductionLine>()), Lifetime.Singleton);
-            builder.Register(_ => new BottleField(scene.plastic, scene.supplies, scene.bottlePrefab, scene.transform, config), Lifetime.Singleton);
+            builder.Register(r => new BottleField(scene.plastic, scene.supplies, scene.bottlePrefab, scene.transform, config, r.Resolve<CityUpkeep>()), Lifetime.Singleton);
             builder.Register<PlayerDriver>(Lifetime.Singleton);
             builder.Register(_ => new CollectorView(scene.worker, scene.bottlePrefab, config.backpackCapacity, config, config.crusherRecipe.product),
                 Lifetime.Singleton);

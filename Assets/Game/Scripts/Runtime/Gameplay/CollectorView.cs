@@ -14,10 +14,11 @@ namespace TrashEmpire
             motion = actor.GetComponent<CrewMotion>();
             motion.Initialize(config.motion);
             var p = config.playground;
-            var templates = product ? new[] { bottle, product, config.park.glass, p.cardboard, p.block, p.bale, config.factory.sortedGlass, config.factory.crate } : new[] { bottle };
+            var templates = product ? new[] { bottle, product, config.park.glass, p.cardboard, p.block, p.bale, config.factory.sortedGlass, config.factory.crate } : new[] { bottle, null, config.park.glass, p.cardboard };
             stacks = new Transform[templates.Length][];
             for (int k = 0; k < templates.Length; k++)
             {
+                if (!templates[k]) continue;
                 stacks[k] = new Transform[capacity];
                 for (int i = 0; i < capacity; i++)
                 {

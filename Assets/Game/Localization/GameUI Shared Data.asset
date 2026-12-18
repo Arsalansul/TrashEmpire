@@ -859,6 +859,10 @@ MonoBehaviour:
     m_Key: order.total
     m_Metadata:
       m_Items: []
+  - m_Id: 635324814716928
+    m_Key: trade.remaining
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

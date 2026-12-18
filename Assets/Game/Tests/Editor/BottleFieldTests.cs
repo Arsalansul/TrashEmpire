@@ -91,23 +91,24 @@ namespace TrashEmpire.Tests
         }
 
         [Test]
-        public void RestockKeepsReservedItemAndReusesOnlyPooledInstances()
+        public void OnlyResidentsCanTakeShelfStockAndPoolIsReused()
         {
             field.Tick(5);
             var all = root.GetComponentsInChildren<Transform>(true);
-            field.Take(street);
             var reserved = field.Reserve(Vector3.zero);
-            var position = reserved.position;
-            for (int batch = 0; batch < 3; batch++)
+            Assert.AreSame(street,reserved);
+            for (int batch=0; batch<3; batch++)
             {
-                for (int i = 0; i < 5; i++)
-                    Assert.IsFalse(field.Take(field.Nearest(Vector3.zero)));
                 Assert.IsNull(field.Nearest(Vector3.zero));
+                Assert.False(field.Shop(Vector3.right*10,1,out _));
+                for (int i=0; i<6; i++) Assert.True(field.Shop(Vector3.zero,1,out _));
+                Assert.False(field.Shop(Vector3.zero,1,out _));
                 field.Tick(5);
-                Assert.AreSame(reserved, field.Reserved);
-                Assert.AreEqual(position, reserved.position);
-                CollectionAssert.AreEquivalent(all, root.GetComponentsInChildren<Transform>(true));
+                Assert.AreSame(reserved,field.Reserved);
+                CollectionAssert.AreEquivalent(all,root.GetComponentsInChildren<Transform>(true));
             }
+            field.Take(street);
+            Assert.IsNull(field.Reserve(Vector3.zero));
         }
 
         [Test]

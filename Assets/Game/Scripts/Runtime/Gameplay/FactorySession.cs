@@ -6,6 +6,7 @@ namespace TrashEmpire
     internal sealed class FactorySession
     {
         readonly CityShift city;
+        readonly CityUpkeep upkeep;
         readonly FactoryPlan p;
         readonly MarketSession market;
         readonly Playground yard;
@@ -35,9 +36,10 @@ namespace TrashEmpire
         public bool Locked(bool team) => team ? !Sorting : Sorting && !Hired;
 
         [VContainer.Inject]
-        public FactorySession(CityShift city, FactoryPlan plan, ShiftModel model, Playground yard,
+        public FactorySession(CityUpkeep upkeep, CityShift city, FactoryPlan plan, ShiftModel model, Playground yard,
             ParkSession park, MarketSession market, IGameAudio audio)
         {
+            this.upkeep = upkeep;
             this.city = city;
             this.model = model;
             this.market = market;
@@ -118,7 +120,14 @@ namespace TrashEmpire
             if (s.transit > 0 && s.waypoint<route.Length-1) { s.waypoint++; return; }
             if (s.transit == 0)
             {
-                s.transit = park.TakeGlass(Mathf.Clamp(p.capacity-s.glass,0,p.carryLimit));
+                int free = Mathf.Clamp(p.capacity-s.glass,0,p.carryLimit);
+                while (s.transit < free)
+                {
+                    var item = upkeep.NearestGround(1,worker.position,model.Config.park.suctionRadius,null,Cargo.Glass);
+                    if (!item || !upkeep.TakeGround(1,item)) break;
+                    s.transit++;
+                }
+                s.transit += park.TakeGlass(free-s.transit);
                 if (s.transit == 0) return;
             }
             else

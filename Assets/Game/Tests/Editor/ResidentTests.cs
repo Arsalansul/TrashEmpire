@@ -11,7 +11,7 @@ namespace TrashEmpire.Tests
         [SetUp]
         public void Setup()
         {
-            p = new ResidentPlan();
+            p = new ResidentPlan { litterSeconds = 60, litterSlots = 6 };
             city = new ResidentState();
         }
 

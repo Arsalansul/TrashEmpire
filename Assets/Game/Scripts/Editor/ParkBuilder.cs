@@ -1,6 +1,5 @@
 using UnityEditor;
 using UnityEngine;
-using System.Linq;
 
 namespace TrashEmpire
 {
@@ -18,11 +17,9 @@ namespace TrashEmpire
         void InstallPark(string path)
         {
             var plan = ScriptableObject.CreateInstance<ParkPlan>();
-            plan.paths = Clusters(new(-3.4f,-2.7f),new(-6.8f,0),new(-3.5f,2.48f));
-            plan.terrace = Clusters(new(3.55f,-2.65f),new(5.6f,-1.55f),new(3.5f,.3f));
+            LitterLayout.Park(plan);
             plan.bin = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath("Supply bin")).transform;
             plan.glass = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath("Glass")).transform;
-            plan.visitors = Module("Cafe guests", Guests).transform;
             plan.water = Module("Fountain jets", Jets).transform;
             plan.awning = Module("Cafe canopy", Canopy).transform;
             plan.vacuum = Module("Vacuum", Vacuum).transform;
@@ -61,9 +58,6 @@ namespace TrashEmpire
             EditorUtility.SetDirty(config);
             AssetDatabase.SaveAssets();
         }
-
-        static Vector2[] Clusters(params Vector2[] centers) => centers.SelectMany(center =>
-            Enumerable.Range(0,10).Select(i => center + new Vector2((i%5-2)*.42f,(i/5-.5f)*.52f))).ToArray();
 
         void ParkLoop()
         {
@@ -153,19 +147,6 @@ namespace TrashEmpire
                 C(ivory,s*.73f,.45f,0,.22f,.09f,.22f);
             }
             Block(0,0,1.72f,1,.92f);
-        }
-
-        void Guests()
-        {
-            for(int i=0;i<3;i++)
-            {
-                float x=3.15f+i*1.19f,z=i==0?2.63f:-3.38f;
-                foreach(int s in new[]{-1,1}) B(navy,x+s*.14f,.11f,z,.21f,.54f,.26f);
-                B(i==0?red:i==1?gold:teal,x,.61f,z,.61f,.55f,.38f);
-                B(0xffbb85,x,1.16f,z,.52f,.5f,.48f);
-                B(i==1?wood:dark,x,1.55f,z,.57f,.22f,.54f);
-                foreach(int s in new[]{-1,1}) B(dark,x+s*.11f,1.35f,z-.25f,.06f,.08f,.04f);
-            }
         }
 
         void Vacuum()

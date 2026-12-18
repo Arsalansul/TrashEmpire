@@ -57,12 +57,15 @@ namespace TrashEmpire.Tests
                 }
                 var sale = Point(0,-12.44f);
                 var bins = new[]{Point(-9.8f,-9.47f),Point(9.8f,-9.47f),Point(-9.8f,9.43f),Point(9.8f,9.43f)};
-                var street = Point(0,0);
-                var field = new BottleField(new[]{street},bins,Point(0,0),root.transform,c);
-                field.Take(street);
+                var street = new Transform[80];
+                for (int i=0;i<street.Length;i++)
+                    street[i] = Point(8 + (i%5)*.18f, 7 + (i/5)*.25f);
+                var field = new BottleField(street,bins,Point(0,0),root.transform,c);
                 field.Tick(c.refillSeconds);
-                var m = new ShiftModel(1,c,new ProductionLine(c.crusherRecipe));
-                m.Restore(new ShiftSnapshot { street=new bool[1], next=Upgrade.Complete, completed=c.district.quests.Length });
+                var m = new ShiftModel(street.Length,c,new ProductionLine(c.crusherRecipe));
+                var present = new bool[street.Length];
+                System.Array.Fill(present,true);
+                m.Restore(new ShiftSnapshot { street=present, next=Upgrade.Complete, completed=c.district.quests.Length });
                 var actor = Point(0,-12.44f);
                 var driver = new AssistantDriver(actor,new View(),field,m,sale.position);
                 bool restored = false;
@@ -92,7 +95,7 @@ namespace TrashEmpire.Tests
         }
 
         [Test]
-        public void CompareThreeMinutesOfRestockedBins()
+        public void CompareThreeMinutesOfStreetCollection()
         {
             int single = Income(1);
             int batch = Income(Config.assistantCapacity);

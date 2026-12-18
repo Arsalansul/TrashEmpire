@@ -8,7 +8,7 @@ namespace TrashEmpire
         readonly PlaygroundPlan p;
         readonly ParkSession park;
         readonly ShiftModel model;
-        readonly Transform actor, root, ride, press, truck, gate, family, bin, stock, load;
+        readonly Transform actor, root, ride, press, truck, gate, bin, stock, load;
         readonly HydraulicPress hydraulic;
         readonly Transform[] blocks, bales;
         readonly Transform[] boxes, seats;
@@ -32,14 +32,7 @@ namespace TrashEmpire
         public bool Hired => State.hired >= p.loaderCost;
         public bool Finished => State.installed >= p.seats && State.Clean == boxes.Length;
         public int Total => boxes.Length;
-        public bool EntryClear
-        {
-            get
-            {
-                for (int i = 0; i < p.pileSize; i++) if (!State.cleared[i]) return false;
-                return true;
-            }
-        }
+        public bool EntryClear => State.Clean >= p.pileSize;
 
         [VContainer.Inject]
         public Playground(PlaygroundPlan plan, ParkSession park, ShiftModel model, CityShift city)
@@ -62,7 +55,6 @@ namespace TrashEmpire
             Place(p.swing, new Vector3(-8,0,-5));
             Place(p.kiosk, p.sale + Vector3.forward * 1.7f);
             gate = Place(p.gate, Vector3.left * p.halfSize.x);
-            family = Place(p.family, Vector3.zero);
             ride = Place(p.ride, p.carousel);
             press = Place(p.pressView, p.press);
             hydraulic = press.GetComponent<HydraulicPress>();
@@ -91,12 +83,11 @@ namespace TrashEmpire
                 t.localRotation = Quaternion.Euler(0,i*360f/p.seats,0);
                 t.localPosition = t.localRotation * Vector3.forward * p.seatRadius;
             }
-            boxes = new Transform[p.piles.Length*p.pileSize];
+            boxes = new Transform[p.litter.Length];
             for (int i=0; i<boxes.Length; i++)
             {
-                var center = p.piles[i/p.pileSize];
-                int j = i%p.pileSize;
-                boxes[i] = Place(p.cardboard, new Vector3(center.x+(j%5-2)*p.spacing,p.floor,center.y+(j/5-.5f)*p.spacing*1.55f));
+                var point = p.litter[i];
+                boxes[i] = Place(p.cardboard, new Vector3(point.x,p.floor,point.y));
                 boxes[i].localScale *= .76f + .04f * (i%3);
                 boxes[i].localRotation = Quaternion.Euler(0, (i*17)%31-15, 0);
             }
@@ -122,7 +113,6 @@ namespace TrashEmpire
             load.gameObject.SetActive(State.shipment > 0);
             for (int i = 0; i < blocks.Length; i++) blocks[i].gameObject.SetActive(i < State.blocks);
             for (int i = 0; i < bales.Length; i++) bales[i].gameObject.SetActive(i < State.bales);
-            family.gameObject.SetActive(Finished);
             gate.gameObject.SetActive(!Finished);
             bin.gameObject.SetActive(EntryClear);
             stock.gameObject.SetActive(EntryClear && State.stock > 0);
@@ -174,7 +164,7 @@ namespace TrashEmpire
         {
             int best=-1;
             float distance=float.MaxValue;
-            for(int i=0;i<(EntryClear?boxes.Length:p.pileSize);i++)
+            for(int i=0;i<boxes.Length;i++)
             {
                 if(State.cleared[i]) continue;
                 float d=(actor.position-boxes[i].position).sqrMagnitude;

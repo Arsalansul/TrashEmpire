@@ -18,7 +18,7 @@ namespace TrashEmpire
         readonly ShiftModel model;
         readonly CityShift city;
         readonly ParkPlan plan;
-        readonly Transform root, visitors, water, awning, vacuum, bin;
+        readonly Transform root, water, awning, vacuum, bin;
         readonly Transform[] bottles, stock;
         ParkState state;
         int pending = -1;
@@ -43,7 +43,6 @@ namespace TrashEmpire
             this.plan = plan;
             root = new GameObject("Park activities").transform;
             root.SetParent(city.transform, false);
-            visitors = Object.Instantiate(plan.visitors, root);
             water = Object.Instantiate(plan.water, root);
             awning = Object.Instantiate(plan.awning, root);
             vacuum = Object.Instantiate(plan.vacuum, city.worker);
@@ -85,7 +84,6 @@ namespace TrashEmpire
         {
             root.gameObject.SetActive(Open);
             vacuum.gameObject.SetActive(Open && Vacuum);
-            visitors.gameObject.SetActive(Running);
             water.gameObject.SetActive(Running && !model.Residents.districts[1].broken);
             awning.gameObject.SetActive(Clean >= Total * plan.cafeOpens);
             bin.gameObject.SetActive(Running);
@@ -153,6 +151,7 @@ namespace TrashEmpire
                 model.CollectGlass();
                 return true;
             }
+            if (!model.CanCarry(Cargo.Bottle)) return false;
             if (pending < 0) pending = Nearest();
             if (pending < 0) return false;
             var item = bottles[pending];

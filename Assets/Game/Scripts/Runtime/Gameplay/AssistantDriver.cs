@@ -34,20 +34,23 @@ namespace TrashEmpire
 
         public int ReturnStep => Returning ? waypoint : 0;
         public int Load { get; private set; }
+        public Cargo LoadKind { get; private set; }
         public bool Returning => state == State.Returning;
 
-        public void Restore(bool returning, int count = 0, int step = 0)
+        public void Restore(bool returning, int count = 0, int step = 0, Cargo kind = Cargo.Bottle)
         {
             if (!returning) return;
+            LoadKind = kind is Cargo.Cardboard or Cargo.Glass ? kind : Cargo.Bottle;
             SetPath(actor.position);
             waypoint = Mathf.Clamp(step,0,length);
             state = State.Returning;
             Load = Mathf.Clamp(count, 1, Config.assistantCapacity);
-            view.SetLoad(Load, Config.assistantCapacity);
+            view.SetLoad(Load, Config.assistantCapacity, LoadKind);
         }
 
         public void Tick(float dt)
         {
+            if (state == State.Collecting && (!field.Reserved || !field.Reserved.gameObject.activeSelf)) state = State.Searching;
             if (state == State.Searching)
             {
                 searchDelay -= dt;
@@ -66,7 +69,7 @@ namespace TrashEmpire
             Vector3 goal = waypoint < length ? path[returning ? length - 1 - waypoint : waypoint]
                 : returning ? sale : field.Reserved.position;
             goal.y = actor.position.y;
-            // Stop within reach of the last bottle instead of walking into its bin.
+            // Stop within reach of the reserved ground item.
             bool reaching = !returning && waypoint == length;
             float reach = reaching ? Mathf.Min(Config.feedback.helperReach,Config.pickupRadius) : Config.arrivalRadius;
             if (!reaching || Vector3.Distance(actor.position,goal)>reach)
@@ -82,22 +85,24 @@ namespace TrashEmpire
             {
                 int count = Load;
                 Load = 0;
-                model.SellAssistantBatch(count);
+                model.SellAssistantBatch(count,count * model.Price(LoadKind,Kiosk.Residential));
+                LoadKind = Cargo.Bottle;
                 view.SetLoad(0, Config.assistantCapacity);
                 state = State.Searching;
             }
             else
             {
                 var item = field.Reserved;
+                LoadKind = field.Kind(item);
                 do
                 {
                     Load++;
                     model.Collect(field.Take(item), true);
                     if (Load >= Config.assistantCapacity) break;
-                    item = field.Nearest(actor.position, Config.pickupRadius);
+                    item = field.Nearest(actor.position, Config.pickupRadius, kind:LoadKind);
                 } while (item);
                 view.Pickup();
-                view.SetLoad(Load, Config.assistantCapacity);
+                view.SetLoad(Load, Config.assistantCapacity, LoadKind);
                 state = State.Returning;
             }
         }

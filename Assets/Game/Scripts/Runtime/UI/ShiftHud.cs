@@ -30,7 +30,7 @@ namespace TrashEmpire
         readonly RectTransform shopButton, teamButton;
 
         bool market, inside, inYard;
-        int lastSection = -1, lastRemaining = -1;
+        int lastRemaining = -1;
         string instruction;
         Destination lastGoal;
         readonly GameText text;
@@ -284,7 +284,7 @@ namespace TrashEmpire
 
         void ShowTask(Destination goal)
         {
-            lastSection = -1;
+            lastRemaining = -1;
             lastGoal = goal;
             inside = park.Inside;
             bag.gameObject.SetActive(!delivery.Driving && (model.Count > 0 || !park.Open && goal is not (Destination.Wait or Destination.Pickup)));
@@ -334,12 +334,10 @@ namespace TrashEmpire
             }
             if (market && hint == "trade.collect")
             {
-                int section = trade.Closest();
-                if (section >= 0 && (section != lastSection || trade.Left(section) != lastRemaining || newHint || changed))
+                if (lastRemaining != trade.Total - trade.Clean || newHint || changed)
                 {
-                    lastSection = section;
-                    lastRemaining = trade.Left(section);
-                    task.text = text.Format("trade.section", section + 1, lastRemaining);
+                    lastRemaining = trade.Total - trade.Clean;
+                    task.text = text.Format("trade.remaining",lastRemaining);
                 }
             }
             if (market && !trade.Open) target = new Vector3(0, 0, model.Config.passageStart);

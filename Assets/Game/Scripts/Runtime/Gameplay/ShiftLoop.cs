@@ -113,7 +113,7 @@ namespace TrashEmpire
             if (!hud.IsOpen && finale.Tick(Time.deltaTime)) return;
             if (input.PausePressed) hud.TogglePause();
             if (hud.IsOpen) { player.CancelDrag(); return; }
-            upkeep.Tick(Time.deltaTime, delivery.Driving, incidentReady);
+            upkeep.Tick(Time.deltaTime, delivery.Driving, incidentReady, field);
             pedestrians.Tick(Time.deltaTime);
             hud.UpdateDistricts();
             if (hud.IsOpen) return;
@@ -143,6 +143,11 @@ namespace TrashEmpire
             bool pickup = scene.line.activeSelf && !model.Has(Upgrade.Conveyor) && Near(conveyor.transform.TransformPoint(conveyor.pickup), config.crusherRadius);
             bool selling = Near(scene.sale, config.saleRadius);
             if (!market.Inside && !yard.Inside && !pickup && !loading && !selling) TryCollect();
+            if (!selling && !loading && !pickup && !model.Full && Time.time >= nextPickup && upkeep.TryCollect(field.Reserved))
+            {
+                avatar.Pickup();
+                nextPickup = Time.time + config.pickupInterval;
+            }
             if (Time.time >= nextSale)
             {
                 if (selling && model.Count > 0) model.Sell(false);
@@ -169,7 +174,7 @@ namespace TrashEmpire
                 return;
             }
             if (model.Glass || park.Open && !park.Running && !model.Full && Near(scene.gate, config.gateRadius)) return;
-            var item = field.Nearest(scene.worker.position, config.pickupRadius);
+            var item = field.Nearest(scene.worker.position, config.pickupRadius, streetOnly:true);
             if (!item) return;
             model.Collect(field.Take(item), false);
             avatar.Pickup();
@@ -239,6 +244,19 @@ namespace TrashEmpire
             if (factory.Open)
                 factory.Guide(ref target, ref hint, item);
             delivery.Guide(ref target, ref hint);
+            if (model.Count > 0 && !market.Inside && !yard.Inside)
+            {
+                if (model.Load == Cargo.Cardboard && yard.Built)
+                {
+                    hint = "yard.feed";
+                    target = new Vector3(-config.halfWidth,0,config.playground.origin.z);
+                }
+                else if (model.Load == Cargo.Cardboard || (model.Glass && !factory.Sorting))
+                {
+                    hint = "yard.sell";
+                    target = scene.sale;
+                }
+            }
             if (upkeep.Target >= 0)
             {
                 target = upkeep.Site(upkeep.Target);

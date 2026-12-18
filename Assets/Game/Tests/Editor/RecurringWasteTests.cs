@@ -1,0 +1,118 @@
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+
+namespace TrashEmpire.Tests
+{
+    public sealed class RecurringWasteTests
+    {
+        sealed class View : IAssistantView
+        {
+            public Cargo shown;
+            public void Pickup() { }
+            public void SetLoad(int count,int capacity,Cargo cargo = Cargo.Bottle) => shown = cargo;
+        }
+
+        GameObject root;
+        CityShift city;
+        ShiftModel model;
+        CityUpkeep upkeep;
+        BottleField field;
+        ResidentPlan plan;
+
+        Transform Point(float x)
+        {
+            var t = new GameObject().transform;
+            t.SetParent(root.transform);
+            t.position = Vector3.right*x;
+            return t;
+        }
+
+        [SetUp]
+        public void Setup()
+        {
+            root = new GameObject("Street");
+            city = root.AddComponent<CityShift>();
+            var c = city.config = AssetDatabase.LoadAssetAtPath<ShiftConfig>("Assets/Game/Configs/Shift.asset");
+            plan = c.residents;
+            city.worker = Point(-20);
+            city.helper = Point(-30);
+            city.bottlePrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Prefabs/Pickups/Plastic.prefab").transform;
+            city.plastic = new Transform[40];
+            for (int i = 0; i < city.plastic.Length; i++) city.plastic[i] = Point(i*4);
+            var stack = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Prefabs/Pickups/Market stack.prefab"),root.transform);
+            city.marketPiles = new[] { stack.GetComponent<BoxCollider>() };
+            model = new ShiftModel(40,c,new ProductionLine(c.crusherRecipe));
+            var park = new ParkSession(model,city,c.park);
+            var yard = new Playground(c.playground,park,model,city);
+            upkeep = new CityUpkeep(city,model,park,yard,new MarketSession(city,model,yard));
+            field = new BottleField(city.plastic,new[] {Point(-40)},city.bottlePrefab,root.transform,c,upkeep);
+            foreach (var item in city.plastic) field.Take(item);
+            model.Restore(new ShiftSnapshot {street=new bool[40],completed=c.district.quests.Length,next=Upgrade.Complete});
+            upkeep.Tick(plan.litterSeconds*3,false,null,field);
+        }
+
+        [TearDown]
+        public void Cleanup() => Object.DestroyImmediate(root);
+
+        Transform Item(Cargo cargo) => upkeep.NearestGround(0,Vector3.zero,float.PositiveInfinity,null,cargo);
+
+        [TestCase(Cargo.Bottle)]
+        [TestCase(Cargo.Cardboard)]
+        [TestCase(Cargo.Glass)]
+        public void GroundItemPaysOnlyAtKiosk(Cargo kind)
+        {
+            var item = Item(kind);
+            city.worker.position = item.position;
+            int cash = model.Cash;
+            Assert.True(upkeep.TryCollect(null));
+            Assert.AreEqual(kind,model.Load);
+            Assert.AreEqual(1,model.Count);
+            Assert.AreEqual(cash,model.Cash);
+            Assert.False(item.gameObject.activeSelf);
+            Assert.AreEqual(40,model.Cleaned);
+            model.Sell(false);
+            Assert.AreEqual(cash+model.Price(kind,Kiosk.Residential),model.Cash);
+            upkeep.Tick(plan.litterSeconds*plan.litterSlots,false,null,field);
+            Assert.True(item.gameObject.activeSelf);
+        }
+
+        [Test]
+        public void MixedAndFullLoadsLeaveItemsInPlace()
+        {
+            model.Add(Cargo.Cardboard);
+            var glass = Item(Cargo.Glass);
+            city.worker.position = glass.position;
+            Assert.False(upkeep.TryCollect(null));
+            Assert.True(glass.gameObject.activeSelf);
+            while (!model.Full) model.Add(Cargo.Cardboard);
+            var box = Item(Cargo.Cardboard);
+            city.worker.position = box.position;
+            Assert.False(upkeep.TryCollect(null));
+            Assert.True(box.gameObject.activeSelf);
+            Assert.AreEqual(3,model.Residents.districts[0].Count);
+        }
+
+        [TestCase(Cargo.Glass)]
+        [TestCase(Cargo.Cardboard)]
+        public void HelperResumesTripWithCorrectCargo(Cargo kind)
+        {
+            var view = new View();
+            var item = Item(kind);
+            city.helper.position = item.position;
+            var driver = new AssistantDriver(city.helper,view,field,model,city.sale);
+            for(int i=0;i<10 && !driver.Returning;i++) driver.Tick(10);
+            Assert.True(driver.Returning);
+            Assert.AreEqual(kind,view.shown);
+            int amount = driver.Load;
+            int cash = model.Cash;
+            var save = JsonUtility.FromJson<ShiftSnapshot>(JsonUtility.ToJson(
+                new ShiftSnapshot {assistantCargo=driver.LoadKind,assistantLoad=amount,assistantStep=driver.ReturnStep}));
+            driver = new AssistantDriver(city.helper,view,field,model,city.sale);
+            driver.Restore(true,save.assistantLoad,save.assistantStep,save.assistantCargo);
+            Assert.AreEqual(kind,view.shown);
+            for(int i=0;i<10 && driver.Returning;i++) driver.Tick(10);
+            Assert.AreEqual(cash+amount*model.Price(kind,Kiosk.Residential),model.Cash);
+        }
+    }
+}

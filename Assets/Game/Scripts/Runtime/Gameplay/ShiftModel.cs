@@ -146,11 +146,11 @@ namespace TrashEmpire
             Notify();
         }
 
-        internal void SellAssistantBatch(int count)
+        internal void SellAssistantBatch(int count, int? revenue = null)
         {
             if (count <= 0) return;
             Sold += count;
-            Cash += count * Config.salePrice;
+            Cash += revenue ?? count * Config.salePrice;
             Notify();
         }
 

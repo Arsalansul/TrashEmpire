@@ -28,9 +28,13 @@ namespace TrashEmpire
         [Min(1)] public int strikes = 2;
         [Min(.1f)] public float height = .72f, ground = .13f;
         [Min(0)] public float cameraMargin = .12f;
+        [Min(.1f)] public float shoppingRadius = 1.65f, shoppingPause = .8f, drinkSeconds = 7;
+        [Min(.1f)] public float shoppingCooldown = 12;
+        public Vector2[] northWalk = { new(-10,8.2f), new(10,8.2f), new(10,7.4f), new(-10,7.4f) };
+        [Range(0,1)] public float northShare = .375f;
         public WalkingRoute residential = new(8,new(-13.75f,-14.85f),Vector2.left,
-            new Vector2(-12,-14.75f),new(-8,-14.75f),new(0,-14.75f),new(7,-14.75f),new(8,-14),new(8,-8.35f),
-            new(1,-8.35f),new(-3,-8.35f),new(-8,-8.35f),new(-8,-11),new(-12,-13.2f));
+            new Vector2(-12,-14.75f),new(-8,-14.75f),new(0,-14.75f),new(7,-14.75f),new(8,-14),new(8.35f,-9.47f),new(8,-8.35f),
+            new(1,-8.35f),new(-3,-8.35f),new(-8,-8.35f),new(-8.35f,-9.47f),new(-8,-11),new(-12,-13.2f));
         public WalkingRoute park = new(6,new(0,-1.8f),Vector2.up,
             new Vector2(0,-2.15f),new(-6.9f,-2.15f),new(-6.9f,2.6f),new(-2,2.6f),new(-2,-2),new(0,-2));
         public WalkingRoute playground = new(5,new(-27.35f,-6.3f),Vector2.left,

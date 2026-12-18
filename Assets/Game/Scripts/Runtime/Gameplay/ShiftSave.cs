@@ -19,10 +19,12 @@ namespace TrashEmpire
         public float progress, elapsed, delivery;
         public bool processed, returning, glass;
         public int assistantLoad, assistantStep;
+        public Cargo assistantCargo;
         public bool shiftFinished, resultsSeen, fullTimer;
         public ParkState park;
         public Workshop workshop;
-        public int[] marketRemoved;
+        public int[] marketRemoved; // Legacy counts per stack.
+        public bool[] marketCollected;
         public Cargo cargo;
         public Vector3 player, helper;
         public bool[] street;
@@ -79,13 +81,13 @@ namespace TrashEmpire
                 model.Restore(state);
                 park.Restore(state.park);
                 yard.Restore(state.workshop);
-                market.Restore(state.marketRemoved);
+                market.Restore(state.marketRemoved, state.marketCollected);
                 var motor = city.worker.GetComponent<CharacterController>();
                 motor.enabled = false;
                 city.worker.position = state.player;
                 motor.enabled = true;
                 city.helper.position = state.helper;
-                assistant.Restore(state.returning, state.assistantLoad, state.assistantStep);
+                assistant.Restore(state.returning, state.assistantLoad, state.assistantStep, state.assistantCargo);
             }
             active = true;
             upkeep.Resume(Now, field);
@@ -125,11 +127,12 @@ namespace TrashEmpire
             state.residents.utc = Math.Max(state.residents.utc, Now);
             state.park = park.Capture();
             state.workshop = yard.State;
-            state.marketRemoved = market.Capture();
+            state.marketCollected = market.Capture();
             state.player = city.worker.position;
             state.helper = city.helper.position;
             state.returning = assistant.Returning;
             state.assistantLoad = assistant.Load;
+            state.assistantCargo = assistant.LoadKind;
             state.assistantStep = assistant.ReturnStep;
             field.Capture(state);
             storage.Write(CityStorage.Progress, JsonUtility.ToJson(state));

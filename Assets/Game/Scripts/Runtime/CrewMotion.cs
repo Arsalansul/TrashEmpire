@@ -6,6 +6,7 @@ namespace TrashEmpire
     [DisallowMultipleComponent]
     public sealed class CrewMotion : MonoBehaviour
     {
+        internal Transform Hand => arms[1];
         public Transform Load { get; private set; }
         ShiftConfig.MotionSettings Settings;
         public float Burden { get; set; }

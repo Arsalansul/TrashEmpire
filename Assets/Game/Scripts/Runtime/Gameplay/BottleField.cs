@@ -11,13 +11,16 @@ namespace TrashEmpire
         readonly SupplyBin[] bins;
         readonly bool[] original;
         readonly int streetCount;
+        readonly CityUpkeep upkeep;
+        public bool Vacant(int index) => !original[index];
         public Transform Reserved { get; private set; }
 
-        public BottleField(Transform[] street, Transform[] containers, Transform bottlePrefab, Transform poolParent, ShiftConfig config)
+        public BottleField(Transform[] street, Transform[] containers, Transform bottlePrefab, Transform poolParent, ShiftConfig config, CityUpkeep upkeep = null)
         {
             if (street.Length == 0 || containers.Length == 0)
                 throw new ArgumentException("Missing street bottles or supply bins.");
 
+            this.upkeep = upkeep;
             bins = new SupplyBin[containers.Length];
             for (int i = 0; i < bins.Length; i++)
                 bins[i] = new SupplyBin(containers[i], config);
@@ -63,30 +66,53 @@ namespace TrashEmpire
             foreach (var bin in bins) bin.Tick(seconds, pool);
         }
 
-        public Transform Nearest(Vector3 position, float radius = float.PositiveInfinity, bool streetOnly = false)
+        public bool Shop(Vector3 position, float radius, out Vector3 shelf)
+        {
+            foreach (var bin in bins)
+            {
+                var delta = bin.Position - position;
+                delta.y = 0;
+                var item = bin.Top;
+                if (!item || delta.sqrMagnitude > radius*radius) continue;
+                shelf = bin.Position;
+                Take(item);
+                return true;
+            }
+            shelf = default;
+            return false;
+        }
+
+        public Transform Nearest(Vector3 position, float radius = float.PositiveInfinity, bool streetOnly = false, Cargo? kind = Cargo.Bottle)
         {
             Transform closest = null;
             float best = radius * radius;
-            for (int i = 0; i < items.Length; i++)
+            for (int i = 0; i < streetCount; i++)
             {
                 var item = items[i];
-                if (item == Reserved || !item.gameObject.activeSelf || (streetOnly && !original[i])) continue;
+                if ((kind.HasValue && kind != Cargo.Bottle) || !original[i] || item == Reserved || !item.gameObject.activeSelf) continue;
                 var delta = position - item.position;
                 float distance = delta.x * delta.x + delta.z * delta.z;
                 if (distance >= best) continue;
                 closest = item;
                 best = distance;
             }
-            return closest;
+            return closest || streetOnly || upkeep == null ? closest : upkeep.NearestGround(0,position,radius,Reserved,kind);
         }
 
         public Transform Reserve(Vector3 position) =>
-            Reserved = Nearest(position, streetOnly: true) ?? Nearest(position);
+            Reserved = Nearest(position, kind:null);
+
+        public Cargo Kind(Transform item) => Array.IndexOf(items,item) >= 0 ? Cargo.Bottle : upkeep.Kind(item);
 
         public bool Take(Transform item)
         {
             int index = Array.IndexOf(items, item);
-            if (index < 0) throw new ArgumentException("Unknown bottle.", nameof(item));
+            if (index < 0)
+            {
+                if (upkeep == null || !upkeep.TakeGround(0,item)) throw new ArgumentException("Unknown bottle.",nameof(item));
+                if (Reserved == item) Reserved = null;
+                return false;
+            }
             pool.Return(item);
             if (item == Reserved) Reserved = null;
             if (!original[index])
@@ -98,12 +124,6 @@ namespace TrashEmpire
             }
 
             original[index] = false;
-            if (item.parent.TryGetComponent<MeshRenderer>(out var pile))
-            {
-                bool any = false;
-                foreach (Transform child in pile.transform) any |= child.gameObject.activeSelf;
-                pile.enabled = any;
-            }
             item.SetParent(storage, false);
             return true;
         }

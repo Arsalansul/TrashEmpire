@@ -283,7 +283,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 212594470547457
-    m_Localized: Clear the entrance
+    m_Localized: Collect the first boxes
     m_Metadata:
       m_Items: []
   - m_Id: 212594470547458
@@ -355,7 +355,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 297238599692292
-    m_Localized: Clear boxes
+    m_Localized: Pick up boxes
     m_Metadata:
       m_Items: []
   - m_Id: 297238599692293
@@ -862,6 +862,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 631372324925442
     m_Localized: "Trip payout \xB7 ${0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 635324814716928
+    m_Localized: "Boxes left \xB7 {0}"
     m_Metadata:
       m_Items: []
   references:

@@ -8,7 +8,7 @@ namespace TrashEmpire
     {
         public bool broken;
         public float anger, protection, overflow, spawn;
-        public int litter;
+        public int litter, cursor;
         public int Count
         {
             get
@@ -39,18 +39,24 @@ namespace TrashEmpire
         }
 
         // Return only time spent overflowing, excluding the initial grace period.
-        public float Accumulate(ResidentPlan p, float seconds)
+        public float Accumulate(ResidentPlan p, float seconds, int allowed = -1)
         {
             int full = (1 << p.litterSlots) - 1;
             litter &= full;
-            while (litter != full)
+            int available = full & allowed;
+            while ((litter & available) != available)
             {
                 float wait = Mathf.Max(0, p.litterSeconds - spawn);
                 if (seconds < wait) { spawn += seconds; return 0; }
                 seconds -= wait;
                 spawn = 0;
-                litter |= litter + 1;
+                cursor %= p.litterSlots;
+                while (((available & ~litter) & (1 << cursor)) == 0)
+                    cursor = (cursor+1) % p.litterSlots;
+                litter |= 1 << cursor;
+                cursor = (cursor+1) % p.litterSlots;
             }
+            if (litter != full) return 0;
             float grace = Mathf.Max(0, p.overflowDelay - overflow);
             overflow = Mathf.Min(p.overflowDelay, overflow + seconds);
             return Mathf.Max(0, seconds - grace);
@@ -94,7 +100,7 @@ namespace TrashEmpire
         }
 
         // Simulate patrols in chronological order. Complexity is bounded by the absence cap.
-        public int Away(ResidentPlan p, int unlocked, int seconds, bool hired)
+        public int Away(ResidentPlan p, int unlocked, int seconds, bool hired, Action<Cargo> sell = null)
         {
             if (unlocked == 0 || seconds <= 0) return 0;
             var pressure = new float[unlocked];
@@ -117,7 +123,13 @@ namespace TrashEmpire
                 {
                     var d = districts[patrol % unlocked];
                     patrol = (patrol + 1) % unlocked;
-                    if (d.Sweep(p, d.litter & -d.litter, patrol: true)) { collected++; break; }
+                    if (d.litter == 0) continue;
+                    int slot = 0;
+                    while ((d.litter & (1 << slot)) == 0) slot++;
+                    d.Sweep(p, 1 << slot, patrol: true);
+                    sell?.Invoke(p.Kind(slot));
+                    collected++;
+                    break;
                 }
             }
             for (int i = 0; i < unlocked; i++)

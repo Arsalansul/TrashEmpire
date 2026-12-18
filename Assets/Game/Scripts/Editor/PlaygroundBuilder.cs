@@ -17,8 +17,7 @@ namespace TrashEmpire
         void InstallYard(string path)
         {
             var p = ScriptableObject.CreateInstance<PlaygroundPlan>();
-            p.piles = new Vector2[] { new(8.5f,0),new(3.8f,2),new(3.4f,6),new(-1,5.6f),
-                new(-5,3.4f),new(-8,0),new(-5,-3.3f),new(-1,-6) };
+            LitterLayout.Playground(p);
             p.truckRoute = new[]{ P(-12.55f,0,-11.65f),P(-10.9f,0,-11.5f),P(-10.9f,0,-2.3f),
                 P(-26.4f,0,-2.3f),p.origin+p.intake };
             p.cardboard = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath("Cardboard")).transform;
@@ -39,18 +38,6 @@ namespace TrashEmpire
                 B(gold,0,1.45f,0,2.2f,.23f,1.15f);
                 B(navy,0,.78f,-.52f,1.55f,.44f,.09f);
                 Block(0,0,2,1.6f,1);
-            }).transform;
-            p.family = Module("Playground family",()=>
-            {
-                for(int i=0;i<3;i++)
-                {
-                    float x=-6+i*.78f,h=i==1?.72f:1;
-                    foreach(int s in new[]{-1,1}) B(navy,x+s*.13f,.12f,2,.21f,.5f*h,.22f);
-                    B(i==0?red:i==1?gold:blue,x,.12f+.5f*h,2,.59f,.55f*h,.4f);
-                    B(0xffbc89,x,.12f+1.05f*h,2,.53f,.5f,.48f);
-                    B(wood,x,.52f+1.05f*h,2,.57f,.21f,.53f);
-                    foreach(int s in new[]{-1,1}) B(navy,x+s*.12f,.32f+1.05f*h,1.75f,.055f,.07f,.04f);
-                }
             }).transform;
             AssetDatabase.CreateAsset(p,path);
             var config=AssetDatabase.LoadAssetAtPath<ShiftConfig>(Dir+"Configs/Shift.asset");

@@ -103,6 +103,7 @@ namespace TrashEmpire
             shift.marketPiles = new BoxCollider[3];
             for (int i=0;i<3;i++)
                 shift.marketPiles[i] = Place(stack,parent,(i-1)*5.25f,-9,false).GetComponent<BoxCollider>();
+            LitterLayout.Market(shift);
             EditorUtility.SetDirty(shift);
         }
 

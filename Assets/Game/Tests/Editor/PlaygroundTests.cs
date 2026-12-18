@@ -49,10 +49,10 @@ namespace TrashEmpire.Tests
                 city.worker.position = p.origin + point;
                 for(int i=0;i<ticks;i++) yard.Tick(.5f);
             }
-            foreach(var pile in p.piles)
+            foreach (var point in p.litter)
             {
-                Visit(new Vector3(pile.x,0,pile.y),10);
-                Visit(p.sale,10);
+                Visit(new Vector3(point.x,0,point.y),1);
+                if (m.Full) Visit(p.sale,m.Capacity);
             }
             Assert.AreEqual(80,yard.State.Clean);
             yard.Buy(false);

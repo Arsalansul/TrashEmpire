@@ -7,16 +7,18 @@ namespace TrashEmpire
         readonly CityShift city;
         readonly ShiftModel model;
         readonly Playground yard;
-        readonly int[] removed;
+        readonly bool[] collected;
+        readonly Transform[] parcels;
         readonly BoxCollider[] piles;
         ShiftConfig Config => model.Config;
         Vector3 Player => city.worker.position;
         public bool Open => yard.Finished;
         public bool Inside => Player.z >= Config.passageEnd;
         public int Clean { get; private set; }
-        public int Total { get; }
+        public int Total => parcels.Length;
         public bool Clear => Clean == Total;
-        public int[] Capture() => (int[])removed.Clone();
+        public bool[] Capture() => (bool[])collected.Clone();
+        public Vector3 Point(int index) => parcels[index].position;
         float delay;
 
         [VContainer.Inject]
@@ -26,38 +28,50 @@ namespace TrashEmpire
             this.model = model;
             this.yard = yard;
             piles = city.marketPiles;
-            removed = new int[piles.Length];
-            foreach (var pile in piles) Total += pile.transform.childCount;
+            int total = 0;
+            foreach (var pile in piles) total += pile.transform.childCount;
+            parcels = new Transform[total];
+            collected = new bool[total];
+            int index = 0;
+            foreach (var group in piles)
+            {
+                group.enabled = false;
+                foreach (Transform parcel in group.transform) parcels[index++] = parcel;
+            }
         }
 
-        public void Restore(int[] saved)
+        public void Restore(int[] legacy, bool[] saved = null)
         {
             Clean = 0;
+            int index = 0;
             for (int i = 0; i < piles.Length; i++)
             {
                 int size = piles[i].transform.childCount;
-                removed[i] = saved != null && i < saved.Length ? Mathf.Clamp(saved[i],0,size) : 0;
-                Clean += removed[i];
-                for (int j = 0; j < size; j++)
-                    piles[i].transform.GetChild(j).gameObject.SetActive(j < size - removed[i]);
-                piles[i].enabled = removed[i] < size;
+                int taken = legacy != null && i < legacy.Length ? Mathf.Clamp(legacy[i],0,size) : 0;
+                for (int j = 0; j < size; j++, index++)
+                {
+                    bool gone = saved != null && index < saved.Length ? saved[index] : j >= size - taken;
+                    collected[index] = gone;
+                    if (gone) Clean++;
+                    parcels[index].gameObject.SetActive(!gone);
+                }
             }
         }
 
-        public int Closest()
+        int Closest()
         {
             int best = -1;
             float distance = float.MaxValue;
-            for (int i = 0; i < piles.Length; i++)
+            for (int i = 0; i < parcels.Length; i++)
             {
-                if (!piles[i].enabled) continue;
-                float d = (Player - piles[i].ClosestPoint(Player)).sqrMagnitude;
-                if (d < distance) { best = i; distance = d; }
+                if (collected[i]) continue;
+                float d = (Player - Point(i)).sqrMagnitude;
+                if (d >= distance) continue;
+                best = i;
+                distance = d;
             }
             return best;
         }
-
-        public int Left(int i) => piles[i].transform.childCount - removed[i];
 
         public bool Tick(float dt)
         {
@@ -72,12 +86,11 @@ namespace TrashEmpire
             }
             if (Clear || !model.CanCarry(Cargo.Cardboard)) return false;
             int i = Closest();
-            if (i < 0 || Vector3.Distance(Player, piles[i].ClosestPoint(Player)) > Config.park.suctionRadius)
+            if (i < 0 || Vector3.Distance(Player, Point(i)) > Config.park.suctionRadius)
                 return false;
-            removed[i]++;
+            collected[i] = true;
             Clean++;
-            piles[i].transform.GetChild(Left(i)).gameObject.SetActive(false);
-            piles[i].enabled = Left(i) > 0;
+            parcels[i].gameObject.SetActive(false);
             model.Add(Cargo.Cardboard);
             delay = Config.pickupInterval;
             return true;
@@ -101,7 +114,7 @@ namespace TrashEmpire
             }
             int i = Closest();
             hint = i < 0 ? "trade.done" : "trade.collect";
-            return i < 0 ? Player : piles[i].transform.position;
+            return i < 0 ? Player : Point(i);
         }
     }
 }

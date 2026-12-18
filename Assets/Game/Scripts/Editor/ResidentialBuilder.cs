@@ -206,6 +206,7 @@ namespace TrashEmpire
                     BottleAt(pos.x + r * Mathf.Sin(a), pos.z + .26f - r * Mathf.Cos(a), pile.transform);
                 }
             }
+            LitterLayout.Residential(shift);
             for (int i = 0; i < shift.supplies.Length; i++)
             {
                 var bin = Bake("Supply bin", () =>

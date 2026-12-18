@@ -47,6 +47,9 @@ namespace TrashEmpire
             }
         }
 
+        public Vector3 Position => anchor.position;
+        public Transform Top => anchor.childCount == 0 ? null : anchor.GetChild(anchor.childCount-1);
+
         public bool Remove(Transform item)
         {
             if (item.parent != anchor) return false;

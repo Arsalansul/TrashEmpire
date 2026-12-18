@@ -34,16 +34,34 @@ namespace TrashEmpire.Tests
             Assert.AreEqual(0,market.Clean);
             market.Restore(new[]{40,13,0});
             var snapshot = JsonUtility.FromJson<ShiftSnapshot>(JsonUtility.ToJson(
-                new ShiftSnapshot { marketRemoved = market.Capture() }));
+                new ShiftSnapshot { marketCollected = market.Capture() }));
             market.Restore(null);
-            market.Restore(snapshot.marketRemoved);
+            market.Restore(null,snapshot.marketCollected);
             Assert.AreEqual(53,market.Clean);
             Assert.IsFalse(city.marketPiles[0].enabled);
-            Assert.IsTrue(city.marketPiles[1].enabled);
-            Assert.AreEqual(27, market.Left(1));
-            Assert.AreEqual(40, market.Left(2));
+            Assert.IsFalse(city.marketPiles[1].enabled);
+            Assert.AreEqual(120, snapshot.marketCollected.Length);
+            Assert.IsTrue(snapshot.marketCollected[39]);
+            Assert.IsFalse(snapshot.marketCollected[40]);
             Assert.IsFalse(city.marketPiles[1].transform.GetChild(27).gameObject.activeSelf);
             Assert.IsTrue(city.marketPiles[1].transform.GetChild(26).gameObject.activeSelf);
+
+            // Pick an interior parcel, not the last object in the old stack.
+            model.Restore(new ShiftSnapshot { next=Upgrade.Complete,street=new bool[40] });
+            park.Restore(new ParkState { running=true });
+            yard.State.installed = c.playground.seats;
+            System.Array.Fill(yard.State.cleared, true);
+            city.marketSale = root.transform;
+            var parcel = city.marketPiles[2].transform.GetChild(7);
+            city.worker.position = parcel.position = Vector3.forward * c.marketTarget;
+            Assert.True(market.Tick(1));
+            Assert.AreEqual(54, market.Clean);
+            var saved = market.Capture();
+            market.Restore(null);
+            market.Restore(null, saved);
+            Assert.False(parcel.gameObject.activeSelf);
+            Assert.True(city.marketPiles[2].transform.GetChild(8).gameObject.activeSelf);
+            Assert.AreEqual(54,market.Clean);
         }
     }
 }

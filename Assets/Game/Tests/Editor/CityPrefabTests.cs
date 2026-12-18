@@ -23,6 +23,18 @@ namespace TrashEmpire.Tests
                 foreach (var bottle in city.plastic)
                     Assert.AreEqual(city.bottlePrefab, PrefabUtility.GetCorrespondingObjectFromSource(bottle));
 
+                Assert.IsTrue(city.piles.All(g => !g.GetComponent<MeshRenderer>().enabled));
+                Assert.AreEqual(40, city.plastic.Select(t => t.position).Distinct().Count());
+                var parcels = city.marketPiles.SelectMany(section => section.transform.Cast<Transform>()).ToArray();
+                Assert.AreEqual(120, parcels.Length);
+                Assert.IsTrue(city.marketPiles.All(section => !section.enabled));
+                foreach (var parcel in parcels)
+                {
+                    Assert.AreEqual(.12f,parcel.position.y,.01f);
+                    foreach (var other in parcels)
+                        if (other != parcel) Assert.Greater(Vector3.Distance(parcel.position, other.position),1.2f);
+                }
+
                 Assert.IsNotEmpty(city.supplies);
                 Assert.AreEqual(city.supplies.Length, city.supplies.Distinct().Count());
                 var stock = PrefabUtility.GetCorrespondingObjectFromSource(city.supplies.First());

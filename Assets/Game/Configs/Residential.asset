@@ -55,8 +55,6 @@ MonoBehaviour:
     prefab: {fileID: 6400700502383436701, guid: a5966cb5cd991bb47b6b59bb9d0acb17, type: 3}
   - percent: 75
     prefab: {fileID: 1443888965153549476, guid: 1d769dc24c973df4d94eed51d3e5673d, type: 3}
-  - percent: 100
-    prefab: {fileID: 6648177762833841671, guid: 985e102611e6ef944aa8d5e463c39ed4, type: 3}
   conveyor: {fileID: 7261721274922331302, guid: 8dd90b64d22a25c40a1e7fdb062f98b5, type: 3}
   deliveryInterval: 0.4
   autosaveSeconds: 5

@@ -8,8 +8,15 @@ namespace TrashEmpire
     {
         [Header("District upkeep")]
         [Min(0)] public float tutorialSeconds = 600;
-        [Range(1, 24)] public int litterSlots = 6;
-        [Min(1)] public float litterSeconds = 60;
+        [Range(1, 24)] public int litterSlots = 18;
+        public Cargo[] litterCycle = { Cargo.Bottle, Cargo.Cardboard, Cargo.Glass, Cargo.Bottle, Cargo.Bottle, Cargo.Bottle };
+        public Cargo Kind(int slot)
+        {
+            if (litterCycle == null || litterCycle.Length == 0) return Cargo.Bottle;
+            var kind = litterCycle[slot % litterCycle.Length];
+            return kind is Cargo.Glass or Cargo.Cardboard ? kind : Cargo.Bottle;
+        }
+        [Min(1)] public float litterSeconds = 1.5f;
         [Min(0)] public float overflowDelay = 60;
         [Min(0)] public float angerPerMinute = 5, reliefPerItem = 2, cleanBonus = 15;
         [Range(0,100)] public float complaints = 40, warning = 70, critical = 100, afterIncident = 50;

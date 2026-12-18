@@ -17,6 +17,27 @@ namespace TrashEmpire
         public int Open => !park.Open || model.Cleaned < model.Total ||
             (!model.Finished && model.Elapsed < Plan.tutorialSeconds) ? 0 :
             !park.Running ? 1 : !yard.Finished ? 2 : !market.Clear ? 3 : 4;
+        // Story pickups keep priority. Refuse occupied street positions during the initial cleanup.
+        int Spawning => market.Open && market.Clear ? 4 : yard.Active && yard.State.Clean == yard.Total ? 3 :
+            park.Running ? 2 : 1;
+
+        void RefillUnmonitored(float seconds, BottleField field)
+        {
+            for (int area = Open; area < Spawning; area++)
+            {
+                int allowed = -1;
+                if (area == 0 && model.Cleaned < model.Total)
+                {
+                    allowed = 0;
+                    for (int j = 0; j < Plan.litterSlots; j++)
+                        if (field.Vacant(j * city.plastic.Length / Plan.litterSlots)) allowed |= 1 << j;
+                }
+                var district = State.districts[area];
+                district.Accumulate(Plan,seconds,allowed);
+                district.overflow = 0;
+            }
+        }
+
         public int Target { get; private set; } = -1;
         public float Work { get; private set; }
         public int AwaySeconds { get; private set; }
@@ -45,11 +66,18 @@ namespace TrashEmpire
                 Vector3 pos = i switch
                 {
                     0 => city.plastic[j * city.plastic.Length / Plan.litterSlots].position,
-                    1 => Ground(c.park.paths[j % c.park.paths.Length]),
-                    2 => c.playground.origin + Ground(c.playground.piles[j % c.playground.piles.Length]),
-                    _ => city.marketPiles[j % city.marketPiles.Length].transform.position
+                    1 => Ground((j % 2 == 0 ? c.park.terrace : c.park.paths)[j / 2]),
+                    2 => c.playground.origin + Ground(c.playground.litter[j * c.playground.litter.Length / Plan.litterSlots]),
+                    _ => market.Point(j * market.Total / Plan.litterSlots)
                 };
-                var item = litter[i,j] = Object.Instantiate(city.bottlePrefab, root);
+                var prefab = Plan.Kind(j) switch
+                {
+                    Cargo.Cardboard => c.playground.cardboard,
+                    Cargo.Glass => c.park.glass,
+                    _ => city.bottlePrefab
+                };
+                var item = litter[i,j] = Object.Instantiate(prefab, root);
+                item.localRotation = Quaternion.Euler(0,j*137.5f,0);
                 pos.y = c.park.litterHeight;
                 item.position = pos;
                 item.gameObject.SetActive(false);
@@ -67,18 +95,21 @@ namespace TrashEmpire
             field.Tick(seconds);
             park.Refill(seconds);
             yard.Refill(seconds);
+            RefillUnmonitored(seconds,field);
+            Draw();
             if (Open == 0) return;
             AwaySeconds = seconds;
-            Collected = State.Away(Plan, Open, seconds, model.Has(Upgrade.Assistant));
-            Earnings = Collected * city.config.salePrice;
-            if (Collected > 0) model.SellAssistantBatch(Collected);
+            Earnings = 0;
+            Collected = State.Away(Plan, Open, seconds, model.Has(Upgrade.Assistant),
+                kind => Earnings += model.Price(kind,Kiosk.Residential));
+            if (Collected > 0) model.SellAssistantBatch(Collected,Earnings);
             Report = seconds >= Plan.reportSeconds;
             Draw();
         }
 
         void Draw()
         {
-            for (int i = 0; i < Open; i++)
+            for (int i = 0; i < Spawning; i++)
             {
                 int mask = State.districts[i].litter;
                 if (shown[i] == mask) continue;
@@ -86,6 +117,62 @@ namespace TrashEmpire
                 for (int j = 0; j < Plan.litterSlots; j++)
                     litter[i,j].gameObject.SetActive((mask & (1 << j)) != 0);
             }
+        }
+
+        public Transform NearestGround(int area, Vector3 position, float radius, Transform reserved, Cargo? kind)
+        {
+            Transform result = null;
+            float best = radius*radius;
+            for (int j = 0; j < Plan.litterSlots; j++)
+            {
+                var item = litter[area,j];
+                if (item == reserved || !item.gameObject.activeSelf || (kind.HasValue && Plan.Kind(j) != kind.Value)) continue;
+                float distance = (position-item.position).sqrMagnitude;
+                if (distance >= best) continue;
+                best = distance;
+                result = item;
+            }
+            return result;
+        }
+
+        public Cargo Kind(Transform item)
+        {
+            for (int j = 0; j < Plan.litterSlots; j++)
+                if (litter[0,j] == item) return Plan.Kind(j);
+            throw new System.ArgumentException("Unknown street item.",nameof(item));
+        }
+
+        public bool TakeGround(int area, Transform item)
+        {
+            for (int j = 0; j < Plan.litterSlots; j++)
+            {
+                if (item != litter[area,j]) continue;
+                bool taken = State.districts[area].Sweep(Plan,1 << j);
+                Draw();
+                return taken;
+            }
+            return false;
+        }
+
+        public bool TryCollect(Transform reserved)
+        {
+            float best = city.config.pickupRadius * city.config.pickupRadius;
+            int area = -1, slot = -1;
+            for (int i = 0; i < Spawning; i++)
+            for (int j = 0; j < Plan.litterSlots; j++)
+            {
+                var item = litter[i,j];
+                if (item == reserved || !item.gameObject.activeSelf || !model.CanCarry(Plan.Kind(j))) continue;
+                float distance = (city.worker.position-item.position).sqrMagnitude;
+                if (distance >= best) continue;
+                best = distance;
+                area = i;
+                slot = j;
+            }
+            if (area < 0 || !State.districts[area].Sweep(Plan,1 << slot)) return false;
+            Draw();
+            model.Add(Plan.Kind(slot));
+            return true;
         }
 
         public event System.Action Serviced;
@@ -112,10 +199,11 @@ namespace TrashEmpire
             return true;
         }
 
-        public void Tick(float dt, bool driving, System.Func<int,bool> ready)
+        public void Tick(float dt, bool driving, System.Func<int,bool> ready, BottleField field)
         {
+            RefillUnmonitored(dt,field);
             int count = Open;
-            if (count == 0) return;
+            if (count == 0) { Draw(); return; }
             bool changed = State.Advance(Plan, count, dt, ready);
             var pos = city.worker.position;
             pos.y = 0;
@@ -135,11 +223,6 @@ namespace TrashEmpire
                     }
                 }
                 else if (Target == i) Work = 0;
-                if (d.litter == 0) continue;
-                for (int j = 0; j < Plan.litterSlots; j++)
-                    if ((d.litter & (1 << j)) != 0 &&
-                        Vector3.Distance(pos, litter[i,j].position) < city.config.pickupRadius)
-                        changed |= d.Sweep(Plan, 1 << j);
             }
             Draw();
             if (changed) model.ParkChanged();
