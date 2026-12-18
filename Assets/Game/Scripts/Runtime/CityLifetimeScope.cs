@@ -28,6 +28,8 @@ namespace TrashEmpire
             builder.RegisterInstance(config.district);
             builder.RegisterInstance(config.park);
             builder.RegisterInstance(config.playground);
+            builder.RegisterInstance(config.factory);
+            builder.Register<FactorySession>(Lifetime.Singleton);
             builder.Register<MarketSession>(Lifetime.Singleton);
             builder.Register<Playground>(Lifetime.Singleton);
             builder.Register<ParkSession>(Lifetime.Singleton);

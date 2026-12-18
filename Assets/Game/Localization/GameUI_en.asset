@@ -362,6 +362,50 @@ MonoBehaviour:
     m_Localized: "Stack {0} \xB7 {1} left"
     m_Metadata:
       m_Items: []
+  - m_Id: 432554291621888
+    m_Localized: Buy glass sorter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 432554300010496
+    m_Localized: Hire sorter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 432554300010497
+    m_Localized: Buy molder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 432554300010498
+    m_Localized: "Crates \xB7 {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 432554300010499
+    m_Localized: Crates ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 432554300010500
+    m_Localized: Load glass
+    m_Metadata:
+      m_Items: []
+  - m_Id: 432554300010501
+    m_Localized: "Blocks \xB7 {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 432554300010502
+    m_Localized: Collect crates
+    m_Metadata:
+      m_Items: []
+  - m_Id: 432554300010503
+    m_Localized: "Sorted glass \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 432554300010504
+    m_Localized: "Molding \xB7 {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 433275326033920
+    m_Localized: Production
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

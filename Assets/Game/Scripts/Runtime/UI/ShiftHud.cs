@@ -16,12 +16,13 @@ namespace TrashEmpire
         readonly HudMenus menus;
         readonly RectTransform shopButton, teamButton;
 
-        bool market, inside;
+        bool market, inside, inYard;
         int lastSection = -1, lastRemaining = -1;
         string instruction;
         Destination lastGoal;
         readonly GameText text;
         readonly ParkSession park;
+        readonly FactorySession factory;
         readonly MarketSession trade;
         readonly Playground yard;
         string hint;
@@ -31,8 +32,9 @@ namespace TrashEmpire
         public float JoystickRadius => model.Config.joystickRadius * canvas.scaleFactor;
 
         [VContainer.Inject]
-        public ShiftHud(MarketSession trade, Playground yard, ParkSession park, GameText text, ShiftModel model, Camera camera, CityShift scene, HudFactory ui)
+        public ShiftHud(FactorySession factory, MarketSession trade, Playground yard, ParkSession park, GameText text, ShiftModel model, Camera camera, CityShift scene, HudFactory ui)
         {
+            this.factory = factory;
             this.trade = trade;
             this.yard = yard;
             this.park = park;
@@ -87,7 +89,7 @@ namespace TrashEmpire
             ui.Icon(bag, Glyph.Pack, -38, 2, 46, 46);
             load = ui.Label(bag, "", 19, 1, 76, 37, 23);
             arrow = ui.Icon(play, Glyph.Arrow, 0, 0, 45, 45, Vector2.zero).rectTransform;
-            menus = new HudMenus(ui, root, play, camera, model, joystick, text, yard);
+            menus = new HudMenus(ui, root, play, camera, model, joystick, text, yard, factory);
             AddButton(Glyph.Map, Vector2.one, -152, -49, 96, 76, "", menus.Map);
             AddButton(Glyph.Gear, Vector2.one, -56, -49, 78, 76, "", menus.Settings);
             shopButton = AddButton(Glyph.Shop, Vector2.right, -216, 72, 136, 117, text["shop"], menus.Shop);
@@ -133,7 +135,9 @@ namespace TrashEmpire
             load.color = model.Full ? new Color32(255, 222, 68, 255) : Color.white;
             RefreshDistrict();
             var quests = model.Config.district.quests;
-            if (trade.Open)
+            if (factory.Open)
+                quest.text = text.Format(factory.Goal, factory.State.made, model.Config.factory.crateGoal);
+            else if (trade.Open)
                 quest.text = trade.Clear ? text["trade.done"] : text.Format("trade.goal", trade.Clean, trade.Total);
             else if (yard.Active)
                 quest.text = text.Format(yard.Goal, yard.State.installed, model.Config.playground.seats);
@@ -167,8 +171,20 @@ namespace TrashEmpire
 
         void RefreshDistrict()
         {
+            if (factory.Open && !market && !yard.Inside)
+            {
+                district.text = text["works.name"];
+                float done = Mathf.Clamp01((float)factory.State.made / model.Config.factory.crateGoal);
+                DrawProgress(done);
+                return;
+            }
             district.text = yard.Active && !market ? text["yard.name"] : market ? text["market"] : park.Open ? text["park.name"] : text["district"];
             float fraction = market ? (float)trade.Clean / trade.Total : yard.Active ? (float)yard.State.Clean / yard.Total : park.Open ? (float)park.Clean / park.Total : (float)model.Cleaned / model.Total;
+            DrawProgress(fraction);
+        }
+
+        void DrawProgress(float fraction)
+        {
             fill.enabled = fraction > 0;
             fill.rectTransform.sizeDelta = new Vector2(274 * fraction, 20);
             progress.text = text.Format("percent", Mathf.FloorToInt(fraction * 100));
@@ -181,6 +197,8 @@ namespace TrashEmpire
             inside = park.Inside;
             bag.gameObject.SetActive(model.Count > 0 || !park.Open && goal is not (Destination.Wait or Destination.Pickup));
             task.text = market && !trade.Open ? text["task.return"] :
+                hint == "works.insert" || hint == "works.wait" ? text.Format(hint, factory.State.blocks, model.Config.factory.blocksPerCrate) :
+                hint == "works.pick" ? text.Format(hint, factory.State.sorted) :
                 hint != null ? text[hint] :
                 model.Ready ? instruction :
                 model.Glass ? text.Format("park.sell", model.Config.park.glassPrice) :
@@ -199,10 +217,10 @@ namespace TrashEmpire
 
             knob.anchoredPosition = stick * model.Config.stickTravel;
             bool changed = market != (actor.position.z >= model.Config.passageEnd);
-            if (changed) { market = !market; RefreshDistrict(); }
+            if (changed || inYard != yard.Inside) { market = trade.Inside; inYard = yard.Inside; RefreshDistrict(); }
             bool newHint = hint != prompt;
             hint = prompt;
-            cargoHint.enabled = prompt != null && (prompt.StartsWith("yard.", System.StringComparison.Ordinal) || prompt.StartsWith("trade.", System.StringComparison.Ordinal)) && prompt != "yard.plastic";
+            cargoHint.enabled = prompt != null && (prompt.StartsWith("yard.", System.StringComparison.Ordinal) || prompt.StartsWith("trade.", System.StringComparison.Ordinal) || prompt.StartsWith("works.", System.StringComparison.Ordinal)) && prompt != "yard.plastic";
             bottleHint.enabled = !cargoHint.enabled;
             if (newHint || changed || goal != lastGoal || park.Running && inside != park.Inside) ShowTask(goal);
 

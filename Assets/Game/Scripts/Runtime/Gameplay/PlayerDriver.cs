@@ -68,7 +68,7 @@ namespace TrashEmpire
             camera.orthographicSize = Mathf.Lerp(camera.orthographicSize, zoom, 1 - Mathf.Exp(-config.zoomSpeed * dt));
             float blend = Mathf.InverseLerp(-config.halfWidth, config.playground.origin.x+config.playground.halfSize.x,p.x);
             var focus = new Vector3(Mathf.Lerp(p.x*config.horizontalFollow,p.x,blend),config.focusHeight,
-                Mathf.Lerp(Mathf.Max(config.focusLimit,p.z+Mathf.Lerp(config.focusAhead,config.marketLookAhead,market)),p.z+config.focusAhead,blend));
+                Mathf.Lerp(Mathf.Max(yard.Finished ? config.factory.focusLimit : config.focusLimit,p.z+Mathf.Lerp(config.focusAhead,config.marketLookAhead,market)),p.z+config.focusAhead,blend));
             camera.transform.position = focus - camera.transform.forward * config.cameraDistance;
         }
     }

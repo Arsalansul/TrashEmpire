@@ -128,6 +128,8 @@ namespace TrashEmpire
             Cash += assistant ? Config.salePrice : Load switch
             {
                 Cargo.Glass => Config.park.glassPrice,
+                Cargo.SortedGlass => Config.factory.glassPrice,
+                Cargo.Crate => Config.factory.cratePrice,
                 Cargo.Flakes => Line.Recipe.unitPrice,
                 Cargo.Cardboard => Config.playground.boxPrice,
                 Cargo.Block => Config.playground.blockPrice,

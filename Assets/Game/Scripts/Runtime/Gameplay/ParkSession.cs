@@ -129,6 +129,13 @@ namespace TrashEmpire
             }
         }
 
+        public int TakeGlass(int limit)
+        {
+            int amount = Math.Min(state.glass, limit);
+            state.glass -= amount;
+            return amount;
+        }
+
         public bool TryCollect(float dt)
         {
             if (!Open || !Inside || model.Full || model.CarryingProduct) return false;

@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d94b1481c7c3694a9cdf0c6398ed7e8, type: 3}
+  m_Name: Factory
+  m_EditorClassIdentifier: TrashEmpire.Game::TrashEmpire.FactoryPlan
+  focusLimit: -5
+  sorter: {fileID: 8745348166366671087, guid: 785a2d228ad62644088cfce25b606600, type: 3}
+  mold: {fileID: 4462962132579973236, guid: 669b674c29f2f1a4783d82ca9e575000, type: 3}
+  worker: {fileID: 8502024650638913682, guid: a3c9166901f00ff4fbd1a9fa0a7bbf93, type: 3}
+  crate: {fileID: 4239063385152100760, guid: 6dbe017cffa0feb41a87b752a32014d1, type: 3}
+  sortedGlass: {fileID: 6333172722247285287, guid: c71a1c759920e3a479cf26a457866dbf, type: 3}
+  sortingPosition: {x: 5, y: 0, z: -12}
+  moldingPosition: {x: -4.55, y: 0, z: -13.12}
+  intake: {x: 1.55, y: 0.12, z: -2}
+  output: {x: -1.55, y: 0.12, z: -2}
+  workerPath:
+  - {x: 2, y: -2}
+  - {x: 0, y: -2.6}
+  - {x: 0, y: -5.7}
+  - {x: 7.8, y: -8}
+  - {x: 7.8, y: -13.7}
+  cafeOffset: {x: 0, y: 0, z: -1.25}
+  sortingCost: 1500
+  workerCost: 1200
+  moldCost: 2000
+  glassPrice: 11
+  cratePrice: 300
+  blocksPerCrate: 5
+  capacity: 10
+  carryLimit: 5
+  crateGoal: 5
+  sortSeconds: 0.4
+  moldSeconds: 6
+  speed: 4
+  radius: 1.14
+  stackStep: 0.34

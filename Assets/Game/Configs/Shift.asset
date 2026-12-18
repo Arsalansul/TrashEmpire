@@ -51,6 +51,7 @@ MonoBehaviour:
   district: {fileID: 11400000, guid: 8df4fd4b957204141986092a4b19ad52, type: 2}
   park: {fileID: 11400000, guid: 5a02ecb1a40143d42bf1f34e207b46d4, type: 2}
   playground: {fileID: 11400000, guid: 773cf1c556e5ffb4e9024dee5fd21e6d, type: 2}
+  factory: {fileID: 11400000, guid: 31d3aecb3c4be9e4b96ffd9b2facacde, type: 2}
   parkCost: 500
   pickupInterval: 0.11
   saleInterval: 0.08

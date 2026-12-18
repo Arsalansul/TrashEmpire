@@ -7,6 +7,7 @@ namespace TrashEmpire
     {
         readonly HudFactory ui;
         readonly GameText text;
+        readonly FactorySession factory;
         readonly Playground yard;
         readonly RectTransform root, play, joystick;
         readonly Camera camera;
@@ -17,8 +18,9 @@ namespace TrashEmpire
         float zoom;
         public bool IsOpen => overlay && overlay.gameObject.activeSelf;
 
-        public HudMenus(HudFactory ui, RectTransform root, RectTransform play, Camera camera, ShiftModel model, RectTransform joystick, GameText text, Playground yard)
+        public HudMenus(HudFactory ui, RectTransform root, RectTransform play, Camera camera, ShiftModel model, RectTransform joystick, GameText text, Playground yard, FactorySession factory)
         {
+            this.factory = factory;
             this.yard = yard;
             this.text = text;
             this.ui = ui;
@@ -124,12 +126,12 @@ namespace TrashEmpire
             var card = Window(team ? text["team"] : text["shop"], team ? Glyph.Team : Glyph.Shop);
             if (yard.Active)
             {
-                var due = yard.Due(team);
-                bool enabled = yard.CanBuy(team);
-                ui.Label(card, text[team ? "yard.loader" : "yard.press"],0,44,530,58,31);
-                var infoKey = due == 0 ? "owned" : !yard.EntryClear ? "yard.entry" : team && !yard.Built ? "yard.press" : "needed";
+                var due = factory.Open ? factory.Due(team) : yard.Due(team);
+                bool enabled = factory.Open ? !factory.Locked(team) && due>0 && model.Cash>0 : yard.CanBuy(team);
+                ui.Label(card, text[factory.Open ? factory.Item(team) : team ? "yard.loader" : "yard.press"],0,44,530,58,31);
+                var infoKey = due == 0 ? "owned" : factory.Open ? (factory.Locked(team) ? (team ? "works.sort" : "works.hire") : "needed") : !yard.EntryClear ? "yard.entry" : team && !yard.Built ? "yard.press" : "needed";
                 ui.Label(card, text.Format(infoKey,due),0,-10,540,44,24);
-                var pay = ui.Button(card,HudFactory.Center,0,-99,407,83,() => { if(enabled) yard.Buy(team); Close(); });
+                var pay = ui.Button(card,HudFactory.Center,0,-99,407,83,() => { if(enabled) { if(factory.Open) factory.Buy(team); else yard.Buy(team); } Close(); });
                 ui.Label(pay,enabled ? text.Format("invest",Mathf.Min(model.Cash,due)) : text["resume"],0,0,390,57,30);
                 return;
             }

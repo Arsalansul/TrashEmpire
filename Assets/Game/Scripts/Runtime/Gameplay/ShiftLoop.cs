@@ -8,6 +8,7 @@ namespace TrashEmpire
 
     internal sealed class ShiftLoop : IStartable, ITickable, IDisposable
     {
+        readonly FactorySession factory;
         readonly MarketSession market;
         readonly ShiftAudio audio;
         readonly CityShift scene;
@@ -27,9 +28,10 @@ namespace TrashEmpire
         float nextPickup, nextSale;
 
         [VContainer.Inject]
-        public ShiftLoop(MarketSession market, ShiftAudio audio, Playground yard, ParkSession park, ShiftSave save, DistrictView district, ConveyorView conveyor, CityShift scene, ShiftConfig config, ShiftModel model, BottleField field,
+        public ShiftLoop(FactorySession factory, MarketSession market, ShiftAudio audio, Playground yard, ParkSession park, ShiftSave save, DistrictView district, ConveyorView conveyor, CityShift scene, ShiftConfig config, ShiftModel model, BottleField field,
             PlayerDriver player, AssistantDriver assistant, CollectorView avatar, ShiftHud hud, IShiftInput input)
         {
+            this.factory = factory;
             this.market = market;
             this.audio = audio;
             this.scene = scene;
@@ -63,6 +65,7 @@ namespace TrashEmpire
             district.Refresh(model);
             park.Refresh();
             yard.Refresh();
+            factory.Refresh();
             scene.line.SetActive(model.Has(Upgrade.Crusher));
             scene.helper.gameObject.SetActive(model.Has(Upgrade.Assistant));
             scene.park.SetActive(model.Has(Upgrade.Park));
@@ -93,7 +96,7 @@ namespace TrashEmpire
             player.Tick(Time.deltaTime, hud.JoystickCenter, hud.JoystickRadius);
             audio.UpdateMusic();
             yard.Tick(Time.deltaTime);
-            if (market.Tick(Time.deltaTime)) avatar.Pickup();
+            if (factory.Tick(Time.deltaTime) || market.Tick(Time.deltaTime)) avatar.Pickup();
             model.AdvanceProduction(Time.deltaTime, yard.Reserve);
             if (model.Line.Running || model.DeliveryProgress > 0) conveyor.Draw(model.DeliveryProgress);
             bool loading = scene.line.activeSelf && Near(scene.crusher, config.crusherRadius);
@@ -181,6 +184,8 @@ namespace TrashEmpire
             }
             if (market.Open && (market.Inside || !market.Clear && model.Count == 0))
                 target = market.Guide(out hint);
+            if (factory.Open)
+                factory.Guide(ref target, ref hint, item);
             hud.Track(player.Stick, target, goal, hint);
         }
     }
