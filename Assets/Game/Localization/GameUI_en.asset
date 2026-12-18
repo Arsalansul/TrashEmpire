@@ -638,6 +638,62 @@ MonoBehaviour:
     m_Localized: Collect bottles
     m_Metadata:
       m_Items: []
+  - m_Id: 528778378211328
+    m_Localized: Auto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 528778445320192
+    m_Localized: Sell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 528778445320193
+    m_Localized: Production
+    m_Metadata:
+      m_Items: []
+  - m_Id: 528778445320194
+    m_Localized: Change crusher mode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 528778445320195
+    m_Localized: Hire the loader to choose
+    m_Metadata:
+      m_Items: []
+  - m_Id: 528778445320196
+    m_Localized: "To press \xB7 {0} more needed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 528778445320197
+    m_Localized: All plastic to press
+    m_Metadata:
+      m_Items: []
+  - m_Id: 528778445320198
+    m_Localized: "Kiosk \xB7 {0} still en route"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 528778445320199
+    m_Localized: "To kiosk \xB7 ${0} per unit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 528778453708800
+    m_Localized: "Green kiosk \xB7 cardboard ${0} each"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 528778453708801
+    m_Localized: "Yellow dock \xB7 crates {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 528778453708802
+    m_Localized: "Order delivered \xB7 return to depot"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 528778453708803
+    m_Localized: "Dock \xB7 truck order of {0} plastic crates"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 528778453708804
+    m_Localized: Deliver {0} plastic crates by truck
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

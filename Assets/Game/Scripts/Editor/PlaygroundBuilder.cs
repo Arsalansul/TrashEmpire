@@ -141,12 +141,29 @@ namespace TrashEmpire
 
         void Press()
         {
-            B(teal,0,.12f,0,3,2.35f,2);
-            B(gold,0,2.47f,0,2.4f,.62f,1.7f);
-            B(navy,0,.45f,-1,2.4f,1.52f,.15f);
-            B(wood,0,.48f,-1.14f,2,.77f,.5f);
-            foreach(int s in new[]{-1,1}) B(ivory,s*.6f,.48f,-1.15f,.14f,.78f,.52f);
-            for(int i=0;i<3;i++) B(navy,0,2.55f+i*.18f,-.86f,1.24f,.07f,.04f);
+            B(teal,0,.11f,0,3,.34f,2);
+            B(navy,0,.45f,-.3f,2,.04f,1.45f);
+            B(teal,0,.44f,.68f,2.4f,1.6f,.3f);
+            foreach(int side in new[]{-1,1})
+            {
+                float x=side*1.21f;
+                B(navy,x,.1f,-.31f,.56f,.4f,1.65f);
+                B(gold,x,.5f,-.13f,.45f,2.85f,1.15f);
+                B(0xffdd46,x,3.35f,-.13f,.46f,.12f,1.16f);
+                B(dark,x*1.18f,1,.32f,.38f,1.2f,.8f);
+                B(ivory,x,2.96f,-.74f,.19f,.19f,.1f);
+            }
+            B(gold,0,2.91f,0,2.32f,.34f,.67f);
+            C(blue,0,2.63f,0,.43f,1.35f,.43f,12);
+            C(navy,0,2.58f,0,.51f,.15f,.51f,12);
+            C(navy,0,3.95f,0,.45f,.09f,.45f,12);
+            B(dark,1.21f,1.19f,-.81f,.52f,1.31f,.31f);
+            B(ivory,1.21f,1.94f,-1,.45f,.46f,.11f);
+            B(navy,1.21f,2.04f,-1.09f,.06f,.28f,.04f,0,-39);
+            B(green,1.21f,1.61f,-1,.24f,.21f,.14f);
+            B(red,1.21f,1.29f,-1,.24f,.21f,.14f);
+            B(teal,1.91f,.21f,.23f,.95f,.21f,1.05f);
+            for (int i=0;i<4;i++) B(0xa0b3ba,1.57f+i*.23f,.42f,.23f,.17f,.11f,.89f);
             Block(0,0,3,3,2);
         }
 

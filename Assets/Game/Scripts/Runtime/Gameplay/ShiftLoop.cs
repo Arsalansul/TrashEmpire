@@ -210,7 +210,14 @@ namespace TrashEmpire
             if (yard.Active && (yard.Inside || model.Count == 0 && !yard.Finished))
             {
                 target = yard.Guide(out hint);
-                if (!yard.Inside && yard.Reserve && model.Line.Input + model.Line.Output == 0)
+                if (!yard.Finished && yard.CanRoute && yard.State.mode == PlasticMode.Sell &&
+                    model.Count == 0 && yard.State.blocks + yard.State.bales == 0 &&
+                    yard.State.MissingPlastic(config.playground, model) > 0)
+                {
+                    hint = "route.switch";
+                    target = scene.crusher;
+                }
+                else if (!yard.Inside && yard.Reserve && model.Line.Input + model.Line.Output == 0)
                 {
                     hint = item ? "learn.bottles" : "yard.plastic";
                     target = item ? item.position : scene.crusher;

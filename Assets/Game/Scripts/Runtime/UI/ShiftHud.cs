@@ -308,7 +308,7 @@ namespace TrashEmpire
             Vector2 Local(Vector3 world) => ((Vector2)camera.WorldToScreenPoint(world) - Screen.safeArea.min) / canvas.scaleFactor;
             Vector2 feet = Local(delivery.Driving ? delivery.Position : actor.position);
             bag.anchoredPosition = feet + Vector2.up * (model.Config.bagOffset + Mathf.Max(0, model.Count - model.Config.visibleStackBase) * model.Config.bagRisePerItem);
-            if (model.Ready && model.Next != Upgrade.Park)
+            if (hint == "trip.accept" || model.Ready && model.Next != Upgrade.Park)
             {
                 var button = model.Next == Upgrade.Assistant ? teamButton : shopButton;
                 arrow.gameObject.SetActive(true);

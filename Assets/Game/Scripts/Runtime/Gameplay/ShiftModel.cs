@@ -118,7 +118,7 @@ namespace TrashEmpire
                     changed = true;
                 }
             }
-            if (Line.Output == 0) delivery = 0;
+            if (reserve || Line.Output == 0) delivery = 0;
             changed |= Line.Advance(dt);
             if (changed) Notify();
         }

@@ -51,6 +51,9 @@ namespace TrashEmpire.Tests
             var w = new Workshop { installed=c.playground.seats };
             Assert.IsFalse(w.NeedsPlastic(c.playground,m));
             w.factory.moldPaid = c.factory.moldCost;
+            Assert.IsFalse(w.NeedsPlastic(c.playground,m));
+            w.factory.delivery.Accept(c.delivery,true);
+            w.factory.delivery.loaded = c.delivery.crates-1;
             Assert.IsTrue(w.NeedsPlastic(c.playground,m));
             w.factory.blocks=2;
             w.blocks=2;

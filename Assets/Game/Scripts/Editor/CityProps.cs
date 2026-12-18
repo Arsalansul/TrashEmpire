@@ -52,9 +52,9 @@ namespace TrashEmpire
                     Bush(s * (1.94f + k * .71f), .68f, 3.41f, .145f, k % 2 == 0 ? ivory : gold);
                 }
                 for (int i = 0; i < 5; i++) Slab(ivory, s * 1.65f, 12.31f + i * .98f, .22f, .92f, .081f);
-                Tree(19.73f * s, -14.91f);
-                Tree(19.73f * s, -6.66f);
-                Lamp(14.37f * s, 6.8f);
+                Tree(20.1f * s, -15.15f, .72f);
+                Tree(20.1f * s, -6.25f, .66f);
+                Lamp(13.8f * s, 4.65f);
                 B(gold, s * 1.57f, 0, 16, .17f, 1.69f, .17f);
             }
 

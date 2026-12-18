@@ -4,9 +4,12 @@ namespace TrashEmpire
 {
     public enum Cargo { Bottle, Flakes, Glass, Cardboard, Block, Bale, SortedGlass, Crate }
 
+    internal enum PlasticMode { Auto, Sell, Produce }
+
     [Serializable]
     internal sealed class Workshop
     {
+        public PlasticMode mode;
         public FactoryState factory = new();
         public bool[] cleared;
         public int paid, hired, boxes, flakes, blocks, bales, installed, stock, shipment, waypoint;
@@ -16,13 +19,26 @@ namespace TrashEmpire
         public bool returning;
 
         public int Clean { get { int n = 0; foreach (bool done in cleared) if (done) n++; return n; } }
-        public bool NeedsPlastic(PlaygroundPlan p, ShiftModel model) =>
-            (installed + blocks + (model.Load == Cargo.Block ? model.Count : 0) + (job == Cargo.Block ? 1 : 0)) * p.inputPerUnit + shipment + flakes < (p.seats + RequiredBlocks(model.Config.factory)) * p.inputPerUnit;
-
-        int RequiredBlocks(FactoryPlan plan)
+        public bool NeedsPlastic(PlaygroundPlan p, ShiftModel model) => mode switch
         {
-            if (!plan || factory.moldPaid < plan.moldCost) return 0;
-            return Math.Max(0, plan.blocksPerCrate - factory.blocks);
+            PlasticMode.Sell => false,
+            PlasticMode.Produce => true,
+            _ => MissingPlastic(p,model) > 0
+        };
+
+        public int MissingPlastic(PlaygroundPlan p, ShiftModel model)
+        {
+            int required = Math.Max(0,p.seats-installed);
+            var plan = model.Config.factory;
+            var order = factory.delivery;
+            if (plan && factory.moldPaid >= plan.moldCost && order.phase == Trip.Loading)
+            {
+                int carried = model.Load == Cargo.Crate ? model.Count : 0;
+                int missing = model.Config.delivery.crates-order.loaded-factory.crates-carried;
+                required += Math.Max(0,missing*plan.blocksPerCrate-factory.blocks);
+            }
+            int stock = blocks + (model.Load == Cargo.Block ? model.Count : 0) + (job == Cargo.Block ? 1 : 0);
+            return Math.Max(0,(required-stock)*p.inputPerUnit-shipment-flakes);
         }
 
         public bool Tick(PlaygroundPlan p, float dt)

@@ -68,28 +68,37 @@ namespace TrashEmpire
                     for (int i = 0; i < 3; i++) Slab(ivory, 3.15f * s, 11 + i * .68f, 1.45f, .61f, .09f);
                 }
             });
-            Bake("North cottages", () =>
+            Bake("North cottages", NorthCottages);
+            foreach (int s in new[] { -1, 1 })
             {
+                var wing = Bake(s < 0 ? "West villas" : "East villas", () => Villas(s), 18.43f*s, 3.24f);
+                wing.transform.localRotation = Quaternion.Euler(0,s*90,0);
+            }
+            ResidentialServices();
+        }
+
+        void NorthCottages()
+        {
                 foreach (int s in new[] { -1, 1 })
                 {
                     House(5.19f * s, 14.75f, s < 0 ? 0xffaf81 : 0xffdc93, s < 0 ? red : navy);
                     House(12.4f * s, 14.75f, s < 0 ? 0xffdf94 : 0x9edac8, s < 0 ? navy : red);
-                    Tree(8.78f * s, 12.46f);
+                    Tree(8.78f * s, 10.97f, .58f);
                     Flowers(10.6f * s, 10.78f);
-                    Tree(s * 15.7f, 9.33f);
+                    Tree(s * 14.12f, 9.28f, .62f);
                     for (int i = 0; i < 4; i++) Bush((2.4f + i * .53f) * s, .05f, 10.86f, .45f, leaf);
                 }
-            });
-            foreach (int s in new[] { -1, 1 })
-            {
-                var wing = Bake(s < 0 ? "West villas" : "East villas", () =>
-                {
+        }
+
+        void Villas(int s)
+        {
                     House(0, 0, s < 0 ? 0x95cae2 : 0xffde91, s < 0 ? navy : red);
                     House(-7 * s, 0, 0xffcd98, s < 0 ? red : navy);
-                    Tree(-3.5f * s, -2.1f);
-                }, 18.43f * s, 3.24f);
-                wing.transform.localRotation = Quaternion.Euler(0, s * 90, 0);
-            }
+                    Tree(-3.5f * s, -4.13f, .64f);
+        }
+
+        void ResidentialServices()
+        {
             Bake("Garden", ParkLoop);
             shift.park = Bake("Open gates", () =>
             {
@@ -255,8 +264,13 @@ namespace TrashEmpire
             for (int row = 0; row < 2; row++)
             {
 
-                void DrawOrchard()
-                {
+                Bake("Orchard " + row + "0", () => DrawOrchard(row), 0, 44 * row);
+                Bake("Orchard " + row + "0", () => DrawOrchard(row), 52, 44 * row);
+            }
+        }
+
+        void DrawOrchard(int row)
+        {
                     foreach (int s in new[] { -1, 1 })
                     {
                         for (int i = -8; i <= 8; i++)
@@ -265,12 +279,8 @@ namespace TrashEmpire
                                 Tree(i * 2.58f, s * (19.8f + .52f * Mathf.Sin(i * 7)), .8f + .21f * Mathf.Cos(i * 3));
                         }
                         for (int i = -6; i <= 6; i++) if (Mathf.Abs(i) > 1)
-                                Tree(s * 21.95f, i * 2.7f, 1.06f);
+                                Tree(s * 22.35f, i * 2.7f, .78f);
                     }
-                }
-                Bake("Orchard " + row + "0", DrawOrchard, 0, 44 * row);
-                Bake("Orchard " + row + "0", DrawOrchard, 52, 44 * row);
-            }
         }
     }
 }

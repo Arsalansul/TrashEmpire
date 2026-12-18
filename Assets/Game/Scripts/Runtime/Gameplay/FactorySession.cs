@@ -145,6 +145,12 @@ namespace TrashEmpire
         {
             var s = State;
             if (market.Inside && model.Count>0) return;
+            if (market.Inside && Molding && s.delivery.phase == Trip.Available)
+            {
+                hint = "trip.accept";
+                target = city.worker.position;
+                return;
+            }
             if (city.worker.position.z > model.Config.passageStart)
             {
                 hint = "task.return";
@@ -196,6 +202,16 @@ namespace TrashEmpire
             {
                 hint = "yard.take";
                 target = YardEntrance();
+            }
+            else if (Molding && yard.State.mode == PlasticMode.Sell && s.delivery.phase == Trip.Loading && yard.State.MissingPlastic(model.Config.playground,model)>0)
+            {
+                hint = "route.switch";
+                target = city.crusher;
+            }
+            else if (Molding && yard.State.mode == PlasticMode.Auto && s.delivery.phase == Trip.Available)
+            {
+                hint = "trip.accept";
+                target = city.worker.position;
             }
             else if (Molding && yard.Reserve && bottle)
             {

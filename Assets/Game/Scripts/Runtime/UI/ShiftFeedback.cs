@@ -21,6 +21,9 @@ namespace TrashEmpire
         readonly ProductionReadout readout;
         readonly Text amount, pickup, message;
         readonly RectTransform coin;
+        readonly RectTransform tradeInfo;
+        readonly Text kioskLabel, dockLabel;
+        (bool available, int loaded, Trip phase)? marketStatus;
         float coinTime;
         Vector3 coinOrigin;
         readonly RectTransform notice;
@@ -48,7 +51,13 @@ namespace TrashEmpire
             this.delivery = delivery;
             this.text = text;
             plan = model.Config.feedback;
-            readout = new ProductionReadout(ui,hud.Play,text);
+            readout = new ProductionReadout(ui,hud.Play,text,yard,model);
+            tradeInfo = ui.Icon(hud.Play,Glyph.Plate,0,74,423,98,new Vector2(.5f,0)).rectTransform;
+            kioskLabel = ui.Label(tradeInfo,"",0,19,401,38,21);
+            kioskLabel.color = new Color32(184,255,133,255);
+            dockLabel = ui.Label(tradeInfo,"",0,-19,401,38,20);
+            dockLabel.color = new Color32(255,218,99,255);
+            tradeInfo.gameObject.SetActive(false);
             amount = ui.Label(hud.Money,"",0,0,105,44,22);
             coin = ui.Icon(hud.Play,Glyph.Coin,0,0,34,34).rectTransform;
             coin.gameObject.SetActive(false);
@@ -136,7 +145,22 @@ namespace TrashEmpire
         public void Translate()
         {
             readout.Invalidate();
+            marketStatus = null;
             noticeTime = 0;
+        }
+
+        void MarketInfo()
+        {
+            bool visible = delivery.Driving ? delivery.Position.z >= model.Config.passageEnd : market.Inside;
+            if (tradeInfo.gameObject.activeSelf != visible) tradeInfo.gameObject.SetActive(visible);
+            if (!visible) return;
+            var status = (delivery.Available,delivery.State.loaded,delivery.State.phase);
+            if (marketStatus.HasValue && marketStatus.Value == status) return;
+            marketStatus = status;
+            kioskLabel.text = text.Format("trade.kiosk",model.Config.playground.boxPrice);
+            dockLabel.text = delivery.State.phase == Trip.Returning ? text["trade.complete"] :
+                delivery.Driving ? text.Format("trade.dock",delivery.Required-delivery.State.loaded,delivery.Required) :
+                text.Format(delivery.Loading ? "trade.cargo" : "trade.order",delivery.Required);
         }
 
         public void Tick(float dt)
@@ -171,6 +195,7 @@ namespace TrashEmpire
                 building.localScale = Vector3.Scale(scale,new Vector3(1,Mathf.Max(.05f,rise),1));
                 if (buildTime<=0) { building.localScale = scale; building = null; }
             }
+            MarketInfo();
             readout.Draw(delivery.Driving ? default : StationStatus.Nearby(city,model,yard,factory,conveyor));
         }
     }

@@ -9,6 +9,7 @@ namespace TrashEmpire
         readonly ParkSession park;
         readonly ShiftModel model;
         readonly Transform actor, root, ride, press, truck, gate, family, bin, stock, load;
+        readonly HydraulicPress hydraulic;
         readonly Transform[] blocks, bales;
         readonly Transform[] boxes, seats;
         float next;
@@ -18,7 +19,15 @@ namespace TrashEmpire
         public Workshop State { get; private set; }
         public bool Active => park.Running;
         public bool Inside => Active && actor.position.x < p.origin.x + p.halfSize.x;
-        public bool Reserve => Active && Hired && State.NeedsPlastic(p,model);
+        public bool CanRoute => Active && Built && Hired;
+        public bool Reserve => CanRoute && State.NeedsPlastic(p,model);
+
+        public void Route(PlasticMode mode)
+        {
+            if (!CanRoute || State.mode == mode) return;
+            State.mode = mode;
+            model.ParkChanged();
+        }
         public bool Built => State.paid >= p.pressCost;
         public bool Hired => State.hired >= p.loaderCost;
         public bool Finished => State.installed >= p.seats && State.Clean == boxes.Length;
@@ -56,6 +65,7 @@ namespace TrashEmpire
             family = Place(p.family, Vector3.zero);
             ride = Place(p.ride, p.carousel);
             press = Place(p.pressView, p.press);
+            hydraulic = press.GetComponent<HydraulicPress>();
             bin = Place(p.bin, p.supply);
             stock = Place(p.cardboard, p.supply + Vector3.up);
             truck = Place(p.loader, Vector3.zero);
@@ -135,13 +145,13 @@ namespace TrashEmpire
             var s = State;
             if (!s.returning && s.waypoint == 0)
             {
-                if (!s.NeedsPlastic(p,model) && s.shipment == 0) return;
-                if (s.shipment < p.truckCapacity && s.NeedsPlastic(p,model) && model.Line.Take())
+                if (!Reserve && s.shipment == 0) return;
+                if (s.shipment < p.truckCapacity && Reserve && model.Line.Take())
                 {
                     s.shipment++;
                     model.ParkChanged();
                 }
-                if (s.shipment == 0 || s.shipment < p.truckCapacity && (model.Line.Running || model.Line.Output>0) && s.NeedsPlastic(p,model)) return;
+                if (s.shipment == 0 || s.shipment < p.truckCapacity && (model.Line.Running || model.Line.Output>0) && Reserve) return;
                 s.waypoint++;
             }
             var target = p.truckRoute[s.waypoint];
@@ -180,6 +190,7 @@ namespace TrashEmpire
             if (Finished) ride.Rotate(Vector3.up,p.turnSpeed*dt);
             if (Hired) Transport(dt);
             if (Built && s.Tick(p,dt)) model.ParkChanged();
+            if (Built && hydraulic) hydraulic.Draw(s,p);
             if (EntryClear && s.stock < p.pileSize && (s.refill-=dt)<=0)
             {
                 s.stock=p.pileSize;
