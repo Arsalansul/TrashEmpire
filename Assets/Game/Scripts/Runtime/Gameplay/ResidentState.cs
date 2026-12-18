@@ -66,7 +66,7 @@ namespace TrashEmpire
         public long utc;
         public int patrol;
 
-        public bool Advance(ResidentPlan p, int unlocked, float dt)
+        public bool Advance(ResidentPlan p, int unlocked, float dt, Func<int,bool> ready = null)
         {
             cooldown = Mathf.Max(0, cooldown - dt);
             bool incident = false;
@@ -78,6 +78,7 @@ namespace TrashEmpire
                 if (dirty <= 0) continue;
                 d.anger = Mathf.Min(100, d.anger + dirty * p.angerPerMinute / 60);
                 if (incident || cooldown > 0 || d.protection > 0 || d.broken || d.anger < p.critical) continue;
+                if (ready != null && !ready(i)) continue;
                 d.anger = p.afterIncident;
                 d.broken = incident = true;
                 cooldown = p.cityCooldown;

@@ -23,7 +23,7 @@ namespace TrashEmpire
         readonly RectTransform coin;
         readonly RectTransform tradeInfo;
         readonly Text kioskLabel, dockLabel;
-        (bool available, int loaded, Trip phase)? marketStatus;
+        (bool available, int loaded, Trip phase, bool yard, bool clear)? marketStatus;
         float coinTime;
         Vector3 coinOrigin;
         readonly RectTransform notice;
@@ -151,13 +151,27 @@ namespace TrashEmpire
 
         void MarketInfo()
         {
-            bool visible = delivery.Driving ? delivery.Position.z >= model.Config.passageEnd : market.Inside;
+            bool local = !delivery.Driving && yard.Inside && Vector3.Distance(city.worker.position,
+                model.Config.playground.origin+model.Config.playground.sale) < plan.stationRadius;
+            bool visible = delivery.Driving ? delivery.Position.z >= model.Config.passageEnd : market.Inside || local;
             if (tradeInfo.gameObject.activeSelf != visible) tradeInfo.gameObject.SetActive(visible);
             if (!visible) return;
-            var status = (delivery.Available,delivery.State.loaded,delivery.State.phase);
+            var status = (delivery.Available,delivery.State.loaded,delivery.State.phase,local,market.Clear);
             if (marketStatus.HasValue && marketStatus.Value == status) return;
             marketStatus = status;
-            kioskLabel.text = text.Format("trade.kiosk",model.Config.playground.boxPrice);
+            var prices = model.Config.trade;
+            if (local)
+            {
+                kioskLabel.text = text.Format("trade.yard",prices.cardboard,prices.bale);
+                dockLabel.text = text.Format("trade.block",prices.block);
+                return;
+            }
+            kioskLabel.text = text.Format("trade.glass",prices.glass,prices.sortedGlass);
+            if (!delivery.Available)
+            {
+                dockLabel.text = text[market.Clear ? "order.mold" : "order.clear"];
+                return;
+            }
             dockLabel.text = delivery.State.phase == Trip.Returning ? text["trade.complete"] :
                 delivery.Driving ? text.Format("trade.dock",delivery.Required-delivery.State.loaded,delivery.Required) :
                 text.Format(delivery.Loading ? "trade.cargo" : "trade.order",delivery.Required);

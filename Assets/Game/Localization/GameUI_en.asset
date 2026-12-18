@@ -807,6 +807,63 @@ MonoBehaviour:
     m_Localized: "Complaints \xB7 {0}%"
     m_Metadata:
       m_Items: []
+  - m_Id: 630626229547008
+    m_Localized: Supermarket
+    m_Metadata:
+      m_Items: []
+  - m_Id: 630626305044480
+    m_Localized: "Order \xB7 ${0} \u203A"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 630626305044481
+    m_Localized: "Accept with return cargo \xB7 ${0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 630626305044482
+    m_Localized: Includes ${0} for the return. Bring back {1} boxes and {2} glass.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 630626305044483
+    m_Localized: "Delivery only \xB7 ${0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 630626305044484
+    m_Localized: "Cardboard ${0} \xB7 Bale ${1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 630626305044485
+    m_Localized: "Block ${0} \xB7 All goods accepted"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 630626305044486
+    m_Localized: "Glass ${0} \xB7 Sorted glass ${1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 630626305044487
+    m_Localized: Buy the molder to unlock orders
+    m_Metadata:
+      m_Items: []
+  - m_Id: 630626305044488
+    m_Localized: Clear cardboard to unlock factories
+    m_Metadata:
+      m_Items: []
+  - m_Id: 631372249427968
+    m_Localized: "Order \xB7 {0}/{1} \u203A"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 631372324925440
+    m_Localized: "Crates on truck \xB7 {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 631372324925441
+    m_Localized: Bring {0} blocks to the molder for each crate. Walk to the depot
+      truck to load finished crates.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 631372324925442
+    m_Localized: "Trip payout \xB7 ${0}"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

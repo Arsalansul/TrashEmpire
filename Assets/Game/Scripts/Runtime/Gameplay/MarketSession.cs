@@ -66,7 +66,7 @@ namespace TrashEmpire
             if (Vector3.Distance(Player, city.marketSale.position) < Config.marketSaleRadius)
             {
                 if (model.Count == 0) return false;
-                model.Sell(false);
+                model.Sell(false,Kiosk.Market);
                 delay = Config.saleInterval;
                 return false;
             }

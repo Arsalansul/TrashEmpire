@@ -13,6 +13,11 @@ namespace TrashEmpire
         Transform torso, head;
         readonly Transform[] legs = new Transform[2], arms = new Transform[2];
         Mesh skin;
+        bool shared;
+        internal float Protest, Strike;
+        internal float Clock;
+        internal bool Pedestrian;
+        internal Mesh Rig => skin;
         Vector3 previous;
         float phase, gait, weight, reach, pickupTime;
 
@@ -24,7 +29,7 @@ namespace TrashEmpire
             return joint;
         }
 
-        internal void Initialize(ShiftConfig.MotionSettings settings)
+        internal void Initialize(ShiftConfig.MotionSettings settings, Mesh reuse = null)
         {
             Settings = settings;
             torso = Joint(transform, "Spine", new Vector3(0, .58f, 0));
@@ -37,20 +42,25 @@ namespace TrashEmpire
             }
             Load = Joint(torso, "Load", new Vector3(0, .66f, -.59f));
             var bones = new[] { torso, legs[0], legs[1], arms[0], arms[1], head };
-            var bind = new Matrix4x4[bones.Length];
-            for (int i = 0; i < bind.Length; i++)
-                bind[i] = bones[i].worldToLocalMatrix * transform.localToWorldMatrix;
-
-            skin = Instantiate(GetComponent<MeshFilter>().sharedMesh);
-            var colors = skin.colors32;
-            var weights = new BoneWeight[colors.Length];
-            for (int i = 0; i < weights.Length; i++)
+            shared = reuse != null;
+            if (shared) skin = reuse;
+            else
             {
-                int id = colors[i].a;
-                weights[i] = new BoneWeight { boneIndex0 = id < bones.Length ? id : 0, weight0 = 1 };
+                var bind = new Matrix4x4[bones.Length];
+                for (int i = 0; i < bind.Length; i++)
+                    bind[i] = bones[i].worldToLocalMatrix * transform.localToWorldMatrix;
+
+                skin = Instantiate(GetComponent<MeshFilter>().sharedMesh);
+                var colors = skin.colors32;
+                var weights = new BoneWeight[colors.Length];
+                for (int i = 0; i < weights.Length; i++)
+                {
+                    int id = colors[i].a;
+                    weights[i] = new BoneWeight { boneIndex0 = id < bones.Length ? id : 0, weight0 = 1 };
+                }
+                skin.bindposes = bind;
+                skin.boneWeights = weights;
             }
-            skin.bindposes = bind;
-            skin.boneWeights = weights;
             var source = GetComponent<MeshRenderer>();
             var target = Joint(transform, "Body", Vector3.zero).gameObject.AddComponent<SkinnedMeshRenderer>();
             target.sharedMaterial = source.sharedMaterial;
@@ -62,7 +72,7 @@ namespace TrashEmpire
         }
 
         void OnEnable() => previous = transform.position;
-        void OnDestroy() { if (skin) Destroy(skin); }
+        void OnDestroy() { if (skin && !shared) Destroy(skin); }
         public void Pickup() => pickupTime = Settings.pickupDuration;
 
         void LateUpdate()
@@ -78,13 +88,14 @@ namespace TrashEmpire
             phase = (phase + distance * Settings.strideFrequency) % (Mathf.PI * 2);
             float swing = Mathf.Sin(phase) * gait;
             float bounce = Mathf.Cos(phase) * Mathf.Cos(phase) * gait;
-            float breath = Mathf.Sin(Time.time * Settings.breathFrequency) * (1 - gait);
+            float breath = Mathf.Sin((Pedestrian ? Clock : Time.time) * Settings.breathFrequency) * (1 - gait);
             pickupTime = Mathf.Max(0, pickupTime - dt);
             reach = Mathf.Lerp(reach, Mathf.Sin(Mathf.PI * pickupTime / Settings.pickupDuration), 1 - Mathf.Exp(-Settings.reachResponse * dt));
             float pitch = Settings.pitch.x * gait + Settings.pitch.y * weight + Settings.pitch.z * reach;
             torso.localPosition = new Vector3(Settings.sway * swing, .58f + Settings.bounce * bounce + Settings.breathing * breath - Settings.bend * reach, 0);
-            torso.localRotation = Quaternion.Euler(pitch, 7 * swing, 3 * swing);
-            head.localRotation = Quaternion.Euler(-pitch * .62f + 2 * breath, -5 * swing, -2 * swing);
+            float shake = Mathf.Sin(Clock * 12) * Protest;
+            torso.localRotation = Quaternion.Euler(pitch + 26 * Strike, 7 * swing + 19 * Strike, 3 * swing + 5 * shake);
+            head.localRotation = Quaternion.Euler(-pitch * .62f + 2 * breath, -5 * swing + shake * 27, -2 * swing);
             Load.localRotation = Quaternion.Euler(-pitch * .8f + 2 * bounce, 0, -6 * swing);
             for (int i = 0; i < 2; i++)
             {
@@ -93,7 +104,7 @@ namespace TrashEmpire
                 float lift = Mathf.Max(0, side * Mathf.Cos(phase)) * gait;
                 legs[i].localPosition = new Vector3(side * .165f, .57f + Settings.footLift * lift - .07f * stride * stride, 0);
                 legs[i].localRotation = Quaternion.Euler(-Settings.legSwing * stride + 12 * lift, 0, 0);
-                arms[i].localRotation = Quaternion.Euler(Settings.armSwing * stride - 34 * reach - 9 * weight, 0, side * (4 + 3 * breath));
+                arms[i].localRotation = Quaternion.Euler(Settings.armSwing * stride - 34 * reach - 9 * weight - Protest * (55 + 18 * shake) - (i == 1 ? 123 : 52) * Strike, 0, side * (4 + 3 * breath + 41 * Protest));
             }
         }
     }

@@ -12,6 +12,85 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a223fef7d4834364ba730aa151e1e807, type: 3}
   m_Name: Shift
   m_EditorClassIdentifier: TrashEmpire.Game::TrashEmpire.ShiftConfig
+  trade:
+    cardboard: 5
+    bale: 22
+    block: 40
+    glass: 8
+    sortedGlass: 14
+    crate: 240
+  crowd:
+    people:
+    - {fileID: 8727520549041819624, guid: 5dc94a78d2aa4a84883a160715ff238a, type: 3}
+    - {fileID: 6924824010391978262, guid: 191db9ae323ae6f4aa4327a5bcd47976, type: 3}
+    - {fileID: 5228118521448428966, guid: 3f0f1c523c1acd74e82b50a82f476bb2, type: 3}
+    - {fileID: 4227079146857046519, guid: 43fe3f2c92fbbc84f87cdd0402eba7a1, type: 3}
+    speed: 1.35
+    rushSpeed: 3.8
+    turnSpeed: 540
+    gestureInterval: 7
+    gestureSeconds: 1.65
+    strikeSeconds: 1.25
+    strikes: 2
+    height: 0.72
+    ground: 0.13
+    cameraMargin: 0.12
+    residential:
+      count: 8
+      points:
+      - {x: -12, y: -14.75}
+      - {x: -8, y: -14.75}
+      - {x: 0, y: -14.75}
+      - {x: 7, y: -14.75}
+      - {x: 8, y: -14}
+      - {x: 8, y: -8.35}
+      - {x: 1, y: -8.35}
+      - {x: -3, y: -8.35}
+      - {x: -8, y: -8.35}
+      - {x: -8, y: -11}
+      - {x: -12, y: -13.2}
+      impact: {x: -13.75, y: -14.85}
+      facing: {x: -1, y: 0}
+    park:
+      count: 6
+      points:
+      - {x: 0, y: -2.15}
+      - {x: -6.9, y: -2.15}
+      - {x: -6.9, y: 2.6}
+      - {x: -2, y: 2.6}
+      - {x: -2, y: -2}
+      - {x: 0, y: -2}
+      impact: {x: 0, y: -1.8}
+      facing: {x: 0, y: 1}
+    playground:
+      count: 5
+      points:
+      - {x: -25.3, y: -6.3}
+      - {x: -25.3, y: -2.9}
+      - {x: -30.6, y: -2.9}
+      - {x: -31.7, y: -1}
+      - {x: -31.7, y: 2.6}
+      - {x: -29.5, y: 2.6}
+      - {x: -29.5, y: -1.6}
+      - {x: -26.4, y: -1.6}
+      - {x: -26.4, y: -5.5}
+      impact: {x: -27.35, y: -6.3}
+      facing: {x: -1, y: 0}
+    market:
+      count: 8
+      points:
+      - {x: 7.9, y: 48}
+      - {x: 6, y: 47.1}
+      - {x: 0, y: 47.1}
+      - {x: -7.8, y: 47.1}
+      - {x: -10, y: 46}
+      - {x: -10, y: 39.5}
+      - {x: -10, y: 38.65}
+      - {x: -12, y: 38.65}
+      - {x: -12, y: 48.85}
+      - {x: 7.5, y: 48.85}
+      impact: {x: 8, y: 50.1}
+      facing: {x: 0, y: 1}
   residents:
     tutorialSeconds: 600
     litterSlots: 6

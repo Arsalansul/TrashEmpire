@@ -112,11 +112,11 @@ namespace TrashEmpire
             return true;
         }
 
-        public void Tick(float dt, bool driving)
+        public void Tick(float dt, bool driving, System.Func<int,bool> ready)
         {
             int count = Open;
             if (count == 0) return;
-            bool changed = State.Advance(Plan, count, dt);
+            bool changed = State.Advance(Plan, count, dt, ready);
             var pos = city.worker.position;
             pos.y = 0;
             if (driving) Work = 0;

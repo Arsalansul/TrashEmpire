@@ -18,7 +18,15 @@ namespace TrashEmpire
         readonly Image fill, bottleHint, cargoHint;
         readonly HudMenus menus;
         readonly CityPanel cityPanel;
-        public void UpdateDistricts() => cityPanel.Tick();
+        public void UpdateDistricts()
+        {
+            cityPanel.Tick();
+            var order = delivery.State;
+            if (menus.IsOpen || !delivery.Available || order.offered || order.completed > 0 || delivery.Driving) return;
+            order.offered = true;
+            menus.Order();
+            model.ParkChanged();
+        }
         readonly RectTransform shopButton, teamButton;
 
         bool market, inside, inYard;
@@ -63,7 +71,7 @@ namespace TrashEmpire
             ui.Icon(money, Glyph.Coin, -71, 0, 72, 72);
             wallet = ui.Label(money, "", 24, 1, 132, 52, 34);
 
-            var mission = ui.Icon(play, Glyph.Plate, 143, -111, 258, 52, Vector2.up);
+            var mission = ui.Button(play, Vector2.up, 143, -111, 258, 52, OpenObjective, Glyph.Plate);
             quest = ui.Label(mission.transform, "", 0, 0, 238, 41, 20);
 
             var status = ui.Icon(play, Glyph.Plate, 0, -49, 375, 86, HudFactory.Top).transform;
@@ -183,6 +191,13 @@ namespace TrashEmpire
             if (IsOpen) menus.Close(); else menus.Settings();
         }
 
+        void OpenObjective()
+        {
+            if (delivery.Driving) return;
+            if (factory.Open && factory.Sorting && !factory.Hired) menus.Team();
+            else menus.Shop();
+        }
+
         void UpdateContractButton()
         {
             boarding = delivery.Loading && delivery.Ready && delivery.AtDock;
@@ -203,11 +218,9 @@ namespace TrashEmpire
             if (delivery.State.phase == Trip.Returning)
                 quest.text = text.Format("trip.paid",delivery.Value);
             else if (delivery.Driving || delivery.Loading)
-                quest.text = text.Format("trip.manifest",delivery.State.loaded,delivery.Required);
-            else if (delivery.Available && delivery.State.completed > 0)
-                quest.text = text.Format("trip.count",delivery.State.completed);
-            else if (delivery.Available && factory.State.made >= model.Config.factory.crateGoal)
-                quest.text = text["trip.accept"];
+                quest.text = text.Format("order.loaded",delivery.State.loaded,delivery.Required);
+            else if (delivery.Available)
+                quest.text = text.Format("order.invite",delivery.Value);
             else if (factory.Open)
                 quest.text = text.Format(factory.Goal, factory.State.made, model.Config.factory.crateGoal);
             else if (trade.Open)

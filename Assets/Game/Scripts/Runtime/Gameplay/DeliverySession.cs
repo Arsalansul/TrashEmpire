@@ -92,6 +92,7 @@ namespace TrashEmpire
         {
             if (!Available || State.phase != Trip.Available) return;
             State.Accept(p,collect);
+            if (yard.State.mode == PlasticMode.Sell) yard.State.mode = PlasticMode.Auto;
             model.ParkChanged();
         }
 

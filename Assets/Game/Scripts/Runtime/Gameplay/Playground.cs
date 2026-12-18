@@ -202,7 +202,7 @@ namespace TrashEmpire
             Refill(dt);
             next -= dt;
             if(!Inside || next>0) return;
-            if(Near(p.sale) && model.Count>0) model.Sell(false);
+            if(Near(p.sale) && model.Count>0) model.Sell(false,Kiosk.Playground);
             else if(Built && Near(p.intake) && model.Load==Cargo.Cardboard)
             {
                 s.boxes++;

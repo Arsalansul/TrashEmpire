@@ -154,21 +154,30 @@ namespace TrashEmpire
             Notify();
         }
 
-        public void Sell(bool assistant)
+        internal int Price(Cargo item, Kiosk kiosk) => (kiosk, item) switch
+        {
+            (Kiosk.Playground, Cargo.Cardboard) => Config.trade.cardboard,
+            (Kiosk.Playground, Cargo.Bale) => Config.trade.bale,
+            (Kiosk.Playground, Cargo.Block) => Config.trade.block,
+            (Kiosk.Market, Cargo.Glass) => Config.trade.glass,
+            (Kiosk.Market, Cargo.SortedGlass) => Config.trade.sortedGlass,
+            (_, Cargo.Glass) => Config.park.glassPrice,
+            (_, Cargo.SortedGlass) => Config.factory.glassPrice,
+            (_, Cargo.Crate) => Config.trade.crate,
+            (_, Cargo.Flakes) => Line.Recipe.unitPrice,
+            (_, Cargo.Cardboard) => Config.playground.boxPrice,
+            (_, Cargo.Block) => Config.playground.blockPrice,
+            (_, Cargo.Bale) => Config.playground.balePrice,
+            _ => Config.salePrice
+        };
+
+        public void Sell(bool assistant) => Sell(assistant, Kiosk.Residential);
+
+        internal void Sell(bool assistant, Kiosk kiosk)
         {
             if (!assistant && Count == 0) return;
             Sold++;
-            Cash += assistant ? Config.salePrice : Load switch
-            {
-                Cargo.Glass => Config.park.glassPrice,
-                Cargo.SortedGlass => Config.factory.glassPrice,
-                Cargo.Crate => Config.factory.cratePrice,
-                Cargo.Flakes => Line.Recipe.unitPrice,
-                Cargo.Cardboard => Config.playground.boxPrice,
-                Cargo.Block => Config.playground.blockPrice,
-                Cargo.Bale => Config.playground.balePrice,
-                _ => Config.salePrice
-            };
+            Cash += assistant ? Config.salePrice : Price(Load, kiosk);
             if (!assistant)
             {
                 Count--;

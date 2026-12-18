@@ -6,6 +6,8 @@ namespace TrashEmpire
     [CreateAssetMenu(menuName = "Trash Empire/Shift config")]
     public sealed class ShiftConfig : ScriptableObject
     {
+        public TradePlan trade = new();
+        public CrowdPlan crowd = new();
         public ResidentPlan residents = new();
         public FeedbackPlan feedback = new();
         public FinalePlan finale = new();

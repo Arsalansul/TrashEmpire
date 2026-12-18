@@ -18,6 +18,8 @@ namespace TrashEmpire
         readonly CityShift scene;
         readonly ShiftSave save;
         readonly CityUpkeep upkeep;
+        readonly PedestrianSystem pedestrians;
+        readonly Func<int,bool> incidentReady;
         readonly ParkSession park;
         readonly Playground yard;
         readonly DistrictView district;
@@ -33,9 +35,11 @@ namespace TrashEmpire
         float nextPickup, nextSale;
 
         [VContainer.Inject]
-        public ShiftLoop(CityUpkeep upkeep, GameText text, ShiftFeedback feedback, ShiftFinale finale, DeliverySession delivery, FactorySession factory, MarketSession market, ShiftAudio audio, Playground yard, ParkSession park, ShiftSave save, DistrictView district, ConveyorView conveyor, CityShift scene, ShiftConfig config, ShiftModel model, BottleField field,
+        public ShiftLoop(PedestrianSystem pedestrians, CityUpkeep upkeep, GameText text, ShiftFeedback feedback, ShiftFinale finale, DeliverySession delivery, FactorySession factory, MarketSession market, ShiftAudio audio, Playground yard, ParkSession park, ShiftSave save, DistrictView district, ConveyorView conveyor, CityShift scene, ShiftConfig config, ShiftModel model, BottleField field,
             PlayerDriver player, AssistantDriver assistant, CollectorView avatar, ShiftHud hud, IShiftInput input)
         {
+            this.pedestrians = pedestrians;
+            incidentReady = pedestrians.Ready;
             this.upkeep = upkeep;
             this.text = text;
             this.feedback = feedback;
@@ -109,7 +113,8 @@ namespace TrashEmpire
             if (!hud.IsOpen && finale.Tick(Time.deltaTime)) return;
             if (input.PausePressed) hud.TogglePause();
             if (hud.IsOpen) { player.CancelDrag(); return; }
-            upkeep.Tick(Time.deltaTime, delivery.Driving);
+            upkeep.Tick(Time.deltaTime, delivery.Driving, incidentReady);
+            pedestrians.Tick(Time.deltaTime);
             hud.UpdateDistricts();
             if (hud.IsOpen) return;
             feedback.Tick(Time.deltaTime);

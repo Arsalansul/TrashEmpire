@@ -10,7 +10,7 @@ namespace TrashEmpire
     {
         public Trip phase;
         public int loaded, completed, waypoint;
-        public bool backhaul;
+        public bool backhaul, offered;
         public float timer, yaw;
         public Vector3 position;
 
