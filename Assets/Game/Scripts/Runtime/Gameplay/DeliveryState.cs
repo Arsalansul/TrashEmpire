@@ -1,0 +1,98 @@
+using System;
+using UnityEngine;
+
+namespace TrashEmpire
+{
+    internal enum Trip { Available, Loading, Outbound, Unloading, Returning }
+
+    [Serializable]
+    internal sealed class DeliveryState
+    {
+        public Trip phase;
+        public int loaded, completed, waypoint;
+        public bool backhaul;
+        public float timer, yaw;
+        public Vector3 position;
+
+        public bool Driving => phase is Trip.Outbound or Trip.Unloading or Trip.Returning;
+
+        public void Accept(DeliveryPlan p, bool collect)
+        {
+            if (phase != Trip.Available) return;
+            backhaul = completed == 0 || collect;
+            position = p.Point(0);
+            yaw = 0;
+            timer = 0;
+            loaded = 0;
+            waypoint = 1;
+            phase = Trip.Loading;
+        }
+
+        public bool Load(DeliveryPlan p, FactoryState factory, ShiftModel model)
+        {
+            if (phase != Trip.Loading || loaded >= p.crates) return false;
+            if (model.Load == Cargo.Crate && model.Count > 0)
+            {
+                loaded++;
+                model.Remove();
+            }
+            else if (factory.crates > 0)
+            {
+                factory.crates--;
+                loaded++;
+                model.ParkChanged();
+            }
+            else return false;
+            return true;
+        }
+
+        public bool Depart(DeliveryPlan p)
+        {
+            if (phase != Trip.Loading || loaded != p.crates) return false;
+            phase = Trip.Outbound;
+            return true;
+        }
+
+        public void Arrive(DeliveryPlan p, Workshop yard, ShiftModel model)
+        {
+            if (!Driving || waypoint < 0 || waypoint >= p.route.Length || position != p.Point(waypoint)) return;
+            if (phase == Trip.Outbound && waypoint == p.route.Length-1)
+            {
+                phase = Trip.Unloading;
+                timer = p.loadingSeconds;
+                model.ParkChanged();
+            }
+            else if (phase == Trip.Returning && waypoint == 0)
+            {
+                phase = Trip.Available;
+                completed++;
+                if (backhaul)
+                {
+                    yard.boxes += p.cardboard;
+                    yard.factory.pendingGlass += p.glass;
+                    model.ContractIncome(p.bonus);
+                }
+                else model.ParkChanged();
+            }
+            else if (phase is Trip.Returning or Trip.Outbound)
+                waypoint += phase == Trip.Returning ? -1 : 1;
+        }
+
+        public void Unload(DeliveryPlan p, ShiftModel model, float dt)
+        {
+            if (phase != Trip.Unloading) return;
+            timer -= dt;
+            while (timer <= 0 && loaded > 0)
+            {
+                timer += p.loadingSeconds;
+                loaded--;
+                if (loaded == 0)
+                {
+                    phase = Trip.Returning;
+                    waypoint = p.route.Length - 2;
+                }
+                model.ContractIncome(model.Config.factory.cratePrice);
+            }
+        }
+    }
+}

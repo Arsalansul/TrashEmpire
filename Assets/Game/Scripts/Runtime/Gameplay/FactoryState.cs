@@ -6,7 +6,8 @@ namespace TrashEmpire
     internal sealed class FactoryState
     {
         public int sortingPaid, workerPaid, moldPaid;
-        public int waypoint;
+        public DeliveryState delivery = new();
+        public int waypoint, pendingGlass;
         public int glass, sorted, transit, blocks, crates, made;
         public float sortElapsed, moldElapsed;
         public UnityEngine.Vector3 workerPosition;
@@ -14,6 +15,13 @@ namespace TrashEmpire
         public bool Advance(FactoryPlan p, float seconds)
         {
             bool changed = false;
+            if (pendingGlass > 0 && glass < p.capacity)
+            {
+                int transfer = Math.Min(p.capacity - glass, pendingGlass);
+                pendingGlass -= transfer;
+                glass += transfer;
+                changed = true;
+            }
             if (sortingPaid >= p.sortingCost && sorted < p.capacity && glass > 0)
             {
                 sortElapsed += seconds;

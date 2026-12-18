@@ -94,6 +94,7 @@ namespace TrashEmpire
         {
             State = saved ?? new Workshop { truck = p.truckRoute[0], refill = p.refill };
             State.factory ??= new FactoryState();
+            State.factory.delivery ??= new DeliveryState();
             System.Array.Resize(ref State.cleared, boxes.Length);
             Refresh();
         }

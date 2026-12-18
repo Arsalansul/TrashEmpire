@@ -406,6 +406,78 @@ MonoBehaviour:
     m_Localized: Production
     m_Metadata:
       m_Items: []
+  - m_Id: 435076154650624
+    m_Localized: To supermarket
+    m_Metadata:
+      m_Items: []
+  - m_Id: 435076246925312
+    m_Localized: Unloading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 435076246925313
+    m_Localized: Return materials
+    m_Metadata:
+      m_Items: []
+  - m_Id: 435076246925314
+    m_Localized: Back to depot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 435076246925315
+    m_Localized: Load at SE depot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 435076246925316
+    m_Localized: At truck, tap Drive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 435076246925317
+    m_Localized: Drive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 435076246925318
+    m_Localized: Order
+    m_Metadata:
+      m_Items: []
+  - m_Id: 435076246925319
+    m_Localized: "Crates \xB7 {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 435076246925320
+    m_Localized: Load crates from bag or stock at the truck
+    m_Metadata:
+      m_Items: []
+  - m_Id: 435076246925321
+    m_Localized: Deliver {0} crates for ${1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 435076246925322
+    m_Localized: "Return with materials \xB7 +${0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 435076246925323
+    m_Localized: The city provides your first truck
+    m_Metadata:
+      m_Items: []
+  - m_Id: 435076246925324
+    m_Localized: Return empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 435076246925325
+    m_Localized: "Trips \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 435076246925326
+    m_Localized: Accept order
+    m_Metadata:
+      m_Items: []
+  - m_Id: 435076246925327
+    m_Localized: Drive along arrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 435921944440832
+    m_Localized: "Paid \xB7 ${0}"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -7,6 +7,7 @@ namespace TrashEmpire
     {
         readonly HudFactory ui;
         readonly GameText text;
+        readonly DeliverySession delivery;
         readonly FactorySession factory;
         readonly Playground yard;
         readonly RectTransform root, play, joystick;
@@ -18,8 +19,9 @@ namespace TrashEmpire
         float zoom;
         public bool IsOpen => overlay && overlay.gameObject.activeSelf;
 
-        public HudMenus(HudFactory ui, RectTransform root, RectTransform play, Camera camera, ShiftModel model, RectTransform joystick, GameText text, Playground yard, FactorySession factory)
+        public HudMenus(HudFactory ui, RectTransform root, RectTransform play, Camera camera, ShiftModel model, RectTransform joystick, GameText text, Playground yard, FactorySession factory, DeliverySession delivery)
         {
+            this.delivery = delivery;
             this.factory = factory;
             this.yard = yard;
             this.text = text;
@@ -118,7 +120,29 @@ namespace TrashEmpire
             ui.Label(resume, text["resume"], 0, 0, 390, 49, 30);
         }
 
-        public void Shop() => Catalog(false);
+        public void Shop()
+        {
+            if (!delivery.Available) { Catalog(false); return; }
+            if (delivery.Loading && delivery.Ready && delivery.AtDock) { delivery.Board(); return; }
+            var card = Window(text["trip.title"],Glyph.Map);
+            if (delivery.Loading)
+            {
+                ui.Label(card,text.Format("trip.manifest",delivery.State.loaded,delivery.Required),0,32,520,52,29);
+                ui.Label(card,text[delivery.Ready ? "trip.board" : "trip.help"],0,-34,530,70,24);
+                return;
+            }
+            ui.Label(card,text.Format("trip.offer",delivery.Required,delivery.Value),0,45,530,50,29);
+            void Accept(bool backhaul) { Close(); delivery.Accept(backhaul); }
+            var full = ui.Button(card,HudFactory.Center,0,-29,490,63,()=>Accept(true));
+            ui.Label(full,text.Format("trip.bonus",delivery.Bonus),0,0,470,58,25);
+            if (delivery.State.completed == 0)
+                ui.Label(card,text["trip.first"],0,-105,535,68,23);
+            else
+            {
+                var direct = ui.Button(card,HudFactory.Center,0,-106,490,63,()=>Accept(false));
+                ui.Label(direct,text["trip.direct"],0,0,470,58,25);
+            }
+        }
         public void Team() => Catalog(true);
 
         void Catalog(bool team)

@@ -8,6 +8,7 @@ namespace TrashEmpire
 
     internal sealed class ShiftLoop : IStartable, ITickable, IDisposable
     {
+        readonly DeliverySession delivery;
         readonly FactorySession factory;
         readonly MarketSession market;
         readonly ShiftAudio audio;
@@ -28,9 +29,10 @@ namespace TrashEmpire
         float nextPickup, nextSale;
 
         [VContainer.Inject]
-        public ShiftLoop(FactorySession factory, MarketSession market, ShiftAudio audio, Playground yard, ParkSession park, ShiftSave save, DistrictView district, ConveyorView conveyor, CityShift scene, ShiftConfig config, ShiftModel model, BottleField field,
+        public ShiftLoop(DeliverySession delivery, FactorySession factory, MarketSession market, ShiftAudio audio, Playground yard, ParkSession park, ShiftSave save, DistrictView district, ConveyorView conveyor, CityShift scene, ShiftConfig config, ShiftModel model, BottleField field,
             PlayerDriver player, AssistantDriver assistant, CollectorView avatar, ShiftHud hud, IShiftInput input)
         {
+            this.delivery = delivery;
             this.factory = factory;
             this.market = market;
             this.audio = audio;
@@ -66,6 +68,7 @@ namespace TrashEmpire
             park.Refresh();
             yard.Refresh();
             factory.Refresh();
+            delivery.Refresh();
             scene.line.SetActive(model.Has(Upgrade.Crusher));
             scene.helper.gameObject.SetActive(model.Has(Upgrade.Assistant));
             scene.park.SetActive(model.Has(Upgrade.Park));
@@ -93,7 +96,20 @@ namespace TrashEmpire
             if (hud.IsOpen) { player.CancelDrag(); return; }
             field.Tick(Time.deltaTime);
             park.Tick(Time.deltaTime);
+            if (delivery.Driving)
+            {
+                var next = delivery.Drive(Time.deltaTime,hud.JoystickCenter,hud.JoystickRadius);
+                factory.Tick(Time.deltaTime);
+                yard.Tick(Time.deltaTime);
+                model.AdvanceProduction(Time.deltaTime,yard.Reserve);
+                if (scene.helper.gameObject.activeSelf) assistant.Tick(Time.deltaTime);
+                audio.UpdateMusic();
+                hud.Track(delivery.Stick,next,Destination.Wait,delivery.Hint);
+                save.Tick(Time.deltaTime);
+                return;
+            }
             player.Tick(Time.deltaTime, hud.JoystickCenter, hud.JoystickRadius);
+            delivery.Load(Time.deltaTime);
             audio.UpdateMusic();
             yard.Tick(Time.deltaTime);
             if (factory.Tick(Time.deltaTime) || market.Tick(Time.deltaTime)) avatar.Pickup();
@@ -186,6 +202,7 @@ namespace TrashEmpire
                 target = market.Guide(out hint);
             if (factory.Open)
                 factory.Guide(ref target, ref hint, item);
+            delivery.Guide(ref target, ref hint);
             hud.Track(player.Stick, target, goal, hint);
         }
     }

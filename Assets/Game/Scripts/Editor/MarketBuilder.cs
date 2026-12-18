@@ -52,7 +52,7 @@ namespace TrashEmpire
                 Block(-16, 4, 4.5f, 4, 13);
             });
             Bake("Cardboard press", () => Machine(-1), -12, 0);
-            Bake("Delivery van", Truck, 2, 12);
+            shift.deliveryVan = Bake("Delivery van", Truck, 2, 12).transform;
         }
     }
 }

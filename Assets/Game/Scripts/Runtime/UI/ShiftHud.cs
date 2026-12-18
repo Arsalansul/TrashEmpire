@@ -22,7 +22,9 @@ namespace TrashEmpire
         Destination lastGoal;
         readonly GameText text;
         readonly ParkSession park;
+        readonly DeliverySession delivery;
         readonly FactorySession factory;
+        bool boarding;
         readonly MarketSession trade;
         readonly Playground yard;
         string hint;
@@ -32,8 +34,9 @@ namespace TrashEmpire
         public float JoystickRadius => model.Config.joystickRadius * canvas.scaleFactor;
 
         [VContainer.Inject]
-        public ShiftHud(FactorySession factory, MarketSession trade, Playground yard, ParkSession park, GameText text, ShiftModel model, Camera camera, CityShift scene, HudFactory ui)
+        public ShiftHud(DeliverySession delivery, FactorySession factory, MarketSession trade, Playground yard, ParkSession park, GameText text, ShiftModel model, Camera camera, CityShift scene, HudFactory ui)
         {
+            this.delivery = delivery;
             this.factory = factory;
             this.trade = trade;
             this.yard = yard;
@@ -89,7 +92,7 @@ namespace TrashEmpire
             ui.Icon(bag, Glyph.Pack, -38, 2, 46, 46);
             load = ui.Label(bag, "", 19, 1, 76, 37, 23);
             arrow = ui.Icon(play, Glyph.Arrow, 0, 0, 45, 45, Vector2.zero).rectTransform;
-            menus = new HudMenus(ui, root, play, camera, model, joystick, text, yard, factory);
+            menus = new HudMenus(ui, root, play, camera, model, joystick, text, yard, factory, delivery);
             AddButton(Glyph.Map, Vector2.one, -152, -49, 96, 76, "", menus.Map);
             AddButton(Glyph.Gear, Vector2.one, -56, -49, 78, 76, "", menus.Settings);
             shopButton = AddButton(Glyph.Shop, Vector2.right, -216, 72, 136, 117, text["shop"], menus.Shop);
@@ -128,14 +131,32 @@ namespace TrashEmpire
             if (IsOpen) menus.Close(); else menus.Settings();
         }
 
+        void UpdateContractButton()
+        {
+            boarding = delivery.Loading && delivery.Ready && delivery.AtDock;
+            shopButton.GetComponentInChildren<Text>(true).text = text[!delivery.Available ? "shop" :
+                boarding ? "trip.start" : "trip.title"];
+        }
+
         public void Refresh()
         {
+            shopButton.gameObject.SetActive(!delivery.Driving);
+            teamButton.gameObject.SetActive(!delivery.Driving);
+            UpdateContractButton();
             wallet.text = text.Format("cash", model.Cash);
             load.text = text.Format("load", model.Count, model.Capacity);
             load.color = model.Full ? new Color32(255, 222, 68, 255) : Color.white;
             RefreshDistrict();
             var quests = model.Config.district.quests;
-            if (factory.Open)
+            if (delivery.State.phase == Trip.Returning)
+                quest.text = text.Format("trip.paid",delivery.Value);
+            else if (delivery.Driving || delivery.Loading)
+                quest.text = text.Format("trip.manifest",delivery.State.loaded,delivery.Required);
+            else if (delivery.Available && delivery.State.completed > 0)
+                quest.text = text.Format("trip.count",delivery.State.completed);
+            else if (delivery.Available && factory.State.made >= model.Config.factory.crateGoal)
+                quest.text = text["trip.accept"];
+            else if (factory.Open)
                 quest.text = text.Format(factory.Goal, factory.State.made, model.Config.factory.crateGoal);
             else if (trade.Open)
                 quest.text = trade.Clear ? text["trade.done"] : text.Format("trade.goal", trade.Clean, trade.Total);
@@ -171,6 +192,12 @@ namespace TrashEmpire
 
         void RefreshDistrict()
         {
+            if (delivery.Driving || delivery.Loading)
+            {
+                district.text = text[delivery.Driving ? delivery.Hint : "trip.title"];
+                DrawProgress(delivery.Progress);
+                return;
+            }
             if (factory.Open && !market && !yard.Inside)
             {
                 district.text = text["works.name"];
@@ -195,8 +222,9 @@ namespace TrashEmpire
             lastSection = -1;
             lastGoal = goal;
             inside = park.Inside;
-            bag.gameObject.SetActive(model.Count > 0 || !park.Open && goal is not (Destination.Wait or Destination.Pickup));
-            task.text = market && !trade.Open ? text["task.return"] :
+            bag.gameObject.SetActive(!delivery.Driving && (model.Count > 0 || !park.Open && goal is not (Destination.Wait or Destination.Pickup)));
+            task.text = delivery.Driving ? text[delivery.State.phase == Trip.Unloading ? "trip.unload" : "trip.controls"] :
+                market && !trade.Open ? text["task.return"] :
                 hint == "works.insert" || hint == "works.wait" ? text.Format(hint, factory.State.blocks, model.Config.factory.blocksPerCrate) :
                 hint == "works.pick" ? text.Format(hint, factory.State.sorted) :
                 hint != null ? text[hint] :
@@ -215,17 +243,18 @@ namespace TrashEmpire
         public void Track(Vector2 stick, Vector3 target, Destination goal, string prompt)
         {
 
+            if (boarding != (delivery.Loading && delivery.Ready && delivery.AtDock)) UpdateContractButton();
             knob.anchoredPosition = stick * model.Config.stickTravel;
             bool changed = market != (actor.position.z >= model.Config.passageEnd);
             if (changed || inYard != yard.Inside) { market = trade.Inside; inYard = yard.Inside; RefreshDistrict(); }
             bool newHint = hint != prompt;
             hint = prompt;
-            cargoHint.enabled = prompt != null && (prompt.StartsWith("yard.", System.StringComparison.Ordinal) || prompt.StartsWith("trade.", System.StringComparison.Ordinal) || prompt.StartsWith("works.", System.StringComparison.Ordinal)) && prompt != "yard.plastic";
+            cargoHint.enabled = prompt != null && (prompt.StartsWith("yard.", System.StringComparison.Ordinal) || prompt.StartsWith("trade.", System.StringComparison.Ordinal) || prompt.StartsWith("works.", System.StringComparison.Ordinal) || prompt.StartsWith("trip.", System.StringComparison.Ordinal)) && prompt != "yard.plastic";
             bottleHint.enabled = !cargoHint.enabled;
             if (newHint || changed || goal != lastGoal || park.Running && inside != park.Inside) ShowTask(goal);
 
             Vector2 Local(Vector3 world) => ((Vector2)camera.WorldToScreenPoint(world) - Screen.safeArea.min) / canvas.scaleFactor;
-            Vector2 feet = Local(actor.position);
+            Vector2 feet = Local(delivery.Driving ? delivery.Position : actor.position);
             bag.anchoredPosition = feet + Vector2.up * (model.Config.bagOffset + Mathf.Max(0, model.Count - model.Config.visibleStackBase) * model.Config.bagRisePerItem);
             if (model.Ready && model.Next != Upgrade.Park)
             {
@@ -250,7 +279,7 @@ namespace TrashEmpire
             bool show = delta.magnitude > model.Config.arrowThreshold;
             if (arrow.gameObject.activeSelf != show) arrow.gameObject.SetActive(show);
             if (!show) return;
-            var pos = Local(target) + Vector2.up * 38;
+            var pos = Local(target) + Vector2.up * (delivery.Driving ? 0 : 38);
             var size = Screen.safeArea.size / canvas.scaleFactor;
             pos.x = Mathf.Clamp(pos.x, 28, size.x - 28);
             pos.y = Mathf.Clamp(pos.y, 35, size.y - 168);

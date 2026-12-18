@@ -2722,6 +2722,7 @@ MonoBehaviour:
   config: {fileID: 11400000, guid: 65bc056067956d246812c2bb01fc91d9, type: 2}
   bottlePrefab: {fileID: 3480567763148307259, guid: ac5b6a96f9a123146817c8822f52cc30, type: 3}
   marketSale: {fileID: 115193393}
+  deliveryVan: {fileID: 1171256680}
   marketPiles:
   - {fileID: 1230290946}
   - {fileID: 1404482604}

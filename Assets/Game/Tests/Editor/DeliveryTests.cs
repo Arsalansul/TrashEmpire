@@ -1,0 +1,80 @@
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+
+namespace TrashEmpire.Tests
+{
+    public class DeliveryTests
+    {
+        ShiftModel model;
+        Workshop yard;
+        DeliveryPlan plan;
+        DeliveryState TripState => yard.factory.delivery;
+
+        [SetUp]
+        public void Setup()
+        {
+            var c = AssetDatabase.LoadAssetAtPath<ShiftConfig>("Assets/Game/Configs/Shift.asset");
+            plan = c.delivery;
+            model = new ShiftModel(40,c,new ProductionLine(c.crusherRecipe));
+            model.Restore(new ShiftSnapshot {next=Upgrade.Complete, completed=c.district.quests.Length,street=new bool[40]});
+            yard = new Workshop();
+        }
+
+        void ReachDock(Trip phase)
+        {
+            for(int i=0;i<plan.route.Length && TripState.phase==phase;i++)
+            {
+                TripState.position = plan.Point(TripState.waypoint);
+                TripState.Arrive(plan,yard,model);
+            }
+            Assert.AreNotEqual(phase,TripState.phase);
+        }
+
+        [Test]
+        public void LoadFromBothSourcesAndRefusePartialDeparture()
+        {
+            TripState.Accept(plan,false);
+            model.Add(Cargo.Crate);
+            yard.factory.crates = 5;
+            Assert.IsTrue(TripState.Load(plan,yard.factory,model));
+            Assert.AreEqual(0,model.Count);
+            Assert.IsFalse(TripState.Depart(plan));
+            for(int i=0;i<4;i++) Assert.IsTrue(TripState.Load(plan,yard.factory,model));
+            Assert.IsFalse(TripState.Load(plan,yard.factory,model));
+            Assert.AreEqual(1,yard.factory.crates);
+            Assert.IsTrue(TripState.Depart(plan));
+            Assert.AreEqual(0,model.Cash);
+        }
+
+        [Test]
+        public void ResumeMidUnloadingAndPayBackhaulOnce()
+        {
+            for (int run=0;run<2;run++)
+            {
+                TripState.Accept(plan,false);
+                Assert.AreEqual(run==0,TripState.backhaul);
+                yard.factory.crates = 5;
+                for(int i=0;i<5;i++) TripState.Load(plan,yard.factory,model);
+                Assert.IsTrue(TripState.Depart(plan));
+                ReachDock(Trip.Outbound);
+                TripState.Unload(plan,model,plan.loadingSeconds*2.1f);
+                Assert.AreEqual(3,TripState.loaded);
+                var saved = model.Capture();
+                saved.workshop = yard;
+                saved.street = new bool[40];
+                saved = JsonUtility.FromJson<ShiftSnapshot>(JsonUtility.ToJson(saved));
+                yard = saved.workshop;
+                model.Restore(saved);
+                TripState.Unload(plan,model,10);
+                TripState.Unload(plan,model,10);
+                ReachDock(Trip.Returning);
+                TripState.Arrive(plan,yard,model);
+                Assert.AreEqual(run==0 ? 1800 : 3300,model.Cash);
+                Assert.AreEqual(5,yard.boxes);
+                Assert.AreEqual(5,yard.factory.pendingGlass);
+                Assert.AreEqual(run+1,TripState.completed);
+            }
+        }
+    }
+}

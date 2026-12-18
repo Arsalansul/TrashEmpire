@@ -121,6 +121,12 @@ namespace TrashEmpire
             return true;
         }
 
+        internal void ContractIncome(int amount)
+        {
+            Cash += amount;
+            Notify();
+        }
+
         public void Sell(bool assistant)
         {
             if (!assistant && Count == 0) return;

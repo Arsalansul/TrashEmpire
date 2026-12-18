@@ -31,6 +31,7 @@ namespace TrashEmpire
         public ParkPlan park;
         public PlaygroundPlan playground;
         public FactoryPlan factory;
+        public DeliveryPlan delivery;
         [Min(0)] public int parkCost = 500;
 
         [Header("Interactions")]
