@@ -20,7 +20,9 @@ namespace TrashEmpire
         readonly CityPanel cityPanel;
         public void UpdateDistricts()
         {
-            cityPanel.Tick();
+            int area = delivery.Driving ? (delivery.Position.z >= model.Config.passageEnd ? 3 : 0) :
+                trade.Inside ? 3 : yard.Inside ? 2 : park.Inside ? 1 : 0;
+            cityPanel.Tick(area);
             var order = delivery.State;
             if (menus.IsOpen || !delivery.Available || order.offered || order.completed > 0 || delivery.Driving) return;
             order.offered = true;
