@@ -116,8 +116,6 @@ MonoBehaviour:
     mildPerMinute: 1
     highPerMinute: 3
     angerPerMinute: 5
-    reliefPerItem: 2
-    cleanBonus: 15
     complaints: 40
     warning: 70
     critical: 100

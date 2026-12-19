@@ -62,7 +62,7 @@ namespace TrashEmpire.Tests
             Assert.AreEqual(0,pending);
             var area = s.districts[0];
             Assert.False(area.broken);
-            area.Sweep(p,-1);
+            area.Sweep(-1);
             Assert.False(s.Advance(p,1,1,_ => true));
             Assert.True(s.Advance(p,1,2000,_ => true));
             Assert.True(area.broken);

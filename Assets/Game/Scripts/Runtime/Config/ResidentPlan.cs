@@ -30,7 +30,7 @@ namespace TrashEmpire
             return percent >= neutralAt ? 0 : -recoveryPerMinute;
         }
 
-        [Min(0)] public float angerPerMinute = 5, reliefPerItem = 2, cleanBonus = 15;
+        [Min(0)] public float angerPerMinute = 5;
         [Range(0,100)] public float complaints = 40, warning = 70, critical = 100, afterIncident = 50;
         [Min(0)] public float protectionSeconds = 600, cityCooldown = 600;
         [Min(0)] public float markerHeight = 2.5f;

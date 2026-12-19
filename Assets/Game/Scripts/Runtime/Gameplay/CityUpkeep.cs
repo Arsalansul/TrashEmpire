@@ -147,7 +147,7 @@ namespace TrashEmpire
             for (int j = 0; j < Plan.litterSlots; j++)
             {
                 if (item != litter[area,j]) continue;
-                bool taken = State.districts[area].Sweep(Plan,1 << j);
+                bool taken = State.districts[area].Sweep(1 << j);
                 Draw();
                 return taken;
             }
@@ -169,7 +169,7 @@ namespace TrashEmpire
                 area = i;
                 slot = j;
             }
-            if (area < 0 || !State.districts[area].Sweep(Plan,1 << slot)) return false;
+            if (area < 0 || !State.districts[area].Sweep(1 << slot)) return false;
             Draw();
             model.Add(Plan.Kind(slot));
             return true;
@@ -191,7 +191,7 @@ namespace TrashEmpire
             if (model.Cash < cost || (!d.broken && d.litter == 0)) return false;
             model.Pay(cost);
             if (d.broken) d.Repair(Plan);
-            else d.Sweep(Plan, -1);
+            else d.Sweep(-1);
             if (Target == i) Select(-1);
             Draw();
             model.ParkChanged();

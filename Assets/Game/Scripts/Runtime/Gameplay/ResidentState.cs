@@ -19,15 +19,11 @@ namespace TrashEmpire
             }
         }
 
-        public bool Sweep(ResidentPlan p, int mask, bool patrol = false)
+        public bool Sweep(int mask)
         {
-            int before = Count;
+            if ((litter & mask) == 0) return false;
             litter &= ~mask;
-            int removed = before - Count;
-            if (removed == 0) return false;
             overflow = 0;
-            // A patrol prevents overflow. Only deliberate cleanup resolves complaints.
-            if (!patrol) anger = Mathf.Max(0, anger - removed*p.reliefPerItem - (litter == 0 ? p.cleanBonus : 0));
             return true;
         }
 
@@ -133,7 +129,7 @@ namespace TrashEmpire
                     if (d.litter == 0) continue;
                     int slot = 0;
                     while ((d.litter & (1 << slot)) == 0) slot++;
-                    d.Sweep(p, 1 << slot, patrol: true);
+                    d.Sweep(1 << slot);
                     sell?.Invoke(p.Kind(slot));
                     collected++;
                     break;

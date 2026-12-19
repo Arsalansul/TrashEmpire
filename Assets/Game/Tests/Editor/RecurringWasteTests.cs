@@ -78,7 +78,7 @@ namespace TrashEmpire.Tests
             city.worker.position = item.position;
             int cash = model.Cash;
             Assert.True(upkeep.TryCollect(null));
-            Assert.AreEqual(50-plan.reliefPerItem,model.Residents.districts[0].anger);
+            Assert.AreEqual(50,model.Residents.districts[0].anger);
             Assert.AreEqual(kind,model.Load);
             Assert.AreEqual(1,model.Count);
             Assert.AreEqual(cash,model.Cash);
@@ -117,7 +117,7 @@ namespace TrashEmpire.Tests
             var driver = new AssistantDriver(city.helper,view,field,model,city.sale);
             for(int i=0;i<10 && !driver.Returning;i++) driver.Tick(10);
             Assert.True(driver.Returning);
-            Assert.AreEqual(50-plan.reliefPerItem,model.Residents.districts[0].anger);
+            Assert.AreEqual(50,model.Residents.districts[0].anger);
             Assert.AreEqual(kind,view.shown);
             int amount = driver.Load;
             int cash = model.Cash;

@@ -48,9 +48,10 @@ namespace TrashEmpire.Tests
             city.Advance(p,1,50);
             // 15 seconds at +1, 20 at +3, then 15 at +5.
             Assert.AreEqual(2.5f,d.anger,.001f);
-            d.Sweep(p,1);
+            d.Sweep(1);
+            Assert.AreEqual(2.5f,d.anger,.001f);
             city.Advance(p,1,3);
-            Assert.AreEqual(.75f,d.anger,.001f);
+            Assert.AreEqual(2.75f,d.anger,.001f);
         }
 
         [Test]
@@ -70,14 +71,16 @@ namespace TrashEmpire.Tests
         }
 
         [Test]
-        public void CleanupHasNoRepeatReward()
+        public void FullCleanupOnlyChangesRateOverTime()
         {
             var d = city.districts[2];
             d.anger = 70;
             d.litter = 3;
-            Assert.True(d.Sweep(p, -1));
-            Assert.False(d.Sweep(p, -1));
-            Assert.AreEqual(70 - 2*p.reliefPerItem - p.cleanBonus, d.anger);
+            Assert.True(d.Sweep(-1));
+            Assert.False(d.Sweep(-1));
+            Assert.AreEqual(70, d.anger);
+            city.Advance(p, 3, 30);
+            Assert.AreEqual(68.5f, d.anger);
         }
 
         [Test]
