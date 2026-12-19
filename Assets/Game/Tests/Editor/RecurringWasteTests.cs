@@ -55,6 +55,17 @@ namespace TrashEmpire.Tests
         [TearDown]
         public void Cleanup() => Object.DestroyImmediate(root);
 
+        [Test]
+        public void DistrictRefillsOneSlotPerInterval()
+        {
+            var district = model.Residents.districts[0];
+            Assert.AreEqual(3,district.Count);
+            upkeep.Tick(plan.litterSeconds*.5f,false,null,field);
+            Assert.AreEqual(3,district.Count);
+            upkeep.Tick(plan.litterSeconds*.5f,false,null,field);
+            Assert.AreEqual(4,district.Count);
+        }
+
         Transform Item(Cargo cargo) => upkeep.NearestGround(0,Vector3.zero,float.PositiveInfinity,null,cargo);
 
         [TestCase(Cargo.Bottle)]
@@ -63,9 +74,11 @@ namespace TrashEmpire.Tests
         public void GroundItemPaysOnlyAtKiosk(Cargo kind)
         {
             var item = Item(kind);
+            model.Residents.districts[0].anger = 50;
             city.worker.position = item.position;
             int cash = model.Cash;
             Assert.True(upkeep.TryCollect(null));
+            Assert.AreEqual(50-plan.reliefPerItem,model.Residents.districts[0].anger);
             Assert.AreEqual(kind,model.Load);
             Assert.AreEqual(1,model.Count);
             Assert.AreEqual(cash,model.Cash);
@@ -99,10 +112,12 @@ namespace TrashEmpire.Tests
         {
             var view = new View();
             var item = Item(kind);
+            model.Residents.districts[0].anger = 50;
             city.helper.position = item.position;
             var driver = new AssistantDriver(city.helper,view,field,model,city.sale);
             for(int i=0;i<10 && !driver.Returning;i++) driver.Tick(10);
             Assert.True(driver.Returning);
+            Assert.AreEqual(50-plan.reliefPerItem,model.Residents.districts[0].anger);
             Assert.AreEqual(kind,view.shown);
             int amount = driver.Load;
             int cash = model.Cash;

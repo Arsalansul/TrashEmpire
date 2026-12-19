@@ -107,7 +107,7 @@ MonoBehaviour:
     tutorialSeconds: 600
     litterSlots: 18
     litterCycle: 000000000300000002000000000000000000000000000000
-    litterSeconds: 1.5
+    litterSeconds: 5
     overflowDelay: 60
     angerPerMinute: 5
     reliefPerItem: 2

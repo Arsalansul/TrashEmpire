@@ -16,7 +16,7 @@ namespace TrashEmpire
             var kind = litterCycle[slot % litterCycle.Length];
             return kind is Cargo.Glass or Cargo.Cardboard ? kind : Cargo.Bottle;
         }
-        [Min(1)] public float litterSeconds = 1.5f;
+        [Min(1)] public float litterSeconds = 5f;
         [Min(0)] public float overflowDelay = 60;
         [Min(0)] public float angerPerMinute = 5, reliefPerItem = 2, cleanBonus = 15;
         [Range(0,100)] public float complaints = 40, warning = 70, critical = 100, afterIncident = 50;
