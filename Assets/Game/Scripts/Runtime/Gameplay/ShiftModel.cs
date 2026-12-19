@@ -4,6 +4,11 @@ namespace TrashEmpire
 {
     public enum Upgrade { Backpack, Crusher, Assistant, Conveyor, Park, Complete }
 
+    // Zero keeps all pickups enabled for existing saves.
+    [Flags]
+    internal enum PickupBlock { None = 0, Plastic = 1, Cardboard = 2, Glass = 4, Paused = 8,
+        Materials = Plastic | Cardboard | Glass }
+
     public sealed class ShiftModel
     {
         internal ResidentState Residents { get; set; } = new();
@@ -42,6 +47,28 @@ namespace TrashEmpire
             ? delivery / Config.district.deliveryInterval : 0;
         public ProductionLine Line { get; }
         public Cargo Load { get; private set; }
+        internal PickupBlock Blocked { get; private set; }
+        internal bool AutoPickup => (Blocked & PickupBlock.Paused) == 0 &&
+            (Blocked & PickupBlock.Materials) != PickupBlock.Materials;
+
+        internal void TogglePickup(PickupBlock option)
+        {
+            if (option == PickupBlock.Paused && (Blocked & PickupBlock.Materials) == PickupBlock.Materials)
+                Blocked = PickupBlock.None;
+            else
+                Blocked ^= option;
+            Notify();
+        }
+
+        internal bool AllowsPickup(Cargo kind) => kind switch
+        {
+            Cargo.Bottle => AutoPickup && (Blocked & PickupBlock.Plastic) == 0,
+            Cargo.Cardboard => AutoPickup && (Blocked & PickupBlock.Cardboard) == 0,
+            Cargo.Glass => AutoPickup && (Blocked & PickupBlock.Glass) == 0,
+            _ => true
+        };
+
+        internal bool CanPickUp(Cargo kind) => AllowsPickup(kind) && CanCarry(kind);
         public bool Glass => Load == Cargo.Glass;
         internal bool CanCarry(Cargo kind) => !Full && (Count == 0 || Load == kind);
         internal void Add(Cargo kind)
@@ -189,7 +216,7 @@ namespace TrashEmpire
         internal ShiftSnapshot Capture() => new()
         {
             next = Next, cash = Cash, paid = Paid, completed = Completed, sold = Sold,
-            cargo = Load, count = Count, glass = Glass, processed = CarryingProduct, elapsed = Elapsed, delivery = delivery,
+            blocked = Blocked, cargo = Load, count = Count, glass = Glass, processed = CarryingProduct, elapsed = Elapsed, delivery = delivery,
             shiftFinished = Finished, resultsSeen = ResultsSeen, fullTimer = FullTimer,
             input = Line.Input, output = Line.Output, progress = Line.Progress
         };
@@ -204,6 +231,7 @@ namespace TrashEmpire
 
         internal void Restore(ShiftSnapshot data)
         {
+            Blocked = data.blocked;
             Next = data.next;
             Cash = data.cash;
             Paid = data.paid;

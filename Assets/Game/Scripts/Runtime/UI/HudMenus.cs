@@ -83,6 +83,35 @@ namespace TrashEmpire
             ui.Icon(close, Glyph.Close, 0, 0, 38, 38);
         }
 
+        public void PickupFilters()
+        {
+            var card = Window(text["pickup.title"],Glyph.Pack);
+            var options = new[] { PickupBlock.Paused, PickupBlock.Plastic, PickupBlock.Cardboard, PickupBlock.Glass };
+            var keys = new[] { "pickup.auto", "pickup.plastic", "pickup.box", "pickup.glass" };
+            var states = new Text[options.Length];
+            void Draw()
+            {
+                for (int i = 0; i < options.Length; i++)
+                {
+                    bool on = i == 0 ? model.AutoPickup : (model.Blocked & options[i]) == 0;
+                    states[i].text = text[on ? "pickup.on" : "pickup.off"];
+                    states[i].color = on ? new Color32(122,244,187,255) : new Color32(255,183,140,255);
+                }
+            }
+            for (int i = 0; i < options.Length; i++)
+            {
+                var option = options[i];
+                var row = ui.Button(card,HudFactory.Center,0,38-i*57,500,55,() =>
+                {
+                    model.TogglePickup(option);
+                    Draw();
+                },i == 0 ? Glyph.Blue : Glyph.Plate);
+                ui.Label(row,text[keys[i]],-72,0,312,46,23);
+                states[i] = ui.Label(row,"",155,0,145,46,23);
+            }
+            Draw();
+        }
+
         public void Map()
         {
             Open();

@@ -173,7 +173,7 @@ namespace TrashEmpire
                 }
                 return;
             }
-            if (model.Glass || park.Open && !park.Running && !model.Full && Near(scene.gate, config.gateRadius)) return;
+            if (!model.AllowsPickup(Cargo.Bottle) || model.Glass || park.Open && !park.Running && !model.Full && Near(scene.gate, config.gateRadius)) return;
             var item = field.Nearest(scene.worker.position, config.pickupRadius, streetOnly:true);
             if (!item) return;
             model.Collect(field.Take(item), false);
@@ -266,6 +266,23 @@ namespace TrashEmpire
                 target = scene.gate;
             if (yard.Inside && target.x > -config.halfWidth)
                 target = new Vector3(-config.halfWidth,0,config.playground.origin.z);
+            if (model.Count == 0)
+            {
+                Cargo? required = hint switch
+                {
+                    "yard.collect" or "trade.collect" => Cargo.Cardboard,
+                    "learn.bottles" => Cargo.Bottle,
+                    "park.glass" => Cargo.Glass,
+                    null when goal == Destination.Gather && park.Running && park.Inside => Cargo.Glass,
+                    null when goal == Destination.Gather && !model.Ready &&
+                        (!park.Open || !park.Running && park.Clean < park.Total) => Cargo.Bottle,
+                    _ => null
+                };
+                if (required.HasValue && !model.AllowsPickup(required.Value))
+                    hint = !model.AutoPickup ? "pickup.resume" :
+                        required == Cargo.Bottle ? "pickup.needPlastic" :
+                        required == Cargo.Glass ? "pickup.needGlass" : "pickup.needBox";
+            }
             hud.Track(player.Stick, target, goal, hint);
         }
     }

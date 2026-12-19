@@ -18,6 +18,9 @@ namespace TrashEmpire
         readonly Image fill, bottleHint, cargoHint;
         readonly HudMenus menus;
         readonly CityPanel cityPanel;
+        readonly RectTransform pickup;
+        readonly Text pickupState;
+        readonly Image strike;
         public void UpdateDistricts()
         {
             int area = delivery.Driving ? (delivery.Position.z >= model.Config.passageEnd ? 3 : 0) :
@@ -113,6 +116,30 @@ namespace TrashEmpire
             AddButton(Glyph.Gear, Vector2.one, -56, -49, 78, 76, "", menus.Settings);
             shopButton = AddButton(Glyph.Shop, Vector2.right, -216, 72, 136, 117, text["shop"], menus.Shop);
             teamButton = AddButton(Glyph.Team, Vector2.right, -78, 72, 132, 117, text["team"], menus.Team);
+            pickup = ui.Rect(play, "Pickup", Vector2.right, -129, 169, 234, 68);
+            var toggle = ui.Button(pickup, HudFactory.Center, -36, 0, 162, 68,
+                () => model.TogglePickup(PickupBlock.Paused));
+            pickupState = ui.Label(toggle, "", 24, 0, 100, 48, 19);
+            var magnet = ui.Rect(toggle, "Magnet", HudFactory.Center, -48, 0, 42, 42);
+            magnet.localRotation = Quaternion.Euler(0,0,-32);
+            var red = new Color32(255,82,68,255);
+            Image Bar(int x, int y, int w, int h, Color color)
+            {
+                var image = ui.Rect(magnet,"Bar",HudFactory.Center,x,y,w,h).gameObject.AddComponent<Image>();
+                image.color = color;
+                image.raycastTarget = false;
+                return image;
+            }
+            Bar(0,-14,36,10,red);
+            foreach (int x in new[] {-13,13})
+            {
+                Bar(x,0,10,21,red);
+                Bar(x,15,10,9,Color.white);
+            }
+            strike = Bar(0,0,5,55,Color.white);
+            strike.transform.localRotation = Quaternion.Euler(0,0,74);
+            var filters = ui.Button(pickup,HudFactory.Center,83,0,68,68,menus.PickupFilters,Glyph.Plate);
+            ui.Icon(filters,Glyph.Tip,0,0,34,28);
             text.Changed += Translate;
         }
 
@@ -209,6 +236,11 @@ namespace TrashEmpire
 
         public void Refresh()
         {
+            pickup.gameObject.SetActive(!delivery.Driving);
+            strike.enabled = !model.AutoPickup;
+            pickupState.text = !model.AutoPickup ? text["pickup.off"] :
+                model.Blocked == PickupBlock.None ? text["pickup.all"] : text["pickup.custom"];
+            pickupState.color = model.AutoPickup ? Color.white : new Color32(255,210,107,255);
             shopButton.gameObject.SetActive(!delivery.Driving);
             teamButton.gameObject.SetActive(!delivery.Driving);
             UpdateContractButton();

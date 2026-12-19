@@ -863,6 +863,58 @@ MonoBehaviour:
     m_Key: trade.remaining
     m_Metadata:
       m_Items: []
+  - m_Id: 799196376854528
+    m_Key: pickup.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 799196443963392
+    m_Key: pickup.auto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 799196443963393
+    m_Key: pickup.plastic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 799196443963394
+    m_Key: pickup.box
+    m_Metadata:
+      m_Items: []
+  - m_Id: 799196443963395
+    m_Key: pickup.glass
+    m_Metadata:
+      m_Items: []
+  - m_Id: 799196443963396
+    m_Key: pickup.on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 799196443963397
+    m_Key: pickup.off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 799196443963398
+    m_Key: pickup.all
+    m_Metadata:
+      m_Items: []
+  - m_Id: 799196443963399
+    m_Key: pickup.custom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 799196443963400
+    m_Key: pickup.resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 799196443963401
+    m_Key: pickup.needGlass
+    m_Metadata:
+      m_Items: []
+  - m_Id: 799196443963402
+    m_Key: pickup.needPlastic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 799196443963403
+    m_Key: pickup.needBox
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -213,7 +213,7 @@ namespace TrashEmpire
                 s.bales--;
                 model.Add(Cargo.Bale);
             }
-            else if(model.CanCarry(Cargo.Cardboard) && !Near(p.sale) && !Near(p.intake) && !Near(p.output))
+            else if(model.CanPickUp(Cargo.Cardboard) && !Near(p.sale) && !Near(p.intake) && !Near(p.output))
             {
                 int i=Nearest();
                 if(i>=0 && Vector3.Distance(boxes[i].position,actor.position)<model.Config.park.suctionRadius)

@@ -9,6 +9,31 @@ namespace TrashEmpire.Tests
         static ShiftConfig Config => AssetDatabase.LoadAssetAtPath<ShiftConfig>("Assets/Game/Configs/Shift.asset");
 
         [Test]
+        public void PickupChoicesSurvivePauseAndReloadWithoutChangingCargo()
+        {
+            var c = Config;
+            var m = new ShiftModel(40,c,new ProductionLine(c.crusherRecipe));
+            Assert.True(m.CanPickUp(Cargo.Bottle));
+            m.TogglePickup(PickupBlock.Plastic);
+            Assert.False(m.CanPickUp(Cargo.Bottle));
+            Assert.True(m.CanPickUp(Cargo.Cardboard));
+            m.Add(Cargo.Glass);
+            m.TogglePickup(PickupBlock.Paused);
+            Assert.False(m.CanPickUp(Cargo.Glass));
+            Assert.True(m.AllowsPickup(Cargo.Bale));
+            var data = m.Capture();
+            data.street = new bool[40];
+            var restored = new ShiftModel(40,c,new ProductionLine(c.crusherRecipe));
+            restored.Restore(JsonUtility.FromJson<ShiftSnapshot>(JsonUtility.ToJson(data)));
+            Assert.False(restored.AutoPickup);
+            restored.TogglePickup(PickupBlock.Paused);
+            Assert.False(restored.AllowsPickup(Cargo.Bottle));
+            Assert.True(restored.CanPickUp(Cargo.Glass));
+            Assert.False(restored.CanPickUp(Cargo.Cardboard));
+            Assert.AreEqual(1,restored.Count);
+        }
+
+        [Test]
         public void RoutesCoverOpenAreasAndShareCivilianPrefabs()
         {
             var crowd = Config.crowd;

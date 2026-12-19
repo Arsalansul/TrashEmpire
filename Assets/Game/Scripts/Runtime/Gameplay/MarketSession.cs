@@ -84,7 +84,7 @@ namespace TrashEmpire
                 delay = Config.saleInterval;
                 return false;
             }
-            if (Clear || !model.CanCarry(Cargo.Cardboard)) return false;
+            if (Clear || !model.CanPickUp(Cargo.Cardboard)) return false;
             int i = Closest();
             if (i < 0 || Vector3.Distance(Player, Point(i)) > Config.park.suctionRadius)
                 return false;

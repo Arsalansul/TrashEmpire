@@ -162,7 +162,7 @@ namespace TrashEmpire
             for (int j = 0; j < Plan.litterSlots; j++)
             {
                 var item = litter[i,j];
-                if (item == reserved || !item.gameObject.activeSelf || !model.CanCarry(Plan.Kind(j))) continue;
+                if (item == reserved || !item.gameObject.activeSelf || !model.CanPickUp(Plan.Kind(j))) continue;
                 float distance = (city.worker.position-item.position).sqrMagnitude;
                 if (distance >= best) continue;
                 best = distance;

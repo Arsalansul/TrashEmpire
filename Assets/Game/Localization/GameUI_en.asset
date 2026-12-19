@@ -868,6 +868,58 @@ MonoBehaviour:
     m_Localized: "Boxes left \xB7 {0}"
     m_Metadata:
       m_Items: []
+  - m_Id: 799196376854528
+    m_Localized: Pickup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 799196443963392
+    m_Localized: Auto pickup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 799196443963393
+    m_Localized: Plastic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 799196443963394
+    m_Localized: Cardboard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 799196443963395
+    m_Localized: Glass
+    m_Metadata:
+      m_Items: []
+  - m_Id: 799196443963396
+    m_Localized: On
+    m_Metadata:
+      m_Items: []
+  - m_Id: 799196443963397
+    m_Localized: Off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 799196443963398
+    m_Localized: All
+    m_Metadata:
+      m_Items: []
+  - m_Id: 799196443963399
+    m_Localized: Filtered
+    m_Metadata:
+      m_Items: []
+  - m_Id: 799196443963400
+    m_Localized: Turn on auto pickup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 799196443963401
+    m_Localized: Enable glass pickup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 799196443963402
+    m_Localized: Enable plastic pickup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 799196443963403
+    m_Localized: Enable cardboard pickup
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

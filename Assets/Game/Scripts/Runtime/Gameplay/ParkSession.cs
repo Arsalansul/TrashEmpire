@@ -145,13 +145,13 @@ namespace TrashEmpire
             if (!Open || !Inside || model.Full || model.CarryingProduct) return false;
             if (Running)
             {
-                if (state.glass <= 0 || model.Count > 0 && !model.Glass ||
+                if (state.glass <= 0 || !model.CanPickUp(Cargo.Glass) ||
                     Vector3.Distance(city.worker.position, bin.position) > model.Config.pickupRadius) return false;
                 state.glass--;
                 model.CollectGlass();
                 return true;
             }
-            if (!model.CanCarry(Cargo.Bottle)) return false;
+            if (!model.CanPickUp(Cargo.Bottle)) return false;
             if (pending < 0) pending = Nearest();
             if (pending < 0) return false;
             var item = bottles[pending];
