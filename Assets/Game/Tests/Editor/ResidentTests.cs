@@ -15,14 +15,42 @@ namespace TrashEmpire.Tests
             city = new ResidentState();
         }
 
-        [Test]
-        public void ClosedAreasAndGraceStaySafe()
+        [TestCase(0,-3)]
+        [TestCase(15,-3)]
+        [TestCase(20,0)]
+        [TestCase(35,0)]
+        [TestCase(40,1)]
+        [TestCase(55,1)]
+        [TestCase(60,3)]
+        [TestCase(75,3)]
+        [TestCase(80,5)]
+        [TestCase(100,5)]
+        public void ActiveRateUsesLowerInclusiveThresholds(int percent, int expected)
         {
-            city.Advance(p, 1, p.litterSlots*p.litterSeconds + p.overflowDelay);
-            Assert.AreEqual(0, city.districts[0].anger);
-            city.Advance(p, 1, 60);
-            Assert.AreEqual(p.angerPerMinute, city.districts[0].anger);
+            p.litterSlots = 20;
+            int count = percent / 5;
+            var d = city.districts[0];
+            d.litter = (1 << count) - 1;
+            d.anger = 50;
+            city.Advance(p,1,60);
+            Assert.AreEqual(50 + expected,d.anger);
             Assert.Zero(city.districts[1].Count);
+        }
+
+        [Test]
+        public void SpawnIntervalsAreIntegratedBeforeAndAfterCleanup()
+        {
+            p.litterSlots = 18;
+            p.litterSeconds = 5;
+            var d = city.districts[0];
+            city.Advance(p,1,40);
+            Assert.Zero(d.anger);
+            city.Advance(p,1,50);
+            // 15 seconds at +1, 20 at +3, then 15 at +5.
+            Assert.AreEqual(2.5f,d.anger,.001f);
+            d.Sweep(p,1);
+            city.Advance(p,1,3);
+            Assert.AreEqual(.75f,d.anger,.001f);
         }
 
         [Test]

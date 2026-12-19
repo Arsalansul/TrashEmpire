@@ -108,7 +108,13 @@ MonoBehaviour:
     litterSlots: 18
     litterCycle: 000000000300000002000000000000000000000000000000
     litterSeconds: 5
-    overflowDelay: 60
+    neutralAt: 20
+    mildAt: 40
+    highAt: 60
+    severeAt: 80
+    recoveryPerMinute: 3
+    mildPerMinute: 1
+    highPerMinute: 3
     angerPerMinute: 5
     reliefPerItem: 2
     cleanBonus: 15
@@ -127,6 +133,7 @@ MonoBehaviour:
     pressCost: 200
     dockCost: 500
     sweepCost: 50
+    overflowDelay: 60
     safeMinutes: 30
     angerPerHour: 5
     maxIncrease: 30

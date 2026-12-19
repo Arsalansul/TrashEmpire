@@ -17,7 +17,19 @@ namespace TrashEmpire
             return kind is Cargo.Glass or Cargo.Cardboard ? kind : Cargo.Bottle;
         }
         [Min(1)] public float litterSeconds = 5f;
-        [Min(0)] public float overflowDelay = 60;
+        [Header("Active play - litter percentage thresholds")]
+        [Range(0,100)] public float neutralAt = 20, mildAt = 40, highAt = 60, severeAt = 80;
+        [Min(0)] public float recoveryPerMinute = 3, mildPerMinute = 1, highPerMinute = 3;
+
+        public float AngerRate(int count)
+        {
+            float percent = 100f * count / litterSlots;
+            if (percent >= severeAt) return angerPerMinute;
+            if (percent >= highAt) return highPerMinute;
+            if (percent >= mildAt) return mildPerMinute;
+            return percent >= neutralAt ? 0 : -recoveryPerMinute;
+        }
+
         [Min(0)] public float angerPerMinute = 5, reliefPerItem = 2, cleanBonus = 15;
         [Range(0,100)] public float complaints = 40, warning = 70, critical = 100, afterIncident = 50;
         [Min(0)] public float protectionSeconds = 600, cityCooldown = 600;
@@ -27,6 +39,7 @@ namespace TrashEmpire
         [Min(1)] public int crusherCost = 100, fountainCost = 300, pressCost = 200, dockCost = 500;
         [Min(1)] public int sweepCost = 50;
         [Header("Return to city")]
+        [Min(0)] public float overflowDelay = 60;
         [Min(0)] public float safeMinutes = 30, angerPerHour = 5, maxIncrease = 30;
         [Range(0,100)] public float offlineLimit = 90;
         [Range(1,24)] public int maxHours = 8;

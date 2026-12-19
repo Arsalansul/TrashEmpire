@@ -38,8 +38,14 @@ namespace TrashEmpire
             anger = Mathf.Min(anger, p.afterIncident);
         }
 
-        // Return only time spent overflowing, excluding the initial grace period.
-        public float Accumulate(ResidentPlan p, float seconds, int allowed = -1)
+        void ApplyRate(ResidentPlan p, float seconds)
+        {
+            anger = Mathf.Clamp(anger + p.AngerRate(Count) * seconds / 60f, 0, 100);
+        }
+
+        // Active play uses each fill level for its exact duration. Only offline
+        // simulation uses the returned seconds of overflow after the grace period.
+        public float Accumulate(ResidentPlan p, float seconds, int allowed = -1, bool activePlay = false)
         {
             int full = (1 << p.litterSlots) - 1;
             litter &= full;
@@ -47,6 +53,7 @@ namespace TrashEmpire
             while ((litter & available) != available)
             {
                 float wait = Mathf.Max(0, p.litterSeconds - spawn);
+                if (activePlay) ApplyRate(p, Mathf.Min(seconds, wait));
                 if (seconds < wait) { spawn += seconds; return 0; }
                 seconds -= wait;
                 spawn = 0;
@@ -56,6 +63,7 @@ namespace TrashEmpire
                 litter |= 1 << cursor;
                 cursor = (cursor+1) % p.litterSlots;
             }
+            if (activePlay) ApplyRate(p, seconds);
             if (litter != full) return 0;
             float grace = Mathf.Max(0, p.overflowDelay - overflow);
             overflow = Mathf.Min(p.overflowDelay, overflow + seconds);
@@ -80,9 +88,8 @@ namespace TrashEmpire
             {
                 var d = districts[i];
                 d.protection = Mathf.Max(0, d.protection - dt);
-                float dirty = d.Accumulate(p, dt);
-                if (dirty <= 0) continue;
-                d.anger = Mathf.Min(100, d.anger + dirty * p.angerPerMinute / 60);
+                d.Accumulate(p, dt, activePlay: true);
+                if (p.AngerRate(d.Count) <= 0) continue;
                 if (incident || cooldown > 0 || d.protection > 0 || d.broken || d.anger < p.critical) continue;
                 if (ready != null && !ready(i)) continue;
                 d.anger = p.afterIncident;
