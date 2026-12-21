@@ -14,6 +14,16 @@ namespace TrashEmpire
         readonly Transform[] boxes, seats;
         float next;
         public Transform RideView => ride;
+        public Transform Seat(int i) => seats[i];
+        float rideBoost;
+
+        public void Spin(float dt)
+        {
+            if (!Finished) return;
+            var plan = model.Config.projects;
+            rideBoost = Mathf.MoveTowards(rideBoost,State.projects.Built(plan,2) ? 1 : 0,dt/plan.accelerationSeconds);
+            ride.Rotate(Vector3.up,p.turnSpeed*dt*Mathf.Lerp(1,plan.rideMultiplier,rideBoost));
+        }
         public Transform TruckView => truck;
         public Transform PressView => press;
         public Workshop State { get; private set; }
@@ -186,7 +196,7 @@ namespace TrashEmpire
         {
             if (!Active) return;
             var s=State;
-            if (Finished) ride.Rotate(Vector3.up,p.turnSpeed*dt);
+            Spin(dt);
             if (Hired) Transport(dt);
             if (Built && s.Tick(p,dt * model.Efficiency(2))) model.ParkChanged();
             if (Built && hydraulic) hydraulic.Draw(s,p);

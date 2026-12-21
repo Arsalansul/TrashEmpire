@@ -114,6 +114,26 @@ MonoBehaviour:
     festivalTrips: 3
     musicRadius: 6
     previewSize: 7
+    approachSeconds: 0.85
+    revealSeconds: 1.35
+    applauseSeconds: 1.8
+    returnSeconds: 0.85
+    closeSize: 4.6
+    festivalSize: 5.9
+    effectRange: 26
+    rideMultiplier: 1.65
+    accelerationSeconds: 2
+    spectators: 5
+    butterflies: 4
+    riders: 3
+    lightSpeed: 4
+    jetSpeed: 3
+    danceSpeed: 7
+    burstCount: 64
+    sprayRate: 32
+    confettiRate: 10
+    wing: {fileID: 7513793387600534474, guid: 104e78bef178d0244a3b6b75d9d7fe11, type: 3}
+    balloons: {fileID: 3319711233422244779, guid: efc90cf47a377a4438d30da4114ea325, type: 3}
     gardenPosition: {x: -5, y: 0, z: 48}
     garlandOffset: {x: 0, y: 0, z: 3.3}
     fountain: {fileID: 2499434887092173398, guid: b9400bc568613384983793371fbc966b, type: 3}

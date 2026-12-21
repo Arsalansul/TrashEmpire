@@ -54,7 +54,7 @@ namespace TrashEmpire
         public float JoystickRadius => model.Config.joystickRadius * canvas.scaleFactor;
 
         [VContainer.Inject]
-        public ShiftHud(ProjectView projects, CityUpkeep upkeep, DeliverySession delivery, FactorySession factory, MarketSession trade, Playground yard, ParkSession park, GameText text, ShiftModel model, Camera camera, CityShift scene, HudFactory ui)
+        public ShiftHud(ProjectOpening opening, ProjectView projects, CityUpkeep upkeep, DeliverySession delivery, FactorySession factory, MarketSession trade, Playground yard, ParkSession park, GameText text, ShiftModel model, Camera camera, CityShift scene, HudFactory ui)
         {
             this.projects = projects;
             this.delivery = delivery;
@@ -114,7 +114,7 @@ namespace TrashEmpire
             ui.Icon(bag, Glyph.Pack, -38, 2, 46, 46);
             load = ui.Label(bag, "", 19, 1, 76, 37, 23);
             arrow = ui.Icon(play, Glyph.Arrow, 0, 0, 45, 45, Vector2.zero).rectTransform;
-            menus = new HudMenus(ui, root, play, camera, model, joystick, text, yard, factory, delivery, upkeep, projects);
+            menus = new HudMenus(ui, root, play, camera, model, joystick, text, yard, factory, delivery, upkeep, projects, opening);
             var projectButton = ui.Button(play,Vector2.up,143,-168,258,54,menus.Projects);
             projectTitle = ui.Label(projectButton,text["city.projects"],0,0,236,44,20);
             cityPanel = new CityPanel(ui, play, text, model, upkeep, menus, camera);

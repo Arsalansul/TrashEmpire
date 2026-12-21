@@ -30,14 +30,16 @@ namespace TrashEmpire
         readonly PlayerDriver player;
         readonly AssistantDriver assistant;
         readonly CollectorView avatar;
+        readonly ProjectOpening opening;
         readonly ShiftHud hud;
         readonly IShiftInput input;
         float nextPickup, nextSale;
 
         [VContainer.Inject]
-        public ShiftLoop(PedestrianSystem pedestrians, CityUpkeep upkeep, GameText text, ShiftFeedback feedback, ShiftFinale finale, DeliverySession delivery, FactorySession factory, MarketSession market, ShiftAudio audio, Playground yard, ParkSession park, ShiftSave save, DistrictView district, ConveyorView conveyor, CityShift scene, ShiftConfig config, ShiftModel model, BottleField field,
+        public ShiftLoop(ProjectOpening opening, PedestrianSystem pedestrians, CityUpkeep upkeep, GameText text, ShiftFeedback feedback, ShiftFinale finale, DeliverySession delivery, FactorySession factory, MarketSession market, ShiftAudio audio, Playground yard, ParkSession park, ShiftSave save, DistrictView district, ConveyorView conveyor, CityShift scene, ShiftConfig config, ShiftModel model, BottleField field,
             PlayerDriver player, AssistantDriver assistant, CollectorView avatar, ShiftHud hud, IShiftInput input)
         {
+            this.opening = opening;
             this.pedestrians = pedestrians;
             incidentReady = pedestrians.Ready;
             this.upkeep = upkeep;
@@ -110,6 +112,13 @@ namespace TrashEmpire
         public void Tick()
         {
             if (save.Suspended) return;
+            if (opening.Tick(Time.deltaTime,input.PausePressed))
+            {
+                player.CancelDrag();
+                hud.Play.gameObject.SetActive(!opening.Playing);
+                save.Tick(Time.deltaTime);
+                return;
+            }
             if (!hud.IsOpen && finale.Tick(Time.deltaTime)) return;
             if (input.PausePressed) hud.TogglePause();
             if (hud.IsOpen) { player.CancelDrag(); return; }

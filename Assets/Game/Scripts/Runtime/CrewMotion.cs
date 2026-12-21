@@ -17,7 +17,7 @@ namespace TrashEmpire
         bool shared;
         internal float Protest, Strike;
         internal float Clock;
-        internal bool Pedestrian;
+        internal bool Pedestrian, Seated, Applauding, Dancing;
         internal Mesh Rig => skin;
         Vector3 previous;
         float phase, gait, weight, reach, pickupTime;
@@ -83,7 +83,7 @@ namespace TrashEmpire
             Vector3 travel = transform.position - previous;
             previous = transform.position;
             travel.y = 0;
-            float distance = travel.magnitude;
+            float distance = Seated ? 0 : travel.magnitude;
             gait = Mathf.MoveTowards(gait, Mathf.Clamp01(distance / (dt * Settings.fullStrideSpeed)), dt * Settings.gaitResponse);
             weight = Mathf.MoveTowards(weight, Burden, dt * Settings.weightResponse);
             phase = (phase + distance * Settings.strideFrequency) % (Mathf.PI * 2);
@@ -101,6 +101,27 @@ namespace TrashEmpire
             for (int i = 0; i < 2; i++)
             {
                 float side = 2 * i - 1;
+                if (Seated)
+                {
+                    legs[i].localRotation = Quaternion.Euler(-75+6*Mathf.Sin(Time.time*3+i),0,0);
+                    arms[i].localRotation = Quaternion.Euler(-39+5*breath,0,side*8);
+                    head.localRotation = Quaternion.Euler(3*breath,14*Mathf.Sin(Time.time+transform.position.x),0);
+                    continue;
+                }
+                if (Applauding || Dancing)
+                {
+                    float beat = Mathf.Sin(Clock);
+                    float hop = Mathf.Abs(beat);
+                    torso.localPosition = new Vector3(.06f*beat,.58f+.09f*hop,0);
+                    torso.localRotation = Quaternion.Euler(-6,10*beat,9*beat);
+                    head.localRotation = Quaternion.Euler(-8+6*hop,0,-6*beat);
+                    legs[i].localPosition = new Vector3(side*.165f,.57f+.05f*hop,0);
+                    legs[i].localRotation = Quaternion.Euler(Dancing ? 24*beat*side : 0,0,side*5);
+                    arms[i].localRotation = Applauding
+                        ? Quaternion.AngleAxis(-side*(13+24*Mathf.Sin(Clock*2)),Vector3.up)*Quaternion.Euler(-102,0,0)
+                        : Quaternion.Euler(-85+side*50*beat,0,side*(48+18*hop));
+                    continue;
+                }
                 float stride = swing * side;
                 float lift = Mathf.Max(0, side * Mathf.Cos(phase)) * gait;
                 legs[i].localPosition = new Vector3(side * .165f, .57f + Settings.footLift * lift - .07f * stride * stride, 0);

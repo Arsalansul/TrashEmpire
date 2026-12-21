@@ -15,6 +15,7 @@ namespace TrashEmpire
             public Vector2 position;
             public float clock, speed;
             public CrewMotion body;
+            public bool dancing;
         }
 
         readonly Walker[] walkers;
@@ -141,6 +142,9 @@ namespace TrashEmpire
                     if (w.body) w.body.Pickup();
                 }
                 float strike = 0;
+                w.dancing = culprit != w && w.shopping <= 0 && w.carry<=0 && protest==0 &&
+                    yard.State.projects.Remaining(yard.State.factory.delivery.completed)>0 &&
+                    period < Plan.gestureInterval*.42f;
                 if (culprit == w)
                 {
                     goal = w.path.impact;
@@ -153,6 +157,7 @@ namespace TrashEmpire
                         goal += w.path.facing;
                     }
                 }
+                else if (w.dancing) goal = w.position + Vector2.down;
                 else if (w.shopping > 0)
                 {
                     w.shopping -= dt;
@@ -202,7 +207,8 @@ namespace TrashEmpire
                 t.rotation = body.gameObject.activeSelf ? Quaternion.RotateTowards(t.rotation,rotation,Plan.turnSpeed*dt) : rotation;
             }
             if (w.drink && w.drink.gameObject.activeSelf != (w.carry > 0)) w.drink.gameObject.SetActive(w.carry > 0);
-            body.Clock = w.clock;
+            body.Dancing = w.dancing;
+            body.Clock = w.dancing ? w.clock*config.projects.danceSpeed : w.clock;
             body.Protest = protest;
             body.Strike = strike;
             if (!body.gameObject.activeSelf) body.gameObject.SetActive(true);

@@ -8,6 +8,14 @@ namespace TrashEmpire
         [Min(1)] public int fountainCost = 600, gardenCost = 1800, lightsCost = 3600;
         [Min(1)] public int installment = 300, festivalCost = 1500, festivalTrips = 3;
         [Min(1)] public float musicRadius = 6, previewSize = 7;
+        [Header("Opening ceremony")]
+        [Min(.1f)] public float approachSeconds = .85f, revealSeconds = 1.35f, applauseSeconds = 1.8f, returnSeconds = .85f;
+        [Min(1)] public float closeSize = 4.6f, festivalSize = 5.9f, effectRange = 26;
+        [Min(1)] public float rideMultiplier = 1.65f, accelerationSeconds = 2;
+        [Min(0)] public int spectators = 5, butterflies = 4, riders = 3;
+        [Min(1)] public float lightSpeed = 4, jetSpeed = 3, danceSpeed = 7;
+        [Min(1)] public int burstCount = 64, sprayRate = 32, confettiRate = 10;
+        public Transform wing, balloons;
         public Vector3 gardenPosition = new(-5,0,48);
         public Vector3 garlandOffset = new(0,0,3.3f);
         public Transform fountain, garden, lights, sunset, lagoon;

@@ -7,6 +7,7 @@ namespace TrashEmpire
     {
         readonly HudFactory ui;
         readonly GameText text;
+        readonly ProjectOpening opening;
         readonly ProjectView projects;
         readonly CityUpkeep upkeep;
         readonly DeliverySession delivery;
@@ -21,8 +22,9 @@ namespace TrashEmpire
         float zoom;
         public bool IsOpen => overlay && overlay.gameObject.activeSelf;
 
-        public HudMenus(HudFactory ui, RectTransform root, RectTransform play, Camera camera, ShiftModel model, RectTransform joystick, GameText text, Playground yard, FactorySession factory, DeliverySession delivery, CityUpkeep upkeep, ProjectView projects)
+        public HudMenus(HudFactory ui, RectTransform root, RectTransform play, Camera camera, ShiftModel model, RectTransform joystick, GameText text, Playground yard, FactorySession factory, DeliverySession delivery, CityUpkeep upkeep, ProjectView projects, ProjectOpening opening)
         {
+            this.opening = opening;
             this.projects = projects;
             this.upkeep = upkeep;
             this.delivery = delivery;
@@ -171,7 +173,7 @@ namespace TrashEmpire
                 bool blue = i==1;
                 var button = ui.Button(card,HudFactory.Center,blue ? 181 : -181,-171,340,60,() =>
                 {
-                    if (state.Celebrate(model,trips,blue)) { Close(); Projects(); }
+                    if (state.Celebrate(model,trips,blue)) { Close(); play.gameObject.SetActive(false); opening.Begin(3); }
                 });
                 button.GetComponent<Button>().interactable = model.Cash>=p.festivalCost;
                 ui.Label(button,text[blue ? "city.blue" : "city.gold"],0,0,320,50,21);
@@ -199,7 +201,10 @@ namespace TrashEmpire
                 bool full = i==1;
                 var pay = ui.Button(card,HudFactory.Center,full ? 92 : -92,-56,179,72,() =>
                 {
-                    if (state.Fund(model,delivery.State.completed,id,full)) { Close(); Preview(id); }
+                    if (!state.Fund(model,delivery.State.completed,id,full)) return;
+                    Close();
+                    if (state.Built(p,id)) { play.gameObject.SetActive(false); opening.Begin(id); }
+                    else Preview(id);
                 });
                 int due = p.Cost(id)-state.Paid(id);
                 int amount = Mathf.Min(model.Cash,full ? due : Mathf.Min(due,p.installment));
