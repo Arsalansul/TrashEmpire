@@ -18,6 +18,7 @@ namespace TrashEmpire
         readonly Image fill, bottleHint, cargoHint;
         readonly HudMenus menus;
         readonly CityPanel cityPanel;
+        readonly RecipeSigns signs;
         readonly RectTransform pickup;
         readonly Text pickupState;
         readonly Image strike;
@@ -72,6 +73,7 @@ namespace TrashEmpire
             play.anchorMax = Vector2.one;
             Resize();
 
+            signs = new RecipeSigns(ui,play,text,scene,yard,factory);
             var money = ui.Icon(play, Glyph.Plate, 118, -48, 188, 63, Vector2.up).transform;
             ui.Icon(money, Glyph.Coin, -71, 0, 72, 72);
             wallet = ui.Label(money, "", 24, 1, 132, 52, 34);
@@ -110,7 +112,7 @@ namespace TrashEmpire
             ui.Icon(bag, Glyph.Pack, -38, 2, 46, 46);
             load = ui.Label(bag, "", 19, 1, 76, 37, 23);
             arrow = ui.Icon(play, Glyph.Arrow, 0, 0, 45, 45, Vector2.zero).rectTransform;
-            menus = new HudMenus(ui, root, play, camera, model, joystick, text, yard, factory, delivery);
+            menus = new HudMenus(ui, root, play, camera, model, joystick, text, yard, factory, delivery, upkeep);
             cityPanel = new CityPanel(ui, play, text, model, upkeep, menus, camera);
             AddButton(Glyph.Map, Vector2.one, -152, -49, 96, 76, "", menus.Map);
             AddButton(Glyph.Gear, Vector2.one, -56, -49, 78, 76, "", menus.Settings);
@@ -154,6 +156,7 @@ namespace TrashEmpire
 
         void Translate()
         {
+            signs.Translate();
             shopButton.GetComponentInChildren<Text>(true).text = text["shop"];
             teamButton.GetComponentInChildren<Text>(true).text = text["team"];
             Refresh();
@@ -223,7 +226,8 @@ namespace TrashEmpire
         void OpenObjective()
         {
             if (delivery.Driving) return;
-            if (factory.Open && factory.Sorting && !factory.Hired) menus.Team();
+            if (delivery.Available) menus.Order();
+            else if (factory.Open && factory.Sorting && !factory.Hired) menus.Team();
             else menus.Shop();
         }
 
@@ -293,8 +297,9 @@ namespace TrashEmpire
         {
             if (delivery.Driving || delivery.Loading)
             {
-                district.text = text[delivery.Driving ? delivery.Hint : "trip.title"];
+                district.text = text[delivery.Driving ? delivery.Hint : "freight.title"];
                 DrawProgress(delivery.Progress);
+                if (delivery.Loading) progress.text = text.Format("freight.loaded",delivery.State.loaded,delivery.Required);
                 return;
             }
             if (factory.Open && !market && !yard.Inside)
@@ -346,6 +351,7 @@ namespace TrashEmpire
         {
 
             if (boarding != (delivery.Loading && delivery.Ready && delivery.AtDock)) UpdateContractButton();
+            signs.Track(camera,play,delivery.Driving);
             knob.anchoredPosition = stick * model.Config.stickTravel;
             bool changed = market != (actor.position.z >= model.Config.passageEnd);
             if (changed || inYard != yard.Inside) { market = trade.Inside; inYard = yard.Inside; RefreshDistrict(); }

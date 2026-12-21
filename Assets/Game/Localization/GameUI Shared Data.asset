@@ -915,6 +915,50 @@ MonoBehaviour:
     m_Key: pickup.needBox
     m_Metadata:
       m_Items: []
+  - m_Id: 1733097744101376
+    m_Key: recipe.crush
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1733097815404544
+    m_Key: recipe.block
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1733097815404545
+    m_Key: recipe.bale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1733097815404546
+    m_Key: recipe.sort
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1733097815404547
+    m_Key: freight.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1733097815404548
+    m_Key: freight.loaded
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1733097815404549
+    m_Key: freight.stock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1733097815404550
+    m_Key: freight.recipe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1733097815404551
+    m_Key: freight.dock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1733097815404552
+    m_Key: freight.make
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1733097815404553
+    m_Key: freight.guide
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

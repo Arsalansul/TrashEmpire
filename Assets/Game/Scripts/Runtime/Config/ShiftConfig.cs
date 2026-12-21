@@ -8,6 +8,7 @@ namespace TrashEmpire
     {
         public TradePlan trade = new();
         public CrowdPlan crowd = new();
+        [Min(1)] public float recipeRange = 8, recipeHeight = 3.5f;
         public ResidentPlan residents = new();
         public FeedbackPlan feedback = new();
         public FinalePlan finale = new();

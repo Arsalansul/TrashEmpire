@@ -7,6 +7,7 @@ namespace TrashEmpire
     {
         readonly HudFactory ui;
         readonly GameText text;
+        readonly CityUpkeep upkeep;
         readonly DeliverySession delivery;
         readonly FactorySession factory;
         readonly Playground yard;
@@ -19,8 +20,9 @@ namespace TrashEmpire
         float zoom;
         public bool IsOpen => overlay && overlay.gameObject.activeSelf;
 
-        public HudMenus(HudFactory ui, RectTransform root, RectTransform play, Camera camera, ShiftModel model, RectTransform joystick, GameText text, Playground yard, FactorySession factory, DeliverySession delivery)
+        public HudMenus(HudFactory ui, RectTransform root, RectTransform play, Camera camera, ShiftModel model, RectTransform joystick, GameText text, Playground yard, FactorySession factory, DeliverySession delivery, CityUpkeep upkeep)
         {
+            this.upkeep = upkeep;
             this.delivery = delivery;
             this.factory = factory;
             this.yard = yard;
@@ -169,26 +171,40 @@ namespace TrashEmpire
 
         public void Order()
         {
-            var card = Window(text["order.title"],Glyph.Map);
+            var card = Window(text["freight.title"],Glyph.Map);
+            card.sizeDelta = new Vector2(580,460);
+            foreach (RectTransform child in card)
+                if (child.anchorMax == HudFactory.Center) child.anchoredPosition += Vector2.up*49;
+            ui.Item(card,Cargo.Block,-205,55,45);
+            ui.Item(card,Cargo.Crate,205,55,45);
+            ui.Label(card,text.Format("freight.recipe",model.Config.factory.blocksPerCrate),0,55,350,54,20);
             if (delivery.Loading)
             {
-                ui.Label(card,text.Format("order.truck",delivery.State.loaded,delivery.Required),0,47,520,48,28);
-                string help = delivery.Ready ? text["trip.board"] :
-                    text.Format("order.steps",model.Config.factory.blocksPerCrate);
-                ui.Label(card,help,0,-26,508,93,22);
+                ui.Label(card,text.Format("freight.stock",delivery.State.loaded,delivery.Required,factory.State.crates),0,105,510,45,22);
+                bool dock = delivery.Ready || factory.State.crates>0 || model.Load == Cargo.Crate;
+                string help = delivery.Ready ? text["trip.board"] : dock ? text["freight.dock"] :
+                    text.Format("freight.make",factory.State.blocks,model.Config.factory.blocksPerCrate);
+                ui.Label(card,help,0,-14,510,74,20);
+                var guide = ui.Button(card,HudFactory.Center,0,-152,460,66,() =>
+                {
+                    upkeep.Select(-1);
+                    Close();
+                    if (delivery.Ready && delivery.AtDock) delivery.Board();
+                });
+                ui.Label(guide,text[delivery.Ready && delivery.AtDock ? "trip.start" : "freight.guide"],0,0,440,52,23);
                 int payout = delivery.Value + (delivery.State.backhaul ? delivery.Bonus : 0);
-                ui.Label(card,text.Format("order.total",payout),0,-111,508,44,22).color = new Color32(255,218,99,255);
+                ui.Label(card,text.Format("order.total",payout),0,-80,508,44,22).color = new Color32(255,218,99,255);
                 return;
             }
-            ui.Label(card,text.Format("trip.offer",delivery.Required,delivery.Value),0,45,530,50,29);
-            void Accept(bool backhaul) { Close(); delivery.Accept(backhaul); }
-            var full = ui.Button(card,HudFactory.Center,0,-29,490,63,()=>Accept(true));
+            ui.Label(card,text.Format("trip.offer",delivery.Required,delivery.Value),0,106,530,50,29);
+            void Accept(bool backhaul) { upkeep.Select(-1); Close(); delivery.Accept(backhaul); }
+            var full = ui.Button(card,HudFactory.Center,0,-32,490,63,()=>Accept(true));
             ui.Label(full,text.Format("order.full",delivery.Value+delivery.Bonus),0,0,470,58,25);
             if (delivery.State.completed == 0)
-                ui.Label(card,text.Format("order.first",delivery.Bonus,model.Config.delivery.cardboard,model.Config.delivery.glass),0,-105,535,68,23);
+                ui.Label(card,text.Format("order.first",delivery.Bonus,model.Config.delivery.cardboard,model.Config.delivery.glass),0,-127,535,100,23);
             else
             {
-                var direct = ui.Button(card,HudFactory.Center,0,-106,490,63,()=>Accept(false));
+                var direct = ui.Button(card,HudFactory.Center,0,-122,490,63,()=>Accept(false));
                 ui.Label(direct,text.Format("order.direct",delivery.Value),0,0,470,58,25);
             }
         }

@@ -555,7 +555,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 489755622371335
-    m_Localized: "{0} blocks = 1 crate \xB7 {1:0.#} s"
+    m_Localized: "Blocks \xD7{0} \u2192 crate"
     m_Metadata:
       m_Items: []
   - m_Id: 489755622371336
@@ -918,6 +918,50 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 799196443963403
     m_Localized: Enable cardboard pickup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1733097744101376
+    m_Localized: "Bottle \u2192 flakes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1733097815404544
+    m_Localized: "Flakes \xD7{0} \u2192 block"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1733097815404545
+    m_Localized: "Boxes \xD7{0} \u2192 bale"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1733097815404546
+    m_Localized: "Glass \u2192 sorted"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1733097815404547
+    m_Localized: Supermarket order
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1733097815404548
+    m_Localized: Crates loaded {0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1733097815404549
+    m_Localized: "Loaded {0}/{1} \xB7 In stock {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1733097815404550
+    m_Localized: "{0} blocks \u2192 1 plastic crate"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1733097815404551
+    m_Localized: Stand by the truck to load crates from storage automatically.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1733097815404552
+    m_Localized: Bring blocks from the press to the molding machine. In machine {0}/{1}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1733097815404553
+    m_Localized: Show route
     m_Metadata:
       m_Items: []
   references:

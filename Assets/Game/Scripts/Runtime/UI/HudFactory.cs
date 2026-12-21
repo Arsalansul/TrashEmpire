@@ -9,6 +9,7 @@ namespace TrashEmpire
     internal sealed class HudFactory : System.IDisposable
     {
         readonly IGameAudio audio;
+        readonly Sprite[] cargo = new Sprite[8];
         readonly Sprite[] sprites = new Sprite[16];
         readonly Font font = Resources.Load<Font>("DejaVuSans");
         public static readonly Vector2 Center = new(.5f, .5f);
@@ -18,6 +19,9 @@ namespace TrashEmpire
         public HudFactory(IGameAudio audio)
         {
             this.audio = audio;
+            var goods = Resources.Load<Texture2D>("CargoIcons");
+            for (int i=0;i<cargo.Length;i++)
+                cargo[i] = Sprite.Create(goods,new Rect(i*64,0,64,64),Center);
             var atlas = Resources.Load<Texture2D>("CityHud");
             for (int i = 0; i < sprites.Length; i++)
             {
@@ -29,6 +33,7 @@ namespace TrashEmpire
 
         public void Dispose()
         {
+            foreach (var icon in cargo) Object.Destroy(icon);
             foreach (var sprite in sprites) Object.Destroy(sprite);
         }
 
@@ -40,6 +45,13 @@ namespace TrashEmpire
             rect.sizeDelta = new Vector2(w, h);
             rect.anchoredPosition = new Vector2(x, y);
             return rect;
+        }
+
+        public Image Item(Transform parent, Cargo kind, float x, float y, float size)
+        {
+            var image = Icon(parent,Glyph.Bottle,x,y,size,size);
+            image.sprite = cargo[(int)kind];
+            return image;
         }
 
         public Image Icon(Transform parent, Glyph glyph, float x, float y, float w, float h, Vector2? anchor = null)
