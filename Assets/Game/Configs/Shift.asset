@@ -145,9 +145,9 @@ MonoBehaviour:
     repairRadius: 2
     damagedSpeed: 0.5
     crusherCost: 100
-    fountainCost: 300
-    pressCost: 200
-    dockCost: 500
+    fountainCost: 150
+    pressCost: 150
+    dockCost: 200
     sweepCost: 50
     overflowDelay: 60
     safeMinutes: 30

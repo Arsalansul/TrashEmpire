@@ -1,4 +1,6 @@
 using NUnit.Framework;
+using UnityEditor.SceneManagement;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
@@ -50,6 +52,46 @@ namespace TrashEmpire.Tests
             foreach (var item in city.plastic) field.Take(item);
             model.Restore(new ShiftSnapshot {street=new bool[40],completed=c.district.quests.Length,next=Upgrade.Complete});
             upkeep.Tick(plan.litterSeconds*3,false,null,field);
+        }
+
+        [TestCase(4f)]
+        [TestCase(5f)]
+        [TestCase(6f)]
+        public void MeasureQuarterPatrol(float interval)
+        {
+            var scene = EditorSceneManager.OpenPreviewScene("Assets/Game/Scenes/City.unity");
+            var config = Object.Instantiate(city.config);
+            try
+            {
+                var source = scene.GetRootGameObjects().SelectMany(x=>x.GetComponentsInChildren<CityShift>(true)).First();
+                city.sale = city.helper.position = source.sale;
+                for (int i=0;i<city.plastic.Length;i++) city.plastic[i].position = source.plastic[i].position;
+                config.residents.litterSeconds = interval;
+                city.config = config;
+                model = new ShiftModel(40,config,new ProductionLine(config.crusherRecipe));
+                var park = new ParkSession(model,city,config.park);
+                var yard = new Playground(config.playground,park,model,city);
+                upkeep = new CityUpkeep(city,model,park,yard,new MarketSession(city,model,yard));
+                field = new BottleField(city.plastic,new[] {Point(-40)},city.bottlePrefab,root.transform,config,upkeep);
+                foreach (var item in city.plastic) field.Take(item);
+                model.Restore(new ShiftSnapshot {street=new bool[40],completed=config.district.quests.Length,
+                    next=Upgrade.Complete,elapsed=config.residents.tutorialSeconds+1});
+                var driver = new AssistantDriver(city.helper,new View(),field,model,city.sale);
+                for (int i=0;i<180*60;i++)
+                {
+                    upkeep.Tick(1f/60,false,null,field);
+                    driver.Tick(1f/60);
+                }
+                var d = model.Residents.districts[0];
+                Debug.Log($"Quarter patrol {interval}s: sold {model.Sold}, cash {model.Cash}, litter {d.Count}, anger {d.anger:F2}");
+                Assert.Positive(model.Sold);
+                Assert.LessOrEqual(model.Sold+driver.Load+d.Count,180/interval);
+            }
+            finally
+            {
+                EditorSceneManager.ClosePreviewScene(scene);
+                Object.DestroyImmediate(config);
+            }
         }
 
         [TearDown]

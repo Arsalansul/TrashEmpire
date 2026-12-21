@@ -69,6 +69,25 @@ namespace TrashEmpire.Tests
         }
 
         [Test]
+        public void RepeatBackhaulIncludesGoodsWithinFifteenPercent()
+        {
+            var c = model.Config;
+            int freight = plan.crates*c.factory.cratePrice;
+            Assert.AreEqual(c.projects.gardenCost,freight+TripState.Bonus(plan));
+            TripState.completed = 1;
+            TripState.Accept(plan,true);
+            float goods = plan.glass*c.trade.sortedGlass +
+                (float)plan.cardboard*c.trade.bale/c.playground.inputPerUnit;
+            Assert.LessOrEqual(TripState.Bonus(plan)+goods,freight*.15f);
+            TripState.phase = Trip.Returning;
+            TripState.waypoint = 0;
+            TripState.position = plan.Point(0);
+            TripState.Arrive(plan,yard,model);
+            Assert.AreEqual(plan.repeatBonus,model.Cash);
+            Assert.AreEqual(plan.glass,yard.factory.pendingGlass);
+        }
+
+        [Test]
         public void ResumeMidUnloadingAndPayBackhaulOnce()
         {
             for (int run=0;run<2;run++)

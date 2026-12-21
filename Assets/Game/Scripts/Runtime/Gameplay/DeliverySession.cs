@@ -27,7 +27,7 @@ namespace TrashEmpire
         public bool Loading => State.phase == Trip.Loading;
         public int Required => p.crates;
         public int Value => p.crates * model.Config.factory.cratePrice;
-        public int Bonus => p.bonus;
+        public int Bonus => State.Bonus(p);
         public Vector3 Position => truck.position;
         public float Progress => State.phase switch
         {

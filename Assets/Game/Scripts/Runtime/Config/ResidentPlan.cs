@@ -36,7 +36,7 @@ namespace TrashEmpire
         [Min(0)] public float markerHeight = 2.5f;
         [Min(1)] public float repairSeconds = 15, repairRadius = 2;
         [Range(.05f,1)] public float damagedSpeed = .5f;
-        [Min(1)] public int crusherCost = 100, fountainCost = 300, pressCost = 200, dockCost = 500;
+        [Min(1)] public int crusherCost = 100, fountainCost = 150, pressCost = 150, dockCost = 200;
         [Min(1)] public int sweepCost = 50;
         [Header("Return to city")]
         [Min(0)] public float overflowDelay = 60;

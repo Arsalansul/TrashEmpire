@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrashEmpire.Game::TrashEmpire.DeliveryPlan
   crates: 5
   bonus: 300
+  repeatBonus: 100
   cardboard: 5
   glass: 5
   scale: 0.57
