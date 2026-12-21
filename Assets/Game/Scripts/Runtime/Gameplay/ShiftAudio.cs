@@ -31,7 +31,10 @@ namespace TrashEmpire
                 audio.SetMusic(delivery.Position.z >= model.Config.passageEnd ? MusicZone.Market : MusicZone.City);
                 return;
             }
-            audio.SetMusic(yard.Inside ? MusicZone.Playground :
+            var projects = model.Config.projects;
+            bool nearRide = yard.Inside && yard.State.projects.Built(projects,2) &&
+                UnityEngine.Vector3.Distance(scene.worker.position,yard.RideView.position)<projects.musicRadius;
+            audio.SetMusic(nearRide ? MusicZone.Carousel : yard.Inside ? MusicZone.Playground :
                 scene.worker.position.z >= model.Config.passageEnd ? MusicZone.Market :
                 park.Open && park.Inside ? MusicZone.Park : MusicZone.City);
         }

@@ -959,6 +959,66 @@ MonoBehaviour:
     m_Key: freight.guide
     m_Metadata:
       m_Items: []
+  - m_Id: 1734128485920768
+    m_Key: city.projects
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1734128569806848
+    m_Key: city.balance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1734128569806849
+    m_Key: city.site0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1734128569806850
+    m_Key: city.site1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1734128569806851
+    m_Key: city.site2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1734128569806852
+    m_Key: city.info0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1734128569806853
+    m_Key: city.info1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1734128569806854
+    m_Key: city.info2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1734128569806855
+    m_Key: city.paid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1734128569806856
+    m_Key: city.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1734128569806857
+    m_Key: city.unlock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1734128569806858
+    m_Key: city.left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1734128569806859
+    m_Key: city.festival
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1734128569806860
+    m_Key: city.blue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1734128569806861
+    m_Key: city.gold
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

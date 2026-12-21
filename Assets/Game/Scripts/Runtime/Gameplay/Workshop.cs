@@ -10,6 +10,7 @@ namespace TrashEmpire
     internal sealed class Workshop
     {
         public PlasticMode mode;
+        public ProjectProgress projects = new();
         public FactoryState factory = new();
         public bool[] cleared;
         public int paid, hired, boxes, flakes, blocks, bales, installed, stock, shipment, waypoint;

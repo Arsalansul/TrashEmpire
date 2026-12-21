@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace TrashEmpire
 {
-    internal enum MusicZone { City, Market, Park, Playground }
+    internal enum MusicZone { City, Market, Park, Playground, Carousel }
     internal enum Sound { Click, Sale, Upgrade, Restored, Bottle, Glass, Cardboard, Product, Crusher, PressFeed, PressReady, Install }
 
     internal interface IGameAudio
@@ -15,6 +15,30 @@ namespace TrashEmpire
     {
         readonly AudioPlan plan;
         readonly AudioSource music, effects;
+        AudioClip tune;
+
+        AudioClip CarouselTune()
+        {
+            if (plan.carousel) return plan.carousel;
+            if (tune) return tune;
+            const int rate = 16000, step = 5000;
+            int[] notes = {72,76,79,84,81,79,76,72,74,77,81,84,83,79,77,74};
+            var samples = new float[step*notes.Length];
+            for (int n=0;n<notes.Length;n++)
+            {
+                float hz = 440*Mathf.Pow(2,(notes[n]-69)/12f);
+                for (int i=0;i<step;i++)
+                {
+                    float t = (float)i/rate;
+                    float phase = 2*Mathf.PI*hz*t;
+                    samples[n*step+i] = .2f*Mathf.Sin(Mathf.PI*i/step)*Mathf.Exp(-6*t)*
+                        (Mathf.Sin(phase)+.26f*Mathf.Sin(phase*2)+.4f*Mathf.Sin(phase*.5f));
+                }
+            }
+            tune = AudioClip.Create("Carousel",samples.Length,1,rate,false);
+            tune.SetData(samples,0);
+            return tune;
+        }
         readonly AudioListener ownedListener;
         readonly float[] next = new float[System.Enum.GetValues(typeof(Sound)).Length];
 
@@ -42,6 +66,7 @@ namespace TrashEmpire
         {
             var track = zone switch
             {
+                MusicZone.Carousel => CarouselTune(),
                 MusicZone.Market => plan.market,
                 MusicZone.Park => plan.park,
                 MusicZone.Playground => plan.playground,
@@ -83,6 +108,7 @@ namespace TrashEmpire
             if (music) Object.Destroy(music.gameObject);
             if (effects) Object.Destroy(effects.gameObject);
             if (ownedListener) Object.Destroy(ownedListener);
+            if (tune) Object.Destroy(tune);
         }
     }
 }

@@ -103,6 +103,24 @@ MonoBehaviour:
       - {x: 7.5, y: 48.85}
       impact: {x: 8, y: 50.1}
       facing: {x: 0, y: 1}
+  recipeRange: 8
+  recipeHeight: 3.5
+  projects:
+    fountainCost: 600
+    gardenCost: 1800
+    lightsCost: 3600
+    installment: 300
+    festivalCost: 1500
+    festivalTrips: 3
+    musicRadius: 6
+    previewSize: 7
+    gardenPosition: {x: -5, y: 0, z: 48}
+    garlandOffset: {x: 0, y: 0, z: 3.3}
+    fountain: {fileID: 2499434887092173398, guid: b9400bc568613384983793371fbc966b, type: 3}
+    garden: {fileID: 4064285912313958842, guid: 59918f22bfab0b346ad3b13c5c91c56c, type: 3}
+    lights: {fileID: 4705857693957673937, guid: d946aaf1112bcfd4180e1775a2059a03, type: 3}
+    sunset: {fileID: 5962666090666178650, guid: ee6e06afd2c93b743bcdbd7e2d735c87, type: 3}
+    lagoon: {fileID: 4655377808445454029, guid: 37c4e5a1d82057747af557fa03a3b93e, type: 3}
   residents:
     tutorialSeconds: 600
     litterSlots: 18
@@ -171,6 +189,7 @@ MonoBehaviour:
     market: {fileID: 0}
     park: {fileID: 0}
     playground: {fileID: 0}
+    carousel: {fileID: 0}
     click: {fileID: 0}
     sale: {fileID: 0}
     upgrade: {fileID: 0}

@@ -7,6 +7,7 @@ namespace TrashEmpire
     {
         readonly HudFactory ui;
         readonly GameText text;
+        readonly ProjectView projects;
         readonly CityUpkeep upkeep;
         readonly DeliverySession delivery;
         readonly FactorySession factory;
@@ -20,8 +21,9 @@ namespace TrashEmpire
         float zoom;
         public bool IsOpen => overlay && overlay.gameObject.activeSelf;
 
-        public HudMenus(HudFactory ui, RectTransform root, RectTransform play, Camera camera, ShiftModel model, RectTransform joystick, GameText text, Playground yard, FactorySession factory, DeliverySession delivery, CityUpkeep upkeep)
+        public HudMenus(HudFactory ui, RectTransform root, RectTransform play, Camera camera, ShiftModel model, RectTransform joystick, GameText text, Playground yard, FactorySession factory, DeliverySession delivery, CityUpkeep upkeep, ProjectView projects)
         {
+            this.projects = projects;
             this.upkeep = upkeep;
             this.delivery = delivery;
             this.factory = factory;
@@ -38,6 +40,7 @@ namespace TrashEmpire
         public void Close()
         {
             if (!IsOpen) return;
+            if (projects.Preview>=0) projects.Show(-1);
             if (camera) camera.transform.SetPositionAndRotation(position, rotation);
             if (camera) camera.orthographicSize = zoom;
             overlay.gameObject.SetActive(false);
@@ -134,8 +137,78 @@ namespace TrashEmpire
             Pin(0, 52, yard.Finished ? text["map.market"] : text["trade.locked"]);
             Pin(52, 52, text["map.industry"]);
             Pin(52, 9, text["map.airport"]);
+            if (delivery.State.completed>0)
+            {
+                var city = ui.Button(overlay,Vector2.zero,156,54,280,74,()=>{ Close(); Projects(); });
+                ui.Label(city,text["city.projects"],0,0,256,60,24);
+            }
             var back = ui.Button(overlay, new Vector2(.5f, 0), 0, 54, 328, 82, Close);
             ui.Label(back, text["resume"], 0, 1, 310, 58, 32);
+        }
+
+        public void Projects()
+        {
+            var card = Districts(text["city.projects"]);
+            var p = model.Config.projects;
+            var state = yard.State.projects;
+            int trips = delivery.State.completed;
+            ui.Label(card,text.Format("city.balance",model.Cash),0,139,620,37,22);
+            for (int i=0;i<3;i++)
+            {
+                int id = i;
+                var row = ui.Button(card,HudFactory.Center,0,84-i*62,752,59,()=>{ Close(); Preview(id); });
+                ui.Label(row,text["city.site"+i],-168,0,380,48,22);
+                ui.Label(row,state.Built(p,i) ? text["city.done"] :
+                    text.Format("city.paid",state.Paid(i),p.Cost(i)),186,0,305,48,22);
+            }
+            int left = state.Remaining(trips);
+            string info = !state.Complete(p) ? text["city.unlock"] : left>0 ? text.Format("city.left",left) :
+                text.Format("city.festival",p.festivalCost,p.festivalTrips);
+            ui.Label(card,info,0,-108,760,54,21).color = new Color32(255,220,119,255);
+            if (!state.Complete(p) || left>0) return;
+            for (int i=0;i<2;i++)
+            {
+                bool blue = i==1;
+                var button = ui.Button(card,HudFactory.Center,blue ? 181 : -181,-171,340,60,() =>
+                {
+                    if (state.Celebrate(model,trips,blue)) { Close(); Projects(); }
+                });
+                button.GetComponent<Button>().interactable = model.Cash>=p.festivalCost;
+                ui.Label(button,text[blue ? "city.blue" : "city.gold"],0,0,320,50,21);
+            }
+        }
+
+        void Preview(int id)
+        {
+            Open();
+            projects.Show(id);
+            var p = model.Config.projects;
+            var state = yard.State.projects;
+            camera.transform.rotation = Quaternion.Euler(42,0,0);
+            camera.orthographicSize = p.previewSize;
+            camera.transform.position = projects.Location(id)-camera.transform.right*p.previewSize*.61f
+                +Vector3.up-camera.transform.forward*38;
+            var card = ui.Icon(overlay,Glyph.Plate,218,0,405,404,new Vector2(0,.5f)).rectTransform;
+            ui.Label(card,text["city.site"+id],0,151,370,50,26);
+            ui.Label(card,text["city.info"+id],0,88,360,74,19);
+            var paid = ui.Label(card,"",0,24,370,49,20);
+            var back = ui.Button(card,HudFactory.Center,0,-141,354,60,()=>{ Close(); Projects(); });
+            ui.Label(back,text["city.projects"],0,0,330,50,22);
+            for (int i=0;i<2;i++)
+            {
+                bool full = i==1;
+                var pay = ui.Button(card,HudFactory.Center,full ? 92 : -92,-56,179,72,() =>
+                {
+                    if (state.Fund(model,delivery.State.completed,id,full)) { Close(); Preview(id); }
+                });
+                int due = p.Cost(id)-state.Paid(id);
+                int amount = Mathf.Min(model.Cash,full ? due : Mathf.Min(due,p.installment));
+                pay.gameObject.SetActive(due>0 && (!full || amount>p.installment));
+                pay.GetComponent<Button>().interactable = amount>0;
+                ui.Label(pay,text.Format("invest",amount),0,0,168,60,20);
+            }
+            paid.text = state.Built(p,id) ? text["city.done"] :
+                text.Format("city.paid",state.Paid(id),p.Cost(id))+" · "+text.Format("cash",model.Cash);
         }
 
         public void Settings()

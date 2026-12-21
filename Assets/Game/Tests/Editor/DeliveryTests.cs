@@ -21,6 +21,27 @@ namespace TrashEmpire.Tests
             yard = new Workshop();
         }
 
+        [Test]
+        public void ProjectsRequireFirstReturnAndPersistPartialFunding()
+        {
+            var p = model.Config.projects;
+            var city = yard.projects;
+            model.ContractIncome(p.fountainCost+p.lightsCost+p.gardenCost+2*p.festivalCost);
+            Assert.False(city.Fund(model,0,0,true));
+            Assert.False(city.Celebrate(model,1,true));
+            Assert.True(city.Fund(model,1,0,false));
+            city = JsonUtility.FromJson<Workshop>(JsonUtility.ToJson(yard)).projects;
+            Assert.AreEqual(p.installment,city.Paid(0));
+            for (int i=0;i<3;i++) Assert.True(city.Fund(model,1,i,true));
+            Assert.False(city.Fund(model,1,1,true));
+            Assert.True(city.Celebrate(model,1,true));
+            Assert.AreEqual(p.festivalCost,model.Cash);
+            Assert.False(city.Celebrate(model,2,false));
+            Assert.AreEqual(1,city.Remaining(p.festivalTrips));
+            Assert.True(city.Celebrate(model,1+p.festivalTrips,false));
+            Assert.Zero(model.Cash);
+        }
+
         void ReachDock(Trip phase)
         {
             for(int i=0;i<plan.route.Length && TripState.phase==phase;i++)

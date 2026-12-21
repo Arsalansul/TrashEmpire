@@ -964,6 +964,66 @@ MonoBehaviour:
     m_Localized: Show route
     m_Metadata:
       m_Items: []
+  - m_Id: 1734128485920768
+    m_Localized: City projects
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1734128569806848
+    m_Localized: "Choose a project \xB7 Balance ${0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1734128569806849
+    m_Localized: Park fountain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1734128569806850
+    m_Localized: Market square
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1734128569806851
+    m_Localized: Carousel lights
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1734128569806852
+    m_Localized: Extra water jets and a ring of lights
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1734128569806853
+    m_Localized: Benches and flower beds by the supermarket
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1734128569806854
+    m_Localized: Colorful lights and music near the carousel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1734128569806855
+    m_Localized: ${0} of ${1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1734128569806856
+    m_Localized: Complete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1734128569806857
+    m_Localized: Finish all three projects to host a festival
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1734128569806858
+    m_Localized: "City festival \xB7 Trips left {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1734128569806859
+    m_Localized: "Festival ${0} \xB7 {1} trips \xB7 Choose lights"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1734128569806860
+    m_Localized: Lagoon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1734128569806861
+    m_Localized: Sunset
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

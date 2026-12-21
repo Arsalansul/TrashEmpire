@@ -19,8 +19,9 @@ namespace TrashEmpire
         readonly HudMenus menus;
         readonly CityPanel cityPanel;
         readonly RecipeSigns signs;
+        readonly ProjectView projects;
         readonly RectTransform pickup;
-        readonly Text pickupState;
+        readonly Text pickupState, projectTitle;
         readonly Image strike;
         public void UpdateDistricts()
         {
@@ -53,8 +54,9 @@ namespace TrashEmpire
         public float JoystickRadius => model.Config.joystickRadius * canvas.scaleFactor;
 
         [VContainer.Inject]
-        public ShiftHud(CityUpkeep upkeep, DeliverySession delivery, FactorySession factory, MarketSession trade, Playground yard, ParkSession park, GameText text, ShiftModel model, Camera camera, CityShift scene, HudFactory ui)
+        public ShiftHud(ProjectView projects, CityUpkeep upkeep, DeliverySession delivery, FactorySession factory, MarketSession trade, Playground yard, ParkSession park, GameText text, ShiftModel model, Camera camera, CityShift scene, HudFactory ui)
         {
+            this.projects = projects;
             this.delivery = delivery;
             this.factory = factory;
             this.trade = trade;
@@ -112,7 +114,9 @@ namespace TrashEmpire
             ui.Icon(bag, Glyph.Pack, -38, 2, 46, 46);
             load = ui.Label(bag, "", 19, 1, 76, 37, 23);
             arrow = ui.Icon(play, Glyph.Arrow, 0, 0, 45, 45, Vector2.zero).rectTransform;
-            menus = new HudMenus(ui, root, play, camera, model, joystick, text, yard, factory, delivery, upkeep);
+            menus = new HudMenus(ui, root, play, camera, model, joystick, text, yard, factory, delivery, upkeep, projects);
+            var projectButton = ui.Button(play,Vector2.up,143,-168,258,54,menus.Projects);
+            projectTitle = ui.Label(projectButton,text["city.projects"],0,0,236,44,20);
             cityPanel = new CityPanel(ui, play, text, model, upkeep, menus, camera);
             AddButton(Glyph.Map, Vector2.one, -152, -49, 96, 76, "", menus.Map);
             AddButton(Glyph.Gear, Vector2.one, -56, -49, 78, 76, "", menus.Settings);
@@ -157,6 +161,7 @@ namespace TrashEmpire
         void Translate()
         {
             signs.Translate();
+            projectTitle.text = text["city.projects"];
             shopButton.GetComponentInChildren<Text>(true).text = text["shop"];
             teamButton.GetComponentInChildren<Text>(true).text = text["team"];
             Refresh();
@@ -240,6 +245,8 @@ namespace TrashEmpire
 
         public void Refresh()
         {
+            projects.Refresh();
+            projectTitle.transform.parent.gameObject.SetActive(delivery.State.completed>0 && !delivery.Driving);
             pickup.gameObject.SetActive(!delivery.Driving);
             strike.enabled = !model.AutoPickup;
             pickupState.text = !model.AutoPickup ? text["pickup.off"] :

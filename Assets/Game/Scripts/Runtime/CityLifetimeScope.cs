@@ -33,6 +33,7 @@ namespace TrashEmpire
             builder.Register<DeliverySession>(Lifetime.Singleton);
             builder.Register<FactorySession>(Lifetime.Singleton);
             builder.Register<MarketSession>(Lifetime.Singleton);
+            builder.Register<ProjectView>(Lifetime.Singleton);
             builder.Register<Playground>(Lifetime.Singleton);
             builder.Register<ParkSession>(Lifetime.Singleton);
             builder.Register<DistrictView>(Lifetime.Singleton);
