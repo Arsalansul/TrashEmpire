@@ -152,7 +152,7 @@ namespace TrashEmpire
                     s.shipment++;
                     model.ParkChanged();
                 }
-                if (s.shipment == 0 || s.shipment < p.truckCapacity && (model.Line.Running || model.Line.Output>0) && Reserve) return;
+                if (s.shipment == 0 || s.shipment < p.truckCapacity && (model.Operational(0) && model.Line.Running || model.Line.Output>0) && Reserve) return;
                 s.waypoint++;
             }
             var target = p.truckRoute[s.waypoint];
@@ -197,14 +197,14 @@ namespace TrashEmpire
             if (!Active) return;
             var s=State;
             Spin(dt);
-            if (Hired) Transport(dt);
-            if (Built && s.Tick(p,dt * model.Efficiency(2))) model.ParkChanged();
+            if (Hired && model.Operational(2)) Transport(dt);
+            if (Built && model.Operational(2) && s.Tick(p,dt)) model.ParkChanged();
             if (Built && hydraulic) hydraulic.Draw(s,p);
             Refill(dt);
             next -= dt;
             if(!Inside || next>0) return;
             if(Near(p.sale) && model.Count>0) model.Sell(false,Kiosk.Playground);
-            else if(Built && Near(p.intake) && model.Load==Cargo.Cardboard)
+            else if(Built && model.Operational(2) && Near(p.intake) && model.Load==Cargo.Cardboard)
             {
                 s.boxes++;
                 model.Remove();

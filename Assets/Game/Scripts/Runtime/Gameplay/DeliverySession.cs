@@ -39,7 +39,7 @@ namespace TrashEmpire
         public string Hint => State.phase switch
         {
             Trip.Outbound => "trip.drive",
-            Trip.Unloading => "trip.unload",
+            Trip.Unloading => model.Operational(3) ? "trip.unload" : "civic.fix3",
             Trip.Returning => State.backhaul ? "trip.back" : "trip.home",
             _ => "trip.load"
         };
@@ -136,7 +136,7 @@ namespace TrashEmpire
             {
                 speed = 0;
                 int before = s.loaded;
-                s.Unload(p,model,dt * model.Efficiency(3));
+                s.Unload(p,model,dt);
                 if (before != s.loaded) audio.Play(Sound.Sale);
             }
             else

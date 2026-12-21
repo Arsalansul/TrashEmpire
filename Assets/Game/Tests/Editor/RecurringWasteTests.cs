@@ -21,6 +21,9 @@ namespace TrashEmpire.Tests
         CityUpkeep upkeep;
         BottleField field;
         ResidentPlan plan;
+        ParkSession park;
+        Playground yard;
+        MarketSession market;
 
         Transform Point(float x)
         {
@@ -45,13 +48,63 @@ namespace TrashEmpire.Tests
             var stack = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Prefabs/Pickups/Market stack.prefab"),root.transform);
             city.marketPiles = new[] { stack.GetComponent<BoxCollider>() };
             model = new ShiftModel(40,c,new ProductionLine(c.crusherRecipe));
-            var park = new ParkSession(model,city,c.park);
-            var yard = new Playground(c.playground,park,model,city);
-            upkeep = new CityUpkeep(city,model,park,yard,new MarketSession(city,model,yard));
+            park = new ParkSession(model,city,c.park);
+            yard = new Playground(c.playground,park,model,city);
+            market = new MarketSession(city,model,yard);
+            upkeep = new CityUpkeep(city,model,park,yard,market);
             field = new BottleField(city.plastic,new[] {Point(-40)},city.bottlePrefab,root.transform,c,upkeep);
             foreach (var item in city.plastic) field.Take(item);
             model.Restore(new ShiftSnapshot {street=new bool[40],completed=c.district.quests.Length,next=Upgrade.Complete});
             upkeep.Tick(plan.litterSeconds*3,false,null,field);
+        }
+
+        [Test]
+        public void DriverCanRepairDockDuringUnloadingWithNoMoney()
+        {
+            model.AdvanceProduction(plan.tutorialSeconds);
+            park.Capture().running = true;
+            System.Array.Fill(yard.State.cleared,true);
+            yard.State.installed = city.config.playground.seats;
+            market.Restore(new[]{int.MaxValue});
+            Assert.AreEqual(4,upkeep.Open);
+            var dock = model.Residents.districts[3];
+            dock.broken = true;
+            yard.State.factory.delivery.phase = Trip.Outbound;
+            upkeep.Tick(plan.repairSeconds,true,null,field);
+            Assert.True(dock.broken);
+            yard.State.factory.delivery.phase = Trip.Unloading;
+            upkeep.Tick(plan.repairSeconds/2,true,null,field);
+            Assert.True(dock.broken);
+            upkeep.Tick(plan.repairSeconds/2,true,null,field);
+            Assert.False(dock.broken);
+            Assert.Zero(model.Cash);
+        }
+
+        [Test]
+        public void DamageStopsProductionUntilRepaired()
+        {
+            var districts = model.Residents.districts;
+            foreach (var d in districts) d.broken = true;
+            model.Line.Restore(1,0,.5f);
+            model.Add(Cargo.Bottle);
+            Assert.False(model.Deposit());
+            park.Capture().running = true;
+            park.Capture().refill = 1;
+            yard.State.paid = city.config.playground.pressCost;
+            yard.State.boxes = city.config.playground.inputPerUnit;
+            model.AdvanceProduction(60);
+            park.Refill(60);
+            yard.Tick(60);
+            Assert.AreEqual(.5f,model.Line.Progress);
+            Assert.Zero(park.Capture().glass);
+            Assert.Zero(yard.State.bales);
+            foreach (var d in districts) d.Repair(plan);
+            model.AdvanceProduction(60);
+            park.Refill(60);
+            yard.Tick(60);
+            Assert.AreEqual(1,model.Line.Output);
+            Assert.Positive(park.Capture().glass);
+            Assert.AreEqual(1,yard.State.bales);
         }
 
         [TestCase(4f)]

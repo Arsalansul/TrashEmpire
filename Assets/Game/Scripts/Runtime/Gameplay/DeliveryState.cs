@@ -88,7 +88,7 @@ namespace TrashEmpire
 
         public void Unload(DeliveryPlan p, ShiftModel model, float dt)
         {
-            if (phase != Trip.Unloading) return;
+            if (phase != Trip.Unloading || !model.Operational(3)) return;
             timer -= dt;
             while (timer <= 0 && loaded > 0)
             {

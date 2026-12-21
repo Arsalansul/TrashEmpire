@@ -163,7 +163,6 @@ MonoBehaviour:
     markerHeight: 2.5
     repairSeconds: 15
     repairRadius: 2
-    damagedSpeed: 0.5
     crusherCost: 100
     fountainCost: 150
     pressCost: 150

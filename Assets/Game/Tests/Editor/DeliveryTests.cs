@@ -53,6 +53,22 @@ namespace TrashEmpire.Tests
         }
 
         [Test]
+        public void BrokenDockNeverUnloadsEvenWhenFirstCrateIsDue()
+        {
+            TripState.phase = Trip.Unloading;
+            TripState.loaded = plan.crates;
+            var dock = model.Residents.districts[3];
+            dock.broken = true;
+            TripState.Unload(plan,model,60);
+            Assert.AreEqual(plan.crates,TripState.loaded);
+            Assert.Zero(model.Cash);
+            dock.Repair(model.Config.residents);
+            TripState.Unload(plan,model,.01f);
+            Assert.AreEqual(plan.crates-1,TripState.loaded);
+            Assert.AreEqual(model.Config.factory.cratePrice,model.Cash);
+        }
+
+        [Test]
         public void LoadFromBothSourcesAndRefusePartialDeparture()
         {
             TripState.Accept(plan,false);

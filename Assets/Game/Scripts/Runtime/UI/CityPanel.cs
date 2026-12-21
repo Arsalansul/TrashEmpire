@@ -95,7 +95,7 @@ namespace TrashEmpire
             var card = menus.Districts(text[report ? "civic.away" : "civic.title"]);
             var p = city.Plan;
             string intro = report ? text.Format("civic.summary",city.AwaySeconds/60,city.Collected,city.Earnings) :
-                text.Format("civic.help",p.critical,Mathf.RoundToInt(p.damagedSpeed*100),model.Cash);
+                text.Format("civic.help",p.critical,model.Cash);
             ui.Label(card,intro,0,137,760,36,21).color = concern;
             for (int i = 0; i < ResidentState.Areas; i++)
             {

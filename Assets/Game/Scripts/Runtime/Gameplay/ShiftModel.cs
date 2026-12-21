@@ -12,7 +12,7 @@ namespace TrashEmpire
     public sealed class ShiftModel
     {
         internal ResidentState Residents { get; set; } = new();
-        internal float Efficiency(int area) => Residents.districts[area].broken ? Config.residents.damagedSpeed : 1;
+        internal bool Operational(int area) => !Residents.districts[area].broken;
         internal ShiftConfig Config { get; }
         public event Action Changed;
         public Upgrade Next { get; private set; }
@@ -148,13 +148,13 @@ namespace TrashEmpire
                 }
             }
             if (reserve || Line.Output == 0) delivery = 0;
-            changed |= Line.Advance(dt * Efficiency(0));
+            if (Operational(0)) changed |= Line.Advance(dt);
             if (changed) Notify();
         }
 
         public bool Deposit()
         {
-            if (!Has(Upgrade.Crusher) || Count == 0 || Load != Cargo.Bottle || !Line.Load()) return false;
+            if (!Operational(0) || !Has(Upgrade.Crusher) || Count == 0 || Load != Cargo.Bottle || !Line.Load()) return false;
             Count--;
             Notify();
             return true;

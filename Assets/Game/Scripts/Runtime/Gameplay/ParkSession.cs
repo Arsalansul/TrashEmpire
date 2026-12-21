@@ -114,7 +114,7 @@ namespace TrashEmpire
 
         internal void Refill(float dt)
         {
-            if (Running && state.glass < stock.Length && (state.refill -= dt * model.Efficiency(1)) <= 0)
+            if (Running && model.Operational(1) && state.glass < stock.Length && (state.refill -= dt) <= 0)
             {
                 state.glass = stock.Length;
                 state.refill = plan.glassDelay;

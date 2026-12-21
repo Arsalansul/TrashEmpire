@@ -334,7 +334,7 @@ namespace TrashEmpire
             lastGoal = goal;
             inside = park.Inside;
             bag.gameObject.SetActive(!delivery.Driving && (model.Count > 0 || !park.Open && goal is not (Destination.Wait or Destination.Pickup)));
-            task.text = delivery.Driving ? text[delivery.State.phase == Trip.Unloading ? "trip.unload" : "trip.controls"] :
+            task.text = delivery.Driving ? text[delivery.State.phase == Trip.Unloading ? delivery.Hint : "trip.controls"] :
                 market && !trade.Open ? text["task.return"] :
                 hint == "works.insert" || hint == "works.wait" ? text.Format(hint, factory.State.blocks, model.Config.factory.blocksPerCrate) :
                 hint == "works.pick" ? text.Format(hint, factory.State.sorted) :

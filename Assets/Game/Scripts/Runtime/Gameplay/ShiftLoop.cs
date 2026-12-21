@@ -204,7 +204,7 @@ namespace TrashEmpire
             if (model.CarryingProduct)
                 return pickup && !model.Full && line.Output > 0 ? Destination.Pickup : Destination.Sell;
 
-            bool canProcess = scene.line.activeSelf && line.CanLoad;
+            bool canProcess = model.Operational(0) && scene.line.activeSelf && line.CanLoad;
             if (canProcess && loading)
                 return Destination.Load;
             if (loading && line.Running) return Destination.Wait;
@@ -265,6 +265,16 @@ namespace TrashEmpire
                     hint = "yard.sell";
                     target = scene.sale;
                 }
+            }
+            if (!model.Operational(0) && (loading || hint=="yard.plastic" || hint=="route.switch"))
+            {
+                hint = "civic.fix0";
+                target = scene.crusher;
+            }
+            else if (!model.Operational(2) && (hint=="yard.feed" || hint=="yard.go"))
+            {
+                hint = "civic.fix2";
+                target = upkeep.Site(2);
             }
             if (upkeep.Target >= 0)
             {

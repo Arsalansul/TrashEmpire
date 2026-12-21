@@ -767,7 +767,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 620736891187217
-    m_Localized: "Vandalism at {0}% \xB7 Damaged speed {1}% \xB7 ${2}"
+    m_Localized: "At {0}% the facility stops until repaired \xB7 ${1}"
     m_Metadata:
       m_Items: []
   - m_Id: 620736891187218
@@ -795,8 +795,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 620736891187224
-    m_Localized: Clear litter before the district fills up. Stand by the damaged
-      site for {0}s to repair it for free.
+    m_Localized: Stay by the damage for {0}s to repair it for free. The driver repairs
+      the dock while unloading.
     m_Metadata:
       m_Items: []
   - m_Id: 621535167901696

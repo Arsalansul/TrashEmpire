@@ -207,11 +207,14 @@ namespace TrashEmpire
             bool changed = State.Advance(Plan, count, dt, ready);
             var pos = city.worker.position;
             pos.y = 0;
-            if (driving) Work = 0;
-            for (int i = 0; !driving && i < count; i++)
+            // During unloading the driver cannot leave the cab. The truck is already at the repair site.
+            bool docked = driving && yard.State.factory.delivery.phase == Trip.Unloading;
+            if (driving && (!docked || Target != 3)) Work = 0;
+            for (int i = 0; i < count; i++)
             {
                 var d = State.districts[i];
-                if (d.broken && Vector3.Distance(pos, sites[i]) <= Plan.repairRadius)
+                bool inReach = driving ? docked && i == 3 : Vector3.Distance(pos, sites[i]) <= Plan.repairRadius;
+                if (d.broken && inReach)
                 {
                     if (Target != i) Select(i);
                     Work += dt;
