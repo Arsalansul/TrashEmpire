@@ -24,6 +24,7 @@ namespace TrashEmpire
             builder.RegisterInstance(config);
             builder.RegisterInstance(config.audio);
             builder.Register<GameAudio>(Lifetime.Singleton).As<IGameAudio>();
+            builder.Register<WorldAudio>(Lifetime.Singleton);
             builder.Register<ShiftAudio>(Lifetime.Singleton);
             builder.RegisterInstance(config.district);
             builder.RegisterInstance(config.park);

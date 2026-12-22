@@ -16,6 +16,7 @@ namespace TrashEmpire
         readonly FactorySession factory;
         readonly MarketSession market;
         readonly ShiftAudio audio;
+        readonly WorldAudio world;
         readonly CityShift scene;
         readonly ShiftSave save;
         readonly CityUpkeep upkeep;
@@ -38,9 +39,10 @@ namespace TrashEmpire
         float nextPickup, nextSale;
 
         [VContainer.Inject]
-        public ShiftLoop(CityNavigation navigation, ProjectOpening opening, PedestrianSystem pedestrians, CityUpkeep upkeep, GameText text, ShiftFeedback feedback, ShiftFinale finale, DeliverySession delivery, FactorySession factory, MarketSession market, ShiftAudio audio, Playground yard, ParkSession park, ShiftSave save, DistrictView district, ConveyorView conveyor, CityShift scene, ShiftConfig config, ShiftModel model, BottleField field,
+        public ShiftLoop(WorldAudio world, CityNavigation navigation, ProjectOpening opening, PedestrianSystem pedestrians, CityUpkeep upkeep, GameText text, ShiftFeedback feedback, ShiftFinale finale, DeliverySession delivery, FactorySession factory, MarketSession market, ShiftAudio audio, Playground yard, ParkSession park, ShiftSave save, DistrictView district, ConveyorView conveyor, CityShift scene, ShiftConfig config, ShiftModel model, BottleField field,
             PlayerDriver player, AssistantDriver assistant, CollectorView avatar, ShiftHud hud, IShiftInput input)
         {
+            this.world = world;
             this.navigation = navigation;
             this.opening = opening;
             this.pedestrians = pedestrians;
@@ -114,22 +116,28 @@ namespace TrashEmpire
 
         public void Tick()
         {
-            if (save.Suspended) return;
+            bool playing = AdvanceShift();
+            world.Tick(playing);
+        }
+
+        bool AdvanceShift()
+        {
+            if (save.Suspended) return false;
             audio.UpdateMenu(hud.IsOpen);
             if (opening.Tick(Time.deltaTime,input.PausePressed))
             {
                 player.CancelDrag();
                 hud.Play.gameObject.SetActive(!opening.Playing);
                 save.Tick(Time.deltaTime);
-                return;
+                return false;
             }
-            if (!hud.IsOpen && finale.Tick(Time.deltaTime)) return;
+            if (!hud.IsOpen && finale.Tick(Time.deltaTime)) return false;
             if (input.PausePressed) hud.TogglePause();
-            if (hud.IsOpen) { player.CancelDrag(); return; }
+            if (hud.IsOpen) { player.CancelDrag(); return false; }
             upkeep.Tick(Time.deltaTime, delivery.Driving, incidentReady, field);
             pedestrians.Tick(Time.deltaTime);
             hud.UpdateDistricts();
-            if (hud.IsOpen) return;
+            if (hud.IsOpen) return false;
             feedback.Tick(Time.deltaTime);
             field.Tick(Time.deltaTime);
             park.Tick(Time.deltaTime);
@@ -144,7 +152,7 @@ namespace TrashEmpire
                 audio.UpdateMusic();
                 hud.Track(delivery.Stick,next,Destination.Wait,delivery.Hint);
                 save.Tick(Time.deltaTime);
-                return;
+                return true;
             }
             player.Tick(Time.deltaTime, hud.JoystickCenter, hud.JoystickRadius);
             delivery.Load(Time.deltaTime);
@@ -173,6 +181,7 @@ namespace TrashEmpire
             if (scene.helper.gameObject.activeSelf) assistant.Tick(Time.deltaTime);
             Guide(selling, loading, pickup);
             save.Tick(Time.deltaTime);
+            return true;
         }
 
         void TryCollect()

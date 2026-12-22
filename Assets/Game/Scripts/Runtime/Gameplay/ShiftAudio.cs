@@ -3,6 +3,7 @@ namespace TrashEmpire
     // Compare consecutive notifications so restoring a save never plays rewards.
     internal sealed class ShiftAudio
     {
+        readonly WorldAudio world;
         readonly DeliverySession delivery;
         readonly IGameAudio audio;
         readonly ShiftModel model;
@@ -14,8 +15,9 @@ namespace TrashEmpire
             Upgrade upgrade, bool press, bool loader, bool fountain, bool carousel) last;
 
         [VContainer.Inject]
-        public ShiftAudio(DeliverySession delivery, IGameAudio audio, ShiftModel model, Playground yard, ParkSession park, CityShift scene)
+        public ShiftAudio(WorldAudio world, DeliverySession delivery, IGameAudio audio, ShiftModel model, Playground yard, ParkSession park, CityShift scene)
         {
+            this.world = world;
             this.delivery = delivery;
             this.audio = audio;
             this.model = model;
@@ -70,7 +72,7 @@ namespace TrashEmpire
                 });
             if (last.sold > before.sold) audio.Play(Sound.Sale);
             if (last.input > before.input) audio.Play(Sound.Crusher);
-            if (last.ready > before.ready) audio.Play(Sound.PressReady);
+            if (last.ready > before.ready && world.CanHearPress()) audio.Play(Sound.PressReady);
             if (before.cargo == Cargo.Cardboard && last.count < before.count && last.sold == before.sold)
                 audio.Play(Sound.PressFeed);
             if (last.installed > before.installed) audio.Play(Sound.Install);

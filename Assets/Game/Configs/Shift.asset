@@ -250,6 +250,53 @@ MonoBehaviour:
     effectsVolume: 0.75
     clickVolume: 0.6
     repeatDelay: 0.08
+    world:
+      volume: 0.7
+      stereoWidth: 0.85
+      fadeSeconds: 0.18
+      truckIdleVolume: 0.35
+      truckIdlePitch: 0.8
+      truckFullPitch: 1.25
+      crusher:
+        clip: {fileID: 8300000, guid: c8f9f35ad31a5ed48a2407c299b93733, type: 3}
+        volume: 0.44
+        near: 2
+        radius: 12
+      conveyor:
+        clip: {fileID: 8300000, guid: 5b24aefb368db4c4b9d35b10b3d4d5f7, type: 3}
+        volume: 0.24
+        near: 2
+        radius: 9
+      press:
+        clip: {fileID: 8300000, guid: ba7ab9a0fb86f5a46b2c3dd437851b02, type: 3}
+        volume: 0.45
+        near: 2
+        radius: 12
+      sorter:
+        clip: {fileID: 8300000, guid: 9d5e9f71fccbe1a4ab9e2db0fd6d5824, type: 3}
+        volume: 0.34
+        near: 2
+        radius: 10
+      molder:
+        clip: {fileID: 8300000, guid: 891273d7cf26a3740aad8442597c3e10, type: 3}
+        volume: 0.42
+        near: 2
+        radius: 12
+      loader:
+        clip: {fileID: 8300000, guid: 1e876d6c2a3c6a844a0de7661080a0d8, type: 3}
+        volume: 0.4
+        near: 2
+        radius: 11
+      truck:
+        clip: {fileID: 8300000, guid: b30cf8c8f31266c4d8ce7b8fb37f255b, type: 3}
+        volume: 0.38
+        near: 2
+        radius: 14
+      fountain:
+        clip: {fileID: 8300000, guid: 62079a92b5f136044801074df3395835, type: 3}
+        volume: 0.48
+        near: 2
+        radius: 13
     city: {fileID: 8300000, guid: 8c428562f2168fd47a2331e963f31f85, type: 3}
     market: {fileID: 8300000, guid: e7c2822558c39b74eb21325b783d1be8, type: 3}
     park: {fileID: 8300000, guid: 84ac17e67b5c45249951d5c8f521e8bf, type: 3}

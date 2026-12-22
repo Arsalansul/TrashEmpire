@@ -22,6 +22,7 @@ namespace TrashEmpire
         public DeliveryState State => factory.State.delivery;
         public bool Available => factory.Open && factory.Molding;
         public bool Driving => State.Driving;
+        public float SpeedRatio => Mathf.Clamp01(speed/p.speed);
         public bool AtDock => Vector3.Distance(city.worker.position,p.boarding) < p.dockRadius;
         public bool Ready => State.loaded == p.crates;
         public bool Loading => State.phase == Trip.Loading;
