@@ -55,6 +55,14 @@ MemoryCaptures/
 *.VC.db
 
 # Generated Addressables build artifacts (source settings remain tracked)
+/Assets/AddressableAssetsData/WebGL/
+/Assets/AddressableAssetsData/WebGL.meta
+/Assets/AddressableAssetsData/link.xml
+/Assets/AddressableAssetsData/link.xml.meta
+/Assets/Game/AddressableAssetsData/WebGL/
+/Assets/Game/AddressableAssetsData/WebGL.meta
+/Assets/Game/AddressableAssetsData/link.xml
+/Assets/Game/AddressableAssetsData/link.xml.meta
 /Assets/Game/Data/Addressables/*/addressables_content_state.bin*
 /Assets/Game/Data/Addressables/Windows/
 /Assets/Game/Data/Addressables/Windows.meta
