@@ -37,7 +37,22 @@ namespace TrashEmpire
             float west = area.origin.x - area.halfSize.x;
             float east = area.origin.x + area.halfSize.x;
             dest.x = Mathf.Clamp(dest.x, yard.Active ? west + (yard.Finished ? -3 : .4f) : -config.halfWidth, config.halfWidth);
-            if (dest.x < -config.halfWidth)
+            var industry = config.industry;
+            float boundary = area.origin.z-area.halfSize.y;
+            bool southern = yard.Finished && (dest.z<boundary || p.z<boundary);
+            if (southern && dest.x < -config.halfWidth)
+            {
+                if (dest.x > east)
+                {
+                    if (Mathf.Abs(p.z-industry.bridgeZ)>industry.bridgeRadius)
+                        dest.x = p.x>=-config.halfWidth ? -config.halfWidth : east;
+                    else dest.z = Mathf.Clamp(dest.z,industry.bridgeZ-industry.bridgeRadius,industry.bridgeZ+industry.bridgeRadius);
+                }
+                if ((p.z<boundary)!=(dest.z<boundary) && Mathf.Abs(dest.x-industry.entranceX)>industry.entranceRadius)
+                    dest.z = p.z;
+                dest.x = Mathf.Max(dest.x,west);
+            }
+            else if (dest.x < -config.halfWidth)
             {
                 if (dest.x > east || dest.x < west)
                 {
@@ -47,7 +62,7 @@ namespace TrashEmpire
                 }
                 else dest.z = Mathf.Clamp(dest.z,area.origin.z-area.halfSize.y,area.origin.z+area.halfSize.y);
             }
-            dest.z = Mathf.Clamp(dest.z, config.south, yard.Finished || p.z > config.passageStart ? config.north : config.passageStart);
+            dest.z = Mathf.Clamp(dest.z, yard.Finished && dest.x < -config.halfWidth ? industry.south : config.south, yard.Finished || p.z > config.passageStart ? config.north : config.passageStart);
             // The north passage is narrower than either district.
             if (dest.z > config.passageStart && dest.z < config.passageEnd)
             {
@@ -67,6 +82,8 @@ namespace TrashEmpire
             float zoom = Mathf.Lerp(Mathf.Lerp(config.zoom, config.introZoom, intro), config.marketZoom, market);
             camera.orthographicSize = Mathf.Lerp(camera.orthographicSize, zoom, 1 - Mathf.Exp(-config.zoomSpeed * dt));
             float blend = Mathf.InverseLerp(-config.halfWidth, config.playground.origin.x+config.playground.halfSize.x,p.x);
+            if (yard.Finished && p.z<config.playground.origin.z-config.playground.halfSize.y && p.x< -config.halfWidth+5)
+                blend = Mathf.Max(blend,Mathf.InverseLerp(-config.halfWidth+5,-config.halfWidth,p.x));
             var focus = new Vector3(Mathf.Lerp(p.x*config.horizontalFollow,p.x,blend),config.focusHeight,
                 Mathf.Lerp(Mathf.Max(yard.Finished ? config.factory.focusLimit : config.focusLimit,p.z+Mathf.Lerp(config.focusAhead,config.marketLookAhead,market)),p.z+config.focusAhead,blend));
             camera.transform.position = focus - camera.transform.forward * config.cameraDistance;

@@ -47,7 +47,7 @@ namespace TrashEmpire
             this.yard = yard;
             this.audio = audio;
             p = plan;
-            var root = new GameObject("Market production").transform;
+            var root = new GameObject("Industrial production").transform;
             root.SetParent(city.transform,false);
             sorter = Object.Instantiate(p.sorter,p.sortingPosition,Quaternion.identity,root);
             mold = Object.Instantiate(p.mold,p.moldingPosition,Quaternion.identity,root);
@@ -173,8 +173,7 @@ namespace TrashEmpire
             else if (model.Load == Cargo.Block && Molding)
             {
                 hint = "works.insert";
-                target = yard.Inside ? new Vector3(-model.Config.halfWidth,0,model.Config.playground.origin.z) :
-                    p.moldingPosition+p.intake;
+                target = p.moldingPosition+p.intake;
             }
             else if (yard.Inside) return;
             else if (model.Count>0 && model.Load != Cargo.Bottle)
@@ -242,18 +241,18 @@ namespace TrashEmpire
         public bool Tick(float dt)
         {
             if (!Open || !Sorting) return false;
-            if (Hired) Carry(dt);
+            if (Hired && model.Operational(4)) Carry(dt);
             var s = State;
-            if (s.Advance(p,dt))
+            if (model.Operational(4) && s.Advance(p,dt))
             {
                 if (Near(p.sortingPosition+p.output) || Near(p.moldingPosition+p.output)) audio.Play(Sound.PressReady);
                 model.ParkChanged();
             }
             cooldown -= dt;
             if (cooldown > 0) return false;
-            if (Near(p.sortingPosition+p.intake) && model.Glass && s.glass < p.capacity)
+            if (model.Operational(4) && Near(p.sortingPosition+p.intake) && model.Glass && s.glass < p.capacity)
                 s.glass++;
-            else if (Molding && Near(p.moldingPosition+p.intake) && model.Load==Cargo.Block &&
+            else if (model.Operational(4) && Molding && Near(p.moldingPosition+p.intake) && model.Load==Cargo.Block &&
                 s.blocks < Mathf.Max(p.capacity,p.blocksPerCrate))
                 s.blocks++;
             else

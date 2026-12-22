@@ -38,7 +38,7 @@ namespace TrashEmpire
 
         void Station(FactoryPlan p,bool molding)
         {
-            int paint = molding ? blue : green;
+            int paint = molding ? 0xf07823 : teal;
             Block(0,0,3.8f,2.3f,1.75f);
             B(navy,0,0,0,4,.32f,1.95f);
             B(paint,0,.32f,0,3.9f,1.48f,1.83f);
@@ -49,7 +49,7 @@ namespace TrashEmpire
                 foreach(int s in new[]{-1,1}) C(ivory,s*1.36f,2,0,.17f,1.08f,.17f);
                 B(navy,0,3,0,3.44f,.33f,1.6f);
                 C(gold,0,2.52f,0,.39f,.54f,.39f);
-                B(blue,0,2.24f,0,2,.29f,1.44f);
+                B(paint,0,2.24f,0,2,.29f,1.44f);
             }
             else
             {

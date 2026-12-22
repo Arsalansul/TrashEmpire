@@ -118,7 +118,7 @@ namespace TrashEmpire
                 culprit = null;
             }
             requested = false;
-            int open = market.Open ? 4 : yard.Active ? 3 : park.Open ? 2 : 1;
+            int open = market.Open ? 5 : yard.Active ? 3 : park.Open ? 2 : 1;
             Active = Visible = 0;
             foreach (var w in walkers)
             {

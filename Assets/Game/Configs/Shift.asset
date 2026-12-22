@@ -103,8 +103,44 @@ MonoBehaviour:
       - {x: 7.5, y: 48.85}
       impact: {x: 8, y: 50.1}
       facing: {x: 0, y: 1}
+    industry:
+      count: 5
+      points:
+      - {x: -32.4, y: -17.6}
+      - {x: -38, y: -18.5}
+      - {x: -43, y: -18.5}
+      - {x: -43, y: -20.4}
+      - {x: -25, y: -20.4}
+      - {x: -25, y: -17.6}
+      impact: {x: -32.4, y: -17}
+      facing: {x: 0, y: 1}
   recipeRange: 8
   recipeHeight: 3.5
+  industry:
+    south: -21
+    entranceX: -31.35
+    bridgeZ: -16.65
+    entranceRadius: 1.35
+    bridgeRadius: 0.8
+    litter:
+    - {x: -44, y: -19}
+    - {x: -42, y: -18}
+    - {x: -40, y: -17.8}
+    - {x: -43, y: -20.4}
+    - {x: -38, y: -18.6}
+    - {x: -34, y: -19}
+    - {x: -31, y: -19}
+    - {x: -29, y: -20.3}
+    - {x: -26, y: -19}
+    - {x: -25, y: -20.4}
+    - {x: -45, y: -12}
+    - {x: -42, y: -12.2}
+    - {x: -39, y: -12.6}
+    - {x: -37, y: -13}
+    - {x: -34, y: -12}
+    - {x: -32, y: -13}
+    - {x: -29, y: -12.5}
+    - {x: -25, y: -12}
   projects:
     fountainCost: 600
     gardenCost: 1800
@@ -167,6 +203,7 @@ MonoBehaviour:
     fountainCost: 150
     pressCost: 150
     dockCost: 200
+    factoryCost: 200
     sweepCost: 50
     overflowDelay: 60
     safeMinutes: 30

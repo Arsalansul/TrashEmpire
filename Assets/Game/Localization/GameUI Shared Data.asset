@@ -935,6 +935,10 @@ MonoBehaviour:
     m_Key: freight.title
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815404548
+    m_Key: freight.full
+    m_Metadata:
+      m_Items: []
   - m_Id: 1733097815404548
     m_Key: freight.loaded
     m_Metadata:
@@ -1017,6 +1021,18 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1734128569806861
     m_Key: city.gold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1746514387267584
+    m_Key: civic.area4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1746514454376448
+    m_Key: civic.damage4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1746514454376449
+    m_Key: civic.fix4
     m_Metadata:
       m_Items: []
   m_Metadata:

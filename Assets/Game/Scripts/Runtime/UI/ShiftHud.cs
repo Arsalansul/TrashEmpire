@@ -25,7 +25,8 @@ namespace TrashEmpire
         readonly Image strike;
         public void UpdateDistricts()
         {
-            int area = delivery.Driving ? (delivery.Position.z >= model.Config.passageEnd ? 3 : 0) :
+            int area = delivery.Driving ? (delivery.Position.z >= model.Config.passageEnd ? 3 : 4) :
+                yard.InIndustry ? 4 :
                 trade.Inside ? 3 : yard.Inside ? 2 : park.Inside ? 1 : 0;
             cityPanel.Tick(area);
             var order = delivery.State;
@@ -93,7 +94,8 @@ namespace TrashEmpire
             fill.rectTransform.pivot = new Vector2(0, .5f);
             fill.rectTransform.anchoredPosition = new Vector2(-137, 0);
 
-            progress = ui.Label(bar, "", 0, 1, 120, 32, 21);
+            progress = ui.Label(bar, "", 0, 1, 268, 32, 21);
+            progress.horizontalOverflow = HorizontalWrapMode.Overflow;
             var objective = ui.Icon(play, Glyph.Plate, 0, -121, 340, 54, HudFactory.Top).transform;
             bottleHint = ui.Icon(objective, Glyph.Bottle, -139, 1, 41, 46);
             cargoHint = ui.Icon(objective, Glyph.Pack, -139, 1, 41, 46);
@@ -304,7 +306,8 @@ namespace TrashEmpire
         {
             if (delivery.Driving || delivery.Loading)
             {
-                district.text = text[delivery.Driving ? delivery.Hint : "freight.title"];
+                district.text = text[delivery.Driving ? delivery.Hint :
+                    delivery.Ready ? "freight.full" : "freight.title"];
                 DrawProgress(delivery.Progress);
                 if (delivery.Loading) progress.text = text.Format("freight.loaded",delivery.State.loaded,delivery.Required);
                 return;

@@ -78,7 +78,12 @@ namespace TrashEmpire
 
         public void Refresh()
         {
-            bool parked = State.phase == Trip.Available && State.completed == 0;
+            bool parked = !Available;
+            if (!parked && State.phase == Trip.Available)
+            {
+                State.position = p.Point(0);
+                State.yaw = Quaternion.LookRotation(p.Point(1)-p.Point(0)).eulerAngles.y;
+            }
             truck.localScale = parked ? parkedScale : Vector3.one * p.scale;
             truck.SetPositionAndRotation(parked ? p.Point(p.route.Length-1) : State.position,
                 parked ? parkedRotation : Quaternion.Euler(0,State.yaw,0));

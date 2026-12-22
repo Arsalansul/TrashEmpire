@@ -66,6 +66,7 @@ namespace TrashEmpire
             string path = old.path;
             EditorSceneManager.CloseScene(old, true);
             if (!EditorSceneManager.SaveScene(scene, path)) throw new InvalidOperationException(path);
+            BuildIndustry();
             AssetDatabase.SaveAssets();
         }
         GameObject Obj(string label, float x = 0, float z = 0)

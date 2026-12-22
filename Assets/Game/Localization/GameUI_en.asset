@@ -75,7 +75,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1806037004
-    m_Localized: "3. Industry \xB7 locked"
+    m_Localized: "Industry \xB7 locked"
     m_Metadata:
       m_Items: []
   - m_Id: 1806037005
@@ -940,6 +940,10 @@ MonoBehaviour:
     m_Localized: Supermarket order
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815404548
+    m_Localized: Truck full
+    m_Metadata:
+      m_Items: []
   - m_Id: 1733097815404548
     m_Localized: Crates loaded {0}/{1}
     m_Metadata:
@@ -1022,6 +1026,18 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1734128569806861
     m_Localized: Sunset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1746514387267584
+    m_Localized: Industry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1746514454376448
+    m_Localized: Line stopped
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1746514454376449
+    m_Localized: Repair the sorting line
     m_Metadata:
       m_Items: []
   references:

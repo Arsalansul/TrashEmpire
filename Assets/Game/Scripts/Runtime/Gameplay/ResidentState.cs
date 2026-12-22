@@ -70,8 +70,8 @@ namespace TrashEmpire
     [Serializable]
     internal sealed class ResidentState
     {
-        public const int Areas = 4;
-        public Neighborhood[] districts = { new(), new(), new(), new() };
+        public const int Areas = 5;
+        public Neighborhood[] districts = { new(), new(), new(), new(), new() };
         public float cooldown, helperTime;
         public long utc;
         public int patrol;

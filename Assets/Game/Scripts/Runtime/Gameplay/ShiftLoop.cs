@@ -258,7 +258,7 @@ namespace TrashEmpire
                 if (model.Load == Cargo.Cardboard && yard.Built)
                 {
                     hint = "yard.feed";
-                    target = new Vector3(-config.halfWidth,0,config.playground.origin.z);
+                    target = yard.InIndustry ? config.playground.origin+config.playground.intake : new Vector3(-config.halfWidth,0,config.playground.origin.z);
                 }
                 else if (model.Load == Cargo.Cardboard || (model.Glass && !factory.Sorting))
                 {
@@ -275,6 +275,11 @@ namespace TrashEmpire
             {
                 hint = "civic.fix2";
                 target = upkeep.Site(2);
+            }
+            if (!model.Operational(4) && (yard.InIndustry || hint=="works.insert" || hint=="works.feed"))
+            {
+                hint = "civic.fix4";
+                target = upkeep.Site(4);
             }
             if (upkeep.Target >= 0)
             {
@@ -302,6 +307,7 @@ namespace TrashEmpire
                         required == Cargo.Bottle ? "pickup.needPlastic" :
                         required == Cargo.Glass ? "pickup.needGlass" : "pickup.needBox";
             }
+            if (yard.Finished) target = config.industry.Guide(scene.worker.position,target,config);
             hud.Track(player.Stick, target, goal, hint);
         }
     }

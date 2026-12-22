@@ -36,11 +36,11 @@ namespace TrashEmpire
                 markers[i].color = alert;
                 badge.gameObject.SetActive(false);
             }
-            button = ui.Button(play, Vector2.one,-121,-132,220,76,()=>Show(false),Glyph.Plate);
+            button = ui.Button(play, Vector2.one,-142,-132,262,76,()=>Show(false),Glyph.Plate);
             caption = ui.Label(button,"",0,14,202,31,20);
             for (int i = 0; i < levels.Length; i++)
             {
-                levels[i] = ui.Label(button,"",52*i-78,-14,52,26,15);
+                levels[i] = ui.Label(button,"",49*i-98,-14,52,26,15);
                 previous[i] = (-2,false,false);
             }
             button.gameObject.SetActive(false);
@@ -100,9 +100,9 @@ namespace TrashEmpire
             for (int i = 0; i < ResidentState.Areas; i++)
             {
                 int area = i;
-                int y = 79 - i*68;
+                int y = 90 - i*55;
                 var d = city.State.districts[i];
-                var row = ui.Icon(card,Glyph.Plate,0,y,772,66).transform;
+                var row = ui.Icon(card,Glyph.Plate,0,y,772,55).transform;
                 var name = ui.Label(row,text["civic.area"+i],-284,0,180,46,21);
                 if (i == last.area && !report) name.color = concern;
                 if (i >= city.Open)
@@ -135,7 +135,7 @@ namespace TrashEmpire
                 action.GetComponent<Button>().interactable = model.Cash >= cost;
                 ui.Label(action,text.Format(d.broken ? "civic.pay" : "civic.sweep",cost),0,0,154,42,18);
             }
-            ui.Label(card,text.Format("civic.tip",p.repairSeconds),0,-187,750,52,19);
+            ui.Label(card,text.Format("civic.tip",p.repairSeconds),0,-191,750,52,19);
         }
     }
 }

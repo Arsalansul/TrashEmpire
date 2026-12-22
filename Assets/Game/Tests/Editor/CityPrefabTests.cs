@@ -16,6 +16,15 @@ namespace TrashEmpire.Tests
             {
                 var city = scene.GetRootGameObjects()
                     .SelectMany(root => root.GetComponentsInChildren<CityShift>(true)).Single();
+                var industry = scene.GetRootGameObjects().Single(t=>t.name=="Environment").transform.Find("05 Industrial park");
+                Assert.IsNotNull(industry);
+                foreach (var name in new[]{"Industrial plaza","Dispatch garage","Freight bypass","Freight pallets","Depot crossing"})
+                {
+                    var item = industry.Find(name);
+                    Assert.IsNotNull(item,name);
+                    Assert.IsTrue(PrefabUtility.IsAnyPrefabInstanceRoot(item.gameObject),name);
+                    Assert.True(item.gameObject.isStatic,name);
+                }
                 Assert.IsTrue(PrefabUtility.IsPartOfPrefabAsset(city.bottlePrefab));
                 Assert.IsTrue(PrefabUtility.IsPartOfPrefabAsset(city.config.crusherRecipe.product));
                 Assert.IsTrue(city.line.GetComponent<ConveyorView>());

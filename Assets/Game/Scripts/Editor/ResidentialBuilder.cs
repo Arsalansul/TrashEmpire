@@ -226,13 +226,17 @@ namespace TrashEmpire
         }
         void Link()
         {
-            Bake("Canal", () =>
-            {
+            Bake("Canal", CanalGround);
+            Orchards();
+        }
+
+        void CanalGround()
+        {
                 Slab(lawn, 26, 22, 170, 140, -.06f);
                 for (int i = 0; i < 40; i++)
                 {
                     float z = -17 + i * 2;
-                    if (Mathf.Abs(z) < 3 || Mathf.Abs(z - 44) < 3 || Mathf.Abs(z - 22) < 6) continue;
+                    if (z<47) continue; // Leave the eastern freight bridge clear.
                     foreach (int s in new[] { -1, 1 })
                     {
                         Bush(26 + s * 2.8f, 0, z, .83f, leaf);
@@ -244,24 +248,18 @@ namespace TrashEmpire
                 {
                     float z = j * 22;
                     Slab(paving, 26, z, j == 1 ? 43 : 12, 5, .035f);
-                    foreach (int s in new[] { -1, 1 }) B(ivory, 26, .07f, z + s * 2.5f, 12, .47f, .25f);
                 }
-                C(asphalt, 26, .05f, 22, 6, .05f, 6, 32);
-                C(ivory, 26, .1f, 22, 3.36f, .14f, 3.36f, 32);
-                C(leaf, 26, .24f, 22, 3.13f, .14f, 3.13f, 32);
-                for (int j = 0; j < 12; j++)
-                {
-                    var p = Quaternion.Euler(0, j * 30, 0) * Vector3.forward * 2.17f;
-                    Bush(26 + p.x, .38f, 22 + p.z, .51f, j % 2 == 0 ? ivory : gold);
-                }
-                Tree(26, 22, 1.4f);
+                Tree(19, 22, 1.1f);
                 foreach (int x in new[] { 0, 52 })
                 {
                     Slab(paving, x, 22, 6, 11, .02f);
                     Slab(asphalt, x, 22, 4, 11, .03f);
                     for (int i = 0; i < 6; i++) Slab(ivory, x, 17.8f + i * 1.7f, .11f, .81f, .05f);
                 }
-            });
+        }
+
+        void Orchards()
+        {
             for (int row = 0; row < 2; row++)
             {
 
@@ -280,7 +278,7 @@ namespace TrashEmpire
                                 Tree(i * 2.58f, s * (19.8f + .52f * Mathf.Sin(i * 7)), .8f + .21f * Mathf.Cos(i * 3));
                         }
                         for (int i = -6; i <= 6; i++) if (Mathf.Abs(i) > 1)
-                                Tree(s * 22.35f, i * 2.7f, .78f);
+                                Tree(s * 22.35f, row==0 && s<0 && i==-6 ? -18.9f : i*2.7f, .78f);
                     }
         }
     }

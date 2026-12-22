@@ -7,9 +7,9 @@ namespace TrashEmpire
     {
         public float focusLimit = -5;
         public Transform sorter, mold, worker, crate, sortedGlass;
-        public Vector3 sortingPosition = new(5,0,-12), moldingPosition = new(-4.55f,0,-13.12f);
+        public Vector3 sortingPosition = new(-26.9f,0,-15), moldingPosition = new(-34,0,-15);
         public Vector3 intake = new(1.55f,.12f,-2), output = new(-1.55f,.12f,-2);
-        public Vector2[] workerPath = { new(2,-2), new(0,-2.6f), new(0,-5.7f), new(7.8f,-8), new(7.8f,-13.7f) };
+        public Vector2[] workerPath = { new(2,-2), new(0,-2.6f), new(0,-5.7f), new(-2,-16.65f), new(-19,-16.65f), new(-24,-16.65f) };
         public Vector3 cafeOffset = new(0,0,-1.25f);
         [Min(1)] public int sortingCost = 1250, workerCost = 900, moldCost = 1800;
         [Min(1)] public int glassPrice = 11, cratePrice = 300, blocksPerCrate = 5;

@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
@@ -19,6 +20,46 @@ namespace TrashEmpire.Tests
             model = new ShiftModel(40,c,new ProductionLine(c.crusherRecipe));
             model.Restore(new ShiftSnapshot {next=Upgrade.Complete, completed=c.district.quests.Length,street=new bool[40]});
             yard = new Workshop();
+        }
+
+        [Test]
+        public void LegacySaveKeepsDistrictsAndPartiallyUnloadedCargo()
+        {
+            var old = new ShiftSnapshot { residents = new ResidentState(), workshop=yard, cash=900 };
+            System.Array.Resize(ref old.residents.districts,4);
+            old.residents.districts[2].anger = 73;
+            TripState.phase = Trip.Unloading;
+            TripState.waypoint = 19;
+            TripState.loaded = 2;
+            old.UpgradeMap(model.Config);
+            Assert.AreEqual(5,old.residents.districts.Length);
+            Assert.AreEqual(73,old.residents.districts[2].anger);
+            Assert.Zero(old.residents.districts[4].anger);
+            Assert.AreEqual(plan.Point(plan.route.Length-1),TripState.position);
+            Assert.AreEqual(2,TripState.loaded);
+            TripState.Unload(plan,model,10);
+            Assert.AreEqual(2*model.Config.factory.cratePrice,model.Cash);
+            Assert.AreEqual(Trip.Returning,TripState.phase);
+            TripState.position = plan.Point(5);
+            old.UpgradeMap(model.Config);
+            Assert.AreEqual(plan.Point(5),TripState.position);
+        }
+
+        [Test]
+        public void PressAndDepotAreConnectedThroughSouthGate()
+        {
+            var c = model.Config;
+            var area = c.industry;
+            var press = c.playground.origin+c.playground.output;
+            var mold = c.factory.moldingPosition+c.factory.intake;
+            var gate = area.Guide(press,mold,c);
+            Assert.AreEqual(press.x,gate.x,.01f);
+            Assert.Less(gate.z,press.z);
+            Assert.Greater(gate.z,mold.z);
+            Assert.IsTrue(area.Inside(mold,c.playground));
+            Assert.IsTrue(area.Inside(plan.boarding,c.playground));
+            Assert.Less(Vector3.Distance(plan.boarding,c.factory.moldingPosition+c.factory.output),4);
+            Assert.Greater(plan.route.Max(point=>point.x),c.halfWidth);
         }
 
         [Test]
@@ -78,9 +119,12 @@ namespace TrashEmpire.Tests
             Assert.AreEqual(0,model.Count);
             Assert.IsFalse(TripState.Depart(plan));
             for(int i=0;i<4;i++) Assert.IsTrue(TripState.Load(plan,yard.factory,model));
+            model.Add(Cargo.Crate);
             Assert.IsFalse(TripState.Load(plan,yard.factory,model));
             Assert.AreEqual(1,yard.factory.crates);
             Assert.IsTrue(TripState.Depart(plan));
+            Assert.AreEqual(1,model.Count);
+            Assert.AreEqual(Cargo.Crate,model.Load);
             Assert.AreEqual(0,model.Cash);
         }
 

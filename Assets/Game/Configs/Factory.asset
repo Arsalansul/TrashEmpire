@@ -18,16 +18,17 @@ MonoBehaviour:
   worker: {fileID: 8502024650638913682, guid: a3c9166901f00ff4fbd1a9fa0a7bbf93, type: 3}
   crate: {fileID: 4239063385152100760, guid: 6dbe017cffa0feb41a87b752a32014d1, type: 3}
   sortedGlass: {fileID: 6333172722247285287, guid: c71a1c759920e3a479cf26a457866dbf, type: 3}
-  sortingPosition: {x: 5, y: 0, z: -12}
-  moldingPosition: {x: -4.55, y: 0, z: -13.12}
+  sortingPosition: {x: -26.9, y: 0, z: -15}
+  moldingPosition: {x: -34, y: 0, z: -15}
   intake: {x: 1.55, y: 0.12, z: -2}
   output: {x: -1.55, y: 0.12, z: -2}
   workerPath:
   - {x: 2, y: -2}
   - {x: 0, y: -2.6}
   - {x: 0, y: -5.7}
-  - {x: 7.8, y: -8}
-  - {x: 7.8, y: -13.7}
+  - {x: -2, y: -16.65}
+  - {x: -19, y: -16.65}
+  - {x: -24, y: -16.65}
   cafeOffset: {x: 0, y: 0, z: -1.25}
   sortingCost: 1250
   workerCost: 900

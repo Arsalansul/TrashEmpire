@@ -123,21 +123,23 @@ namespace TrashEmpire
         {
             Open();
             camera.transform.rotation = Quaternion.Euler(52, 0, 0);
-            camera.transform.position = new Vector3(11, 1, 22) - camera.transform.forward * 77;
-            camera.orthographicSize = Mathf.Max(38, 66 / camera.aspect);
+            camera.transform.position = new Vector3(0, 1, 16) - camera.transform.forward * 77;
+            camera.orthographicSize = Mathf.Max(48, 69 / camera.aspect);
             var title = ui.Icon(overlay, Glyph.Plate, 0, -50, 350, 76, HudFactory.Top);
             ui.Label(title.transform, text["map"], 0, 0, 340, 59, 38);
             CloseButton(overlay);
             void Pin(float x, float z, string caption)
             {
                 var point = camera.WorldToViewportPoint(new Vector3(x, 1, z));
-                var pin = ui.Icon(overlay, Glyph.Plate, 0, 0, 266, 63, new Vector2(point.x, point.y));
-                ui.Label(pin.transform, caption, 0, 1, 260, 55, 22);
+                float margin = 116f / Mathf.Max(950,root.rect.width);
+                var pin = ui.Icon(overlay, Glyph.Plate, 0, 0, 212, 47,
+                    new Vector2(Mathf.Clamp(point.x,margin,1-margin),point.y));
+                ui.Label(pin.transform,caption,0,1,199,42,19);
             }
-            Pin(model.Config.playground.origin.x, 0, text["yard.name"]);
+            Pin(model.Config.playground.origin.x, 10, text["yard.name"]);
             Pin(0, 9, text.Format("map.district", model.Cleaned * 100 / model.Total));
             Pin(0, 52, yard.Finished ? text["map.market"] : text["trade.locked"]);
-            Pin(52, 52, text["map.industry"]);
+            Pin(-56,-16,text[yard.Finished ? "civic.area4" : "map.industry"]);
             Pin(52, 9, text["map.airport"]);
             if (delivery.State.completed>0)
             {

@@ -13,7 +13,32 @@ namespace TrashEmpire
     [Serializable]
     internal sealed class ShiftSnapshot
     {
+        public bool industrialRoute;
         public ResidentState residents;
+
+        internal void UpgradeMap(ShiftConfig config)
+        {
+            if (residents?.districts?.Length == 4)
+            {
+                Array.Resize(ref residents.districts,ResidentState.Areas);
+                residents.districts[4] = new Neighborhood();
+            }
+            if (industrialRoute || workshop?.factory == null) return;
+            industrialRoute = true;
+            var factory = workshop.factory;
+            factory.workerPosition = Vector3.zero;
+            factory.waypoint = 0;
+            var trip = factory.delivery;
+            if (trip == null) return;
+            var route = config.delivery;
+            // Resume a legacy trip at its departure terminal, retaining cargo and payments.
+            bool north = trip.phase is Trip.Returning or Trip.Unloading;
+            int origin = north ? route.route.Length-1 : 0;
+            trip.position = route.Point(origin);
+            trip.waypoint = origin+(north ? -1 : 1);
+            trip.yaw = Quaternion.LookRotation(route.Point(trip.waypoint)-trip.position).eulerAngles.y;
+            if (trip.phase == Trip.Loading || trip.Driving) player = route.boarding;
+        }
         public Upgrade next;
         public int cash, paid, count, completed, sold, input, output;
         public float progress, elapsed, delivery;
@@ -75,6 +100,7 @@ namespace TrashEmpire
 
             if (storage.Read(CityStorage.Progress, Compatible) != null)
             {
+                state.UpgradeMap(city.config);
                 field.Restore(state);
                 if (state.residents?.districts?.Length == ResidentState.Areas &&
                     Array.TrueForAll(state.residents.districts, d => d != null))
@@ -124,6 +150,7 @@ namespace TrashEmpire
         {
             if (Suspended || !active || !city || !city.worker || !city.helper) return;
             var state = model.Capture();
+            state.industrialRoute = true;
             state.residents = model.Residents;
             state.residents.utc = Math.Max(state.residents.utc, Now);
             state.park = park.Capture();

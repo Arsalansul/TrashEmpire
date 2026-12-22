@@ -28,7 +28,7 @@ namespace TrashEmpire
             agreedBonus = Bonus(p);
             backhaul = completed == 0 || collect;
             position = p.Point(0);
-            yaw = 0;
+            yaw = Quaternion.LookRotation(p.Point(1)-position).eulerAngles.y;
             timer = 0;
             loaded = 0;
             waypoint = 1;

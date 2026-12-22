@@ -28,7 +28,8 @@ namespace TrashEmpire
         public Transform PressView => press;
         public Workshop State { get; private set; }
         public bool Active => park.Running;
-        public bool Inside => Active && actor.position.x < p.origin.x + p.halfSize.x;
+        public bool InIndustry => Finished && model.Config.industry.Inside(actor.position,p);
+        public bool Inside => Active && !InIndustry && actor.position.x < p.origin.x + p.halfSize.x;
         public bool CanRoute => Active && Built && Hired;
         public bool Reserve => CanRoute && State.NeedsPlastic(p,model);
 

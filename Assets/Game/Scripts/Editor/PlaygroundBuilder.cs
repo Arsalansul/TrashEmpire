@@ -57,13 +57,20 @@ namespace TrashEmpire
             C(paving,-1,.1f,0,4.6f,.02f,4.6f,36);
             foreach(int s in new[]{-1,1})
             {
-                Fence(0,s*7.97f,58);
+                if (s>0) Fence(0,s*7.97f,58);
+                else
+                {
+                    Fence(-4.5f,-7.97f,34);
+                    Fence(8.17f,-7.97f,15);
+                    Slab(paving,3.65f,-8.5f,3.3f,4,.112f);
+                    for (int i=0;i<5;i++) Slab(ivory,3.65f,-7.8f-i*.53f,2.6f,.29f,.123f);
+                }
                 foreach(int t in new[]{-1,1})
                 {
                     Fence(s*10.96f,t*4.77f,17,true);
                     Tree(s*12,t*6.3f);
                     Tree(s*7,t*9.6f);
-                    Flowers(s*3,t*8.9f);
+                    if (s<0 || t>0) Flowers(s*3,t*8.9f);
                 }
             }
             void Pad(Vector3 at,int color)

@@ -54,7 +54,7 @@ BoxCollider:
   m_Enabled: 1
   serializedVersion: 3
   m_Size: {x: 0.6, y: 2, z: 0.6}
-  m_Center: {x: 26, y: 1, z: 22}
+  m_Center: {x: 19, y: 1, z: 22}
 --- !u!33 &1479862754740851145
 MeshFilter:
   m_ObjectHideFlags: 0

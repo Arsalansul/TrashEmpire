@@ -43,6 +43,9 @@ namespace TrashEmpire
         public WalkingRoute market = new(8,new(8,50.1f),Vector2.up,
             new Vector2(7.9f,48),new(6,47.1f),new(0,47.1f),new(-7.8f,47.1f),new(-10,46),
             new(-10,39.5f),new(-10,38.65f),new(-12,38.65f),new(-12,48.85f),new(7.5f,48.85f));
-        public WalkingRoute Route(int i) => i switch { 0 => residential, 1 => park, 2 => playground, _ => market };
+        public WalkingRoute industry = new(5,new(-32.4f,-17),Vector2.up,
+            new(-32.4f,-17.6f),new(-38,-18.5f),new(-43,-18.5f),new(-43,-20.4f),
+            new(-25,-20.4f),new(-25,-17.6f));
+        public WalkingRoute Route(int i) => i switch { 0 => residential, 1 => park, 2 => playground, 3 => market, _ => industry };
     }
 }

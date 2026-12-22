@@ -16,9 +16,10 @@ namespace TrashEmpire
         public ResidentState State => model.Residents;
         public int Open => !park.Open || model.Cleaned < model.Total ||
             (!model.Finished && model.Elapsed < Plan.tutorialSeconds) ? 0 :
-            !park.Running ? 1 : !yard.Finished ? 2 : !market.Clear ? 3 : 4;
+            !park.Running ? 1 : !yard.Finished ? 2 : !market.Clear ? 3 : IndustryOpen ? 5 : 4;
+        bool IndustryOpen => yard.State.factory.sortingPaid >= city.config.factory.sortingCost;
         // Story pickups keep priority. Refuse occupied street positions during the initial cleanup.
-        int Spawning => market.Open && market.Clear ? 4 : yard.Active && yard.State.Clean == yard.Total ? 3 :
+        int Spawning => market.Open && market.Clear ? (IndustryOpen ? 5 : 4) : yard.Active && yard.State.Clean == yard.Total ? 3 :
             park.Running ? 2 : 1;
 
         void RefillUnmonitored(float seconds, BottleField field)
@@ -55,7 +56,7 @@ namespace TrashEmpire
             this.market = market;
             var c = city.config;
             sites = new[] { city.crusher, Ground(c.park.valve), c.playground.origin + c.playground.intake,
-                c.delivery.Point(c.delivery.route.Length-1) };
+                c.delivery.Point(c.delivery.route.Length-1), c.factory.sortingPosition+c.factory.intake };
             // Cache street positions before the main bottle pool reuses collected transforms.
             var root = new GameObject("District litter").transform;
             root.SetParent(city.transform, false);
@@ -68,6 +69,7 @@ namespace TrashEmpire
                     0 => city.plastic[j * city.plastic.Length / Plan.litterSlots].position,
                     1 => Ground((j % 2 == 0 ? c.park.terrace : c.park.paths)[j / 2]),
                     2 => c.playground.origin + Ground(c.playground.litter[j * c.playground.litter.Length / Plan.litterSlots]),
+                    4 => Ground(c.industry.litter[j * c.industry.litter.Length / Plan.litterSlots]),
                     _ => market.Point(j * market.Total / Plan.litterSlots)
                 };
                 var prefab = Plan.Kind(j) switch
