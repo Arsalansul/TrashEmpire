@@ -13,7 +13,7 @@ namespace TrashEmpire
                 "Collector" or "Assistant" => "Characters",
                 "Plastic" or "Glass" or "Cardboard" or "Discarded bags" => "Pickups",
                 "Truck" => "Vehicles",
-                "Supply bin" or "Recycling kiosk" or "Cardboard press" or "Open gates" or "Locked gates" => "Gameplay",
+                "Supply bin" or "Recycling kiosk" or "Open gates" or "Locked gates" => "Gameplay",
                 _ => "Environment"
             };
             return $"{Dir}Prefabs/{folder}/{key}.prefab";

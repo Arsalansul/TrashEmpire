@@ -85,30 +85,6 @@ public partial class DistrictBuilder {
     B(paint,x+2,4.7f,z+.8f,.77f,1.6f,.76f);
     B(ivory,x+2,6.3f,z+.8f,.94f,.23f,.95f);
  }
- void Machine(int x){
-    const float z=-11;
-    {
-        int c=x==-8?teal:gold;
-        Block(x,z,3,4,3);
-        foreach(int side in new[]{-1,1}){
-            B(c,x,0,z+side*1.25f,2.75f,3.62f,.72f);
-            B(dark,x,0,z+side*1.25f,3,.42f,.96f);
-            B(ivory,x,2.76f,z+side*1.25f,2.9f,.2f,.81f);
-        }
-        B(c,x,3.4f,z,3.1f,.57f,3.46f);
-        B(dark,x,1.43f,z-1.66f,1.67f,.87f,.21f);
-        for(int i=-1;i<=1;i++)C(i==0?green:red,x+i*.48f,1.71f,z-1.8f,.14f,.29f,.14f);
-        if(x==-8){
-            C(gold,x,3.97f,z,1.14f,1.03f,2,8);
-            C(dark,x,5,z,1.78f,.05f,1.78f,8);
-            for(int i=-2;i<=2;i++)for(int j=-1;j<=1;j++)
-                Bush(x+i*.53f,5,z+j*.58f,.33f,blue);
-        }else{
-            C(dark,x,3.97f,z,.64f,.74f,.64f);
-            C(gold,x,4.71f,z,.85f,.48f,.85f);
-        }
-    }
- }
  void Truck(){
     B(ivory,8,1.45f,-13.35f,2.52f,1.95f,.16f);
     for(int i=0;i<5;i++)B(dark,8,1.62f+i*.34f,-13.46f,2.24f,.2f,.17f);

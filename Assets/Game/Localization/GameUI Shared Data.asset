@@ -671,6 +671,22 @@ MonoBehaviour:
     m_Key: route.price
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815404550
+    m_Key: trade.toTown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404551
+    m_Key: trade.toYard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404552
+    m_Key: trade.toMarket
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404553
+    m_Key: trade.accept
+    m_Metadata:
+      m_Items: []
   - m_Id: 528778453708800
     m_Key: trade.kiosk
     m_Metadata:

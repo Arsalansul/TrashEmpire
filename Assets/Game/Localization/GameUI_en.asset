@@ -674,8 +674,24 @@ MonoBehaviour:
     m_Localized: "To kiosk \xB7 ${0} per unit"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815404550
+    m_Localized: District kiosk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404551
+    m_Localized: Playground kiosk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404552
+    m_Localized: Market kiosk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404553
+    m_Localized: Accept truck order
+    m_Metadata:
+      m_Items: []
   - m_Id: 528778453708800
-    m_Localized: "Green kiosk \xB7 cardboard ${0} each"
+    m_Localized: Green kiosk · glass ${0} each
     m_Metadata:
       m_Items: []
   - m_Id: 528778453708801
@@ -832,7 +848,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 630626305044485
-    m_Localized: "Block ${0} \xB7 All goods accepted"
+    m_Localized: Plastic block ${0}
     m_Metadata:
       m_Items: []
   - m_Id: 630626305044486

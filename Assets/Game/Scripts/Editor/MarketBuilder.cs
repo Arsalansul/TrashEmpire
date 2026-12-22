@@ -51,8 +51,39 @@ namespace TrashEmpire
                 }
                 Block(-16, 4, 4.5f, 4, 13);
             });
-            Bake("Cardboard press", () => Machine(-1), -12, 0);
+            MarketStorage();
             shift.deliveryVan = Bake("Delivery van", Truck, 2, 12).transform;
         }
+
+        GameObject MarketStorage() => Bake("Market pallet storage", () =>
+        {
+            Slab(0x637488,0,0,3,3.4f,.11f);
+            foreach (int side in new[]{-1,1})
+            {
+                Slab(ivory,side*1.41f,0,.08f,3.24f,.12f);
+                Slab(ivory,0,side*1.58f,2.8f,.08f,.12f);
+                for (int i=-4;i<=4;i++)
+                    Slab(gold,side*1.22f,i*.32f,.23f,.14f,.12f,32);
+                float z=side*.76f;
+                for (int i=-1;i<=1;i++) B(wood,i*.82f,.11f,z,.18f,.14f,1.36f);
+                for (int i=-2;i<=2;i++) B(0xe4ac68,0,.25f,z+i*.28f,2,.09f,.24f);
+                int rows=side>0 ? 3 : 1;
+                for (int row=0;row<rows;row++)
+                {
+                    float y=.34f+row*.57f;
+                    foreach (int column in new[]{-1,1})
+                    {
+                        float x=column*.48f;
+                        B(row%2==0 ? 0xc17b43 : 0xd99450,x,y,z,.93f,.55f,1.2f);
+                        B(0xffce83,x,y+.55f,z,.16f,.015f,1.2f);
+                        B(ivory,x+.23f,y+.14f,z-.61f,.24f,.18f,.025f);
+                    }
+                }
+                // Shipping straps distinguish stored cartons from loose pickups.
+                foreach (int column in new[]{-1,1})
+                    B(navy,column*.68f,.28f,z,.08f,rows*.57f+.09f,1.26f);
+                Block(0,z,2,.34f+rows*.57f,1.36f);
+            }
+        }, -13.8f,-11);
     }
 }

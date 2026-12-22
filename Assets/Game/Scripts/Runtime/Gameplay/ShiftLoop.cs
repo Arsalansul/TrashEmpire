@@ -8,6 +8,7 @@ namespace TrashEmpire
 
     internal sealed class ShiftLoop : IStartable, ITickable, IDisposable
     {
+        Cargo? rejectedCargo;
         readonly GameText text;
         readonly ShiftFeedback feedback;
         readonly ShiftFinale finale;
@@ -212,6 +213,62 @@ namespace TrashEmpire
             return canProcess ? Destination.Load : Destination.Sell;
         }
 
+        void GuideSale(bool residential, Destination goal, ref Vector3 target, ref string hint)
+        {
+            if (model.Count == 0 || rejectedCargo != model.Load) rejectedCargo = null;
+            if (model.Count == 0) return;
+            var p = config.playground;
+            Kiosk? counter = residential ? Kiosk.Residential :
+                yard.Inside && Near(p.origin+p.sale,p.radius) ? Kiosk.Playground :
+                market.Inside && Near(scene.marketSale.position,config.marketSaleRadius) ? Kiosk.Market : null;
+            if (counter.HasValue && model.Buyer(model.Load) != counter) rejectedCargo = model.Load;
+            if (model.Load == Cargo.Crate)
+            {
+                if (!delivery.Loading)
+                {
+                    hint = "trade.accept";
+                    target = config.delivery.boarding;
+                }
+                return;
+            }
+            bool saleGoal = hint is "yard.sell" or "trade.sell" or "park.sell" ||
+                goal == Destination.Sell && (hint == null || hint == "task.return");
+            if (!counter.HasValue && !rejectedCargo.HasValue && !saleGoal) return;
+            if (delivery.Loading && delivery.Ready && !counter.HasValue) return;
+            switch (model.Buyer(model.Load))
+            {
+                case Kiosk.Market:
+                    target = scene.marketSale.position;
+                    hint = "trade.toMarket";
+                    break;
+                case Kiosk.Playground:
+                    target = p.origin+p.sale;
+                    hint = "trade.toYard";
+                    break;
+                default:
+                    target = scene.sale;
+                    hint = "trade.toTown";
+                    break;
+            }
+        }
+
+        Vector3 ThroughPassages(Vector3 target)
+        {
+            var at = scene.worker.position;
+            var p = config.playground;
+            float east = p.origin.x+p.halfSize.x;
+            if (at.z >= config.passageStart && target.z <= config.passageStart)
+                return new Vector3(0,0,at.z > config.passageEnd ? config.passageEnd :
+                    config.passageStart-config.passageHalfWidth);
+            if (yard.Inside && target.x > east && !config.industry.Inside(target,p))
+                return new Vector3(-config.halfWidth+config.passageHalfWidth,0,p.origin.z);
+            if (at.x >= east && target.x < east && !config.industry.Inside(target,p))
+                return new Vector3(at.x > -config.halfWidth ? -config.halfWidth : east-1,0,p.origin.z);
+            if (at.z < config.passageEnd && target.z >= config.passageEnd)
+                return new Vector3(0,0,at.z < config.passageStart ? config.passageStart : config.marketTarget);
+            return target;
+        }
+
         void Guide(bool selling, bool loading, bool pickup)
         {
             var item = field.Nearest(scene.worker.position, streetOnly: model.Cleaned < model.Total) ?? field.Nearest(scene.worker.position);
@@ -286,10 +343,10 @@ namespace TrashEmpire
                 target = upkeep.Site(upkeep.Target);
                 hint = "civic.fix" + upkeep.Target;
             }
+            GuideSale(selling,goal,ref target,ref hint);
             if (park.Inside && target.z < -config.park.halfSize.y)
                 target = scene.gate;
-            if (yard.Inside && target.x > -config.halfWidth)
-                target = new Vector3(-config.halfWidth,0,config.playground.origin.z);
+            target = ThroughPassages(target);
             if (model.Count == 0)
             {
                 Cargo? required = hint switch

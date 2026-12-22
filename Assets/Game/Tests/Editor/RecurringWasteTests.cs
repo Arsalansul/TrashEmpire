@@ -203,6 +203,34 @@ namespace TrashEmpire.Tests
 
         [TestCase(Cargo.Glass)]
         [TestCase(Cargo.Cardboard)]
+        public void HelperUsesOpenCounterAndResumesAtGate(Cargo kind)
+        {
+            park.Capture().running = true;
+            System.Array.Fill(yard.State.cleared,true);
+            yard.State.installed = city.config.playground.seats;
+            yard.Refresh();
+            city.marketSale = Point(0);
+            city.marketSale.position = new Vector3(-9,0,city.config.marketTarget);
+            AssistantDriver Create() => new AssistantDriver(city.helper,new View(),field,model,city.sale,city.marketSale);
+            var driver = Create();
+            int cash = model.Cash;
+            driver.Restore(true,1,0,kind);
+            for(int i=0; i<10 && driver.GateStep==0; i++) driver.Tick(20);
+            Assert.AreEqual(1,driver.GateStep);
+            Assert.AreEqual(cash,model.Cash);
+            var resumed = Create();
+            resumed.Restore(true,1,driver.ReturnStep,kind,driver.GateStep,driver.Route);
+            resumed.Tick(20);
+            resumed.Tick(20);
+            var p = city.config.playground;
+            var destination = kind == Cargo.Glass ? city.marketSale.position : p.origin+p.sale;
+            Assert.AreEqual(destination.x,city.helper.position.x,.01f);
+            Assert.AreEqual(destination.z,city.helper.position.z,.01f);
+            Assert.AreEqual(cash+(kind==Cargo.Glass ? city.config.trade.glass : city.config.trade.cardboard),model.Cash);
+        }
+
+        [TestCase(Cargo.Glass)]
+        [TestCase(Cargo.Cardboard)]
         public void HelperResumesTripWithCorrectCargo(Cargo kind)
         {
             var view = new View();

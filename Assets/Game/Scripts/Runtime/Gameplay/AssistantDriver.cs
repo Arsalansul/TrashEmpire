@@ -16,6 +16,11 @@ namespace TrashEmpire
         readonly BottleField field;
         readonly ShiftModel model;
         readonly Vector3 sale;
+        readonly Transform marketSale;
+        Kiosk buyer;
+        int deliveryStep;
+        // Follow the same gates back to the residential collection loop.
+        int returnStep;
         ShiftConfig Config => model.Config;
         readonly Vector3[] path = new Vector3[3];
         State state;
@@ -23,34 +28,75 @@ namespace TrashEmpire
         int length;
         float searchDelay;
 
-        public AssistantDriver(Transform actor, IAssistantView view, BottleField field, ShiftModel model, Vector3 sale)
+        public AssistantDriver(Transform actor, IAssistantView view, BottleField field, ShiftModel model, Vector3 sale, Transform marketSale = null)
         {
             this.actor = actor;
             this.view = view;
             this.field = field;
             this.model = model;
             this.sale = sale;
+            this.marketSale = marketSale;
         }
 
         public int ReturnStep => Returning ? waypoint : 0;
+        public int GateStep => returnStep > 0 ? -returnStep : deliveryStep;
+        public Kiosk Route => buyer;
         public int Load { get; private set; }
         public Cargo LoadKind { get; private set; }
         public bool Returning => state == State.Returning;
 
-        public void Restore(bool returning, int count = 0, int step = 0, Cargo kind = Cargo.Bottle)
+        public void Restore(bool returning, int count = 0, int step = 0, Cargo kind = Cargo.Bottle,
+            int gateStep = 0, Kiosk route = Kiosk.Residential)
         {
-            if (!returning) return;
+            buyer = route;
+            if (!returning)
+            {
+                returnStep = Mathf.Clamp(-gateStep,0,2);
+                return;
+            }
             LoadKind = kind is Cargo.Cardboard or Cargo.Glass ? kind : Cargo.Bottle;
             SetPath(actor.position);
-            waypoint = Mathf.Clamp(step,0,length);
+            deliveryStep = Mathf.Clamp(gateStep,0,2);
+            waypoint = deliveryStep > 0 ? length : Mathf.Clamp(step,0,length);
             state = State.Returning;
             Load = Mathf.Clamp(count, 1, Config.assistantCapacity);
             view.SetLoad(Load, Config.assistantCapacity, LoadKind);
         }
 
+        Vector3 Gate(Kiosk destination, int step)
+        {
+            if (destination == Kiosk.Market)
+                return new Vector3(0,0,step == 0 ? Config.passageStart : Config.passageEnd);
+            var yard = Config.playground;
+            return new Vector3(step == 0 ? -Config.halfWidth : yard.origin.x + yard.halfSize.x,
+                0,yard.origin.z);
+        }
+
+        Vector3 DropOff()
+        {
+            var destination = model.Buyer(LoadKind) ?? Kiosk.Residential;
+            if (buyer != destination)
+            {
+                buyer = destination;
+                deliveryStep = 0;
+            }
+            if (buyer == Kiosk.Residential) return sale;
+            if (deliveryStep < 2) return Gate(buyer,deliveryStep);
+            return buyer == Kiosk.Market ? marketSale.position : Config.playground.origin + Config.playground.sale;
+        }
+
         public void Tick(float dt)
         {
             if (state == State.Collecting && (!field.Reserved || !field.Reserved.gameObject.activeSelf)) state = State.Searching;
+            if (returnStep > 0)
+            {
+                Vector3 gate = Gate(buyer,returnStep-1);
+                gate.y = actor.position.y;
+                actor.position = Vector3.MoveTowards(actor.position,gate,Config.assistantSpeed*dt);
+                if (Vector3.Distance(actor.position,gate) <= Config.arrivalRadius) returnStep--;
+                else actor.LookAt(gate);
+                return;
+            }
             if (state == State.Searching)
             {
                 searchDelay -= dt;
@@ -67,7 +113,7 @@ namespace TrashEmpire
 
             bool returning = state == State.Returning;
             Vector3 goal = waypoint < length ? path[returning ? length - 1 - waypoint : waypoint]
-                : returning ? sale : field.Reserved.position;
+                : returning ? DropOff() : field.Reserved.position;
             goal.y = actor.position.y;
             // Stop within reach of the reserved ground item.
             bool reaching = !returning && waypoint == length;
@@ -80,18 +126,22 @@ namespace TrashEmpire
                 return;
             }
             if (waypoint < length) { waypoint++; return; }
-            waypoint = 0;
             if (returning)
             {
+                if (buyer != Kiosk.Residential && deliveryStep < 2) { deliveryStep++; return; }
+                waypoint = 0;
+                returnStep = deliveryStep;
+                deliveryStep = 0;
                 int count = Load;
                 Load = 0;
-                model.SellAssistantBatch(count,count * model.Price(LoadKind,Kiosk.Residential));
+                model.SellAssistantBatch(count,count * model.Price(LoadKind,buyer));
                 LoadKind = Cargo.Bottle;
                 view.SetLoad(0, Config.assistantCapacity);
                 state = State.Searching;
             }
             else
             {
+                waypoint = 0;
                 var item = field.Reserved;
                 LoadKind = field.Kind(item);
                 do

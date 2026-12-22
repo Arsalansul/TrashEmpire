@@ -68,21 +68,46 @@ namespace TrashEmpire.Tests
             Assert.True(area.broken);
         }
 
+        [Test]
+        public void OnlyOpenSpecialistsBuyTheirCargoAndCratesStayInBag()
+        {
+            var c = Config;
+            var m = new ShiftModel(40,c,new ProductionLine(c.crusherRecipe));
+            Assert.AreEqual(c.playground.boxPrice,m.Price(Cargo.Cardboard,Kiosk.Residential));
+            m.PlaygroundOpen = true;
+            Assert.Zero(m.Price(Cargo.Cardboard,Kiosk.Residential));
+            Assert.AreEqual(c.park.glassPrice,m.Price(Cargo.Glass,Kiosk.Residential));
+            m.MarketOpen = true;
+            Assert.Zero(m.Price(Cargo.Glass,Kiosk.Residential));
+            m.Add(Cargo.Crate);
+            foreach (Kiosk place in System.Enum.GetValues(typeof(Kiosk)))
+            {
+                m.Sell(false,place);
+                Assert.Zero(m.Price(Cargo.Crate,place));
+                Assert.AreEqual(1,m.Count);
+                Assert.Zero(m.Sold);
+            }
+        }
+
+        [TestCase(Kiosk.Residential,Cargo.Bottle,5)]
+        [TestCase(Kiosk.Residential,Cargo.Flakes,10)]
         [TestCase(Kiosk.Playground,Cargo.Cardboard,5)]
         [TestCase(Kiosk.Playground,Cargo.Bale,22)]
         [TestCase(Kiosk.Playground,Cargo.Block,40)]
         [TestCase(Kiosk.Market,Cargo.Glass,8)]
         [TestCase(Kiosk.Market,Cargo.SortedGlass,14)]
-        [TestCase(Kiosk.Market,Cargo.Cardboard,4)]
-        [TestCase(Kiosk.Residential,Cargo.Crate,240)]
+        [TestCase(Kiosk.Market,Cargo.Cardboard,0)]
+        [TestCase(Kiosk.Residential,Cargo.Crate,0)]
         public void KiosksPayByLocation(Kiosk kiosk,Cargo cargo,int price)
         {
             var c = Config;
             var m = new ShiftModel(40,c,new ProductionLine(c.crusherRecipe));
+            m.PlaygroundOpen = m.MarketOpen = true;
             m.Add(cargo);
             m.Sell(false,kiosk);
             Assert.AreEqual(price,m.Cash);
-            Assert.Zero(m.Count);
+            Assert.AreEqual(price == 0 ? 1 : 0,m.Count);
+            Assert.AreEqual(price == 0 ? 0 : 1,m.Sold);
             foreach (Kiosk place in System.Enum.GetValues(typeof(Kiosk)))
                 Assert.Less(m.Price(Cargo.Crate,place),c.factory.cratePrice);
         }

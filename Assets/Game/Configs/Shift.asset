@@ -18,7 +18,13 @@ MonoBehaviour:
     block: 40
     glass: 8
     sortedGlass: 14
-    crate: 240
+    bottles: 0
+    flakes: 0
+    boxes: 1
+    bales: 1
+    blocks: 1
+    rawGlass: 2
+    processedGlass: 2
   crowd:
     people:
     - {fileID: 8727520549041819624, guid: 5dc94a78d2aa4a84883a160715ff238a, type: 3}

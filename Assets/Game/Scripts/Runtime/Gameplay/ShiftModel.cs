@@ -181,7 +181,17 @@ namespace TrashEmpire
             Notify();
         }
 
-        internal int Price(Cargo item, Kiosk kiosk) => (kiosk, item) switch
+        internal bool PlaygroundOpen { get; set; }
+        internal bool MarketOpen { get; set; }
+
+        internal Kiosk? Buyer(Cargo item) => Config.trade.Destination(item) switch
+        {
+            Kiosk.Playground when !PlaygroundOpen => Kiosk.Residential,
+            Kiosk.Market when !MarketOpen => Kiosk.Residential,
+            var destination => destination
+        };
+
+        internal int Price(Cargo item, Kiosk kiosk) => Buyer(item) != kiosk ? 0 : (kiosk, item) switch
         {
             (Kiosk.Playground, Cargo.Cardboard) => Config.trade.cardboard,
             (Kiosk.Playground, Cargo.Bale) => Config.trade.bale,
@@ -190,7 +200,6 @@ namespace TrashEmpire
             (Kiosk.Market, Cargo.SortedGlass) => Config.trade.sortedGlass,
             (_, Cargo.Glass) => Config.park.glassPrice,
             (_, Cargo.SortedGlass) => Config.factory.glassPrice,
-            (_, Cargo.Crate) => Config.trade.crate,
             (_, Cargo.Flakes) => Line.Recipe.unitPrice,
             (_, Cargo.Cardboard) => Config.playground.boxPrice,
             (_, Cargo.Block) => Config.playground.blockPrice,
@@ -202,7 +211,7 @@ namespace TrashEmpire
 
         internal void Sell(bool assistant, Kiosk kiosk)
         {
-            if (!assistant && Count == 0) return;
+            if (!assistant && (Count == 0 || Buyer(Load) != kiosk)) return;
             Sold++;
             Cash += assistant ? Config.salePrice : Price(Load, kiosk);
             if (!assistant)

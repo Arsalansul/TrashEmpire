@@ -117,6 +117,8 @@ namespace TrashEmpire
 
         public void Refresh()
         {
+            model.PlaygroundOpen = Active;
+            model.MarketOpen = Active && Finished;
             root.gameObject.SetActive(Active);
             if (!Active) return;
             press.gameObject.SetActive(Built);

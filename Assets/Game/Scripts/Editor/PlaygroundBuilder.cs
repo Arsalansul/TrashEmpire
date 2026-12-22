@@ -32,13 +32,7 @@ namespace TrashEmpire
             p.loader = Module("Loader cart",Cart).transform;
             p.block = Module("Plastic block",()=>Bundle(teal)).transform;
             p.bale = Module("Paper bale",()=>Bundle(0xcf8749)).transform;
-            p.kiosk = Module("Playground sales",()=>
-            {
-                B(teal,0,.1f,0,2,1.35f,1);
-                B(gold,0,1.45f,0,2.2f,.23f,1.15f);
-                B(navy,0,.78f,-.52f,1.55f,.44f,.09f);
-                Block(0,0,2,1.6f,1);
-            }).transform;
+            p.kiosk = Module("Playground sales",PlaygroundKiosk).transform;
             AssetDatabase.CreateAsset(p,path);
             var config=AssetDatabase.LoadAssetAtPath<ShiftConfig>(Dir+"Configs/Shift.asset");
             config.playground=p;

@@ -726,9 +726,24 @@ MonoBehaviour:
     m_Localized: "\u0412 \u043A\u0438\u043E\u0441\u043A \xB7 ${0} \u0437\u0430 \u043F\u043E\u0440\u0446\u0438\u044E"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815404550
+    m_Localized: Киоск квартала
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404551
+    m_Localized: Киоск площадки
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404552
+    m_Localized: Киоск у магазина
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404553
+    m_Localized: Прими заказ на рейс
+    m_Metadata:
+      m_Items: []
   - m_Id: 528778453708800
-    m_Localized: "\u0417\u0435\u043B\u0451\u043D\u044B\u0439 \u043A\u0438\u043E\u0441\u043A
-      \xB7 \u043A\u0430\u0440\u0442\u043E\u043D ${0}/\u0448\u0442."
+    m_Localized: Зелёный киоск · стекло ${0}/шт.
     m_Metadata:
       m_Items: []
   - m_Id: 528778453708801
@@ -905,8 +920,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 630626305044485
-    m_Localized: "\u0411\u043B\u043E\u043A ${0} \xB7 \u041F\u0440\u0438\u043D\u0438\u043C\u0430\u0435\u043C
-      \u0432\u0441\u0435 \u0442\u043E\u0432\u0430\u0440\u044B"
+    m_Localized: Пластиковый блок ${0}
     m_Metadata:
       m_Items: []
   - m_Id: 630626305044486

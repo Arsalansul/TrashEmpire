@@ -97,6 +97,35 @@ namespace TrashEmpire
                     Tree(-3.5f * s, -4.13f, .64f);
         }
 
+        void CornerServices()
+        {
+            foreach (int s in new[] { -1, 1 })
+            {
+                float x = 16, z = s < 0 ? -12 : -5.78f;
+                B(s < 0 ? 0xffdda2 : 0x649cd2, x, 0, z, 5.3f, 3.12f, 4.21f);
+                Block(x, z, 5.3f, 3.1f, 4.21f);
+                B(s < 0 ? red : navy, x, 3.12f, z, 5.75f, .46f, 4.65f);
+                B(dark, x, .13f, z - 2.12f, 4.27f, 2.3f, .18f);
+                for (int i = -4; i <= 4; i++)
+                {
+                    if (s < 0) B(i % 2 == 0 ? teal : ivory, x + i * .6f, 2.36f, z - 2.59f, .6f, .29f, 1.19f);
+                    else B(0xced7e3, x, 1.24f + i * .24f, z - 2.25f, 3.93f, .217f, .16f);
+                }
+                if (s < 0) for (int i = -1; i <= 1; i++)
+                    {
+                        B(blue, x + i * 1.3f, .22f, z - 2.26f, 1.14f, 1.91f, .14f);
+                        B(gold, x + i * 1.3f, .88f, z - 2.35f, .84f, .2f, .08f);
+                    }
+                else for (int i = -1; i <= 1; i++) B(blue, x + i * 1.35f, 3.58f, z, .9f, .14f, 2.2f);
+            }
+            Flowers(12.2f, -14.11f); Fence(16.2f, -16.36f, 16);
+            B(teal, 0, 0, -10.34f, 4.12f, 2.1f, 2.15f); Block(0, -10.34f, 4.1f, 2, 2.15f);
+            B(gold, 0, 2.08f, -10.34f, 4.58f, .36f, 2.63f);
+            B(dark, 0, .64f, -11.46f, 2.66f, .94f, .18f);
+            B(gold, 0, .55f, -11.64f, 3.1f, .18f, .55f);
+            ProductBoard(Kiosk.Residential,gold,2.44f,-10.34f);
+        }
+
         void ResidentialServices()
         {
             Bake("Garden", ParkLoop);
@@ -122,39 +151,7 @@ namespace TrashEmpire
                 B(dark, 0, .85f, -4.52f, .14f, .23f, .05f);
             });
             shift.park.SetActive(false);
-            Bake("Corner services", () =>
-            {
-                foreach (int s in new[] { -1, 1 })
-                {
-                    float x = 16, z = s < 0 ? -12 : -5.78f;
-                    B(s < 0 ? 0xffdda2 : 0x649cd2, x, 0, z, 5.3f, 3.12f, 4.21f);
-                    Block(x, z, 5.3f, 3.1f, 4.21f);
-                    B(s < 0 ? red : navy, x, 3.12f, z, 5.75f, .46f, 4.65f);
-                    B(dark, x, .13f, z - 2.12f, 4.27f, 2.3f, .18f);
-                    for (int i = -4; i <= 4; i++)
-                    {
-                        if (s < 0) B(i % 2 == 0 ? teal : ivory, x + i * .6f, 2.36f, z - 2.59f, .6f, .29f, 1.19f);
-                        else B(0xced7e3, x, 1.24f + i * .24f, z - 2.25f, 3.93f, .217f, .16f);
-                    }
-                    if (s < 0) for (int i = -1; i <= 1; i++)
-                        {
-                            B(blue, x + i * 1.3f, .22f, z - 2.26f, 1.14f, 1.91f, .14f);
-                            B(gold, x + i * 1.3f, .88f, z - 2.35f, .84f, .2f, .08f);
-                        }
-                    else for (int i = -1; i <= 1; i++) B(blue, x + i * 1.35f, 3.58f, z, .9f, .14f, 2.2f);
-                }
-                Flowers(12.2f, -14.11f); Fence(16.2f, -16.36f, 16);
-                B(teal, 0, 0, -10.34f, 4.12f, 2.1f, 2.15f); Block(0, -10.34f, 4.1f, 2, 2.15f);
-                B(gold, 0, 2.08f, -10.34f, 4.58f, .36f, 2.63f);
-                B(dark, 0, .64f, -11.46f, 2.66f, .94f, .18f);
-                B(gold, 0, .55f, -11.64f, 3.1f, .18f, .55f);
-                B(leaf, 0, 2.36f, -10.38f, 2.25f, .99f, .32f);
-                for (int i = 0; i < 3; i++)
-                {
-                    float a = i * 120 * Mathf.Deg2Rad;
-                    B(ivory, .3f * Mathf.Sin(a), 2.78f + .26f * Mathf.Cos(a), -10.56f, .61f, .16f, .09f, 0, -120 * i);
-                }
-            });
+            Bake("Corner services", CornerServices);
             shift.sale = SalePoint;
             shift.crusher = DropPoint; shift.gate = P(0, 0, -5);
             Bake("Build pads", PlantYard);

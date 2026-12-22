@@ -103,7 +103,7 @@ namespace TrashEmpire
             AwaySeconds = seconds;
             Earnings = 0;
             Collected = State.Away(Plan, Open, seconds, model.Has(Upgrade.Assistant),
-                kind => Earnings += model.Price(kind,Kiosk.Residential));
+                kind => Earnings += model.Price(kind,model.Buyer(kind) ?? Kiosk.Residential));
             if (Collected > 0) model.SellAssistantBatch(Collected,Earnings);
             Report = seconds >= Plan.reportSeconds;
             Draw();
