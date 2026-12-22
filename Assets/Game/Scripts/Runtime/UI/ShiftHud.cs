@@ -135,7 +135,7 @@ namespace TrashEmpire
             teamButton = AddButton(Glyph.Team, Vector2.right, -78, 72, 132, 117, text["team"], menus.Team);
             pickup = ui.Rect(play, "Pickup", Vector2.right, -129, 169, 234, 68);
             var toggle = ui.Button(pickup, HudFactory.Center, -36, 0, 162, 68,
-                () => model.TogglePickup(PickupBlock.Paused));
+                () => model.TogglePickup(PickupBlock.Paused), sound: Sound.Toggle);
             pickupState = ui.Label(toggle, "", 24, 0, 100, 48, 19);
             var magnet = ui.Rect(toggle, "Magnet", HudFactory.Center, -48, 0, 42, 42);
             magnet.localRotation = Quaternion.Euler(0,0,-32);

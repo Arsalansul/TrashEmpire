@@ -3,7 +3,7 @@ using UnityEngine;
 namespace TrashEmpire
 {
     internal enum MusicZone { City, Market, Park, Playground, Carousel, Industry }
-    internal enum Sound { Click, Sale, Upgrade, Restored, Bottle, Glass, Cardboard, Product, Crusher, PressFeed, PressReady, Install, Damage, Repair, OrderComplete, WindowOpen, WindowClose }
+    internal enum Sound { Click, Sale, Upgrade, Restored, Bottle, Glass, Cardboard, Product, Crusher, PressFeed, PressReady, Install, Damage, Repair, OrderComplete, WindowOpen, WindowClose, Toggle }
 
     internal interface IGameAudio
     {
@@ -76,6 +76,9 @@ namespace TrashEmpire
             if (!track) track = plan.city;
             music.volume = plan.musicVolume;
             if (music.clip == track) return;
+            // Keep the current zone audible while the next clip finishes preloading.
+            if (track && track.loadState == AudioDataLoadState.Loading) return;
+            if (track && track.loadState == AudioDataLoadState.Failed) return;
             music.Stop();
             music.clip = track;
             if (track) music.Play();
@@ -89,6 +92,7 @@ namespace TrashEmpire
                 Sound.Repair => plan.repair,
                 Sound.OrderComplete => plan.orderComplete,
                 Sound.Click => plan.click,
+                Sound.Toggle => plan.toggle ? plan.toggle : plan.click,
                 Sound.WindowOpen => plan.windowOpen,
                 Sound.WindowClose => plan.windowClose,
                 Sound.Sale => plan.sale,
@@ -106,7 +110,7 @@ namespace TrashEmpire
             };
             if (!clip || Time.unscaledTime < next[(int)sound]) return;
             next[(int)sound] = Time.unscaledTime + plan.repeatDelay;
-            effects.PlayOneShot(clip, sound is Sound.Click or Sound.WindowOpen or Sound.WindowClose ? plan.clickVolume : plan.effectsVolume);
+            effects.PlayOneShot(clip, sound is Sound.Click or Sound.Toggle or Sound.WindowOpen or Sound.WindowClose ? plan.clickVolume : plan.effectsVolume);
         }
 
         public void Dispose()

@@ -10,7 +10,7 @@ namespace TrashEmpire
         [Header("Music loops (city is the fallback)")]
         public AudioClip city, market, park, playground, carousel, industry;
         [Header("Interface and progress")]
-        public AudioClip click, windowOpen, windowClose, sale, upgrade, restored, damage, repair, orderComplete;
+        public AudioClip click, toggle, windowOpen, windowClose, sale, upgrade, restored, damage, repair, orderComplete;
         [Header("Collection")]
         public AudioClip bottle, glass, cardboard, product;
         [Header("Production")]

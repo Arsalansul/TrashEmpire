@@ -88,14 +88,14 @@ namespace TrashEmpire
             return text;
         }
 
-        public RectTransform Button(Transform parent, Vector2 anchor, float x, float y, float w, float h, UnityAction callback, Glyph background = Glyph.Blue)
+        public RectTransform Button(Transform parent, Vector2 anchor, float x, float y, float w, float h, UnityAction callback, Glyph background = Glyph.Blue, Sound sound = Sound.Click)
         {
             var image = Icon(parent, background, x, y, w, h, anchor);
             image.raycastTarget = true;
             var button = image.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
             button.navigation = new Navigation { mode = Navigation.Mode.None };
-            button.onClick.AddListener(() => audio.Play(Sound.Click));
+            button.onClick.AddListener(() => audio.Play(sound));
             button.onClick.AddListener(callback);
             return image.rectTransform;
         }

@@ -114,7 +114,7 @@ namespace TrashEmpire
                 {
                     model.TogglePickup(option);
                     Draw();
-                },i == 0 ? Glyph.Blue : Glyph.Plate);
+                },i == 0 ? Glyph.Blue : Glyph.Plate, Sound.Toggle);
                 ui.Label(row,text[keys[i]],-72,0,312,46,23);
                 states[i] = ui.Label(row,"",155,0,145,46,23);
             }
@@ -204,7 +204,7 @@ namespace TrashEmpire
             foreach (RectTransform child in card)
                 if (child.anchorMax == HudFactory.Center) child.anchoredPosition += Vector2.up*40;
             Text label = null;
-            var stick = ui.Button(card, HudFactory.Center, 0, 83, 414, 63, ToggleStick);
+            var stick = ui.Button(card, HudFactory.Center, 0, 83, 414, 63, ToggleStick, sound: Sound.Toggle);
             label = ui.Label(stick, "", 0, 0, 400, 56, 29);
             void UpdateLabel() => label.text = joystick.gameObject.activeSelf ? text["hide"] : text["show"];
             void ToggleStick()
@@ -218,14 +218,14 @@ namespace TrashEmpire
                 Close();
                 text.Toggle();
                 Settings();
-            });
+            }, sound: Sound.Toggle);
             ui.Label(language, text["language"], 0, 0, 400, 49, 28);
             var tutorial = ui.Button(card, HudFactory.Center, 0, -65, 414, 63, () =>
             {
                 model.Tutorial.Toggle();
                 Close();
                 Settings();
-            });
+            }, sound: Sound.Toggle);
             ui.Label(tutorial, text[model.Tutorial.Enabled ? "coach.disable" : "coach.enable"], 0, 0, 400, 49, 26);
             var resume = ui.Button(card, HudFactory.Center, 0, -139, 414, 63, Close);
             ui.Label(resume, text["resume"], 0, 0, 390, 49, 30);
