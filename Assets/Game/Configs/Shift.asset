@@ -250,19 +250,19 @@ MonoBehaviour:
     effectsVolume: 0.75
     clickVolume: 0.6
     repeatDelay: 0.08
-    city: {fileID: 8300000, guid: 9a15f79e4b5752d469bec8539881be0b, type: 3}
-    market: {fileID: 8300000, guid: d4a9151c1907fe048bf2e38c117bdb5c, type: 3}
-    park: {fileID: 8300000, guid: 8148568bfba2a7f4899d7f96e9a71470, type: 3}
-    playground: {fileID: 8300000, guid: a2ec729db99a65048aa1237a4f4d4773, type: 3}
-    carousel: {fileID: 8300000, guid: fa84d91ac261b224f986791fdd517497, type: 3}
-    industry: {fileID: 8300000, guid: 460c4f91ee3ae8f4ba2f7b6d4db4b134, type: 3}
-    damage: {fileID: 8300000, guid: ee063577a5d7c7f4785bf04b8241bc8f, type: 3}
-    repair: {fileID: 8300000, guid: d3dde0b72eddbca43abdedad68b1e786, type: 3}
-    orderComplete: {fileID: 8300000, guid: 5b333f18d58e74545b883c8cd0693062, type: 3}
+    city: {fileID: 8300000, guid: 8c428562f2168fd47a2331e963f31f85, type: 3}
+    market: {fileID: 8300000, guid: e7c2822558c39b74eb21325b783d1be8, type: 3}
+    park: {fileID: 8300000, guid: 84ac17e67b5c45249951d5c8f521e8bf, type: 3}
+    playground: {fileID: 8300000, guid: d2e5a79326a6b6d49bf0c3861f633905, type: 3}
+    carousel: {fileID: 8300000, guid: 4992a301cd3fec645b128d5b2d6ffcfa, type: 3}
+    industry: {fileID: 8300000, guid: c69b3b131fa89104291dad299de3fc6b, type: 3}
     click: {fileID: 8300000, guid: 5794a42949dcb1e44a255cac9d47d8a6, type: 3}
     sale: {fileID: 8300000, guid: c86a128564d3e3f479e63b13d711b03f, type: 3}
     upgrade: {fileID: 8300000, guid: a4680d27d988aa346b9a3ae15c754d74, type: 3}
     restored: {fileID: 8300000, guid: 48bab6abc739b7a478c283b8a76919f1, type: 3}
+    damage: {fileID: 8300000, guid: ee063577a5d7c7f4785bf04b8241bc8f, type: 3}
+    repair: {fileID: 8300000, guid: d3dde0b72eddbca43abdedad68b1e786, type: 3}
+    orderComplete: {fileID: 8300000, guid: 5b333f18d58e74545b883c8cd0693062, type: 3}
     bottle: {fileID: 8300000, guid: a25cda85ccca86a47857de3a0f0f8ff0, type: 3}
     glass: {fileID: 8300000, guid: 3af3e9798e7b37c4eafa7fca98278b1e, type: 3}
     cardboard: {fileID: 8300000, guid: 158b65846b01f1f418e6cc589c8520ff, type: 3}
