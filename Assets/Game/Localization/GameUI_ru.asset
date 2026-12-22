@@ -766,6 +766,14 @@ MonoBehaviour:
     m_Localized: "Сложенный картон · до {0} коробок"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815405000
+    m_Localized: Ремонт завершён
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405001
+    m_Localized: Заказ выполнен!
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815404700
     m_Localized: Куда идём?
     m_Metadata:

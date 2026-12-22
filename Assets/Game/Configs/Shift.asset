@@ -250,23 +250,27 @@ MonoBehaviour:
     effectsVolume: 0.75
     clickVolume: 0.6
     repeatDelay: 0.08
-    city: {fileID: 0}
-    market: {fileID: 0}
-    park: {fileID: 0}
-    playground: {fileID: 0}
-    carousel: {fileID: 0}
-    click: {fileID: 0}
-    sale: {fileID: 0}
-    upgrade: {fileID: 0}
-    restored: {fileID: 0}
-    bottle: {fileID: 0}
-    glass: {fileID: 0}
-    cardboard: {fileID: 0}
-    product: {fileID: 0}
-    crusher: {fileID: 0}
-    pressFeed: {fileID: 0}
-    pressReady: {fileID: 0}
-    install: {fileID: 0}
+    city: {fileID: 8300000, guid: 9a15f79e4b5752d469bec8539881be0b, type: 3}
+    market: {fileID: 8300000, guid: d4a9151c1907fe048bf2e38c117bdb5c, type: 3}
+    park: {fileID: 8300000, guid: 8148568bfba2a7f4899d7f96e9a71470, type: 3}
+    playground: {fileID: 8300000, guid: a2ec729db99a65048aa1237a4f4d4773, type: 3}
+    carousel: {fileID: 8300000, guid: fa84d91ac261b224f986791fdd517497, type: 3}
+    industry: {fileID: 8300000, guid: 460c4f91ee3ae8f4ba2f7b6d4db4b134, type: 3}
+    damage: {fileID: 8300000, guid: ee063577a5d7c7f4785bf04b8241bc8f, type: 3}
+    repair: {fileID: 8300000, guid: d3dde0b72eddbca43abdedad68b1e786, type: 3}
+    orderComplete: {fileID: 8300000, guid: 5b333f18d58e74545b883c8cd0693062, type: 3}
+    click: {fileID: 8300000, guid: 5794a42949dcb1e44a255cac9d47d8a6, type: 3}
+    sale: {fileID: 8300000, guid: c86a128564d3e3f479e63b13d711b03f, type: 3}
+    upgrade: {fileID: 8300000, guid: a4680d27d988aa346b9a3ae15c754d74, type: 3}
+    restored: {fileID: 8300000, guid: 48bab6abc739b7a478c283b8a76919f1, type: 3}
+    bottle: {fileID: 8300000, guid: a25cda85ccca86a47857de3a0f0f8ff0, type: 3}
+    glass: {fileID: 8300000, guid: 3af3e9798e7b37c4eafa7fca98278b1e, type: 3}
+    cardboard: {fileID: 8300000, guid: 158b65846b01f1f418e6cc589c8520ff, type: 3}
+    product: {fileID: 8300000, guid: f18d4f3dfe0b8794db579c54ad65687d, type: 3}
+    crusher: {fileID: 8300000, guid: 81ce2ab60bc3b014c935b8fabf472bcf, type: 3}
+    pressFeed: {fileID: 8300000, guid: 45c9f8726ccd8e04ab2023f730d0b4b0, type: 3}
+    pressReady: {fileID: 8300000, guid: d2cd7e2e64962e74bacde48be90f79fe, type: 3}
+    install: {fileID: 8300000, guid: 290c5d9c617a61c459e45d1f897bcc17, type: 3}
   russian: {fileID: 11400000, guid: fb97bf38cbcc5da4bb60d09493759493, type: 2}
   english: {fileID: 11400000, guid: 6a5a53054d398354f9b0162f9c93fc12, type: 2}
   refillSeconds: 20

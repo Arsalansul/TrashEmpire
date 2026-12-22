@@ -8,9 +8,9 @@ namespace TrashEmpire
         [Range(0,1)] public float musicVolume = .35f, effectsVolume = .75f, clickVolume = .6f;
         [Min(0)] public float repeatDelay = .08f;
         [Header("Music loops (city is the fallback)")]
-        public AudioClip city, market, park, playground, carousel;
+        public AudioClip city, market, park, playground, carousel, industry;
         [Header("Interface and progress")]
-        public AudioClip click, sale, upgrade, restored;
+        public AudioClip click, sale, upgrade, restored, damage, repair, orderComplete;
         [Header("Collection")]
         public AudioClip bottle, glass, cardboard, product;
         [Header("Production")]

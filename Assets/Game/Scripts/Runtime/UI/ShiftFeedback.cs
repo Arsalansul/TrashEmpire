@@ -6,6 +6,10 @@ namespace TrashEmpire
     // Reuse one set of effects for the whole shift, including rapid sales and vacuum pickups.
     internal sealed class ShiftFeedback
     {
+        readonly CityUpkeep upkeep;
+        readonly IGameAudio audio;
+        readonly bool[] broken;
+        int orders;
         readonly ConveyorView conveyor;
         readonly DistrictView district;
         readonly ShiftHud hud;
@@ -32,13 +36,16 @@ namespace TrashEmpire
         int income, collected;
         Transform building;
         Vector3 scale;
-        (int cash,int count,int quests,int seats,int cleared,Upgrade next,bool fountain,bool ride,
+        (int cash,int count,int sold,int quests,int seats,int cleared,Upgrade next,bool fountain,bool ride,
             bool press,bool loader,bool sorting,bool hired,bool molding,bool vacuum,bool market) last;
 
         [VContainer.Inject]
-        public ShiftFeedback(ConveyorView conveyor, DistrictView district, ShiftHud hud, HudFactory ui, ShiftModel model, CityShift city, Playground yard,
+        public ShiftFeedback(CityUpkeep upkeep, IGameAudio audio, ConveyorView conveyor, DistrictView district, ShiftHud hud, HudFactory ui, ShiftModel model, CityShift city, Playground yard,
             FactorySession factory, MarketSession market, ParkSession park, DeliverySession delivery, GameText text)
         {
+            this.upkeep = upkeep;
+            this.audio = audio;
+            broken = new bool[model.Residents.districts.Length];
             this.conveyor = conveyor;
             this.district = district;
             this.hud = hud;
@@ -74,23 +81,31 @@ namespace TrashEmpire
 
         public void Remember()
         {
-            last = (model.Cash,model.Count,model.Completed,yard.State.installed,model.Cleaned,model.Next,
+            orders = delivery.State.completed;
+            for (int i=0;i<broken.Length;i++) broken[i] = model.Residents.districts[i].broken;
+            last = (model.Cash,model.Count,model.Sold,model.Completed,yard.State.installed,model.Cleaned,model.Next,
                 park.Running,yard.Finished,yard.Built,yard.Hired,factory.Sorting,factory.Hired,factory.Molding,
                 park.Vacuum,market.Clear);
         }
 
         public void OnChanged()
         {
+            bool delivered = delivery.State.completed > orders;
+            int incident = -1;
+            for (int i=0;i<broken.Length;i++)
+                if (broken[i] != model.Residents.districts[i].broken) incident = i;
             var old = last;
             Remember();
             if (last.cash > old.cash)
             {
-                if (last.count < old.count || delivery.Driving)
+                if (last.count < old.count || delivery.Driving || delivered || last.sold > old.sold)
                 {
                     if (coinTime<=0 && plan.coinSeconds>0)
                     {
                         coinTime = plan.coinSeconds;
-                        coinOrigin = delivery.Driving ? hud.Play.position : hud.Pack.position;
+                        coinOrigin = delivery.Driving || delivered || last.count >= old.count
+                            ? hud.Play.position : hud.Pack.position;
+                        coin.position = coinOrigin;
                         coin.gameObject.SetActive(true);
                     }
                 }
@@ -106,7 +121,19 @@ namespace TrashEmpire
             }
             else if (last.count < old.count) pickupTime = 0;
 
-            if (last.next!=old.next)
+            if (incident >= 0)
+            {
+                bool damaged = broken[incident];
+                audio.Play(damaged ? Sound.Damage : Sound.Repair);
+                Celebrate(damaged ? upkeep.Damage(incident) : "fx.repaired");
+                if (damaged) message.color = new Color32(255,146,102,255);
+            }
+            else if (delivered)
+            {
+                Celebrate("fx.delivered");
+                message.color = amount.color;
+            }
+            else if (last.next!=old.next)
             {
                 switch (old.next)
                 {
@@ -134,6 +161,7 @@ namespace TrashEmpire
         void Celebrate(string key, Transform view = null)
         {
             noticeTime = plan.noticeSeconds;
+            message.color = new Color32(193,255,124,255);
             message.text = text[key];
             if (!view) return;
             if (building) building.localScale = scale;

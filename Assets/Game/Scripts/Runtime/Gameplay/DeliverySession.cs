@@ -159,7 +159,7 @@ namespace TrashEmpire
                     if (Driving && s.phase != Trip.Unloading) model.ParkChanged();
                     if (!Driving)
                     {
-                        audio.Play(Sound.Restored);
+                        audio.Play(Sound.OrderComplete);
                         input.CancelDrag();
                         Stick = default;
                     }

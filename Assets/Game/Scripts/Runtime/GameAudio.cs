@@ -2,8 +2,8 @@ using UnityEngine;
 
 namespace TrashEmpire
 {
-    internal enum MusicZone { City, Market, Park, Playground, Carousel }
-    internal enum Sound { Click, Sale, Upgrade, Restored, Bottle, Glass, Cardboard, Product, Crusher, PressFeed, PressReady, Install }
+    internal enum MusicZone { City, Market, Park, Playground, Carousel, Industry }
+    internal enum Sound { Click, Sale, Upgrade, Restored, Bottle, Glass, Cardboard, Product, Crusher, PressFeed, PressReady, Install, Damage, Repair, OrderComplete }
 
     internal interface IGameAudio
     {
@@ -67,6 +67,7 @@ namespace TrashEmpire
             var track = zone switch
             {
                 MusicZone.Carousel => CarouselTune(),
+                MusicZone.Industry => plan.industry,
                 MusicZone.Market => plan.market,
                 MusicZone.Park => plan.park,
                 MusicZone.Playground => plan.playground,
@@ -84,6 +85,9 @@ namespace TrashEmpire
         {
             var clip = sound switch
             {
+                Sound.Damage => plan.damage,
+                Sound.Repair => plan.repair,
+                Sound.OrderComplete => plan.orderComplete,
                 Sound.Click => plan.click,
                 Sound.Sale => plan.sale,
                 Sound.Upgrade => plan.upgrade,
