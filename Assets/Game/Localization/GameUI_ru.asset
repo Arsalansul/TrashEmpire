@@ -730,6 +730,38 @@ MonoBehaviour:
     m_Localized: Забрать
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815404800
+    m_Localized: Праздник
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404801
+    m_Localized: Запусти праздник
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404802
+    m_Localized: Карусель сломана
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404803
+    m_Localized: Праздник сорван
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404804
+    m_Localized: Почини карусель
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404805
+    m_Localized: Восстанови праздник
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404806
+    m_Localized: Рост −{0}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404807
+    m_Localized: Праздник сорван. Почини украшения у магазина. Осталось рейсов {0}
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815404700
     m_Localized: Куда идём?
     m_Metadata:

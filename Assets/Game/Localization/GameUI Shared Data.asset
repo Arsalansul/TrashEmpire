@@ -675,6 +675,38 @@ MonoBehaviour:
     m_Key: nav.take
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815404800
+    m_Key: nav.Festival
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404801
+    m_Key: civic.startFestival
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404802
+    m_Key: civic.rideBroken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404803
+    m_Key: civic.festivalBroken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404804
+    m_Key: civic.fixRide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404805
+    m_Key: civic.fixFestival
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404806
+    m_Key: civic.bonus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404807
+    m_Key: civic.paused
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815404700
     m_Key: nav.title
     m_Metadata:

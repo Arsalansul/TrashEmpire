@@ -31,6 +31,8 @@ namespace TrashEmpire
         }
 
         [Min(0)] public float angerPerMinute = 5;
+        [Range(0,100)] public float amenityReduction = 50;
+        [Min(1)] public int carouselCost = 150, festivalRepairCost = 200;
         [Range(0,100)] public float complaints = 40, warning = 70, critical = 100, afterIncident = 50;
         [Min(0)] public float protectionSeconds = 600, cityCooldown = 600;
         [Min(0)] public float markerHeight = 2.5f;

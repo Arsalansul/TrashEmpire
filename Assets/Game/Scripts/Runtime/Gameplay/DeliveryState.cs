@@ -73,6 +73,8 @@ namespace TrashEmpire
             {
                 int arrivalBonus = Bonus(p);
                 phase = Trip.Available;
+                if (model.Residents.districts[3].AmenityDown && yard.projects.Remaining(completed)>0)
+                    yard.projects.festivalEnd++;
                 completed++;
                 if (backhaul)
                 {

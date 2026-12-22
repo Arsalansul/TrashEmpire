@@ -79,12 +79,14 @@ namespace TrashEmpire
             for(int i=0;i<nav.Places.Length;i++)
             {
                 var p=nav.Places[i];
+                if (p.Id==Stop.Festival && !city.Festival) continue;
                 bool locked=nav.Locked(p)!=null;
                 bool broken=nav.Broken(p);
                 var tint=broken ? warning : locked ? Color.gray : nav.Selected==p ? good : Color.white;
                 float x=portrait ? (i%2==0 ? -1 : 1)*size.x/4 : 0;
-                float y=top-88-(portrait ? i/2 : i)*45;
-                var row=ui.Button(list,HudFactory.Center,x,y,rowWidth,44,()=>Choose(p),
+                float step=portrait || !city.Festival ? 45 : 41;
+                float y=top-88-(portrait ? i/2 : i)*step;
+                var row=ui.Button(list,HudFactory.Center,x,y,rowWidth,step-1,()=>Choose(p),
                     nav.Selected==p ? Glyph.Blue : Glyph.Plate);
                 string mark=(i+1).ToString();
                 ui.Label(row,mark,-rowWidth/2+24,0,36,38,20).color=tint;

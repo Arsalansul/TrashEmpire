@@ -136,6 +136,39 @@ namespace TrashEmpire.Tests
         }
 
         [Test]
+        public void DamagedFestivalPreservesTripsAndRequiresItsOwnRepair()
+        {
+            model.AdvanceProduction(plan.tutorialSeconds);
+            park.Capture().running=true;
+            System.Array.Fill(yard.State.cleared,true);
+            yard.State.installed=city.config.playground.seats;
+            market.Restore(new[]{int.MaxValue});
+            var trip=yard.State.factory.delivery;
+            trip.completed=1;
+            yard.State.projects.festivalEnd=3;
+            var d=model.Residents.districts[3];
+            d.litter=(1<<plan.litterSlots)-1;
+            d.anger=100;
+            upkeep.Tick(1,false,null,field);
+            Assert.True(d.AmenityDown);
+            Assert.True(model.Operational(3));
+            trip.phase=Trip.Unloading;
+            upkeep.Tick(plan.repairSeconds,true,null,field);
+            Assert.True(d.AmenityDown);
+            trip.phase=Trip.Returning;
+            trip.waypoint=0;
+            trip.position=city.config.delivery.Point(0);
+            trip.Arrive(city.config.delivery,yard.State,model);
+            Assert.AreEqual(2,yard.State.projects.Remaining(trip.completed));
+            city.worker.position=upkeep.Site(3);
+            upkeep.Tick(plan.repairSeconds,false,null,field);
+            Assert.False(d.broken);
+            Assert.True(upkeep.Bonus(3));
+            trip.completed=yard.State.projects.festivalEnd;
+            Assert.False(upkeep.Bonus(3));
+        }
+
+        [Test]
         public void DriverCanRepairDockDuringUnloadingWithNoMoney()
         {
             model.AdvanceProduction(plan.tutorialSeconds);

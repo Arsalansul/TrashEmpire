@@ -19,7 +19,7 @@ namespace TrashEmpire
 
         public void Spin(float dt)
         {
-            if (!Finished) return;
+            if (!Finished || model.Residents.districts[2].AmenityDown) return;
             var plan = model.Config.projects;
             rideBoost = Mathf.MoveTowards(rideBoost,State.projects.Built(plan,2) ? 1 : 0,dt/plan.accelerationSeconds);
             ride.Rotate(Vector3.up,p.turnSpeed*dt*Mathf.Lerp(1,plan.rideMultiplier,rideBoost));

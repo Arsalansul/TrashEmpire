@@ -678,6 +678,38 @@ MonoBehaviour:
     m_Localized: Collect
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815404800
+    m_Localized: Festival
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404801
+    m_Localized: Start the festival
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404802
+    m_Localized: Carousel broken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404803
+    m_Localized: Festival interrupted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404804
+    m_Localized: Fix the carousel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404805
+    m_Localized: Restore the festival
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404806
+    m_Localized: Growth −{0}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404807
+    m_Localized: Festival paused. Repair decorations at the market. Trips left {0}
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815404700
     m_Localized: Where to?
     m_Metadata:

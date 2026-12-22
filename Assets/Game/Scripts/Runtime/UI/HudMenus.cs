@@ -144,7 +144,8 @@ namespace TrashEmpire
                     text.Format("city.paid",state.Paid(i),p.Cost(i)),186,0,305,48,22);
             }
             int left = state.Remaining(trips);
-            string info = !state.Complete(p) ? text["city.unlock"] : left>0 ? text.Format("city.left",left) :
+            string info = model.Residents.districts[3].AmenityDown ? text.Format("civic.paused",left) :
+                !state.Complete(p) ? text["city.unlock"] : left>0 ? text.Format("city.left",left) :
                 text.Format("city.festival",p.festivalCost,p.festivalTrips);
             ui.Label(card,info,0,-108,760,54,21).color = new Color32(255,220,119,255);
             if (!state.Complete(p) || left>0) return;

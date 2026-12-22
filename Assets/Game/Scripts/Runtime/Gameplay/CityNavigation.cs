@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace TrashEmpire
 {
-    internal enum Stop { Plastic, Crusher, Fountain, Paper, Press, Glass, Dock, Sorter, Molder, Depot, Carousel }
+    internal enum Stop { Plastic, Crusher, Fountain, Paper, Press, Glass, Dock, Sorter, Molder, Depot, Carousel, Festival }
 
     internal sealed class CityNavigation
     {
@@ -59,16 +59,18 @@ namespace TrashEmpire
                 Shop(Stop.Paper,p.origin+p.sale,p.radius,Kiosk.Playground),
                 new(Stop.Press,p.origin+p.intake,p.radius,2,null,Cargo.Cardboard,Cargo.Bale),
                 Shop(Stop.Glass,city.marketSale.position,c.marketSaleRadius,Kiosk.Market),
-                new(Stop.Dock,upkeep.Site(3),c.residents.repairRadius,3,null,Cargo.Crate),
+                new(Stop.Dock,upkeep.FacilitySite(3),c.residents.repairRadius,3,null,Cargo.Crate),
                 new(Stop.Sorter,f.sortingPosition+f.intake,f.radius,4,null,Cargo.Glass,Cargo.SortedGlass),
                 new(Stop.Molder,f.moldingPosition+f.intake,f.radius,4,null,Cargo.Block,Cargo.Crate),
                 new(Stop.Depot,c.delivery.boarding,c.delivery.dockRadius,-1,null,Cargo.Crate),
-                new(Stop.Carousel,p.origin+p.repair,p.radius,-1,null,Cargo.Block)
+                new(Stop.Carousel,p.origin+p.repair,p.radius,2,null,Cargo.Block),
+                new(Stop.Festival,upkeep.AmenitySite(3),c.residents.repairRadius,3,null)
             };
         }
 
         public string Locked(Place p) => p.Id switch
         {
+            Stop.Festival when !upkeep.Festival => "civic.startFestival",
             Stop.Crusher when !model.Has(Upgrade.Crusher) => "nav.buyCrusher",
             Stop.Fountain when !model.Has(Upgrade.Park) => "nav.openPark",
             Stop.Paper or Stop.Press or Stop.Carousel when !yard.Active => "nav.startPark",
@@ -79,7 +81,9 @@ namespace TrashEmpire
             _ => null
         };
 
-        public bool Broken(Place p) => p.Area>=0 && !model.Operational(p.Area);
+        public bool Broken(Place p) => p.Id is Stop.Carousel or Stop.Festival
+            ? model.Residents.districts[p.Area].AmenityDown
+            : p.Area>=0 && !model.Operational(p.Area);
         public void EndRoute() => Selected=null;
 
         public void Choose(Place p)
@@ -100,7 +104,7 @@ namespace TrashEmpire
             float radius=broken ? upkeep.Plan.repairRadius : p.Radius;
             if ((goal-Player).sqrMagnitude<radius*radius) { Selected=null; return; }
             target=goal;
-            hint=broken ? "civic.fix"+p.Area : p.Name;
+            hint=broken ? upkeep.RepairHint(p.Area) : p.Name;
         }
 
         public Vector3 Interaction(Place p)

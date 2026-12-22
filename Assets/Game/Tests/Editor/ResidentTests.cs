@@ -15,6 +15,55 @@ namespace TrashEmpire.Tests
             city = new ResidentState();
         }
 
+        [TestCase(1)]
+        [TestCase(2)]
+        [TestCase(3)]
+        public void AmenityHalvesOnlyLocalGrowthIncludingOffline(int area)
+        {
+            int mask=1<<area;
+            var d=city.districts[area];
+            d.litter=city.districts[0].litter=63;
+            city.Advance(p,4,60,amenities:mask);
+            Assert.AreEqual(2.5f,d.anger,.001f);
+            Assert.AreEqual(5f,city.districts[0].anger,.001f);
+            p.safeMinutes=0;
+            city.Away(p,4,3600,false,amenities:mask);
+            Assert.AreEqual(5f,d.anger,.001f);
+            Assert.AreEqual(10f,city.districts[0].anger,.001f);
+            d.Sweep(-1);
+            city.Advance(p,4,60,amenities:mask);
+            Assert.AreEqual(2f,d.anger,.001f);
+            d.litter=63;
+            d.anger=100;
+            Assert.True(city.Advance(p,4,p.returnProtection+1,amenities:mask));
+            Assert.False(city.HasBonus(area,mask));
+            d.anger=0;
+            city.Advance(p,4,60,amenities:mask);
+            Assert.AreEqual(5f,d.anger,.001f);
+            d.Repair(p);
+            Assert.True(city.HasBonus(area,mask));
+        }
+
+        [TestCase(2)]
+        [TestCase(3)]
+        public void IncidentAlternatesTargetsAcrossSaveAndRepair(int area)
+        {
+            int mask=1<<area;
+            var d=city.districts[area];
+            d.litter=63;
+            d.anger=100;
+            Assert.True(city.Advance(p,area+1,1,amenities:mask));
+            city=JsonUtility.FromJson<ResidentState>(JsonUtility.ToJson(city));
+            d=city.districts[area];
+            Assert.True(d.AmenityDown);
+            Assert.False(d.EnterpriseDown);
+            d.Repair(p);
+            d.anger=100;
+            Assert.True(city.Advance(p,area+1,p.protectionSeconds,amenities:mask));
+            Assert.True(d.EnterpriseDown);
+            Assert.True(city.HasBonus(area,mask));
+        }
+
         [TestCase(0,-3)]
         [TestCase(15,-3)]
         [TestCase(20,0)]

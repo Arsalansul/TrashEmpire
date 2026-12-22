@@ -37,7 +37,7 @@ namespace TrashEmpire
             start = camera.transform.position;
             rotation = camera.transform.rotation;
             zoom = camera.orthographicSize;
-            center = view.Location(id==3 ? 0 : id);
+            center = view.Location(id==3 ? 1 : id);
             targetZoom = Mathf.Max(plan.closeSize, (id==1 ? 5.8f : 4.2f)/camera.aspect);
             if (id==3) targetZoom = Mathf.Max(targetZoom,plan.festivalSize);
             closeRotation = Quaternion.Euler(id==2 ? 28f : 39f,rotation.eulerAngles.y,0);

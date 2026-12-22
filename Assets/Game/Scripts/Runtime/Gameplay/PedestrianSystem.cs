@@ -119,6 +119,7 @@ namespace TrashEmpire
             }
             requested = false;
             int open = market.Open ? 5 : yard.Active ? 3 : park.Open ? 2 : 1;
+            bool celebrating=upkeep.Bonus(3);
             Active = Visible = 0;
             foreach (var w in walkers)
             {
@@ -143,18 +144,25 @@ namespace TrashEmpire
                 }
                 float strike = 0;
                 w.dancing = culprit != w && w.shopping <= 0 && w.carry<=0 && protest==0 &&
-                    yard.State.projects.Remaining(yard.State.factory.delivery.completed)>0 &&
+                    celebrating &&
                     period < Plan.gestureInterval*.42f;
                 if (culprit == w)
                 {
-                    goal = w.path.impact;
+                    bool amenity = upkeep.TargetsAmenity(w.district);
+                    var site = amenity ? upkeep.AmenitySite(w.district) : Vector3.zero;
+                    goal = amenity ? new Vector2(site.x,site.z) : w.path.impact;
                     protest = 0;
                     w.position = Vector2.MoveTowards(w.position,goal,Plan.rushSpeed*dt);
                     if (w.position == goal)
                     {
                         attack += dt;
                         strike = Mathf.Abs(Mathf.Sin(Mathf.PI*Plan.strikes*Mathf.Clamp01(attack/Plan.strikeSeconds)));
-                        goal += w.path.facing;
+                        if (amenity && w.district==2)
+                        {
+                            var toward = yard.RideView.position-site;
+                            goal += new Vector2(toward.x,toward.z);
+                        }
+                        else goal += amenity ? Vector2.up : w.path.facing;
                     }
                 }
                 else if (w.dancing) goal = w.position + Vector2.down;

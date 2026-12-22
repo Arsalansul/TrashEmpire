@@ -120,7 +120,7 @@ namespace TrashEmpire
 
         public void Burst(int id)
         {
-            var target = id==3 ? banners[0] : views[id];
+            var target = id==3 ? banners[1] : views[id];
             if (!target || !target.gameObject.activeSelf) return;
             var burst = ProjectEffects.Particles(target,0,false);
             burst.Play();
@@ -152,9 +152,9 @@ namespace TrashEmpire
             }
             Place(0,plan.fountain,Preview==0 || progress.Built(plan,0) && !model.Residents.districts[1].broken);
             Place(1,plan.garden,Preview==1 || progress.Built(plan,1));
-            Place(2,plan.lights,Preview==2 || progress.Built(plan,2));
+            Place(2,plan.lights,(Preview==2 || progress.Built(plan,2)) && !model.Residents.districts[2].AmenityDown);
             var style = progress.lagoon ? plan.lagoon : plan.sunset;
-            bool festival = progress.Remaining(trips)>0;
+            bool festival = progress.Remaining(trips)>0 && !model.Residents.districts[3].AmenityDown;
             for (int i=0;i<banners.Length;i++)
             {
                 if (!festival)

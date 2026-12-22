@@ -7,6 +7,10 @@ namespace TrashEmpire
     internal sealed class Neighborhood
     {
         public bool broken;
+        // One outstanding repair per district. Old saves with broken=true keep their original target.
+        public bool amenityBroken, enterpriseNext;
+        public bool AmenityDown => broken && amenityBroken;
+        public bool EnterpriseDown => broken && !amenityBroken;
         public float anger, protection, overflow, spawn;
         public int litter, cursor;
         public int Count
@@ -29,19 +33,20 @@ namespace TrashEmpire
 
         public void Repair(ResidentPlan p)
         {
-            broken = false;
+            broken = amenityBroken = false;
             protection = p.protectionSeconds;
             anger = Mathf.Min(anger, p.afterIncident);
         }
 
-        void ApplyRate(ResidentPlan p, float seconds)
+        void ApplyRate(ResidentPlan p, float seconds, float growth)
         {
-            anger = Mathf.Clamp(anger + p.AngerRate(Count) * seconds / 60f, 0, 100);
+            float rate = p.AngerRate(Count);
+            anger = Mathf.Clamp(anger + rate * (rate > 0 ? growth : 1f) * seconds / 60f, 0, 100);
         }
 
         // Active play uses each fill level for its exact duration. Only offline
         // simulation uses the returned seconds of overflow after the grace period.
-        public float Accumulate(ResidentPlan p, float seconds, int allowed = -1, bool activePlay = false)
+        public float Accumulate(ResidentPlan p, float seconds, int allowed = -1, bool activePlay = false, float growth = 1f)
         {
             int full = (1 << p.litterSlots) - 1;
             litter &= full;
@@ -49,7 +54,7 @@ namespace TrashEmpire
             while ((litter & available) != available)
             {
                 float wait = Mathf.Max(0, p.litterSeconds - spawn);
-                if (activePlay) ApplyRate(p, Mathf.Min(seconds, wait));
+                if (activePlay) ApplyRate(p, Mathf.Min(seconds, wait), growth);
                 if (seconds < wait) { spawn += seconds; return 0; }
                 seconds -= wait;
                 spawn = 0;
@@ -59,7 +64,7 @@ namespace TrashEmpire
                 litter |= 1 << cursor;
                 cursor = (cursor+1) % p.litterSlots;
             }
-            if (activePlay) ApplyRate(p, seconds);
+            if (activePlay) ApplyRate(p, seconds, growth);
             if (litter != full) return 0;
             float grace = Mathf.Max(0, p.overflowDelay - overflow);
             overflow = Mathf.Min(p.overflowDelay, overflow + seconds);
@@ -76,7 +81,16 @@ namespace TrashEmpire
         public long utc;
         public int patrol;
 
-        public bool Advance(ResidentPlan p, int unlocked, float dt, Func<int,bool> ready = null)
+        public bool HasBonus(int area, int amenities) =>
+            (amenities & (1 << area)) != 0 && (area == 1 ? !districts[area].broken : !districts[area].AmenityDown);
+
+        float Growth(ResidentPlan p,int area,int amenities) =>
+            HasBonus(area,amenities) ? 1f-p.amenityReduction/100f : 1f;
+
+        public bool TargetsAmenity(int area,int amenities) =>
+            area is 2 or 3 && HasBonus(area,amenities) && !districts[area].enterpriseNext;
+
+        public bool Advance(ResidentPlan p, int unlocked, float dt, Func<int,bool> ready = null, int amenities = 0)
         {
             cooldown = Mathf.Max(0, cooldown - dt);
             bool incident = false;
@@ -84,11 +98,13 @@ namespace TrashEmpire
             {
                 var d = districts[i];
                 d.protection = Mathf.Max(0, d.protection - dt);
-                d.Accumulate(p, dt, activePlay: true);
+                d.Accumulate(p, dt, activePlay: true, growth: Growth(p,i,amenities));
                 if (p.AngerRate(d.Count) <= 0) continue;
                 if (incident || cooldown > 0 || d.protection > 0 || d.broken || d.anger < p.critical) continue;
                 if (ready != null && !ready(i)) continue;
                 d.anger = p.afterIncident;
+                d.amenityBroken = TargetsAmenity(i,amenities);
+                d.enterpriseNext = d.amenityBroken;
                 d.broken = incident = true;
                 cooldown = p.cityCooldown;
             }
@@ -103,7 +119,7 @@ namespace TrashEmpire
         }
 
         // Simulate patrols in chronological order. Complexity is bounded by the absence cap.
-        public int Away(ResidentPlan p, int unlocked, int seconds, bool hired, Action<Cargo> sell = null)
+        public int Away(ResidentPlan p, int unlocked, int seconds, bool hired, Action<Cargo> sell = null, int amenities = 0)
         {
             if (unlocked == 0 || seconds <= 0) return 0;
             var pressure = new float[unlocked];
@@ -140,7 +156,7 @@ namespace TrashEmpire
                 var d = districts[i];
                 float limit = Mathf.Min(p.offlineLimit, p.critical);
                 if (d.anger < limit)
-                    d.anger = Mathf.Min(limit, d.anger + Mathf.Min(p.maxIncrease, pressure[i]*p.angerPerHour/3600));
+                    d.anger = Mathf.Min(limit, d.anger + Mathf.Min(p.maxIncrease, pressure[i]*p.angerPerHour*Growth(p,i,amenities)/3600));
             }
             if (seconds >= p.reportSeconds) cooldown = Mathf.Max(cooldown, p.returnProtection);
             return collected;

@@ -344,7 +344,7 @@ namespace TrashEmpire
             if (upkeep.Target >= 0)
             {
                 target = upkeep.Site(upkeep.Target);
-                hint = "civic.fix" + upkeep.Target;
+                hint = upkeep.RepairHint(upkeep.Target);
             }
             if (upkeep.Target < 0) GuideSale(selling,goal,ref target,ref hint);
             navigation.Guide(ref target,ref hint);

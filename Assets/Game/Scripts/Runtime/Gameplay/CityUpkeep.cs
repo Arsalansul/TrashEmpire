@@ -87,7 +87,21 @@ namespace TrashEmpire
         }
 
         static Vector3 Ground(Vector2 p) => new(p.x, 0, p.y);
-        public Vector3 Site(int area) => sites[area];
+        public bool Festival => yard.State.projects.Remaining(yard.State.factory.delivery.completed)>0;
+        int Amenities => (park.Running ? 1<<1 : 0) | (yard.Finished ? 1<<2 : 0) | (Festival ? 1<<3 : 0);
+        public bool Bonus(int area) => State.HasBonus(area,Amenities);
+        public bool TargetsAmenity(int area) => State.TargetsAmenity(area,Amenities);
+        public Vector3 AmenitySite(int area) => area==2
+            ? city.config.playground.origin+city.config.playground.repair
+            : city.config.projects.gardenPosition-city.config.projects.garlandOffset;
+        public Vector3 FacilitySite(int area) => sites[area];
+        public Vector3 Site(int area) => State.districts[area].AmenityDown ? AmenitySite(area) : sites[area];
+        public string Damage(int area) => State.districts[area].AmenityDown ?
+            (area==2 ? "civic.rideBroken" : "civic.festivalBroken") : "civic.damage"+area;
+        public string RepairHint(int area) => State.districts[area].AmenityDown ?
+            (area==2 ? "civic.fixRide" : "civic.fixFestival") : "civic.fix"+area;
+        public int RepairCost(int area) => State.districts[area].AmenityDown ?
+            (area==2 ? Plan.carouselCost : Plan.festivalRepairCost) : Plan.Cost(area);
 
         public void Resume(long now, BottleField field)
         {
@@ -103,7 +117,7 @@ namespace TrashEmpire
             AwaySeconds = seconds;
             Earnings = 0;
             Collected = State.Away(Plan, Open, seconds, model.Has(Upgrade.Assistant),
-                kind => Earnings += model.Price(kind,model.Buyer(kind) ?? Kiosk.Residential));
+                kind => Earnings += model.Price(kind,model.Buyer(kind) ?? Kiosk.Residential), Amenities);
             if (Collected > 0) model.SellAssistantBatch(Collected,Earnings);
             Report = seconds >= Plan.reportSeconds;
             Draw();
@@ -189,7 +203,7 @@ namespace TrashEmpire
         {
             if (i < 0 || i >= Open) return false;
             var d = State.districts[i];
-            int cost = d.broken ? Plan.Cost(i) : Plan.sweepCost;
+            int cost = d.broken ? RepairCost(i) : Plan.sweepCost;
             if (model.Cash < cost || (!d.broken && d.litter == 0)) return false;
             model.Pay(cost);
             if (d.broken) d.Repair(Plan);
@@ -206,16 +220,16 @@ namespace TrashEmpire
             RefillUnmonitored(dt,field);
             int count = Open;
             if (count == 0) { Draw(); return; }
-            bool changed = State.Advance(Plan, count, dt, ready);
+            bool changed = State.Advance(Plan, count, dt, ready, Amenities);
             var pos = city.worker.position;
             pos.y = 0;
             // During unloading the driver cannot leave the cab. The truck is already at the repair site.
             bool docked = driving && yard.State.factory.delivery.phase == Trip.Unloading;
-            if (driving && (!docked || Target != 3)) Work = 0;
+            if (driving && (!docked || Target != 3 || State.districts[3].AmenityDown)) Work = 0;
             for (int i = 0; i < count; i++)
             {
                 var d = State.districts[i];
-                bool inReach = driving ? docked && i == 3 : Vector3.Distance(pos, sites[i]) <= Plan.repairRadius;
+                bool inReach = driving ? docked && i == 3 && d.EnterpriseDown : Vector3.Distance(pos, Site(i)) <= Plan.repairRadius;
                 if (d.broken && inReach)
                 {
                     if (Target != i) Select(i);

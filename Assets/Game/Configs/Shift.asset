@@ -196,6 +196,9 @@ MonoBehaviour:
     mildPerMinute: 1
     highPerMinute: 3
     angerPerMinute: 5
+    amenityReduction: 50
+    carouselCost: 150
+    festivalRepairCost: 200
     complaints: 40
     warning: 70
     critical: 100

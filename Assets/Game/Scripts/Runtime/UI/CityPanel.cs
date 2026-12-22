@@ -75,9 +75,13 @@ namespace TrashEmpire
                 }
                 var badge = markers[i].transform.parent;
                 if (badge.gameObject.activeSelf != broken) badge.gameObject.SetActive(broken);
-                if (!broken) continue;
+                if (!broken)
+                {
+                    if (markers[i].text.Length>0) markers[i].text=string.Empty;
+                    continue;
+                }
                 if (last.locale != text["civic.title"] || markers[i].text.Length == 0)
-                    markers[i].text = text["civic.damage"+i];
+                    markers[i].text=text[city.Damage(i)];
                 badge.position = camera.WorldToScreenPoint(city.Site(i) + Vector3.up * city.Plan.markerHeight);
             }
             int work = city.Work > 0 ? Mathf.CeilToInt(city.Plan.repairSeconds - city.Work) : 0;
@@ -112,8 +116,9 @@ namespace TrashEmpire
                 }
                 var status = ui.Label(row,Mathf.FloorToInt(d.anger)+"%",-147,0,80,40,23);
                 status.color = Tint(d.anger);
-                string info = d.broken ? text["civic.damage"+i] :
+                string info = d.broken ? text[city.Damage(i)] :
                     text.Format("civic.trash",d.Count,p.litterSlots);
+                if (city.Bonus(i)) info+="\n"+text.Format("civic.bonus",p.amenityReduction);
                 ui.Label(row,info,-10,0,190,54,19).color = d.broken ? alert : Color.white;
                 if (d.broken)
                 {
@@ -125,7 +130,7 @@ namespace TrashEmpire
                     ui.Label(guide,text[city.Target == i ? "civic.cancel" : "civic.walk"],0,0,99,40,17);
                 }
                 else if (d.litter == 0) continue;
-                int cost = d.broken ? p.Cost(i) : p.sweepCost;
+                int cost = d.broken ? city.RepairCost(i) : p.sweepCost;
                 var action = ui.Button(row,HudFactory.Center,285,0,166,50,() =>
                 {
                     if (!city.Service(area)) return;

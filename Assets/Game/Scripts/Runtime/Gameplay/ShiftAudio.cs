@@ -32,7 +32,7 @@ namespace TrashEmpire
                 return;
             }
             var projects = model.Config.projects;
-            bool nearRide = yard.Inside && yard.State.projects.Built(projects,2) &&
+            bool nearRide = yard.Inside && !model.Residents.districts[2].AmenityDown && yard.State.projects.Built(projects,2) &&
                 UnityEngine.Vector3.Distance(scene.worker.position,yard.RideView.position)<projects.musicRadius;
             audio.SetMusic(nearRide ? MusicZone.Carousel : yard.Inside ? MusicZone.Playground :
                 scene.worker.position.z >= model.Config.passageEnd ? MusicZone.Market :

@@ -12,7 +12,7 @@ namespace TrashEmpire
     public sealed class ShiftModel
     {
         internal ResidentState Residents { get; set; } = new();
-        internal bool Operational(int area) => !Residents.districts[area].broken;
+        internal bool Operational(int area) => !Residents.districts[area].EnterpriseDown;
         internal ShiftConfig Config { get; }
         public event Action Changed;
         public Upgrade Next { get; private set; }
