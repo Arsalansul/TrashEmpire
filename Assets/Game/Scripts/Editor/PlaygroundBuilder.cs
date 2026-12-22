@@ -27,6 +27,7 @@ namespace TrashEmpire
             p.seat = Module("Carousel seat",Seat).transform;
             p.swing = Module("Swings",Swings).transform;
             p.slide = Module("Slide",Slide).transform;
+            p.entrance = Module("Playground barrier",EntryBarrier).transform;
             p.gate = Module("West gate",()=>Fence(0,0,8,true)).transform;
             p.pressView = Module("Twin press",Press).transform;
             p.loader = Module("Loader cart",Cart).transform;
@@ -38,6 +39,38 @@ namespace TrashEmpire
             config.playground=p;
             EditorUtility.SetDirty(config);
             AssetDatabase.SaveAssets();
+        }
+
+        [MenuItem("Trash Empire/Create playground barrier")]
+        static void InstallBarrier()
+        {
+            var p = AssetDatabase.LoadAssetAtPath<PlaygroundPlan>(Dir+"Configs/Playground.asset");
+            var builder = new DistrictBuilder { mat = AssetDatabase.LoadAssetAtPath<Material>(Dir+"Art/Materials/Daylight.mat") };
+            p.entrance = builder.Module("Playground barrier",builder.EntryBarrier).transform;
+            EditorUtility.SetDirty(p);
+            AssetDatabase.SaveAssetIfDirty(p);
+        }
+
+        void EntryBarrier()
+        {
+            const int warning = 0xf03f32;
+            var posts = group;
+            group = new GameObject("Arm");
+            group.transform.SetParent(posts.transform,false);
+            group.transform.localPosition = P(0,1.15f,-1.65f);
+            for (int i=0;i<9;i++)
+                B(i%2==0 ? warning : ivory,0,-.13f,(i+.5f)*3.3f/9,.24f,.26f,3.3f/9);
+            SaveMesh("Playground barrier arm");
+            group = posts;
+            foreach (int side in new[]{-1,1})
+            {
+                float z=side*1.65f;
+                B(dark,0,.09f,z,.58f,.19f,.56f);
+                B(gold,0,.28f,z,.41f,.75f,.4f);
+                B(dark,0,.68f,z,.43f,.18f,.42f);
+                B(dark,0,1,z,.48f,.13f,.46f);
+                if (side<0) C(gold,-.29f,1.15f,z,.17f,.58f,.17f,12,true);
+            }
         }
 
         void YardGround(PlaygroundPlan p)

@@ -21,6 +21,17 @@ MonoBehaviour:
   carousel: {x: -1, y: 0, z: 0}
   supply: {x: 9, y: 0, z: 5.6}
   halfSize: {x: 11, y: 8}
+  entrance: {fileID: 8213377287320606447, guid: 05bccbb4d0dfd6743900d9ecbd446a81, type: 3}
+  barrierWidth: 3.3
+  bridgeWidth: 2.55
+  freightWidth: 5
+  freightZ: 0
+  barrierInset: 0.8
+  previewRange: 10
+  previewOffset: 2.5
+  signRange: 5
+  signHeight: 4.2
+  liftSeconds: 0.65
   litter:
   - {x: 5.66, y: 0.22000003}
   - {x: 10, y: 2.78}
@@ -121,6 +132,7 @@ MonoBehaviour:
   slide: {fileID: 5590648145337782799, guid: 8a981c1904e21604d84428eb69e1c08f, type: 3}
   swing: {fileID: 2667452451473883245, guid: c1166fb7165d9d74dbed92e56bd605dc, type: 3}
   kiosk: {fileID: 6642185946564835234, guid: 678f794a2152fd14f9b99e5f707b9344, type: 3}
+  boxesPerSlot: 2
   pileSize: 10
   seats: 5
   pressCost: 750
@@ -132,7 +144,6 @@ MonoBehaviour:
   truckCapacity: 5
   pressSeconds: 1
   truckSpeed: 7
-  boxesPerSlot: 2
   refill: 30
   radius: 1.25
   turnSpeed: 32

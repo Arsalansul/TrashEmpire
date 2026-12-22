@@ -26,6 +26,8 @@ namespace TrashEmpire
         readonly RectTransform coachCard;
         string lesson;
         readonly Text pickupState, filterLabel, projectTitle;
+        readonly RectTransform entranceSign;
+        readonly Text entranceHint;
         readonly RectTransform[] contents = new RectTransform[Backpack.Kinds];
         readonly Text[] quantities = new Text[Backpack.Kinds];
         readonly Image strike;
@@ -82,6 +84,10 @@ namespace TrashEmpire
             play.anchorMax = Vector2.one;
             Resize();
 
+            entranceSign = ui.Icon(play,Glyph.Plate,0,0,246,70,Vector2.zero).rectTransform;
+            entranceHint = ui.Label(entranceSign,text["yard.unlock"],0,0,226,60,21);
+            entranceHint.color = new Color32(255,220,110,255);
+            entranceSign.gameObject.SetActive(false);
             signs = new RecipeSigns(ui,play,text,navigation,model.Config,delivery);
             var money = ui.Icon(play, Glyph.Plate, 118, -48, 188, 63, Vector2.up).transform;
             ui.Icon(money, Glyph.Coin, -71, 0, 72, 72);
@@ -180,6 +186,7 @@ namespace TrashEmpire
         void Translate()
         {
             if (lesson != null) coach.text = text[lesson];
+            entranceHint.text = text["yard.unlock"];
             signs.Translate();
             projectTitle.text = text["city.projects"];
             shopButton.GetComponentInChildren<Text>(true).text = text["shop"];
@@ -416,6 +423,19 @@ namespace TrashEmpire
             Vector2 feet = Local(delivery.Driving ? delivery.Position : actor.position);
             bag.anchoredPosition = feet + Vector2.up * (model.Config.bagOffset + Mathf.Max(0, model.VisibleLoad - model.Config.visibleStackBase) * model.Config.bagRisePerItem);
             signs.Track(camera,play,delivery.Driving,bag);
+            string gateKey = yard.GateHint(out var gatePoint);
+            bool showEntrance = !delivery.Driving && gateKey != null;
+            if (entranceSign.gameObject.activeSelf != showEntrance) entranceSign.gameObject.SetActive(showEntrance);
+            if (showEntrance)
+            {
+                entranceHint.text = text[gateKey];
+                var point = Local(gatePoint + Vector3.up * model.Config.playground.signHeight);
+                // Keep the banner on the far side of the barrier, clear of the backpack.
+                point.x -= (entranceSign.rect.width + bag.rect.width) * .5f;
+                point.x = Mathf.Max(point.x,entranceSign.rect.width/2);
+                point.y = Mathf.Clamp(point.y,entranceSign.rect.height/2,play.rect.height-195);
+                entranceSign.anchoredPosition = point;
+            }
             if (delivery.CanBoard && hint == "trip.board")
             {
                 arrow.gameObject.SetActive(false);

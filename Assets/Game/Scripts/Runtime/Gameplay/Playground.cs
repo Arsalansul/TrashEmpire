@@ -10,6 +10,8 @@ namespace TrashEmpire
         readonly ShiftModel model;
         readonly Transform actor, root, ride, press, truck, gate, bin, stock, load;
         readonly HydraulicPress hydraulic;
+        internal DistrictGates Gates { get; }
+        public string GateHint(out Vector3 point) => Gates.Hint(actor.position,Active,Finished,out point);
         readonly Transform[] blocks, bales;
         readonly Transform[] boxes, seats;
         float next;
@@ -65,6 +67,7 @@ namespace TrashEmpire
             Place(p.slide, new Vector3(-8,0,5));
             Place(p.swing, new Vector3(-8,0,-5));
             Place(p.kiosk, p.sale + Vector3.forward * 1.7f);
+            Gates = new DistrictGates(root,model.Config);
             gate = Place(p.gate, Vector3.left * p.halfSize.x);
             ride = Place(p.ride, p.carousel);
             press = Place(p.pressView, p.press);
@@ -112,6 +115,7 @@ namespace TrashEmpire
             State.factory ??= new FactoryState();
             State.factory.delivery ??= new DeliveryState();
             System.Array.Resize(ref State.cleared, boxes.Length);
+            Gates.Restore(Active,Finished);
             Refresh();
         }
 
@@ -119,10 +123,9 @@ namespace TrashEmpire
         {
             model.PlaygroundOpen = Active;
             model.MarketOpen = Active && Finished;
-            root.gameObject.SetActive(Active);
-            if (!Active) return;
-            press.gameObject.SetActive(Built);
-            truck.gameObject.SetActive(Hired);
+            // Keep the district visible while PlayerDriver still limits travel to the residential edge.
+            press.gameObject.SetActive(Active && Built);
+            truck.gameObject.SetActive(Active && Hired);
             truck.position = State.truck;
             load.gameObject.SetActive(State.shipment > 0);
             for (int i = 0; i < blocks.Length; i++) blocks[i].gameObject.SetActive(i < State.blocks);
@@ -130,7 +133,7 @@ namespace TrashEmpire
             gate.gameObject.SetActive(!Finished);
             bin.gameObject.SetActive(EntryClear);
             stock.gameObject.SetActive(EntryClear && State.stock > 0);
-            for(int i=0;i<boxes.Length;i++) boxes[i].gameObject.SetActive(!State.cleared[i]);
+            for(int i=0;i<boxes.Length;i++) boxes[i].gameObject.SetActive(Active && !State.cleared[i]);
             for(int i=0;i<seats.Length;i++) seats[i].gameObject.SetActive(i<State.installed);
         }
 
@@ -198,6 +201,7 @@ namespace TrashEmpire
         public void Tick(float dt)
         {
             if (!Active) return;
+            Gates.Tick(dt,Finished);
             var s=State;
             Spin(dt);
             if (Hired && model.Operational(2)) Transport(dt);

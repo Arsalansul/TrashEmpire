@@ -10,6 +10,13 @@ namespace TrashEmpire
         public Vector3 sale = new(7,0,4), repair = new(1.25f,0,-2.4f), carousel = new(-1,0,0);
         public Vector3 supply = new(9,0,5.6f);
         public Vector2 halfSize = new(11,8);
+        [Header("Residential entrance")]
+        public Transform entrance;
+        [Min(.1f)] public float barrierWidth = 3.3f, bridgeWidth = 2.55f, freightWidth = 5;
+        public float freightZ;
+        [Min(0)] public float barrierInset = .8f, signRange = 5f, signHeight = 4.2f;
+        [Min(0)] public float previewRange = 10f, previewOffset = 2.5f;
+        [Min(.01f)] public float liftSeconds = .65f;
         public Vector2[] litter;
         public Vector3[] truckRoute;
         public Transform ground, ride, seat, pressView, loader, gate, cardboard, block, bale, bin, slide, swing, kiosk;

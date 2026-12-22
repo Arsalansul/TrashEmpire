@@ -41,8 +41,25 @@ namespace TrashEmpire.Tests
             var park = new ParkSession(m,city,c.park);
             var yard = new Playground(p,park,m,city);
             Assert.IsFalse(yard.Active);
+            Assert.True(yard.RideView.gameObject.activeInHierarchy);
+            Assert.False(yard.PressView.gameObject.activeInHierarchy);
+            Assert.False(yard.TruckView.gameObject.activeInHierarchy);
+            city.worker.position = new Vector3(-c.halfWidth,0,p.origin.z);
+            int GroundBoxes() => System.Linq.Enumerable.Count(root.GetComponentsInChildren<Transform>(),
+                t => t.name == p.cardboard.name + "(Clone)" && t.parent == yard.RideView.parent
+                    && Mathf.Approximately(t.localPosition.y, p.floor));
+            Assert.AreEqual(0,GroundBoxes());
+            Assert.AreEqual("yard.unlock",yard.GateHint(out _));
+            yard.Tick(p.liftSeconds);
+            Assert.AreEqual(0,yard.State.Clean);
+            Assert.Less(yard.Gates.Arm(0).forward.z,-.99f);
             park.Restore(new ParkState { running = true });
             yard.Refresh();
+            Assert.IsNull(yard.GateHint(out _));
+            Assert.AreEqual(yard.Total,GroundBoxes());
+            Assert.Less(yard.Gates.Arm(1).forward.z,-.99f);
+            yard.Tick(p.liftSeconds);
+            Assert.Greater(yard.Gates.Arm(0).forward.y,.99f);
             Assert.IsFalse(yard.CanBuy(false));
             void Visit(Vector3 point,int ticks)
             {
@@ -83,6 +100,8 @@ namespace TrashEmpire.Tests
             Visit(p.repair,5);
             yard.Restore(JsonUtility.FromJson<Workshop>(JsonUtility.ToJson(yard.State)));
             Assert.IsTrue(yard.Finished);
+            for (int i=1;i<=3;i++) Assert.Greater(yard.Gates.Arm(i).forward.y,.99f);
+            Assert.AreEqual(0,GroundBoxes());
         }
     }
 }

@@ -29,6 +29,7 @@ namespace TrashEmpire.Tests
                 city.marketPiles[i] = Object.Instantiate(prefab,root.transform).GetComponent<BoxCollider>();
             var market = new MarketSession(city,model,yard);
             Assert.IsFalse(market.Open);
+            Assert.False(city.marketPiles[0].gameObject.activeInHierarchy);
             Assert.AreEqual(120,market.Total);
             market.Restore(null);
             Assert.AreEqual(0,market.Clean);
@@ -51,6 +52,9 @@ namespace TrashEmpire.Tests
             park.Restore(new ParkState { running=true });
             yard.State.installed = c.playground.seats;
             System.Array.Fill(yard.State.cleared, true);
+            market.Refresh();
+            Assert.True(city.marketPiles[2].gameObject.activeInHierarchy);
+            Assert.False(city.marketPiles[0].transform.GetChild(0).gameObject.activeInHierarchy);
             city.marketSale = root.transform;
             var parcel = city.marketPiles[2].transform.GetChild(7);
             city.worker.position = parcel.position = Vector3.forward * c.marketTarget;

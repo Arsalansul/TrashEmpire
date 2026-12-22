@@ -37,11 +37,20 @@ namespace TrashEmpire
             {
                 group.enabled = false;
                 foreach (Transform parcel in group.transform) parcels[index++] = parcel;
+                group.gameObject.SetActive(Open);
             }
+        }
+
+        public void Refresh()
+        {
+            bool open = Open;
+            foreach (var pile in piles)
+                if (pile.gameObject.activeSelf != open) pile.gameObject.SetActive(open);
         }
 
         public void Restore(int[] legacy, bool[] saved = null)
         {
+            Refresh();
             Clean = 0;
             int index = 0;
             for (int i = 0; i < piles.Length; i++)

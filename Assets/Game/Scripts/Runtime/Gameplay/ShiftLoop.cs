@@ -89,6 +89,7 @@ namespace TrashEmpire
             district.Refresh(model);
             park.Refresh();
             yard.Refresh();
+            market.Refresh();
             factory.Refresh();
             delivery.Refresh();
             scene.line.SetActive(model.Has(Upgrade.Crusher));

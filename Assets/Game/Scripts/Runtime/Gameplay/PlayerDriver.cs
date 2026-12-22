@@ -86,6 +86,14 @@ namespace TrashEmpire
                 blend = Mathf.Max(blend,Mathf.InverseLerp(-config.halfWidth+5,-config.halfWidth,p.x));
             var focus = new Vector3(Mathf.Lerp(p.x*config.horizontalFollow,p.x,blend),config.focusHeight,
                 Mathf.Lerp(Mathf.Max(yard.Finished ? config.factory.focusLimit : config.focusLimit,p.z+Mathf.Lerp(config.focusAhead,config.marketLookAhead,market)),p.z+config.focusAhead,blend));
+            // Ease towards the playground at the west crossing, then resume normal follow inside.
+            var playground = config.playground;
+            if (playground.previewRange > 0 && blend < 1)
+            {
+                var approach = new Vector2(Mathf.Max(0,p.x + config.halfWidth),p.z - playground.origin.z);
+                float preview = Mathf.SmoothStep(1,0,approach.magnitude / playground.previewRange);
+                focus.x = Mathf.Lerp(focus.x,p.x - playground.previewOffset*(1-blend),preview);
+            }
             camera.transform.position = focus - camera.transform.forward * config.cameraDistance;
         }
     }
