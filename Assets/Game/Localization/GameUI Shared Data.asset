@@ -671,6 +671,126 @@ MonoBehaviour:
     m_Key: route.price
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815404729
+    m_Key: nav.take
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404700
+    m_Key: nav.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404701
+    m_Key: nav.choose
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404702
+    m_Key: nav.auto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404703
+    m_Key: nav.anger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404704
+    m_Key: nav.locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404705
+    m_Key: nav.driving
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404706
+    m_Key: nav.Plastic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404707
+    m_Key: nav.Crusher
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404708
+    m_Key: nav.Fountain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404709
+    m_Key: nav.Paper
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404710
+    m_Key: nav.Press
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404711
+    m_Key: nav.Glass
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404712
+    m_Key: nav.Dock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404713
+    m_Key: nav.Sorter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404714
+    m_Key: nav.Molder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404715
+    m_Key: nav.Depot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404716
+    m_Key: nav.Carousel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404717
+    m_Key: nav.buyCrusher
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404718
+    m_Key: nav.openPark
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404719
+    m_Key: nav.startPark
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404720
+    m_Key: nav.buyPress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404721
+    m_Key: nav.buySorter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404722
+    m_Key: nav.repair
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404723
+    m_Key: nav.sell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404724
+    m_Key: nav.crush
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404725
+    m_Key: nav.press
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404726
+    m_Key: nav.sort
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404727
+    m_Key: nav.mold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404728
+    m_Key: nav.load
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815404550
     m_Key: trade.toTown
     m_Metadata:

@@ -5,6 +5,7 @@ namespace TrashEmpire
 {
     internal sealed class HudMenus
     {
+        readonly CityNavigation navigation;
         readonly HudFactory ui;
         readonly GameText text;
         readonly ProjectOpening opening;
@@ -22,8 +23,9 @@ namespace TrashEmpire
         float zoom;
         public bool IsOpen => overlay && overlay.gameObject.activeSelf;
 
-        public HudMenus(HudFactory ui, RectTransform root, RectTransform play, Camera camera, ShiftModel model, RectTransform joystick, GameText text, Playground yard, FactorySession factory, DeliverySession delivery, CityUpkeep upkeep, ProjectView projects, ProjectOpening opening)
+        public HudMenus(CityNavigation navigation, HudFactory ui, RectTransform root, RectTransform play, Camera camera, ShiftModel model, RectTransform joystick, GameText text, Playground yard, FactorySession factory, DeliverySession delivery, CityUpkeep upkeep, ProjectView projects, ProjectOpening opening)
         {
+            this.navigation = navigation;
             this.opening = opening;
             this.projects = projects;
             this.upkeep = upkeep;
@@ -122,32 +124,8 @@ namespace TrashEmpire
         public void Map()
         {
             Open();
-            camera.transform.rotation = Quaternion.Euler(52, 0, 0);
-            camera.transform.position = new Vector3(0, 1, 16) - camera.transform.forward * 77;
-            camera.orthographicSize = Mathf.Max(48, 69 / camera.aspect);
-            var title = ui.Icon(overlay, Glyph.Plate, 0, -50, 350, 76, HudFactory.Top);
-            ui.Label(title.transform, text["map"], 0, 0, 340, 59, 38);
-            CloseButton(overlay);
-            void Pin(float x, float z, string caption)
-            {
-                var point = camera.WorldToViewportPoint(new Vector3(x, 1, z));
-                float margin = 116f / Mathf.Max(950,root.rect.width);
-                var pin = ui.Icon(overlay, Glyph.Plate, 0, 0, 212, 47,
-                    new Vector2(Mathf.Clamp(point.x,margin,1-margin),point.y));
-                ui.Label(pin.transform,caption,0,1,199,42,19);
-            }
-            Pin(model.Config.playground.origin.x, 10, text["yard.name"]);
-            Pin(0, 9, text.Format("map.district", model.Cleaned * 100 / model.Total));
-            Pin(0, 52, yard.Finished ? text["map.market"] : text["trade.locked"]);
-            Pin(-56,-16,text[yard.Finished ? "civic.area4" : "map.industry"]);
-            Pin(52, 9, text["map.airport"]);
-            if (delivery.State.completed>0)
-            {
-                var city = ui.Button(overlay,Vector2.zero,156,54,280,74,()=>{ Close(); Projects(); });
-                ui.Label(city,text["city.projects"],0,0,256,60,24);
-            }
-            var back = ui.Button(overlay, new Vector2(.5f, 0), 0, 54, 328, 82, Close);
-            ui.Label(back, text["resume"], 0, 1, 310, 58, 32);
+            var map = new NavigationMap(ui,text,navigation,upkeep,camera,overlay,Close);
+            map.Draw(delivery.State.completed>0 ? () => { Close(); Projects(); } : null);
         }
 
         public void Projects()

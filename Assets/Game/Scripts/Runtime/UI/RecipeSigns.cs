@@ -5,72 +5,154 @@ namespace TrashEmpire
 {
     internal sealed class RecipeSigns
     {
-        readonly RectTransform[] signs = new RectTransform[4];
-        readonly Vector3[] locations;
-        readonly Text[] labels = new Text[5];
+        readonly CityNavigation nav;
         readonly GameText text;
         readonly ShiftConfig config;
-        readonly CityShift scene;
-        readonly Playground yard;
-        readonly FactorySession factory;
+        readonly RectTransform[] signs;
+        readonly Text[] labels;
+        readonly string[] shown;
+        readonly Text automatic;
+        readonly RectTransform marker;
+        readonly Vector2[] screen;
+        readonly bool[] visible;
 
-        public RecipeSigns(HudFactory ui, Transform play, GameText text, CityShift scene, Playground yard, FactorySession factory)
+        public RecipeSigns(HudFactory ui,Transform play,GameText text,CityNavigation nav,ShiftConfig config)
         {
-            this.scene = scene;
-            this.text = text;
-            this.yard = yard;
-            this.factory = factory;
-            config = scene.config;
-            locations = new[] {scene.crusher,config.playground.origin+config.playground.press,
-                config.factory.sortingPosition,config.factory.moldingPosition};
-            for (int i=0;i<4;i++)
-                signs[i] = ui.Icon(play,Glyph.Plate,0,0,242,i==1 ? 94 : 57).rectTransform;
-
-            void Row(int id, int sign, int y, Cargo input, Cargo output)
+            this.nav=nav;
+            this.text=text;
+            this.config=config;
+            signs=new RectTransform[nav.Places.Length];
+            labels=new Text[signs.Length];
+            visible=new bool[signs.Length];
+            screen=new Vector2[signs.Length];
+            marker=ui.Icon(play,Glyph.Circle,0,0,76,49).rectTransform;
+            marker.GetComponent<Image>().color=new Color32(70,255,133,75);
+            marker.gameObject.SetActive(false);
+            shown=new string[signs.Length];
+            for(int i=0;i<signs.Length;i++)
             {
-                ui.Item(signs[sign],input,-94,y,37);
-                ui.Item(signs[sign],output,94,y,37);
-                labels[id] = ui.Label(signs[sign],"",0,y,150,40,16);
+                var p=nav.Places[i];
+                bool press=p.Id==Stop.Press;
+                var panel=signs[i]=ui.Icon(play,Glyph.Plate,0,0,186,press ? 116 : 81).rectTransform;
+                labels[i]=ui.Label(panel,"",0,press ? -36 : -19,172,32,19);
+                float y=press ? 34 : 15;
+                if (p.Counter.HasValue)
+                {
+                    for(int j=0;j<p.Goods.Length;j++)
+                        ui.Item(panel,p.Goods[j],-16+(j-p.Goods.Length*.5f)*34,y,33);
+                    ui.Label(panel,"→",40,y,30,35,21);
+                    ui.Icon(panel,Glyph.Coin,69,y,32,32);
+                }
+                else if (p.Goods.Length==2)
+                {
+                    ui.Item(panel,p.Goods[0],-58,y,36);
+                    ui.Label(panel,Recipe(p.Id),0,y,75,36,19);
+                    ui.Item(panel,p.Goods[1],58,y,36);
+                    if (press)
+                    {
+                        ui.Item(panel,Cargo.Flakes,-58,0,32);
+                        automatic=ui.Label(panel,"",0,0,82,32,16);
+                        ui.Item(panel,Cargo.Block,58,0,32);
+                    }
+                }
+                else if (p.Goods.Length==1) ui.Item(panel,p.Goods[0],0,y,35);
+                else ui.Icon(panel,Glyph.Trees,0,y,36,34);
+                panel.gameObject.SetActive(false);
             }
-            Row(0,0,0,Cargo.Bottle,Cargo.Flakes);
-            Row(1,1,20,Cargo.Flakes,Cargo.Block);
-            Row(2,1,-20,Cargo.Cardboard,Cargo.Bale);
-            Row(3,2,0,Cargo.Glass,Cargo.SortedGlass);
-            Row(4,3,0,Cargo.Block,Cargo.Crate);
             Translate();
         }
 
+        string Recipe(Stop id) => id switch
+        {
+            Stop.Press => config.playground.inputPerUnit+" → 1",
+            Stop.Molder => config.factory.blocksPerCrate+" → 1",
+            _ => "1 → 1"
+        };
+
         public void Translate()
         {
-            labels[0].text = text["recipe.crush"];
-            labels[1].text = text.Format("recipe.block",config.playground.inputPerUnit);
-            labels[2].text = text.Format("recipe.bale",config.playground.inputPerUnit);
-            labels[3].text = text["recipe.sort"];
-            labels[4].text = text.Format("recipe.crate",config.factory.blocksPerCrate);
+            System.Array.Clear(shown,0,shown.Length);
+            automatic.text=text["route.auto"]+" →";
         }
 
-        public void Track(Camera camera, RectTransform play, bool driving)
+        public void Track(Camera camera,RectTransform play,bool driving,RectTransform bag)
         {
-            int nearest = -1;
-            float best = config.recipeRange * config.recipeRange;
-            for (int i=0; !driving && i<signs.Length; i++)
+            int nearest=-1;
+            float best=config.recipeRange*config.recipeRange;
+            for(int i=0;!driving && i<signs.Length;i++)
             {
-                bool built = i switch {0 => scene.line.activeSelf,1 => yard.Built,2 => factory.Sorting,_ => factory.Molding};
-                float distance = (scene.worker.position-locations[i]).sqrMagnitude;
-                if (!built || distance >= best) continue;
-                best = distance;
-                nearest = i;
+                var p=nav.Places[i];
+                float distance=(nav.Player-nav.Interaction(p)).sqrMagnitude;
+                if (distance>=best || nav.Locked(p)!=null) continue;
+                nearest=i;
+                best=distance;
             }
-            for (int i=0;i<signs.Length;i++)
-                if (signs[i].gameObject.activeSelf != (i==nearest)) signs[i].gameObject.SetActive(i==nearest);
-            if (nearest<0) return;
-            var sign = signs[nearest];
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(play,
-                camera.WorldToScreenPoint(locations[nearest]+Vector3.up*config.recipeHeight),null,out var at);
-            float half = sign.rect.height/2;
-            at.x = Mathf.Clamp(at.x,play.rect.xMin+125,play.rect.xMax-125);
-            at.y = Mathf.Clamp(at.y,play.rect.yMin+half+12,play.rect.yMax-174-half);
-            sign.anchoredPosition = at;
+            var bounds=play.rect;
+            for(int i=0;i<signs.Length;i++)
+            {
+                var p=nav.Places[i];
+                visible[i]=!driving && nav.Locked(p)==null;
+                if (!visible[i]) continue;
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(play,
+                    camera.WorldToScreenPoint(p.At+Vector3.up*config.recipeHeight),null,out var at);
+                if (i==nearest)
+                {
+                    float half=signs[i].rect.height/2;
+                    if (bag.gameObject.activeSelf)
+                    {
+                        Vector2 delta=at-(Vector2)bag.localPosition;
+                        float clearance=half+bag.rect.height/2+6;
+                        if (Mathf.Abs(delta.x)<160 && Mathf.Abs(delta.y)<clearance)
+                        {
+                            float above=bag.localPosition.y+clearance;
+                            if (above<bounds.yMax-158-half) at.y=above;
+                            else at.x=bag.localPosition.x+(bag.localPosition.x>0 ? -162 : 162);
+                        }
+                    }
+                    at.x=Mathf.Clamp(at.x,bounds.xMin+96,bounds.xMax-96);
+                    at.y=Mathf.Clamp(at.y,bounds.yMin+half+12,bounds.yMax-158-half);
+                }
+                else visible[i]=at.y>bounds.yMin+156 && at.y<bounds.yMax-215 &&
+                    Mathf.Abs(at.x)<bounds.width/2-85;
+                screen[i]=at;
+            }
+            bool highlight=false;
+            for(int i=0;i<signs.Length;i++)
+            {
+                var sign=signs[i];
+                var p=nav.Places[i];
+                bool focus=i==nearest;
+                if (visible[i] && !focus)
+                {
+                    for(int j=0;j<signs.Length;j++)
+                    {
+                        if (!visible[j] || j!=nearest && j>=i) continue;
+                        var delta=screen[i]-screen[j];
+                        if (Mathf.Abs(delta.x)<164 && Mathf.Abs(delta.y)<95) { visible[i]=false; break; }
+                    }
+                }
+                if (sign.gameObject.activeSelf!=visible[i]) sign.gameObject.SetActive(visible[i]);
+                if (!visible[i]) continue;
+                sign.anchoredPosition=screen[i];
+                sign.localScale=Vector3.one*(focus ? 1 : .72f);
+                string action=nav.Action(p);
+                string key=action ?? p.Name;
+                if (shown[i]!=key)
+                {
+                    labels[i].text=text[key];
+                    labels[i].color=nav.Broken(p) ? new Color32(255,103,85,255) :
+                        action!=null ? new Color32(140,255,142,255) : Color.white;
+                    shown[i]=key;
+                }
+                if (focus && action!=null && !nav.Broken(p))
+                {
+                    RectTransformUtility.ScreenPointToLocalPointInRectangle(play,
+                        camera.WorldToScreenPoint(nav.Interaction(p)),null,out var point);
+                    marker.anchoredPosition=point;
+                    highlight=(nav.Player-nav.Interaction(p)).sqrMagnitude>p.Radius*p.Radius;
+                }
+            }
+            if (marker.gameObject.activeSelf!=highlight) marker.gameObject.SetActive(highlight);
         }
     }
 }

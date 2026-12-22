@@ -58,6 +58,83 @@ namespace TrashEmpire.Tests
             upkeep.Tick(plan.litterSeconds*3,false,null,field);
         }
 
+        CityNavigation Navigation()
+        {
+            city.marketSale=Point(15);
+            city.deliveryVan=Point(20);
+            var factory=new FactorySession(upkeep,city,city.config.factory,model,yard,park,market,null);
+            var delivery=new DeliverySession(city,null,model,factory,yard,null,null,city.config.delivery);
+            return new CityNavigation(city,model,upkeep,yard,factory,delivery);
+        }
+
+        [Test]
+        public void MapRespectsLocksAndReturnsToAutoAtTheCounter()
+        {
+            var nav=Navigation();
+            var counter=System.Array.Find(nav.Places,p=>p.Id==Stop.Glass);
+            nav.Choose(counter);
+            Assert.IsNull(nav.Selected);
+            park.Capture().running=true;
+            System.Array.Fill(yard.State.cleared,true);
+            yard.State.installed=city.config.playground.seats;
+            yard.Refresh();
+            nav.Choose(counter);
+            string hint=null;
+            var target=Vector3.zero;
+            nav.Guide(ref target,ref hint);
+            Assert.AreEqual(city.marketSale.position,target);
+            Assert.AreEqual("nav.Glass",hint);
+            model.Add(Cargo.Glass);
+            Assert.AreEqual("nav.sell",nav.Action(counter));
+            city.worker.position=target;
+            nav.Guide(ref target,ref hint);
+            Assert.IsNull(nav.Selected);
+        }
+
+        [Test]
+        public void PressRouteChoosesOutputForAvailableGoodsAndRespectsCancellation()
+        {
+            park.Capture().running=true;
+            var p=city.config.playground;
+            yard.State.paid=p.pressCost;
+            yard.State.bales=1;
+            var nav=Navigation();
+            var press=System.Array.Find(nav.Places,place=>place.Id==Stop.Press);
+            nav.Choose(press);
+            var target=Vector3.zero;
+            string hint=null;
+            nav.Guide(ref target,ref hint);
+            Assert.AreEqual(p.origin+p.output,target);
+            Assert.AreEqual("nav.take",nav.Action(press));
+            nav.Choose(null);
+            Assert.IsNull(nav.Selected);
+            model.Add(Cargo.Cardboard);
+            Assert.AreEqual(p.origin+p.intake,nav.Interaction(press));
+            Assert.AreEqual("nav.press",nav.Action(press));
+        }
+
+        [Test]
+        public void BrokenMolderUsesRepairSiteAndTruckOverridesWalkingRoute()
+        {
+            park.Capture().running=true;
+            System.Array.Fill(yard.State.cleared,true);
+            yard.State.installed=city.config.playground.seats;
+            market.Restore(new[]{int.MaxValue});
+            yard.State.factory.moldPaid=city.config.factory.moldCost;
+            var nav=Navigation();
+            var mold=System.Array.Find(nav.Places,p=>p.Id==Stop.Molder);
+            nav.Choose(mold);
+            model.Residents.districts[4].broken=true;
+            var target=Vector3.zero;
+            string hint=null;
+            nav.Guide(ref target,ref hint);
+            Assert.AreEqual(upkeep.Site(4),target);
+            Assert.AreEqual("civic.fix4",hint);
+            yard.State.factory.delivery.phase=Trip.Outbound;
+            nav.Guide(ref target,ref hint);
+            Assert.IsNull(nav.Selected);
+        }
+
         [Test]
         public void DriverCanRepairDockDuringUnloadingWithNoMoney()
         {

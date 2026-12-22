@@ -1,0 +1,149 @@
+using UnityEngine;
+
+namespace TrashEmpire
+{
+    internal enum Stop { Plastic, Crusher, Fountain, Paper, Press, Glass, Dock, Sorter, Molder, Depot, Carousel }
+
+    internal sealed class CityNavigation
+    {
+        internal sealed class Place
+        {
+            public readonly Stop Id;
+            public readonly string Name;
+            public readonly Vector3 At;
+            public readonly float Radius;
+            public readonly int Area;
+            public readonly Cargo[] Goods;
+            public readonly Kiosk? Counter;
+
+            public Place(Stop id, Vector3 at, float radius, int area, Kiosk? counter, params Cargo[] goods)
+            {
+                Id=id; Name="nav."+id; At=at; Radius=radius; Area=area; Goods=goods; Counter=counter;
+            }
+        }
+
+        readonly CityShift city;
+        readonly ShiftModel model;
+        readonly CityUpkeep upkeep;
+        readonly Playground yard;
+        readonly FactorySession factory;
+        readonly DeliverySession delivery;
+        public readonly Place[] Places;
+        public Place Selected { get; private set; }
+        Vector3 selectedPoint;
+        readonly ConveyorView conveyor;
+        public Vector3 Player => delivery.Driving ? delivery.Position : city.worker.position;
+        public bool Driving => delivery.Driving;
+
+        public CityNavigation(CityShift city,ShiftModel model,CityUpkeep upkeep,Playground yard,
+            FactorySession factory,DeliverySession delivery)
+        {
+            this.city=city;
+            conveyor=city.line ? city.line.GetComponent<ConveyorView>() : null;
+            this.model=model;
+            this.upkeep=upkeep;
+            this.yard=yard;
+            this.factory=factory;
+            this.delivery=delivery;
+            var c=city.config;
+            var p=c.playground;
+            var f=c.factory;
+            Place Shop(Stop id,Vector3 at,float radius,Kiosk kiosk) =>
+                new(id,at,radius,-1,kiosk,System.Array.FindAll((Cargo[])System.Enum.GetValues(typeof(Cargo)),
+                    item=>c.trade.Destination(item)==kiosk));
+            Places=new Place[]
+            {
+                Shop(Stop.Plastic,city.sale,c.saleRadius,Kiosk.Residential),
+                new(Stop.Crusher,city.crusher,c.crusherRadius,0,null,Cargo.Bottle,Cargo.Flakes),
+                new(Stop.Fountain,upkeep.Site(1),c.park.valveRadius,1,null),
+                Shop(Stop.Paper,p.origin+p.sale,p.radius,Kiosk.Playground),
+                new(Stop.Press,p.origin+p.intake,p.radius,2,null,Cargo.Cardboard,Cargo.Bale),
+                Shop(Stop.Glass,city.marketSale.position,c.marketSaleRadius,Kiosk.Market),
+                new(Stop.Dock,upkeep.Site(3),c.residents.repairRadius,3,null,Cargo.Crate),
+                new(Stop.Sorter,f.sortingPosition+f.intake,f.radius,4,null,Cargo.Glass,Cargo.SortedGlass),
+                new(Stop.Molder,f.moldingPosition+f.intake,f.radius,4,null,Cargo.Block,Cargo.Crate),
+                new(Stop.Depot,c.delivery.boarding,c.delivery.dockRadius,-1,null,Cargo.Crate),
+                new(Stop.Carousel,p.origin+p.repair,p.radius,-1,null,Cargo.Block)
+            };
+        }
+
+        public string Locked(Place p) => p.Id switch
+        {
+            Stop.Crusher when !model.Has(Upgrade.Crusher) => "nav.buyCrusher",
+            Stop.Fountain when !model.Has(Upgrade.Park) => "nav.openPark",
+            Stop.Paper or Stop.Press or Stop.Carousel when !yard.Active => "nav.startPark",
+            Stop.Press when !yard.Built => "nav.buyPress",
+            Stop.Glass or Stop.Dock or Stop.Sorter or Stop.Molder or Stop.Depot when !yard.Finished => "trade.locked",
+            Stop.Sorter when !factory.Sorting => factory.Open ? "nav.buySorter" : "order.clear",
+            Stop.Molder or Stop.Depot when !delivery.Available => factory.Open ? "order.mold" : "order.clear",
+            _ => null
+        };
+
+        public bool Broken(Place p) => p.Area>=0 && !model.Operational(p.Area);
+        public void EndRoute() => Selected=null;
+
+        public void Choose(Place p)
+        {
+            if (Driving || p!=null && Locked(p)!=null) return;
+            Selected=p;
+            if (p!=null) selectedPoint=Broken(p) ? p.At : Interaction(p);
+            if (upkeep.Target>=0 && upkeep.Work==0) upkeep.Select(-1);
+        }
+
+        public void Guide(ref Vector3 target,ref string hint)
+        {
+            var p=Selected;
+            if (p==null) return;
+            if (Driving || upkeep.Target>=0 || Locked(p)!=null) { Selected=null; return; }
+            bool broken=Broken(p);
+            var goal=broken ? upkeep.Site(p.Area) : selectedPoint;
+            float radius=broken ? upkeep.Plan.repairRadius : p.Radius;
+            if ((goal-Player).sqrMagnitude<radius*radius) { Selected=null; return; }
+            target=goal;
+            hint=broken ? "civic.fix"+p.Area : p.Name;
+        }
+
+        public Vector3 Interaction(Place p)
+        {
+            if (Broken(p)) return upkeep.Site(p.Area);
+            var c=city.config;
+            var f=c.factory;
+            return p.Id switch
+            {
+                Stop.Crusher when conveyor && !model.Has(Upgrade.Conveyor) && model.Line.Output>0 &&
+                    model.CanCarry(Cargo.Flakes) => conveyor.transform.TransformPoint(conveyor.pickup),
+                Stop.Press when yard.State.blocks>0 && model.CanCarry(Cargo.Block) ||
+                    yard.State.bales>0 && model.CanCarry(Cargo.Bale) => c.playground.origin+c.playground.output,
+                Stop.Sorter when factory.State.sorted>0 && model.CanCarry(Cargo.SortedGlass)
+                    => f.sortingPosition+f.output,
+                Stop.Molder when factory.State.crates>0 && model.CanCarry(Cargo.Crate)
+                    => f.moldingPosition+f.output,
+                _ => p.At
+            };
+        }
+
+        public string Action(Place p)
+        {
+            if (Broken(p)) return "nav.repair";
+            if (Interaction(p)!=p.At) return "nav.take";
+            bool carrying=model.Count>0;
+            if (p.Counter.HasValue)
+                return carrying && model.Buyer(model.Load)==p.Counter ? "nav.sell" : null;
+            var f=city.config.factory;
+            return p.Id switch
+            {
+                Stop.Crusher when carrying && model.Load==Cargo.Bottle && model.Line.CanLoad => "nav.crush",
+                Stop.Press when carrying && model.Load==Cargo.Cardboard => "nav.press",
+                Stop.Sorter when model.Glass && factory.State.glass<f.capacity => "nav.sort",
+                Stop.Molder when carrying && model.Load==Cargo.Block &&
+                    factory.State.blocks<Mathf.Max(f.capacity,f.blocksPerCrate) => "nav.mold",
+                Stop.Depot when !delivery.Loading => "trip.accept",
+                Stop.Depot when delivery.Ready => "trip.start",
+                Stop.Depot when factory.State.crates>0 || carrying && model.Load==Cargo.Crate => "nav.load",
+                Stop.Carousel when carrying && model.Load==Cargo.Block &&
+                    yard.State.installed<city.config.playground.seats => "yard.fit",
+                _ => null
+            };
+        }
+    }
+}

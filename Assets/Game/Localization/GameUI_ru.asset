@@ -726,6 +726,126 @@ MonoBehaviour:
     m_Localized: "\u0412 \u043A\u0438\u043E\u0441\u043A \xB7 ${0} \u0437\u0430 \u043F\u043E\u0440\u0446\u0438\u044E"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815404729
+    m_Localized: Забрать
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404700
+    m_Localized: Куда идём?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404701
+    m_Localized: Выбери точку на карте
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404702
+    m_Localized: Автомаршрут
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404703
+    m_Localized: Недовольство районов
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404704
+    m_Localized: Закрыто
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404705
+    m_Localized: Сначала заверши рейс
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404706
+    m_Localized: Киоск пластика
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404707
+    m_Localized: Дробилка
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404708
+    m_Localized: Фонтан
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404709
+    m_Localized: Киоск площадки
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404710
+    m_Localized: Пресс
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404711
+    m_Localized: Киоск стекла
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404712
+    m_Localized: Рампа
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404713
+    m_Localized: Сортировка
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404714
+    m_Localized: Формовка
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404715
+    m_Localized: Депо
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404716
+    m_Localized: Карусель
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404717
+    m_Localized: Купи дробилку
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404718
+    m_Localized: Открой парк
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404719
+    m_Localized: Запусти фонтан
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404720
+    m_Localized: Купи пресс
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404721
+    m_Localized: Купи сортировку
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404722
+    m_Localized: Ремонт
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404723
+    m_Localized: Продать
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404724
+    m_Localized: Сдать бутылки
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404725
+    m_Localized: Сдать картон
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404726
+    m_Localized: Сдать стекло
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404727
+    m_Localized: Сдать блоки
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404728
+    m_Localized: Загрузить ящики
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815404550
     m_Localized: Киоск квартала
     m_Metadata:

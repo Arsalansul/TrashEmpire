@@ -32,14 +32,16 @@ namespace TrashEmpire
         readonly AssistantDriver assistant;
         readonly CollectorView avatar;
         readonly ProjectOpening opening;
+        readonly CityNavigation navigation;
         readonly ShiftHud hud;
         readonly IShiftInput input;
         float nextPickup, nextSale;
 
         [VContainer.Inject]
-        public ShiftLoop(ProjectOpening opening, PedestrianSystem pedestrians, CityUpkeep upkeep, GameText text, ShiftFeedback feedback, ShiftFinale finale, DeliverySession delivery, FactorySession factory, MarketSession market, ShiftAudio audio, Playground yard, ParkSession park, ShiftSave save, DistrictView district, ConveyorView conveyor, CityShift scene, ShiftConfig config, ShiftModel model, BottleField field,
+        public ShiftLoop(CityNavigation navigation, ProjectOpening opening, PedestrianSystem pedestrians, CityUpkeep upkeep, GameText text, ShiftFeedback feedback, ShiftFinale finale, DeliverySession delivery, FactorySession factory, MarketSession market, ShiftAudio audio, Playground yard, ParkSession park, ShiftSave save, DistrictView district, ConveyorView conveyor, CityShift scene, ShiftConfig config, ShiftModel model, BottleField field,
             PlayerDriver player, AssistantDriver assistant, CollectorView avatar, ShiftHud hud, IShiftInput input)
         {
+            this.navigation = navigation;
             this.opening = opening;
             this.pedestrians = pedestrians;
             incidentReady = pedestrians.Ready;
@@ -132,6 +134,7 @@ namespace TrashEmpire
             park.Tick(Time.deltaTime);
             if (delivery.Driving)
             {
+                navigation.EndRoute();
                 var next = delivery.Drive(Time.deltaTime,hud.JoystickCenter,hud.JoystickRadius);
                 factory.Tick(Time.deltaTime);
                 yard.Tick(Time.deltaTime);
@@ -343,8 +346,10 @@ namespace TrashEmpire
                 target = upkeep.Site(upkeep.Target);
                 hint = "civic.fix" + upkeep.Target;
             }
-            GuideSale(selling,goal,ref target,ref hint);
-            if (park.Inside && target.z < -config.park.halfSize.y)
+            if (upkeep.Target < 0) GuideSale(selling,goal,ref target,ref hint);
+            navigation.Guide(ref target,ref hint);
+            if (park.Inside && (target.z < -config.park.halfSize.y ||
+                target.x < -config.park.halfSize.x && target.z <= config.park.halfSize.y))
                 target = scene.gate;
             target = ThroughPassages(target);
             if (model.Count == 0)

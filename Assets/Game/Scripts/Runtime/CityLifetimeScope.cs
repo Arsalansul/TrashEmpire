@@ -70,6 +70,7 @@ namespace TrashEmpire
             builder.Register<HudFactory>(Lifetime.Singleton);
             builder.Register<ShiftFeedback>(Lifetime.Singleton);
             builder.Register<ShiftFinale>(Lifetime.Singleton);
+            builder.Register<CityNavigation>(Lifetime.Singleton);
             builder.Register<ShiftHud>(Lifetime.Singleton);
             builder.RegisterEntryPoint<ShiftLoop>();
         }

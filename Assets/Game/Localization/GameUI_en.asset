@@ -674,6 +674,126 @@ MonoBehaviour:
     m_Localized: "To kiosk \xB7 ${0} per unit"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815404729
+    m_Localized: Collect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404700
+    m_Localized: Where to?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404701
+    m_Localized: Choose a destination
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404702
+    m_Localized: Automatic route
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404703
+    m_Localized: District unrest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404704
+    m_Localized: Locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404705
+    m_Localized: Finish the trip first
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404706
+    m_Localized: Plastic kiosk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404707
+    m_Localized: Crusher
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404708
+    m_Localized: Fountain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404709
+    m_Localized: Playground kiosk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404710
+    m_Localized: Press
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404711
+    m_Localized: Glass kiosk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404712
+    m_Localized: Loading dock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404713
+    m_Localized: Glass sorter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404714
+    m_Localized: Molder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404715
+    m_Localized: Depot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404716
+    m_Localized: Carousel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404717
+    m_Localized: Buy the crusher
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404718
+    m_Localized: Unlock the park
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404719
+    m_Localized: Start the fountain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404720
+    m_Localized: Buy the press
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404721
+    m_Localized: Buy the glass sorter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404722
+    m_Localized: Repair
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404723
+    m_Localized: Sell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404724
+    m_Localized: Feed bottles
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404725
+    m_Localized: Feed cardboard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404726
+    m_Localized: Feed glass
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404727
+    m_Localized: Feed blocks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815404728
+    m_Localized: Load crates
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815404550
     m_Localized: District kiosk
     m_Metadata:
