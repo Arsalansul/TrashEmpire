@@ -85,6 +85,7 @@ namespace TrashEmpire
             worker.gameObject.SetActive(Open && Hired);
             worker.position = State.workerPosition == Vector3.zero ? cafe : State.workerPosition;
             cargo.gameObject.SetActive(State.transit > 0);
+            // Keep the physical stack capped. The station readout shows the exact reserve.
             for (int i=0;i<p.capacity;i++)
             {
                 sorted[i].gameObject.SetActive(i<State.sorted);
@@ -112,7 +113,8 @@ namespace TrashEmpire
             var direction = goal - worker.position;
             if (direction.sqrMagnitude > 0)
             {
-                worker.forward = direction.normalized;
+                Vector3 flat = new Vector3(direction.x,0,direction.z);
+                if (flat.sqrMagnitude>.00001f) worker.forward = flat;
                 worker.position = s.workerPosition = Vector3.MoveTowards(worker.position,goal,p.speed*dt);
                 return;
             }
@@ -175,6 +177,12 @@ namespace TrashEmpire
                 hint = "works.insert";
                 target = p.moldingPosition+p.intake;
             }
+            else if (Hired && !Molding && model.Count==0 && s.sorted>=Mathf.Min(p.SortedCapacity,model.Capacity) &&
+                model.Operational(4) && yard.State.bales==0 && yard.State.blocks==0)
+            {
+                hint = "works.pick";
+                target = p.sortingPosition+p.output;
+            }
             else if (yard.Inside) return;
             else if (model.Count>0 && model.Load != Cargo.Bottle)
             {
@@ -196,7 +204,7 @@ namespace TrashEmpire
                 hint = "works.take";
                 target = p.moldingPosition+p.output;
             }
-            else if (s.sorted>0 && (!Molding || s.sorted>=p.capacity))
+            else if (s.sorted>0 && (!Molding || s.sorted>=p.SortedCapacity))
             {
                 hint = "works.pick";
                 target = p.sortingPosition+p.output;
@@ -257,12 +265,12 @@ namespace TrashEmpire
                 s.blocks++;
             else
             {
-                if (Near(p.sortingPosition+p.output) && s.sorted>0 && model.CanCarry(Cargo.SortedGlass))
+                if (Near(p.sortingPosition+p.output) && s.sorted>0 && model.CanTakeProduct(Stop.Sorter,Cargo.SortedGlass))
                 {
                     s.sorted--;
                     model.Add(Cargo.SortedGlass);
                 }
-                else if (Molding && Near(p.moldingPosition+p.output) && s.crates>0 && model.CanCarry(Cargo.Crate))
+                else if (Molding && Near(p.moldingPosition+p.output) && s.crates>0 && model.CanTakeProduct(Stop.Molder,Cargo.Crate))
                 {
                     s.crates--;
                     model.Add(Cargo.Crate);

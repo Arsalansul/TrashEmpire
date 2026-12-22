@@ -707,6 +707,10 @@ MonoBehaviour:
     m_Key: civic.paused
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815404900
+    m_Key: trade.folded
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815404700
     m_Key: nav.title
     m_Metadata:

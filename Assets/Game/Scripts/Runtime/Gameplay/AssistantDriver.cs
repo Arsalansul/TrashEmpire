@@ -56,6 +56,7 @@ namespace TrashEmpire
             }
             LoadKind = kind is Cargo.Cardboard or Cargo.Glass ? kind : Cargo.Bottle;
             SetPath(actor.position);
+            if (model.Buyer(LoadKind)!=Kiosk.Residential) length=0;
             deliveryStep = Mathf.Clamp(gateStep,0,2);
             waypoint = deliveryStep > 0 ? length : Mathf.Clamp(step,0,length);
             state = State.Returning;
@@ -107,7 +108,10 @@ namespace TrashEmpire
                     searchDelay = Config.feedback.helperSearchInterval;
                     return;
                 }
+                // The residential turns lead back to the plastic counter. Cross-district loads
+                // approach their own gate instead of detouring through that counter.
                 SetPath(item.position);
+                if (model.Buyer(field.Kind(item))!=Kiosk.Residential) length=0;
                 state = State.Collecting;
             }
 
@@ -144,6 +148,7 @@ namespace TrashEmpire
                 waypoint = 0;
                 var item = field.Reserved;
                 LoadKind = field.Kind(item);
+                if (model.Buyer(LoadKind)!=Kiosk.Residential) length=0;
                 do
                 {
                     Load++;

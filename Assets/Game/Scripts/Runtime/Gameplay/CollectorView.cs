@@ -34,12 +34,16 @@ namespace TrashEmpire
         public void Pickup() => motion.Pickup();
 
         public void SetLoad(int count, int capacity, Cargo cargo = Cargo.Bottle)
+            => SetLoad(count,capacity,cargo,count);
+
+        public void SetLoad(int count, int capacity, Cargo cargo, int carried)
         {
-            motion.Burden = count / (float)capacity;
+            motion.Burden = carried / (float)capacity;
             if (shown != cargo)
                 while (visible > 0) stacks[(int)shown][--visible].gameObject.SetActive(false);
             shown = cargo;
             var stack = stacks[(int)cargo];
+            count = Mathf.Min(count,stack.Length);
             while (visible < count) stack[visible++].gameObject.SetActive(true);
             while (visible > count) stack[--visible].gameObject.SetActive(false);
         }

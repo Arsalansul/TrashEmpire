@@ -372,7 +372,7 @@ namespace TrashEmpire
 
             Vector2 Local(Vector3 world) => ((Vector2)camera.WorldToScreenPoint(world) - Screen.safeArea.min) / canvas.scaleFactor;
             Vector2 feet = Local(delivery.Driving ? delivery.Position : actor.position);
-            bag.anchoredPosition = feet + Vector2.up * (model.Config.bagOffset + Mathf.Max(0, model.Count - model.Config.visibleStackBase) * model.Config.bagRisePerItem);
+            bag.anchoredPosition = feet + Vector2.up * (model.Config.bagOffset + Mathf.Max(0, model.VisibleLoad - model.Config.visibleStackBase) * model.Config.bagRisePerItem);
             signs.Track(camera,play,delivery.Driving,bag);
             bool guidingRoute = hint?.StartsWith("nav.",System.StringComparison.Ordinal)==true || hint is "trade.toTown" or "trade.toYard" or "trade.toMarket";
             if (hint is "trip.accept" or "trade.accept" || !guidingRoute && model.Ready && model.Next != Upgrade.Park)

@@ -710,6 +710,10 @@ MonoBehaviour:
     m_Localized: Festival paused. Repair decorations at the market. Trips left {0}
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815404900
+    m_Localized: "Folded boxes · {0} per bag"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815404700
     m_Localized: Where to?
     m_Metadata:

@@ -84,13 +84,18 @@ namespace TrashEmpire
         public bool Broken(Place p) => p.Id is Stop.Carousel or Stop.Festival
             ? model.Residents.districts[p.Area].AmenityDown
             : p.Area>=0 && !model.Operational(p.Area);
-        public void EndRoute() => Selected=null;
+        public void EndRoute()
+        {
+            Selected=null;
+            model.ReservedOutput=null;
+        }
 
         public void Choose(Place p)
         {
             if (Driving || p!=null && Locked(p)!=null) return;
             Selected=p;
             if (p!=null) selectedPoint=Broken(p) ? p.At : Interaction(p);
+            model.ReservedOutput=p!=null && selectedPoint!=p.At ? p.Id : null;
             if (upkeep.Target>=0 && upkeep.Work==0) upkeep.Select(-1);
         }
 
@@ -98,11 +103,11 @@ namespace TrashEmpire
         {
             var p=Selected;
             if (p==null) return;
-            if (Driving || upkeep.Target>=0 || Locked(p)!=null) { Selected=null; return; }
+            if (Driving || upkeep.Target>=0 || Locked(p)!=null) { EndRoute(); return; }
             bool broken=Broken(p);
             var goal=broken ? upkeep.Site(p.Area) : selectedPoint;
             float radius=broken ? upkeep.Plan.repairRadius : p.Radius;
-            if ((goal-Player).sqrMagnitude<radius*radius) { Selected=null; return; }
+            if ((goal-Player).sqrMagnitude<radius*radius) { EndRoute(); return; }
             target=goal;
             hint=broken ? upkeep.RepairHint(p.Area) : p.Name;
         }

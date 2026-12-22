@@ -93,7 +93,7 @@ namespace TrashEmpire
             scene.helper.gameObject.SetActive(model.Has(Upgrade.Assistant));
             scene.park.SetActive(model.Has(Upgrade.Park));
             scene.barrier.SetActive(!scene.park.activeSelf);
-            avatar.SetLoad(model.Count, model.Capacity, model.Load);
+            avatar.SetLoad(model.VisibleLoad, model.Capacity, model.Load, model.Count);
             conveyor.Draw(model.DeliveryProgress);
             hud.Refresh();
         }
@@ -186,7 +186,7 @@ namespace TrashEmpire
                 }
                 return;
             }
-            if (!model.AllowsPickup(Cargo.Bottle) || model.Glass || park.Open && !park.Running && !model.Full && Near(scene.gate, config.gateRadius)) return;
+            if (!model.CanPickUp(Cargo.Bottle) || model.Glass || park.Open && !park.Running && !model.Full && Near(scene.gate, config.gateRadius)) return;
             var item = field.Nearest(scene.worker.position, config.pickupRadius, streetOnly:true);
             if (!item) return;
             model.Collect(field.Take(item), false);

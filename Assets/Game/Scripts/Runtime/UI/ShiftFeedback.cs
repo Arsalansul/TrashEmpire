@@ -169,7 +169,8 @@ namespace TrashEmpire
             kioskLabel.text = text.Format("trade.glass",prices.glass,prices.sortedGlass);
             if (!delivery.Available)
             {
-                dockLabel.text = text[market.Clear ? "order.mold" : "order.clear"];
+                dockLabel.text = market.Clear ? text["order.mold"] :
+                    text.Format("trade.folded",model.CardboardCapacity);
                 return;
             }
             dockLabel.text = delivery.State.phase == Trip.Returning ? text["trade.complete"] :

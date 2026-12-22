@@ -22,17 +22,17 @@ namespace TrashEmpire
                 glass += transfer;
                 changed = true;
             }
-            if (sortingPaid >= p.sortingCost && sorted < p.capacity && glass > 0)
+            if (sortingPaid >= p.sortingCost && sorted < p.SortedCapacity && glass > 0)
             {
                 sortElapsed += seconds;
-                while (sortElapsed >= p.sortSeconds * .999999f && sorted < p.capacity && glass > 0)
+                while (sortElapsed >= p.sortSeconds * .999999f && sorted < p.SortedCapacity && glass > 0)
                 {
                     sortElapsed = Math.Max(0,sortElapsed - p.sortSeconds);
                     glass--;
                     sorted++;
                     changed = true;
                 }
-                if (glass == 0 || sorted == p.capacity) sortElapsed = 0;
+                if (glass == 0 || sorted == p.SortedCapacity) sortElapsed = 0;
             }
             if (moldPaid >= p.moldCost && crates < p.capacity && blocks >= p.blocksPerCrate)
             {

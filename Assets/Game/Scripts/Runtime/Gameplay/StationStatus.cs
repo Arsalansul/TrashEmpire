@@ -53,7 +53,7 @@ namespace TrashEmpire
                         f.moldSeconds,s.moldElapsed/f.moldSeconds,s.crates>=f.capacity);
                 if (factory.Sorting && Near(f.sortingPosition))
                     return new StationStatus(Recipe.Glass,s.glass,1,s.sorted,
-                        f.sortSeconds,s.sortElapsed/f.sortSeconds,s.sorted>=f.capacity);
+                        f.sortSeconds,s.sortElapsed/f.sortSeconds,s.sorted>=f.SortedCapacity);
             }
             if (model.Has(Upgrade.Crusher) && (Near(city.crusher) || Near(conveyor.transform.TransformPoint(conveyor.pickup))))
             {

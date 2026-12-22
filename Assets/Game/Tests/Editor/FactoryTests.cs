@@ -33,7 +33,7 @@ namespace TrashEmpire.Tests
         {
             var p = Plan;
             var f = new FactoryState { sortingPaid=p.sortingCost,moldPaid=p.moldCost,
-                crates=p.capacity,sorted=p.capacity,glass=1,blocks=5 };
+                crates=p.capacity,sorted=p.SortedCapacity,glass=1,blocks=5 };
             Assert.IsFalse(f.Advance(p,60));
             Assert.AreEqual(6,f.glass+f.blocks);
             f.crates--;

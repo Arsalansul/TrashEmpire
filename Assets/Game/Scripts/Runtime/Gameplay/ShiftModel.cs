@@ -68,7 +68,11 @@ namespace TrashEmpire
             _ => true
         };
 
-        internal bool CanPickUp(Cargo kind) => AllowsPickup(kind) && CanCarry(kind);
+        // Temporary protection for an explicit output route. Never overwrite the saved pickup filters.
+        internal Stop? ReservedOutput { get; set; }
+        internal bool CanTakeProduct(Stop station,Cargo kind) =>
+            (!ReservedOutput.HasValue || ReservedOutput==station) && CanCarry(kind);
+        internal bool CanPickUp(Cargo kind) => !ReservedOutput.HasValue && AllowsPickup(kind) && CanCarry(kind);
         public bool Glass => Load == Cargo.Glass;
         internal bool CanCarry(Cargo kind) => !Full && (Count == 0 || Load == kind);
         internal void Add(Cargo kind)
@@ -101,7 +105,11 @@ namespace TrashEmpire
         public int Count { get; private set; }
         public int Cleaned { get; private set; }
         public int Total { get; }
-        public int Capacity => Has(Upgrade.Backpack) ? Config.backpackCapacity : Config.startingCapacity;
+        int Slots => Has(Upgrade.Backpack) ? Config.backpackCapacity : Config.startingCapacity;
+        internal int BoxesPerSlot => MarketOpen ? Math.Max(1,Config.playground.boxesPerSlot) : 1;
+        internal int CardboardCapacity => Slots*BoxesPerSlot;
+        public int Capacity => Load==Cargo.Cardboard ? CardboardCapacity : Slots;
+        internal int VisibleLoad => Load==Cargo.Cardboard ? (Count+BoxesPerSlot-1)/BoxesPerSlot : Count;
         public bool Full => Count == Capacity;
         public bool Has(Upgrade upgrade) => Next > upgrade;
         public bool Ready => Unlocked && Cash >= Remaining;
@@ -162,7 +170,7 @@ namespace TrashEmpire
 
         public bool PickUpProduct()
         {
-            if (Has(Upgrade.Conveyor) || Full || (Count > 0 && !CarryingProduct) || !Line.Take()) return false;
+            if (Has(Upgrade.Conveyor) || !CanTakeProduct(Stop.Crusher,Cargo.Flakes) || !Line.Take()) return false;
             Add(Cargo.Flakes);
             return true;
         }
@@ -234,7 +242,9 @@ namespace TrashEmpire
             data.next >= Upgrade.Backpack && data.next <= Upgrade.Complete &&
             data.cash >= 0 && data.paid >= 0 && data.completed >= 0 &&
             data.completed <= Config.district.quests.Length &&
-            data.count >= 0 && data.count <= Config.backpackCapacity &&
+            data.count >= 0 && data.count <= Config.backpackCapacity *
+                (data.cargo==Cargo.Cardboard && !data.glass && !data.processed && Config.playground
+                    ? Math.Max(1,Config.playground.boxesPerSlot) : 1) &&
             data.input >= 0 && data.input <= Line.Recipe.inputCapacity &&
             data.output >= 0 && data.output <= Line.Capacity && data.progress is >= 0 and <= 1;
 

@@ -217,12 +217,12 @@ namespace TrashEmpire
                 s.installed++;
                 model.Remove();
             }
-            else if(Near(p.output) && s.blocks>0 && model.CanCarry(Cargo.Block))
+            else if(Near(p.output) && s.blocks>0 && model.CanTakeProduct(Stop.Press,Cargo.Block))
             {
                 s.blocks--;
                 model.Add(Cargo.Block);
             }
-            else if(Near(p.output) && s.bales>0 && model.CanCarry(Cargo.Bale))
+            else if(Near(p.output) && s.bales>0 && model.CanTakeProduct(Stop.Press,Cargo.Bale))
             {
                 s.bales--;
                 model.Add(Cargo.Bale);

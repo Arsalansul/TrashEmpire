@@ -132,7 +132,8 @@ MonoBehaviour:
   truckCapacity: 5
   pressSeconds: 1
   truckSpeed: 7
-  refill: 20
+  boxesPerSlot: 2
+  refill: 30
   radius: 1.25
   turnSpeed: 32
   stackHeight: 5

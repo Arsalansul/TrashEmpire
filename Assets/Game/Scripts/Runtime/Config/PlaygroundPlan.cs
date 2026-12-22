@@ -13,9 +13,10 @@ namespace TrashEmpire
         public Vector2[] litter;
         public Vector3[] truckRoute;
         public Transform ground, ride, seat, pressView, loader, gate, cardboard, block, bale, bin, slide, swing, kiosk;
+        [Min(1)] public int boxesPerSlot = 2;
         [Min(1)] public int pileSize=10, seats=5, pressCost=750, loaderCost=1000;
         [Min(1)] public int boxPrice=4, blockPrice=35, balePrice=18, inputPerUnit=2, truckCapacity=5;
-        [Min(.01f)] public float pressSeconds=1, truckSpeed=7, refill=20, radius=1.25f, turnSpeed=32;
+        [Min(.01f)] public float pressSeconds=1, truckSpeed=7, refill=30, radius=1.25f, turnSpeed=32;
         [Min(1)] public int stackHeight = 5, baleColumns = 2;
         public Vector3 bundleSpacing = new(.84f, .32f, .76f);
         public float passageHalfWidth=1.5f, seatRadius=1.84f, floor=.125f;

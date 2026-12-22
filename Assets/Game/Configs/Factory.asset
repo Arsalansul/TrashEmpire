@@ -37,6 +37,7 @@ MonoBehaviour:
   cratePrice: 300
   blocksPerCrate: 5
   capacity: 10
+  sortedReserve: 5
   carryLimit: 5
   crateGoal: 5
   sortSeconds: 0.4

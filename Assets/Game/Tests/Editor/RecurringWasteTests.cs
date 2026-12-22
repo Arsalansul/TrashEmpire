@@ -106,8 +106,13 @@ namespace TrashEmpire.Tests
             nav.Guide(ref target,ref hint);
             Assert.AreEqual(p.origin+p.output,target);
             Assert.AreEqual("nav.take",nav.Action(press));
+            Assert.False(model.CanPickUp(Cargo.Cardboard));
+            Assert.False(model.CanTakeProduct(Stop.Sorter,Cargo.SortedGlass));
+            Assert.True(model.CanTakeProduct(Stop.Press,Cargo.Bale));
             nav.Choose(null);
             Assert.IsNull(nav.Selected);
+            Assert.True(model.CanPickUp(Cargo.Cardboard));
+            Assert.True(model.CanTakeProduct(Stop.Sorter,Cargo.SortedGlass));
             model.Add(Cargo.Cardboard);
             Assert.AreEqual(p.origin+p.intake,nav.Interaction(press));
             Assert.AreEqual("nav.press",nav.Action(press));
@@ -188,6 +193,67 @@ namespace TrashEmpire.Tests
             upkeep.Tick(plan.repairSeconds/2,true,null,field);
             Assert.False(dock.broken);
             Assert.Zero(model.Cash);
+        }
+
+        [Test]
+        public void FoldedCardboardSurvivesReloadAndPaysPerBox()
+        {
+            var c=city.config;
+            Assert.AreEqual(c.backpackCapacity,model.CardboardCapacity);
+            park.Capture().running=true;
+            System.Array.Fill(yard.State.cleared,true);
+            yard.State.installed=c.playground.seats;
+            yard.Refresh();
+            int total=c.backpackCapacity*c.playground.boxesPerSlot;
+            for(int i=0;i<total;i++) model.Add(Cargo.Cardboard);
+            Assert.True(model.Full);
+            Assert.AreEqual(c.backpackCapacity,model.VisibleLoad);
+            var data=model.Capture();
+            data.street=new bool[city.plastic.Length];
+            data.workshop=yard.State;
+            data.park=park.Capture();
+            data=JsonUtility.FromJson<ShiftSnapshot>(JsonUtility.ToJson(data));
+            Assert.True(model.Compatible(data));
+            model.Restore(data);
+            park.Restore(data.park);
+            yard.Restore(data.workshop);
+            Assert.AreEqual(total,model.Count);
+            Assert.AreEqual(total,model.Capacity);
+            data.cargo=Cargo.Bottle;
+            Assert.False(model.Compatible(data));
+            for(int i=0;i<total;i++) model.Sell(false,Kiosk.Playground);
+            Assert.AreEqual(total*c.trade.cardboard,model.Cash);
+            Assert.AreEqual(c.backpackCapacity,model.Capacity);
+        }
+
+        [Test]
+        public void NoCashCanRepairPressAndEarnFromRenewableStock()
+        {
+            model.AdvanceProduction(plan.tutorialSeconds);
+            park.Capture().running=true;
+            var p=city.config.playground;
+            System.Array.Fill(yard.State.cleared,true);
+            yard.State.installed=p.seats;
+            yard.State.paid=p.pressCost;
+            yard.Refresh();
+            model.Residents.districts[2].broken=true;
+            Assert.Zero(model.Cash);
+            Assert.False(upkeep.Service(2));
+            city.worker.position=upkeep.Site(2);
+            upkeep.Tick(plan.repairSeconds,false,null,field);
+            Assert.True(model.Operational(2));
+            city.worker.position=p.origin+p.supply;
+            yard.Tick(p.refill);
+            for(int i=1;i<p.inputPerUnit;i++) yard.Tick(city.config.pickupInterval);
+            Assert.AreEqual(p.inputPerUnit,model.Count);
+            city.worker.position=p.origin+p.intake;
+            for(int i=0;i<p.inputPerUnit;i++) yard.Tick(city.config.pickupInterval);
+            city.worker.position=p.origin+p.output;
+            yard.Tick(p.pressSeconds);
+            Assert.AreEqual(Cargo.Bale,model.Load);
+            city.worker.position=p.origin+p.sale;
+            yard.Tick(city.config.pickupInterval);
+            Assert.AreEqual(city.config.trade.bale,model.Cash);
         }
 
         [Test]

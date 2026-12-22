@@ -762,6 +762,10 @@ MonoBehaviour:
     m_Localized: Праздник сорван. Почини украшения у магазина. Осталось рейсов {0}
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815404900
+    m_Localized: "Сложенный картон · до {0} коробок"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815404700
     m_Localized: Куда идём?
     m_Metadata:
