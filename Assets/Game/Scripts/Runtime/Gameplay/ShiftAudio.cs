@@ -24,6 +24,16 @@ namespace TrashEmpire
             this.scene = scene;
         }
 
+        bool menuVisible;
+
+        // Observe the final state once per frame. Rebuilding an open menu is silent.
+        public void UpdateMenu(bool visible)
+        {
+            if (visible == menuVisible) return;
+            menuVisible = visible;
+            audio.Play(visible ? Sound.WindowOpen : Sound.WindowClose);
+        }
+
         public void UpdateMusic()
         {
             if (delivery.Driving)

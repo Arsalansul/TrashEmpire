@@ -3,7 +3,7 @@ using UnityEngine;
 namespace TrashEmpire
 {
     internal enum MusicZone { City, Market, Park, Playground, Carousel, Industry }
-    internal enum Sound { Click, Sale, Upgrade, Restored, Bottle, Glass, Cardboard, Product, Crusher, PressFeed, PressReady, Install, Damage, Repair, OrderComplete }
+    internal enum Sound { Click, Sale, Upgrade, Restored, Bottle, Glass, Cardboard, Product, Crusher, PressFeed, PressReady, Install, Damage, Repair, OrderComplete, WindowOpen, WindowClose }
 
     internal interface IGameAudio
     {
@@ -89,6 +89,8 @@ namespace TrashEmpire
                 Sound.Repair => plan.repair,
                 Sound.OrderComplete => plan.orderComplete,
                 Sound.Click => plan.click,
+                Sound.WindowOpen => plan.windowOpen,
+                Sound.WindowClose => plan.windowClose,
                 Sound.Sale => plan.sale,
                 Sound.Upgrade => plan.upgrade,
                 Sound.Restored => plan.restored,
@@ -104,7 +106,7 @@ namespace TrashEmpire
             };
             if (!clip || Time.unscaledTime < next[(int)sound]) return;
             next[(int)sound] = Time.unscaledTime + plan.repeatDelay;
-            effects.PlayOneShot(clip, sound == Sound.Click ? plan.clickVolume : plan.effectsVolume);
+            effects.PlayOneShot(clip, sound is Sound.Click or Sound.WindowOpen or Sound.WindowClose ? plan.clickVolume : plan.effectsVolume);
         }
 
         public void Dispose()

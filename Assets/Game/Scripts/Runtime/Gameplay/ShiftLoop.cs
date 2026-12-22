@@ -115,6 +115,7 @@ namespace TrashEmpire
         public void Tick()
         {
             if (save.Suspended) return;
+            audio.UpdateMenu(hud.IsOpen);
             if (opening.Tick(Time.deltaTime,input.PausePressed))
             {
                 player.CancelDrag();

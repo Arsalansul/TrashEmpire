@@ -256,21 +256,23 @@ MonoBehaviour:
     playground: {fileID: 8300000, guid: d2e5a79326a6b6d49bf0c3861f633905, type: 3}
     carousel: {fileID: 8300000, guid: 4992a301cd3fec645b128d5b2d6ffcfa, type: 3}
     industry: {fileID: 8300000, guid: c69b3b131fa89104291dad299de3fc6b, type: 3}
-    click: {fileID: 8300000, guid: 5794a42949dcb1e44a255cac9d47d8a6, type: 3}
-    sale: {fileID: 8300000, guid: c86a128564d3e3f479e63b13d711b03f, type: 3}
-    upgrade: {fileID: 8300000, guid: a4680d27d988aa346b9a3ae15c754d74, type: 3}
-    restored: {fileID: 8300000, guid: 48bab6abc739b7a478c283b8a76919f1, type: 3}
-    damage: {fileID: 8300000, guid: ee063577a5d7c7f4785bf04b8241bc8f, type: 3}
-    repair: {fileID: 8300000, guid: d3dde0b72eddbca43abdedad68b1e786, type: 3}
-    orderComplete: {fileID: 8300000, guid: 5b333f18d58e74545b883c8cd0693062, type: 3}
-    bottle: {fileID: 8300000, guid: a25cda85ccca86a47857de3a0f0f8ff0, type: 3}
-    glass: {fileID: 8300000, guid: 3af3e9798e7b37c4eafa7fca98278b1e, type: 3}
+    click: {fileID: 8300000, guid: 797f20f52bbaf9f4db5d5f16c50e6729, type: 3}
+    windowClose: {fileID: 8300000, guid: ea169603d14bd8541bd3f156618f68ce, type: 3}
+    windowOpen: {fileID: 8300000, guid: 4681e75ae87db484392e881dd1edb004, type: 3}
+    sale: {fileID: 8300000, guid: 3f129ec94f344a24fba3fcbb6204aad4, type: 3}
+    upgrade: {fileID: 8300000, guid: a00ff61017a847f4395310aeced38583, type: 3}
+    restored: {fileID: 8300000, guid: 0d51b1d311dab424094e52b68d5df902, type: 3}
+    damage: {fileID: 8300000, guid: a5a86b57984cb7a42a4dcf920c7b5d8f, type: 3}
+    repair: {fileID: 8300000, guid: a09d8451bb731a34c923dc1311a9139a, type: 3}
+    orderComplete: {fileID: 8300000, guid: 5239a5caca591b5439807924528ecb52, type: 3}
+    bottle: {fileID: 8300000, guid: 19f89c6e740e7447f9e12a8310d3e973, type: 3}
+    glass: {fileID: 8300000, guid: 0c6b1efa216d869469263097793c7ab0, type: 3}
     cardboard: {fileID: 8300000, guid: 158b65846b01f1f418e6cc589c8520ff, type: 3}
-    product: {fileID: 8300000, guid: f18d4f3dfe0b8794db579c54ad65687d, type: 3}
+    product: {fileID: 8300000, guid: 373b5bedf59bce14595d5a5f0e0429da, type: 3}
     crusher: {fileID: 8300000, guid: 81ce2ab60bc3b014c935b8fabf472bcf, type: 3}
-    pressFeed: {fileID: 8300000, guid: 45c9f8726ccd8e04ab2023f730d0b4b0, type: 3}
-    pressReady: {fileID: 8300000, guid: d2cd7e2e64962e74bacde48be90f79fe, type: 3}
-    install: {fileID: 8300000, guid: 290c5d9c617a61c459e45d1f897bcc17, type: 3}
+    pressFeed: {fileID: 8300000, guid: 98173f0b75fb96f40b496047845750ef, type: 3}
+    pressReady: {fileID: 8300000, guid: 392d31269819e9e44bbf7cc7eb714d87, type: 3}
+    install: {fileID: 8300000, guid: beac8e83cdc93404ea19e6a6621db169, type: 3}
   russian: {fileID: 11400000, guid: fb97bf38cbcc5da4bb60d09493759493, type: 2}
   english: {fileID: 11400000, guid: 6a5a53054d398354f9b0162f9c93fc12, type: 2}
   refillSeconds: 20
