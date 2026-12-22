@@ -827,7 +827,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1933097815405113
-    m_Localized: Подойди к кабине и нажми кнопку рейса.
+    m_Localized: Нажми «Ехать» над грузовиком.
     m_Metadata:
       m_Items: []
   - m_Id: 1933097815405114

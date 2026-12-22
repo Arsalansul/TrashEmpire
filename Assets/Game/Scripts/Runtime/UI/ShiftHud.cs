@@ -49,7 +49,6 @@ namespace TrashEmpire
         readonly ParkSession park;
         readonly DeliverySession delivery;
         readonly FactorySession factory;
-        bool boarding;
         readonly MarketSession trade;
         readonly Playground yard;
         string hint;
@@ -81,7 +80,7 @@ namespace TrashEmpire
             play.anchorMax = Vector2.one;
             Resize();
 
-            signs = new RecipeSigns(ui,play,text,navigation,model.Config);
+            signs = new RecipeSigns(ui,play,text,navigation,model.Config,delivery);
             var money = ui.Icon(play, Glyph.Plate, 118, -48, 188, 63, Vector2.up).transform;
             ui.Icon(money, Glyph.Coin, -71, 0, 72, 72);
             wallet = ui.Label(money, "", 24, 1, 132, 52, 34);
@@ -250,9 +249,7 @@ namespace TrashEmpire
 
         void UpdateContractButton()
         {
-            boarding = delivery.Loading && delivery.Ready && delivery.AtDock;
-            shopButton.GetComponentInChildren<Text>(true).text = text[!delivery.Available ? "shop" :
-                boarding ? "trip.start" : "trip.title"];
+            shopButton.GetComponentInChildren<Text>(true).text = text[delivery.Available ? "trip.title" : "shop"];
         }
 
         public void Refresh()
@@ -370,7 +367,6 @@ namespace TrashEmpire
         public void Track(Vector2 stick, Vector3 target, Destination goal, string prompt)
         {
 
-            if (boarding != (delivery.Loading && delivery.Ready && delivery.AtDock)) UpdateContractButton();
             if (!delivery.Driving && stick != Vector2.zero) model.Tutorial.Complete(Lessons.Movement);
             if (yard.State.installed > 0) model.Tutorial.Complete(Lessons.Press);
             var key = model.Tutorial.Hint(model,goal,prompt,delivery.State,delivery.Ready,upkeep.Open);
@@ -380,7 +376,7 @@ namespace TrashEmpire
                 coachCard.gameObject.SetActive(key != null);
                 if (key != null) coach.text = text[key];
             }
-            bool buying = key is "coach.pack" or "coach.build" or "coach.accept" or "coach.board";
+            bool buying = key is "coach.pack" or "coach.build" or "coach.accept";
             var fx = model.Config.feedback;
             float pulse = buying ? fx.pulse * Mathf.Abs(Mathf.Sin(Time.time * fx.arrowFrequency)) : 0;
             shopButton.localScale = Vector3.one * (1 + pulse);
@@ -397,6 +393,11 @@ namespace TrashEmpire
             Vector2 feet = Local(delivery.Driving ? delivery.Position : actor.position);
             bag.anchoredPosition = feet + Vector2.up * (model.Config.bagOffset + Mathf.Max(0, model.VisibleLoad - model.Config.visibleStackBase) * model.Config.bagRisePerItem);
             signs.Track(camera,play,delivery.Driving,bag);
+            if (delivery.CanBoard && hint == "trip.board")
+            {
+                arrow.gameObject.SetActive(false);
+                return;
+            }
             bool guidingRoute = hint?.StartsWith("nav.",System.StringComparison.Ordinal)==true || hint is "trade.toTown" or "trade.toYard" or "trade.toMarket";
             if (hint is "trip.accept" or "trade.accept" || !guidingRoute && model.Ready && model.Next != Upgrade.Park)
             {

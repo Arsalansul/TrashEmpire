@@ -234,7 +234,6 @@ namespace TrashEmpire
         public void Shop()
         {
             if (!delivery.Available) { Catalog(false); return; }
-            if (delivery.Loading && delivery.Ready && delivery.AtDock) { delivery.Board(); return; }
             Order();
         }
 
@@ -258,9 +257,8 @@ namespace TrashEmpire
                 {
                     upkeep.Select(-1);
                     Close();
-                    if (delivery.Ready && delivery.AtDock) delivery.Board();
                 });
-                ui.Label(guide,text[delivery.Ready && delivery.AtDock ? "trip.start" : "freight.guide"],0,0,440,52,23);
+                ui.Label(guide,text["freight.guide"],0,0,440,52,23);
                 int payout = delivery.Value + (delivery.State.backhaul ? delivery.Bonus : 0);
                 ui.Label(card,text.Format("order.total",payout),0,-80,508,44,22).color = new Color32(255,218,99,255);
                 return;

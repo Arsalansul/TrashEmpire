@@ -12,12 +12,17 @@ namespace TrashEmpire
         readonly Text[] labels;
         readonly string[] shown;
         readonly Text automatic;
+        readonly DeliverySession delivery;
+        readonly RectTransform driveButton, crate;
+        readonly Text driveLabel;
+        readonly int depot;
         readonly RectTransform marker;
         readonly Vector2[] screen;
         readonly bool[] visible;
 
-        public RecipeSigns(HudFactory ui,Transform play,GameText text,CityNavigation nav,ShiftConfig config)
+        public RecipeSigns(HudFactory ui,Transform play,GameText text,CityNavigation nav,ShiftConfig config,DeliverySession delivery)
         {
+            this.delivery=delivery;
             this.nav=nav;
             this.text=text;
             this.config=config;
@@ -55,6 +60,15 @@ namespace TrashEmpire
                         ui.Item(panel,Cargo.Block,58,0,32);
                     }
                 }
+                else if (p.Id==Stop.Depot)
+                {
+                    depot=i;
+                    crate=ui.Item(panel,Cargo.Crate,0,y,35).rectTransform;
+                    driveButton=ui.Button(panel,HudFactory.Center,0,-21,170,62,delivery.Board);
+                    driveButton.name="Drive";
+                    driveLabel=ui.Label(driveButton,"",0,0,156,50,26);
+                    driveButton.gameObject.SetActive(false);
+                }
                 else if (p.Goods.Length==1) ui.Item(panel,p.Goods[0],0,y,35);
                 else ui.Icon(panel,Glyph.Trees,0,y,36,34);
                 panel.gameObject.SetActive(false);
@@ -72,14 +86,23 @@ namespace TrashEmpire
         public void Translate()
         {
             System.Array.Clear(shown,0,shown.Length);
+            driveLabel.text=text["trip.start"];
             automatic.text=text["route.auto"]+" →";
         }
 
         public void Track(Camera camera,RectTransform play,bool driving,RectTransform bag)
         {
-            int nearest=-1;
+            bool board=!driving && delivery.CanBoard;
+            if (driveButton.gameObject.activeSelf!=board)
+            {
+                driveButton.gameObject.SetActive(board);
+                labels[depot].enabled=!board;
+                crate.anchoredPosition=new Vector2(0,board ? 32 : 15);
+                signs[depot].sizeDelta=new Vector2(186,board ? 118 : 81);
+            }
+            int nearest=board ? depot : -1;
             float best=config.recipeRange*config.recipeRange;
-            for(int i=0;!driving && i<signs.Length;i++)
+            for(int i=0;!board && !driving && i<signs.Length;i++)
             {
                 var p=nav.Places[i];
                 float distance=(nav.Player-nav.Interaction(p)).sqrMagnitude;
@@ -136,7 +159,7 @@ namespace TrashEmpire
                 sign.anchoredPosition=screen[i];
                 sign.localScale=Vector3.one*(focus ? 1 : .72f);
                 string action=nav.Action(p);
-                string key=action ?? p.Name;
+                string key=i==depot && delivery.Loading && delivery.Ready ? p.Name : action ?? p.Name;
                 if (shown[i]!=key)
                 {
                     labels[i].text=text[key];

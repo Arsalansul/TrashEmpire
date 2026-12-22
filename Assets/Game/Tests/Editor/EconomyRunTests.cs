@@ -386,7 +386,9 @@ namespace TrashEmpire.Tests
             }
             Walk(c.delivery.boarding);
             while(!delivery.Ready) { delivery.Load(Dt); Wait(Dt); }
+            Assert.IsTrue(delivery.CanBoard);
             delivery.Board();
+            Assert.IsFalse(delivery.CanBoard);
             Mark("departure");
             while(delivery.Driving)
             {
