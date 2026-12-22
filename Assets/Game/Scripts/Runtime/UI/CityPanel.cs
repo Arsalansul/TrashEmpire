@@ -96,6 +96,7 @@ namespace TrashEmpire
 
         void Show(bool report)
         {
+            if (!report) model.Tutorial.Complete(Lessons.Residents);
             var card = menus.Districts(text[report ? "civic.away" : "civic.title"]);
             var p = city.Plan;
             string intro = report ? text.Format("civic.summary",city.AwaySeconds/60,city.Collected,city.Earnings) :

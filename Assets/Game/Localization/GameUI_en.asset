@@ -722,6 +722,90 @@ MonoBehaviour:
     m_Localized: Order complete!
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815405100
+    m_Localized: Drag or use WASD. Walk over bottles to collect them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405101
+    m_Localized: The counter above you shows your backpack load.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405102
+    m_Localized: Stay at the plastic kiosk until your bag is empty.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405103
+    m_Localized: Sell more bottles to afford a bigger backpack.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405104
+    m_Localized: Open the shop to expand your backpack.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405105
+    m_Localized: Buy the crusher in the shop. Flakes sell for more.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405106
+    m_Localized: Stand at the crusher inlet to unload bottles.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405107
+    m_Localized: Bottles are crushed one at a time.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405108
+    m_Localized: Pick up flakes at the end of the belt.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405109
+    m_Localized: Sell flakes at the plastic kiosk.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405110
+    m_Localized: Litter upsets residents. Cleanup lowers anger over time.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405111
+    m_Localized: Open the order and choose a trip.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405112
+    m_Localized: Take finished crates to the truck at the dock.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405113
+    m_Localized: Approach the cab and tap the drive button.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405114
+    m_Localized: Follow the arrow. Unloading is automatic.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405115
+    m_Localized: Return the truck to finish the order.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405116
+    m_Localized: Disable tutorial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405117
+    m_Localized: Replay tips
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405118
+    m_Localized: Feed cardboard into the press. Collect output on the other side.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405119
+    m_Localized: Collect the finished goods at the press exit.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405120
+    m_Localized: Bring the block to the carousel to install a seat.
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815404700
     m_Localized: Where to?
     m_Metadata:

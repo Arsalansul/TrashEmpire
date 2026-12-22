@@ -774,6 +774,90 @@ MonoBehaviour:
     m_Localized: Заказ выполнен!
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815405100
+    m_Localized: Веди пальцем или жми WASD. Подбор автоматический.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405101
+    m_Localized: Число над головой показывает, сколько в рюкзаке.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405102
+    m_Localized: Стой у приёмки пластика до опустошения рюкзака.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405103
+    m_Localized: Ещё рейс за бутылками — и накопишь на рюкзак.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405104
+    m_Localized: Открой магазин и увеличь рюкзак.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405105
+    m_Localized: Купи дробилку в магазине. Хлопья дороже бутылок.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405106
+    m_Localized: Стой у входа дробилки, чтобы загрузить бутылки.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405107
+    m_Localized: Бутылки перерабатываются по одной.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405108
+    m_Localized: Подойди к выходу ленты и забери хлопья.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405109
+    m_Localized: Продай хлопья в приёмке пластика.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405110
+    m_Localized: Мусор злит жителей. Уборка снижает гнев со временем.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405111
+    m_Localized: Открой заказ и выбери рейс.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405112
+    m_Localized: Неси готовые ящики к машине у рампы.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405113
+    m_Localized: Подойди к кабине и нажми кнопку рейса.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405114
+    m_Localized: Веди по стрелке. Разгрузка автоматическая.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405115
+    m_Localized: Верни машину на базу, чтобы завершить заказ.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405116
+    m_Localized: Отключить обучение
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405117
+    m_Localized: Повторить подсказки
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405118
+    m_Localized: Сдай картон на входе пресса. Забери результат с другой стороны.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405119
+    m_Localized: Забери продукцию с выхода пресса.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405120
+    m_Localized: Отнеси блок к карусели для установки сиденья.
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815404700
     m_Localized: Куда идём?
     m_Metadata:

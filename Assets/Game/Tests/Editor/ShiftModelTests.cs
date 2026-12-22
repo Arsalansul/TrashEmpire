@@ -39,6 +39,85 @@ namespace TrashEmpire.Tests
             }
         }
 
+        [Test]
+        public void CoachFollowsCargoAndRespectsExplicitRoutes()
+        {
+            var model = Create(40);
+            string Step(Destination goal, string route = null) =>
+                model.Tutorial.Hint(model,goal,route,new DeliveryState(),false,0);
+            Assert.AreEqual("coach.move",Step(Destination.Gather));
+            model.TogglePickup(PickupBlock.Plastic);
+            Assert.IsNull(Step(Destination.Gather));
+            model.TogglePickup(PickupBlock.Plastic);
+            model.Collect(true,false);
+            Assert.AreEqual("coach.move",Step(Destination.Gather), "Spawn pickup is not movement");
+            model.Tutorial.Complete(Lessons.Movement);
+            Assert.AreEqual("coach.collect",Step(Destination.Gather));
+            Assert.AreEqual("coach.sell",Step(Destination.Sell));
+            Assert.IsNull(Step(Destination.Sell,"nav.Plastic"));
+            Assert.IsNull(Step(Destination.Sell,"civic.fix0"));
+            model.Sell(false);
+            Deliver(model,24,false);
+            Assert.AreEqual("coach.pack",Step(Destination.Gather));
+            Assert.IsTrue(model.Buy(Upgrade.Backpack));
+            Assert.AreEqual("coach.build",Step(Destination.Gather));
+        }
+
+        [Test]
+        public void CoachSavesSaleAndOptOutWithoutResettingCash()
+        {
+            var model = WithCrusher();
+            Deliver(model,1,true);
+            Assert.AreNotEqual(Lessons.None,model.Tutorial.Progress & Lessons.Recycling);
+            model.Tutorial.Toggle();
+            var save = model.Capture();
+            save.street = new bool[40];
+            var restored = Create(40);
+            restored.Restore(UnityEngine.JsonUtility.FromJson<ShiftSnapshot>(UnityEngine.JsonUtility.ToJson(save)));
+            Assert.IsFalse(restored.Tutorial.Enabled);
+            Assert.AreEqual(model.Tutorial.Progress,restored.Tutorial.Progress);
+            restored.Tutorial.Toggle();
+            Assert.IsTrue(restored.Tutorial.Enabled);
+            Assert.AreEqual(Lessons.None,restored.Tutorial.Progress & Lessons.Recycling);
+            Assert.AreEqual(model.Cash,restored.Cash);
+            Assert.IsTrue(restored.Has(Upgrade.Crusher));
+        }
+
+        [Test]
+        public void CoachExplainsComplaintsUntilPanelOpened()
+        {
+            var model = Create(40);
+            var data = model.Capture();
+            data.street = new bool[40];
+            data.next = Upgrade.Complete;
+            model.Restore(data);
+            model.Residents.districts[0].anger = config.residents.complaints;
+            string Step(string route) => model.Tutorial.Hint(model,Destination.Gather,route,new DeliveryState(),false,1);
+            Assert.AreEqual("coach.city",Step(null));
+            Assert.IsNull(Step("nav.Press"));
+            Assert.AreEqual("coach.press",Step("yard.feed"));
+            model.Tutorial.Complete(Lessons.Residents);
+            Assert.IsNull(Step(null));
+        }
+
+        [Test]
+        public void CoachCoversFirstTripOnly()
+        {
+            var model = WithCrusher();
+            var trip = new DeliveryState { phase = Trip.Loading };
+            string Step(string route) => model.Tutorial.Hint(model,Destination.Wait,route,trip,false,0);
+            Assert.AreEqual("coach.load",Step("trip.load"));
+            trip.phase = Trip.Outbound;
+            Assert.AreEqual("coach.drive",Step("trip.drive"));
+            trip.phase = Trip.Unloading;
+            Assert.IsNull(Step("civic.fix3"));
+            trip.phase = Trip.Returning;
+            Assert.AreEqual("coach.return",Step("trip.home"));
+            trip.completed++;
+            trip.phase = Trip.Available;
+            Assert.IsNull(Step("trip.accept"));
+        }
+
         ShiftModel WithCrusher()
         {
             var model = Create(40);

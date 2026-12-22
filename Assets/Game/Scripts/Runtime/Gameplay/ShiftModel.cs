@@ -11,6 +11,7 @@ namespace TrashEmpire
 
     public sealed class ShiftModel
     {
+        internal ShiftTutorial Tutorial { get; } = new();
         internal ResidentState Residents { get; set; } = new();
         internal bool Operational(int area) => !Residents.districts[area].EnterpriseDown;
         internal ShiftConfig Config { get; }
@@ -221,6 +222,7 @@ namespace TrashEmpire
         {
             if (!assistant && (Count == 0 || Buyer(Load) != kiosk)) return;
             Sold++;
+            if (!assistant && CarryingProduct) Tutorial.Complete(Lessons.Recycling);
             Cash += assistant ? Config.salePrice : Price(Load, kiosk);
             if (!assistant)
             {
@@ -232,6 +234,7 @@ namespace TrashEmpire
 
         internal ShiftSnapshot Capture() => new()
         {
+            lessons = Tutorial.Progress,
             next = Next, cash = Cash, paid = Paid, completed = Completed, sold = Sold,
             blocked = Blocked, cargo = Load, count = Count, glass = Glass, processed = CarryingProduct, elapsed = Elapsed, delivery = delivery,
             shiftFinished = Finished, resultsSeen = ResultsSeen, fullTimer = FullTimer,
@@ -250,6 +253,7 @@ namespace TrashEmpire
 
         internal void Restore(ShiftSnapshot data)
         {
+            Tutorial.Progress = data.lessons;
             Blocked = data.blocked;
             Next = data.next;
             Cash = data.cash;

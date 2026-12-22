@@ -21,6 +21,10 @@ namespace TrashEmpire
         readonly RecipeSigns signs;
         readonly ProjectView projects;
         readonly RectTransform pickup;
+        readonly CityUpkeep upkeep;
+        readonly Text coach;
+        readonly RectTransform coachCard;
+        string lesson;
         readonly Text pickupState, projectTitle;
         readonly Image strike;
         public void UpdateDistricts()
@@ -57,6 +61,7 @@ namespace TrashEmpire
         [VContainer.Inject]
         public ShiftHud(CityNavigation navigation, ProjectOpening opening, ProjectView projects, CityUpkeep upkeep, DeliverySession delivery, FactorySession factory, MarketSession trade, Playground yard, ParkSession park, GameText text, ShiftModel model, Camera camera, CityShift scene, HudFactory ui)
         {
+            this.upkeep = upkeep;
             this.projects = projects;
             this.delivery = delivery;
             this.factory = factory;
@@ -102,6 +107,10 @@ namespace TrashEmpire
             cargoHint.enabled = false;
             task = ui.Label(objective, "", 20, 1, 284, 46, 22);
 
+            coachCard = ui.Icon(play, Glyph.Plate, 0, -180, 340, 62, HudFactory.Top).rectTransform;
+            coach = ui.Label(coachCard, "", 0, 0, 318, 54, 19);
+            coach.color = new Color32(255, 226, 113, 255);
+            coachCard.gameObject.SetActive(false);
             joystick = ui.Icon(play, Glyph.Circle, 97, 96, 154, 154, Vector2.zero).rectTransform;
             joystick.GetComponent<Image>().color = new Color(1, 1, 1, .66f);
             ui.Icon(joystick, Glyph.Circle, 0, 0, 145, 145).color = new Color(.12f, .19f, .36f, .48f);
@@ -162,6 +171,7 @@ namespace TrashEmpire
 
         void Translate()
         {
+            if (lesson != null) coach.text = text[lesson];
             signs.Translate();
             projectTitle.text = text["city.projects"];
             shopButton.GetComponentInChildren<Text>(true).text = text["shop"];
@@ -361,6 +371,19 @@ namespace TrashEmpire
         {
 
             if (boarding != (delivery.Loading && delivery.Ready && delivery.AtDock)) UpdateContractButton();
+            if (!delivery.Driving && stick != Vector2.zero) model.Tutorial.Complete(Lessons.Movement);
+            if (yard.State.installed > 0) model.Tutorial.Complete(Lessons.Press);
+            var key = model.Tutorial.Hint(model,goal,prompt,delivery.State,delivery.Ready,upkeep.Open);
+            if (key != lesson)
+            {
+                lesson = key;
+                coachCard.gameObject.SetActive(key != null);
+                if (key != null) coach.text = text[key];
+            }
+            bool buying = key is "coach.pack" or "coach.build" or "coach.accept" or "coach.board";
+            var fx = model.Config.feedback;
+            float pulse = buying ? fx.pulse * Mathf.Abs(Mathf.Sin(Time.time * fx.arrowFrequency)) : 0;
+            shopButton.localScale = Vector3.one * (1 + pulse);
             knob.anchoredPosition = stick * model.Config.stickTravel;
             bool changed = market != (actor.position.z >= model.Config.passageEnd);
             if (changed || inYard != yard.Inside) { market = trade.Inside; inYard = yard.Inside; RefreshDistrict(); }
