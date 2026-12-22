@@ -82,6 +82,31 @@ namespace TrashEmpire.Tests
         }
 
         [Test]
+        public void PickupLessonsPauseForRoutesAndPersistAcrossSaves()
+        {
+            var model = Create(40);
+            string Step(string route = null) =>
+                model.Tutorial.Hint(model, Destination.Gather, route, new DeliveryState(), false, 0);
+            Deliver(model, 1, false);
+            Assert.AreEqual("coach.magnet", Step());
+            model.Tutorial.AdvancePickup(Step(), 2, 5);
+            model.Tutorial.AdvancePickup(Step("nav.Plastic"), 10, 5);
+            Assert.AreEqual("coach.magnet", Step());
+            model.Tutorial.AdvancePickup(Step(), 3, 5);
+            var save = model.Capture();
+            save.street = new bool[40];
+            model = Create(40);
+            model.Restore(save);
+            Assert.AreEqual("coach.filter", Step());
+            model.Tutorial.AdvancePickup(Step(), 5, 5);
+            Assert.AreEqual("coach.again", Step());
+            model.Tutorial.Toggle();
+            Assert.IsNull(Step());
+            model.Tutorial.Toggle();
+            Assert.AreEqual("coach.magnet", Step());
+        }
+
+        [Test]
         public void CoachSavesSaleAndOptOutWithoutResettingCash()
         {
             var model = WithCrusher();

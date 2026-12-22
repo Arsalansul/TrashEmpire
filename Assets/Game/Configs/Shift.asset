@@ -382,6 +382,7 @@ MonoBehaviour:
   lastTurn: 7
   stickTravel: 37
   arrowThreshold: 90
+  pickupLessonSeconds: 5
   bagOffset: 93
   visibleStackBase: 3
   bagRisePerItem: 6

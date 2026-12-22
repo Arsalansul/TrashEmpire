@@ -20,7 +20,7 @@ namespace TrashEmpire
         readonly CityPanel cityPanel;
         readonly RecipeSigns signs;
         readonly ProjectView projects;
-        readonly RectTransform pickup;
+        readonly RectTransform pickup, toggle, filters;
         readonly CityUpkeep upkeep;
         readonly Text coach;
         readonly RectTransform coachCard;
@@ -141,7 +141,7 @@ namespace TrashEmpire
             shopButton = AddButton(Glyph.Shop, Vector2.right, -216, 72, 136, 117, text["shop"], menus.Shop);
             teamButton = AddButton(Glyph.Team, Vector2.right, -78, 72, 132, 117, text["team"], menus.Team);
             pickup = ui.Rect(play, "Pickup", Vector2.right, -129, 169, 234, 68);
-            var toggle = ui.Button(pickup, HudFactory.Center, -61, 0, 112, 68,
+            toggle = ui.Button(pickup, HudFactory.Center, -61, 0, 112, 68,
                 () => model.TogglePickup(PickupBlock.Paused), sound: Sound.Toggle);
             pickupState = ui.Label(toggle, "", 20, 0, 62, 48, 18);
             var magnet = ui.Rect(toggle, "Magnet", HudFactory.Center, -30, 0, 42, 42);
@@ -162,7 +162,7 @@ namespace TrashEmpire
             }
             strike = Bar(0,0,5,55,Color.white);
             strike.transform.localRotation = Quaternion.Euler(0,0,74);
-            var filters = ui.Button(pickup,HudFactory.Center,59,0,116,68,menus.PickupFilters,Glyph.Plate);
+            filters = ui.Button(pickup,HudFactory.Center,59,0,116,68,menus.PickupFilters,Glyph.Plate);
             filterLabel = ui.Label(filters,"",0,0,106,46,21);
             for (int i=0;i<contents.Length;i++)
             {
@@ -408,8 +408,13 @@ namespace TrashEmpire
             }
             bool buying = key is "coach.pack" or "coach.build" or "coach.accept";
             var fx = model.Config.feedback;
-            float pulse = buying ? fx.pulse * Mathf.Abs(Mathf.Sin(Time.time * fx.arrowFrequency)) : 0;
-            shopButton.localScale = Vector3.one * (1 + pulse);
+            if (!menus.IsOpen) model.Tutorial.AdvancePickup(key,Time.deltaTime,model.Config.pickupLessonSeconds);
+            bool resume = model.Tutorial.Enabled && prompt == "pickup.resume";
+            bool needFilter = model.Tutorial.Enabled && prompt is "pickup.needProducts" or "pickup.needPlastic" or "pickup.needBox" or "pickup.needGlass";
+            float pulse = fx.pulse * Mathf.Abs(Mathf.Sin(Time.time * fx.arrowFrequency));
+            shopButton.localScale = Vector3.one * (buying ? 1 + pulse : 1);
+            toggle.localScale = Vector3.one * (resume || key == "coach.magnet" ? 1 + pulse : 1);
+            filters.localScale = Vector3.one * (needFilter || key == "coach.filter" ? 1 + pulse : 1);
             knob.anchoredPosition = stick * model.Config.stickTravel;
             bool changed = market != (actor.position.z >= model.Config.passageEnd);
             if (changed || inYard != yard.Inside) { market = trade.Inside; inYard = yard.Inside; RefreshDistrict(); }

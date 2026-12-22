@@ -1,14 +1,30 @@
 namespace TrashEmpire
 {
     [System.Flags]
-    internal enum Lessons { None = 0, Disabled = 1, Recycling = 2, Residents = 4, Freight = 8, Movement = 16, Press = 32, ReplayFreight = 64 }
+    internal enum Lessons { None = 0, Disabled = 1, Recycling = 2, Residents = 4, Freight = 8, Movement = 16, Press = 32, ReplayFreight = 64,
+        Magnet = 128, Filter = 256 }
 
     // Derive the step from live objectives. Only persist lessons that can't be inferred from inventory.
     internal sealed class ShiftTutorial
     {
         internal Lessons Progress { get; set; }
         internal bool Enabled => (Progress & Lessons.Disabled) == 0;
-        internal void Toggle() => Progress = Enabled ? Progress | Lessons.Disabled : Lessons.ReplayFreight;
+        float shownSeconds;
+
+        internal void Toggle()
+        {
+            Progress = Enabled ? Progress | Lessons.Disabled : Lessons.ReplayFreight;
+            shownSeconds = 0;
+        }
+
+        internal void AdvancePickup(string key, float dt, float duration)
+        {
+            if (!Enabled || key is not ("coach.magnet" or "coach.filter")) return;
+            shownSeconds += dt;
+            if (shownSeconds < duration) return;
+            Complete(key == "coach.magnet" ? Lessons.Magnet : Lessons.Filter);
+            shownSeconds = 0;
+        }
         internal void Complete(Lessons lesson) => Progress |= lesson;
 
         internal string Hint(ShiftModel model, Destination goal, string route, DeliveryState trip, bool ready, int open)
@@ -41,6 +57,11 @@ namespace TrashEmpire
                 }
                 if (route != "learn.bottles") return route is "yard.collect" or "trade.collect"
                     ? CityHint(model,trip,open) : null;
+            }
+            if (goal == Destination.Gather && !model.Ready && model.Sold > 0 && model.AutoPickup)
+            {
+                if ((Progress & Lessons.Magnet) == 0) return "coach.magnet";
+                if ((Progress & Lessons.Filter) == 0) return "coach.filter";
             }
             if (model.Next == Upgrade.Backpack)
             {

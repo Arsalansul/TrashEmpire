@@ -731,6 +731,14 @@ MonoBehaviour:
     m_Key: coach.sell
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815498100
+    m_Key: "coach.magnet"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815498101
+    m_Key: "coach.filter"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815405103
     m_Key: coach.again
     m_Metadata:

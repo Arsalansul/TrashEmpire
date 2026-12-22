@@ -91,6 +91,7 @@ namespace TrashEmpire
         [Header("HUD guidance")]
         public float stickTravel = 37;
         public float arrowThreshold = 90;
+        [Min(1)] public float pickupLessonSeconds = 5;
         public float bagOffset = 93;
         public int visibleStackBase = 3;
         public float bagRisePerItem = 6;
