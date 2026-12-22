@@ -422,7 +422,14 @@ namespace TrashEmpire
             Vector2 Local(Vector3 world) => ((Vector2)camera.WorldToScreenPoint(world) - Screen.safeArea.min) / canvas.scaleFactor;
             Vector2 feet = Local(delivery.Driving ? delivery.Position : actor.position);
             bag.anchoredPosition = feet + Vector2.up * (model.Config.bagOffset + Mathf.Max(0, model.VisibleLoad - model.Config.visibleStackBase) * model.Config.bagRisePerItem);
-            signs.Track(camera,play,delivery.Driving,bag);
+            var bounds = play.rect;
+            var origin = feet + bounds.min;
+            float radius = bag.gameObject.activeSelf ? bag.rect.width / 2 : bag.rect.height;
+            float head = bag.gameObject.activeSelf ? bag.anchoredPosition.y - feet.y + bag.rect.height / 2 : model.Config.bagOffset;
+            var player = Rect.MinMaxRect(origin.x-radius-10,origin.y-12,origin.x+radius+10,origin.y+head+10);
+            float top = bounds.yMax - (key == null ? 158 : 215);
+            signs.Track(camera,play,delivery.Driving,player,top);
+            cityPanel.Track(player,bounds,top);
             string gateKey = yard.GateHint(out var gatePoint);
             bool showEntrance = !delivery.Driving && gateKey != null;
             if (entranceSign.gameObject.activeSelf != showEntrance) entranceSign.gameObject.SetActive(showEntrance);
@@ -434,7 +441,8 @@ namespace TrashEmpire
                 point.x -= (entranceSign.rect.width + bag.rect.width) * .5f;
                 point.x = Mathf.Max(point.x,entranceSign.rect.width/2);
                 point.y = Mathf.Clamp(point.y,entranceSign.rect.height/2,play.rect.height-195);
-                entranceSign.anchoredPosition = point;
+                entranceSign.anchoredPosition = RecipeSigns.AvoidPlayer(point + bounds.min,
+                    entranceSign.rect.size, player, bounds, top) - bounds.min;
             }
             if (delivery.CanBoard && hint == "trip.board")
             {

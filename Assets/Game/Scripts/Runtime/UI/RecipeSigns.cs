@@ -90,7 +90,26 @@ namespace TrashEmpire
             automatic.text=text["route.auto"]+" →";
         }
 
-        public void Track(Camera camera,RectTransform play,bool driving,RectTransform bag)
+        // All positions are local to the play area, independent of the screen resolution.
+        internal static Vector2 AvoidPlayer(Vector2 at, Vector2 size, Rect player, Rect bounds, float top)
+        {
+            Vector2 half = size * .5f;
+            if (!player.Overlaps(new Rect(at - half, size))) return at;
+            float above = player.yMax + half.y;
+            if (above + half.y <= top) at.y = above;
+            else
+            {
+                float left = player.xMin - half.x, right = player.xMax + half.x;
+                bool fitsLeft = left - half.x >= bounds.xMin;
+                bool fitsRight = right + half.x <= bounds.xMax;
+                if (fitsLeft || fitsRight)
+                    at.x = fitsLeft && (!fitsRight || player.center.x >= bounds.center.x) ? left : right;
+                else at.y = player.yMin - half.y;
+            }
+            return at;
+        }
+
+        public void Track(Camera camera,RectTransform play,bool driving,Rect player, float top)
         {
             bool board=!driving && delivery.CanBoard;
             if (driveButton.gameObject.activeSelf!=board)
@@ -121,22 +140,13 @@ namespace TrashEmpire
                 if (i==nearest)
                 {
                     float half=signs[i].rect.height/2;
-                    if (bag.gameObject.activeSelf)
-                    {
-                        Vector2 delta=at-(Vector2)bag.localPosition;
-                        float clearance=half+bag.rect.height/2+6;
-                        if (Mathf.Abs(delta.x)<160 && Mathf.Abs(delta.y)<clearance)
-                        {
-                            float above=bag.localPosition.y+clearance;
-                            if (above<bounds.yMax-158-half) at.y=above;
-                            else at.x=bag.localPosition.x+(bag.localPosition.x>0 ? -162 : 162);
-                        }
-                    }
                     at.x=Mathf.Clamp(at.x,bounds.xMin+96,bounds.xMax-96);
-                    at.y=Mathf.Clamp(at.y,bounds.yMin+half+12,bounds.yMax-158-half);
+                    at.y=Mathf.Clamp(at.y,bounds.yMin+half+12,top-half);
                 }
                 else visible[i]=at.y>bounds.yMin+156 && at.y<bounds.yMax-215 &&
                     Mathf.Abs(at.x)<bounds.width/2-85;
+                if (visible[i])
+                    at = AvoidPlayer(at, signs[i].rect.size * (i == nearest ? 1 : .72f), player, bounds, top);
                 screen[i]=at;
             }
             bool highlight=false;

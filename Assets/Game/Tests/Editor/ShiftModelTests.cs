@@ -1,9 +1,27 @@
 using NUnit.Framework;
+using UnityEngine;
 
 namespace TrashEmpire.Tests
 {
     public class ShiftModelTests
     {
+        [TestCase(186, 81, 260)]
+        [TestCase(186, 116, 130)]
+        [TestCase(164, 38, 190)]
+        [TestCase(246, 70, 115)]
+        public void SignsClearThePlayerAndStayOnScreen(float width, float height, float top)
+        {
+            var bounds = new Rect(-420,-300,840,600);
+            var player = new Rect(-72,-12,144,145);
+            var size = new Vector2(width,height);
+            var at = RecipeSigns.AvoidPlayer(Vector2.zero,size,player,bounds,top);
+            var sign = new Rect(at - size/2,size);
+            Assert.IsFalse(player.Overlaps(sign));
+            Assert.LessOrEqual(sign.yMax,top);
+            Assert.GreaterOrEqual(sign.xMin,bounds.xMin);
+            Assert.LessOrEqual(sign.xMax,bounds.xMax);
+        }
+
         ShiftConfig config;
 
         [SetUp]

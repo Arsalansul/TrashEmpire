@@ -49,6 +49,17 @@ namespace TrashEmpire
         Color Tint(float anger) => anger >= city.Plan.warning ? alert :
             anger >= city.Plan.complaints ? concern : calm;
 
+        public void Track(Rect player, Rect bounds, float top)
+        {
+            for (int i = 0; i < markers.Length; i++)
+            {
+                var badge = (RectTransform)markers[i].transform.parent;
+                if (!badge.gameObject.activeSelf) continue;
+                badge.position = camera.WorldToScreenPoint(city.Site(i) + Vector3.up * city.Plan.markerHeight);
+                badge.anchoredPosition = RecipeSigns.AvoidPlayer(badge.anchoredPosition, badge.rect.size, player, bounds, top);
+            }
+        }
+
         public void Tick(int area)
         {
             int open = city.Open;
@@ -82,7 +93,6 @@ namespace TrashEmpire
                 }
                 if (last.locale != text["civic.title"] || markers[i].text.Length == 0)
                     markers[i].text=text[city.Damage(i)];
-                badge.position = camera.WorldToScreenPoint(city.Site(i) + Vector3.up * city.Plan.markerHeight);
             }
             int work = city.Work > 0 ? Mathf.CeilToInt(city.Plan.repairSeconds - city.Work) : 0;
             int local = previous[area].level;
