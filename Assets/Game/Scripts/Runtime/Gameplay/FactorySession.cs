@@ -258,11 +258,18 @@ namespace TrashEmpire
             }
             cooldown -= dt;
             if (cooldown > 0) return false;
-            if (model.Operational(4) && Near(p.sortingPosition+p.intake) && model.Glass && s.glass < p.capacity)
+            Cargo input;
+            if (model.Operational(4) && Near(p.sortingPosition+p.intake) && model.Carries(Cargo.Glass) && s.glass < p.capacity)
+            {
+                input = Cargo.Glass;
                 s.glass++;
-            else if (model.Operational(4) && Molding && Near(p.moldingPosition+p.intake) && model.Load==Cargo.Block &&
+            }
+            else if (model.Operational(4) && Molding && Near(p.moldingPosition+p.intake) && model.Carries(Cargo.Block) &&
                 s.blocks < Mathf.Max(p.capacity,p.blocksPerCrate))
+            {
+                input = Cargo.Block;
                 s.blocks++;
+            }
             else
             {
                 if (Near(p.sortingPosition+p.output) && s.sorted>0 && model.CanTakeProduct(Stop.Sorter,Cargo.SortedGlass))
@@ -279,7 +286,7 @@ namespace TrashEmpire
                 cooldown = model.Config.pickupInterval;
                 return true;
             }
-            model.Remove();
+            model.Remove(input);
             audio.Play(Sound.PressFeed);
             cooldown = model.Config.saleInterval;
             return false;

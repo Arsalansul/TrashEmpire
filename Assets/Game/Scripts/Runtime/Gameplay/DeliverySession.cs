@@ -125,7 +125,7 @@ namespace TrashEmpire
 
         public void Guide(ref Vector3 target, ref string hint)
         {
-            if (!Loading || !Ready && factory.State.crates == 0 && model.Load != Cargo.Crate) return;
+            if (!Loading || !Ready && factory.State.crates == 0 && !model.Carries(Cargo.Crate)) return;
             target = p.boarding;
             hint = Ready ? "trip.board" : "trip.load";
         }

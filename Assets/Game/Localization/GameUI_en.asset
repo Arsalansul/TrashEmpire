@@ -739,7 +739,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1933097815405104
-    m_Localized: Open the shop to expand your backpack.
+    m_Localized: Upgrade your backpack to mix different goods.
     m_Metadata:
       m_Items: []
   - m_Id: 1933097815405105
@@ -804,6 +804,18 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1933097815405120
     m_Localized: Bring the block to the carousel to install a seat.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405200
+    m_Localized: Finished goods
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405201
+    m_Localized: Carry different goods in the same backpack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405202
+    m_Localized: Enable finished goods
     m_Metadata:
       m_Items: []
   - m_Id: 1933097815404700
@@ -1165,7 +1177,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 799196443963399
-    m_Localized: Filtered
+    m_Localized: Filter
     m_Metadata:
       m_Items: []
   - m_Id: 799196443963400

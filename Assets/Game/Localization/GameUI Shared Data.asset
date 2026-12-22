@@ -803,6 +803,18 @@ MonoBehaviour:
     m_Key: coach.fit
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815405200
+    m_Key: pickup.products
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405201
+    m_Key: pickup.mix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405202
+    m_Key: pickup.needProducts
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815404700
     m_Key: nav.title
     m_Metadata:

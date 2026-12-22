@@ -25,7 +25,9 @@ namespace TrashEmpire
         readonly Text coach;
         readonly RectTransform coachCard;
         string lesson;
-        readonly Text pickupState, projectTitle;
+        readonly Text pickupState, filterLabel, projectTitle;
+        readonly RectTransform[] contents = new RectTransform[Backpack.Kinds];
+        readonly Text[] quantities = new Text[Backpack.Kinds];
         readonly Image strike;
         public void UpdateDistricts()
         {
@@ -133,10 +135,10 @@ namespace TrashEmpire
             shopButton = AddButton(Glyph.Shop, Vector2.right, -216, 72, 136, 117, text["shop"], menus.Shop);
             teamButton = AddButton(Glyph.Team, Vector2.right, -78, 72, 132, 117, text["team"], menus.Team);
             pickup = ui.Rect(play, "Pickup", Vector2.right, -129, 169, 234, 68);
-            var toggle = ui.Button(pickup, HudFactory.Center, -36, 0, 162, 68,
+            var toggle = ui.Button(pickup, HudFactory.Center, -61, 0, 112, 68,
                 () => model.TogglePickup(PickupBlock.Paused), sound: Sound.Toggle);
-            pickupState = ui.Label(toggle, "", 24, 0, 100, 48, 19);
-            var magnet = ui.Rect(toggle, "Magnet", HudFactory.Center, -48, 0, 42, 42);
+            pickupState = ui.Label(toggle, "", 20, 0, 62, 48, 18);
+            var magnet = ui.Rect(toggle, "Magnet", HudFactory.Center, -30, 0, 42, 42);
             magnet.localRotation = Quaternion.Euler(0,0,-32);
             var red = new Color32(255,82,68,255);
             Image Bar(int x, int y, int w, int h, Color color)
@@ -154,8 +156,15 @@ namespace TrashEmpire
             }
             strike = Bar(0,0,5,55,Color.white);
             strike.transform.localRotation = Quaternion.Euler(0,0,74);
-            var filters = ui.Button(pickup,HudFactory.Center,83,0,68,68,menus.PickupFilters,Glyph.Plate);
-            ui.Icon(filters,Glyph.Tip,0,0,34,28);
+            var filters = ui.Button(pickup,HudFactory.Center,59,0,116,68,menus.PickupFilters,Glyph.Plate);
+            filterLabel = ui.Label(filters,"",0,0,106,46,21);
+            for (int i=0;i<contents.Length;i++)
+            {
+                var entry = contents[i] = ui.Icon(pickup,Glyph.Plate,0,0,70,42).rectTransform;
+                ui.Item(entry,(Cargo)i,-15,0,32);
+                quantities[i] = ui.Label(entry,"",15,0,32,34,18);
+                entry.gameObject.SetActive(false);
+            }
             text.Changed += Translate;
         }
 
@@ -258,15 +267,29 @@ namespace TrashEmpire
             projectTitle.transform.parent.gameObject.SetActive(delivery.State.completed>0 && !delivery.Driving);
             pickup.gameObject.SetActive(!delivery.Driving);
             strike.enabled = !model.AutoPickup;
-            pickupState.text = !model.AutoPickup ? text["pickup.off"] :
-                model.Blocked == PickupBlock.None ? text["pickup.all"] : text["pickup.custom"];
+            pickupState.text = text[model.AutoPickup ? "pickup.on" : "pickup.off"];
+            filterLabel.text = text["pickup.custom"];
+            filterLabel.color = (model.Blocked & PickupBlock.Materials) != 0
+                ? new Color32(255,215,93,255) : Color.white;
+            int index = 0;
+            for (int i=0;i<contents.Length;i++)
+            {
+                int count = model.Amount((Cargo)i);
+                bool show = count > 0 && (model.Mixed || model.BoxesPerSlot > 1 && i == (int)Cargo.Cardboard);
+                var item = contents[i];
+                if (show != item.gameObject.activeSelf) item.gameObject.SetActive(show);
+                if (!show) continue;
+                item.anchoredPosition = new Vector2(82-78*(index%3),62+46*(index/3));
+                quantities[i].text = count.ToString();
+                index++;
+            }
             pickupState.color = model.AutoPickup ? Color.white : new Color32(255,210,107,255);
             shopButton.gameObject.SetActive(!delivery.Driving);
             teamButton.gameObject.SetActive(!delivery.Driving);
             UpdateContractButton();
             wallet.text = text.Format("cash", model.Cash);
-            load.text = text.Format("load", model.Count, model.Capacity);
-            load.color = model.Full ? new Color32(255, 222, 68, 255) : Color.white;
+            load.text = text.Format("load", model.VisibleLoad, model.Slots);
+            load.color = model.VisibleLoad >= model.Slots ? new Color32(255, 222, 68, 255) : Color.white;
             RefreshDistrict();
             var quests = model.Config.district.quests;
             if (delivery.State.phase == Trip.Returning)

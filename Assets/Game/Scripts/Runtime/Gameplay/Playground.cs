@@ -207,15 +207,15 @@ namespace TrashEmpire
             next -= dt;
             if(!Inside || next>0) return;
             if(Near(p.sale) && model.Count>0) model.Sell(false,Kiosk.Playground);
-            else if(Built && model.Operational(2) && Near(p.intake) && model.Load==Cargo.Cardboard)
+            else if(Built && model.Operational(2) && Near(p.intake) && model.Carries(Cargo.Cardboard))
             {
                 s.boxes++;
-                model.Remove();
+                model.Remove(Cargo.Cardboard);
             }
-            else if(Near(p.repair) && model.Load==Cargo.Block && s.installed<p.seats)
+            else if(Near(p.repair) && model.Carries(Cargo.Block) && s.installed<p.seats)
             {
                 s.installed++;
-                model.Remove();
+                model.Remove(Cargo.Block);
             }
             else if(Near(p.output) && s.blocks>0 && model.CanTakeProduct(Stop.Press,Cargo.Block))
             {

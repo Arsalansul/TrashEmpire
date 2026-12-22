@@ -52,6 +52,7 @@ namespace TrashEmpire
         public Workshop workshop;
         public int[] marketRemoved; // Legacy counts per stack.
         public bool[] marketCollected;
+        public int[] contents;
         public Cargo cargo;
         public PickupBlock blocked;
         public Vector3 player, helper;

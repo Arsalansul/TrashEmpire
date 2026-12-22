@@ -142,7 +142,7 @@ namespace TrashEmpire
 
         public bool TryCollect(float dt)
         {
-            if (!Open || !Inside || model.Full || model.CarryingProduct) return false;
+            if (!Open || !Inside || model.Full) return false;
             if (Running)
             {
                 if (state.glass <= 0 || !model.CanPickUp(Cargo.Glass) ||

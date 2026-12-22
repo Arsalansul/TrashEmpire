@@ -6,8 +6,8 @@ namespace TrashEmpire
 
     // Zero keeps all pickups enabled for existing saves.
     [Flags]
-    internal enum PickupBlock { None = 0, Plastic = 1, Cardboard = 2, Glass = 4, Paused = 8,
-        Materials = Plastic | Cardboard | Glass }
+    internal enum PickupBlock { None = 0, Plastic = 1, Cardboard = 2, Glass = 4, Paused = 8, Products = 16,
+        Materials = Plastic | Cardboard | Glass | Products }
 
     public sealed class ShiftModel
     {
@@ -47,7 +47,12 @@ namespace TrashEmpire
         public float DeliveryProgress => Has(Upgrade.Conveyor) && Line.Output > 0
             ? delivery / Config.district.deliveryInterval : 0;
         public ProductionLine Line { get; }
-        public Cargo Load { get; private set; }
+        readonly Backpack bag = new();
+        public Cargo Load => bag.Primary;
+        internal Cargo LastAdded => bag.LastAdded;
+        internal int Amount(Cargo kind) => bag[kind];
+        internal bool Carries(Cargo kind) => bag[kind] > 0;
+        internal bool Mixed => bag.Types > 1;
         internal PickupBlock Blocked { get; private set; }
         internal bool AutoPickup => (Blocked & PickupBlock.Paused) == 0 &&
             (Blocked & PickupBlock.Materials) != PickupBlock.Materials;
@@ -66,27 +71,25 @@ namespace TrashEmpire
             Cargo.Bottle => AutoPickup && (Blocked & PickupBlock.Plastic) == 0,
             Cargo.Cardboard => AutoPickup && (Blocked & PickupBlock.Cardboard) == 0,
             Cargo.Glass => AutoPickup && (Blocked & PickupBlock.Glass) == 0,
-            _ => true
+            _ => AutoPickup && (Blocked & PickupBlock.Products) == 0
         };
 
         // Temporary protection for an explicit output route. Never overwrite the saved pickup filters.
         internal Stop? ReservedOutput { get; set; }
         internal bool CanTakeProduct(Stop station,Cargo kind) =>
-            (!ReservedOutput.HasValue || ReservedOutput==station) && CanCarry(kind);
+            (!ReservedOutput.HasValue || ReservedOutput==station) && AllowsPickup(kind) && CanCarry(kind);
         internal bool CanPickUp(Cargo kind) => !ReservedOutput.HasValue && AllowsPickup(kind) && CanCarry(kind);
         public bool Glass => Load == Cargo.Glass;
-        internal bool CanCarry(Cargo kind) => !Full && (Count == 0 || Load == kind);
+        internal bool CanCarry(Cargo kind) => bag.Fits(kind,Slots,BoxesPerSlot,Has(Upgrade.Backpack));
         internal void Add(Cargo kind)
         {
             if (!CanCarry(kind)) throw new InvalidOperationException("Incompatible cargo");
-            Load = kind;
-            Count++;
+            bag.Add(kind);
             Notify();
         }
-        internal void Remove()
+        internal void Remove(Cargo kind)
         {
-            if (Count == 0) throw new InvalidOperationException("Empty backpack");
-            if (--Count == 0) Load = Cargo.Bottle;
+            bag.Remove(kind);
             Notify();
         }
         internal int Pay(int due)
@@ -98,20 +101,19 @@ namespace TrashEmpire
         internal void ParkChanged() => Notify();
         internal void CollectGlass()
         {
-            if (Full || Count > 0 && !Glass) throw new InvalidOperationException("Incompatible cargo");
             Add(Cargo.Glass);
         }
 
         public bool CarryingProduct => Load == Cargo.Flakes;
-        public int Count { get; private set; }
+        public int Count => bag.Count;
         public int Cleaned { get; private set; }
         public int Total { get; }
-        int Slots => Has(Upgrade.Backpack) ? Config.backpackCapacity : Config.startingCapacity;
+        internal int Slots => Has(Upgrade.Backpack) ? Config.backpackCapacity : Config.startingCapacity;
         internal int BoxesPerSlot => MarketOpen ? Math.Max(1,Config.playground.boxesPerSlot) : 1;
         internal int CardboardCapacity => Slots*BoxesPerSlot;
-        public int Capacity => Load==Cargo.Cardboard ? CardboardCapacity : Slots;
-        internal int VisibleLoad => Load==Cargo.Cardboard ? (Count+BoxesPerSlot-1)/BoxesPerSlot : Count;
-        public bool Full => Count == Capacity;
+        public int Capacity => !Mixed && Load==Cargo.Cardboard ? CardboardCapacity : Slots;
+        internal int VisibleLoad => bag.Occupied(BoxesPerSlot);
+        public bool Full => VisibleLoad >= Slots && Amount(Cargo.Cardboard) % BoxesPerSlot == 0;
         public bool Has(Upgrade upgrade) => Next > upgrade;
         public bool Ready => Unlocked && Cash >= Remaining;
 
@@ -136,7 +138,7 @@ namespace TrashEmpire
         public void Collect(bool original, bool assistant)
         {
             if (!assistant && !CanCarry(Cargo.Bottle)) throw new InvalidOperationException("Backpack full");
-            if (!assistant) Count++;
+            if (!assistant) bag.Add(Cargo.Bottle);
             if (original) Cleaned++;
             Notify();
         }
@@ -163,8 +165,8 @@ namespace TrashEmpire
 
         public bool Deposit()
         {
-            if (!Operational(0) || !Has(Upgrade.Crusher) || Count == 0 || Load != Cargo.Bottle || !Line.Load()) return false;
-            Count--;
+            if (!Operational(0) || !Has(Upgrade.Crusher) || !Carries(Cargo.Bottle) || !Line.Load()) return false;
+            bag.Remove(Cargo.Bottle);
             Notify();
             return true;
         }
@@ -218,17 +220,24 @@ namespace TrashEmpire
 
         public void Sell(bool assistant) => Sell(assistant, Kiosk.Residential);
 
+        internal Cargo? SaleItem(Kiosk kiosk)
+        {
+            for (int i=0;i<Backpack.Kinds;i++)
+            {
+                var kind = (Cargo)i;
+                if (Carries(kind) && Buyer(kind)==kiosk) return kind;
+            }
+            return null;
+        }
+
         internal void Sell(bool assistant, Kiosk kiosk)
         {
-            if (!assistant && (Count == 0 || Buyer(Load) != kiosk)) return;
+            var item = assistant ? Cargo.Bottle : SaleItem(kiosk);
+            if (!item.HasValue) return;
             Sold++;
-            if (!assistant && CarryingProduct) Tutorial.Complete(Lessons.Recycling);
-            Cash += assistant ? Config.salePrice : Price(Load, kiosk);
-            if (!assistant)
-            {
-                Count--;
-                if (Count == 0) Load = Cargo.Bottle;
-            }
+            if (!assistant && item.Value == Cargo.Flakes) Tutorial.Complete(Lessons.Recycling);
+            Cash += assistant ? Config.salePrice : Price(item.Value,kiosk);
+            if (!assistant) bag.Remove(item.Value);
             Notify();
         }
 
@@ -236,7 +245,7 @@ namespace TrashEmpire
         {
             lessons = Tutorial.Progress,
             next = Next, cash = Cash, paid = Paid, completed = Completed, sold = Sold,
-            blocked = Blocked, cargo = Load, count = Count, glass = Glass, processed = CarryingProduct, elapsed = Elapsed, delivery = delivery,
+            blocked = Blocked, contents = bag.Capture(), cargo = Load, count = Count, glass = Glass, processed = CarryingProduct, elapsed = Elapsed, delivery = delivery,
             shiftFinished = Finished, resultsSeen = ResultsSeen, fullTimer = FullTimer,
             input = Line.Input, output = Line.Output, progress = Line.Progress
         };
@@ -245,9 +254,7 @@ namespace TrashEmpire
             data.next >= Upgrade.Backpack && data.next <= Upgrade.Complete &&
             data.cash >= 0 && data.paid >= 0 && data.completed >= 0 &&
             data.completed <= Config.district.quests.Length &&
-            data.count >= 0 && data.count <= Config.backpackCapacity *
-                (data.cargo==Cargo.Cardboard && !data.glass && !data.processed && Config.playground
-                    ? Math.Max(1,Config.playground.boxesPerSlot) : 1) &&
+            Backpack.Valid(data,Config) &&
             data.input >= 0 && data.input <= Line.Recipe.inputCapacity &&
             data.output >= 0 && data.output <= Line.Capacity && data.progress is >= 0 and <= 1;
 
@@ -260,8 +267,7 @@ namespace TrashEmpire
             Paid = data.paid;
             Completed = data.completed;
             Sold = data.sold;
-            Count = data.count;
-            Load = data.glass ? Cargo.Glass : data.processed ? Cargo.Flakes : data.cargo;
+            bag.Restore(data);
             Elapsed = data.elapsed;
             Finished = data.shiftFinished;
             ResultsSeen = Finished && data.resultsSeen;

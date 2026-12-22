@@ -95,7 +95,7 @@ namespace TrashEmpire
             scene.helper.gameObject.SetActive(model.Has(Upgrade.Assistant));
             scene.park.SetActive(model.Has(Upgrade.Park));
             scene.barrier.SetActive(!scene.park.activeSelf);
-            avatar.SetLoad(model.VisibleLoad, model.Capacity, model.Load, model.Count);
+            avatar.SetLoad(model);
             conveyor.Draw(model.DeliveryProgress);
             hud.Refresh();
         }
@@ -186,7 +186,7 @@ namespace TrashEmpire
 
         void TryCollect()
         {
-            if (model.Load >= Cargo.Cardboard || model.Full || model.CarryingProduct || Time.time < nextPickup) return;
+            if (model.Full || Time.time < nextPickup) return;
             if (park.Open && park.Inside)
             {
                 if (park.TryCollect(Time.deltaTime))
@@ -196,7 +196,7 @@ namespace TrashEmpire
                 }
                 return;
             }
-            if (!model.CanPickUp(Cargo.Bottle) || model.Glass || park.Open && !park.Running && !model.Full && Near(scene.gate, config.gateRadius)) return;
+            if (!model.CanPickUp(Cargo.Bottle) || park.Open && !park.Running && !model.Full && Near(scene.gate, config.gateRadius)) return;
             var item = field.Nearest(scene.worker.position, config.pickupRadius, streetOnly:true);
             if (!item) return;
             model.Collect(field.Take(item), false);
@@ -214,7 +214,7 @@ namespace TrashEmpire
                 return line.Running ? Destination.Wait : Destination.Gather;
             }
             if (selling || model.Load >= Cargo.Cardboard || model.Glass || park.Running && park.Inside && !model.Full) return Destination.Sell;
-            if (park.Open && !park.Running && !model.Full && !model.CarryingProduct && !loading) return Destination.Gather;
+            if (park.Open && !park.Running && model.CanPickUp(Cargo.Bottle) && !model.CarryingProduct && !loading) return Destination.Gather;
             if (model.CarryingProduct)
                 return pickup && !model.Full && line.Output > 0 ? Destination.Pickup : Destination.Sell;
 
@@ -222,7 +222,7 @@ namespace TrashEmpire
             if (canProcess && loading)
                 return Destination.Load;
             if (loading && line.Running) return Destination.Wait;
-            if (!model.Full && hasItem) return Destination.Gather;
+            if (model.CanPickUp(Cargo.Bottle) && hasItem) return Destination.Gather;
             return canProcess ? Destination.Load : Destination.Sell;
         }
 
@@ -234,8 +234,9 @@ namespace TrashEmpire
             Kiosk? counter = residential ? Kiosk.Residential :
                 yard.Inside && Near(p.origin+p.sale,p.radius) ? Kiosk.Playground :
                 market.Inside && Near(scene.marketSale.position,config.marketSaleRadius) ? Kiosk.Market : null;
-            if (counter.HasValue && model.Buyer(model.Load) != counter) rejectedCargo = model.Load;
-            if (model.Load == Cargo.Crate)
+            if (counter.HasValue && model.SaleItem(counter.Value).HasValue) return;
+            if (counter.HasValue) rejectedCargo = model.Load;
+            if (model.Carries(Cargo.Crate))
             {
                 if (!delivery.Loading)
                 {
@@ -323,7 +324,7 @@ namespace TrashEmpire
             if (factory.Open)
                 factory.Guide(ref target, ref hint, item);
             delivery.Guide(ref target, ref hint);
-            if (model.Count > 0 && !market.Inside && !yard.Inside)
+            if (model.Count > 0 && !market.Inside && !yard.Inside && hint is not ("trip.load" or "trip.board"))
             {
                 if (model.Load == Cargo.Cardboard && yard.Built)
                 {
@@ -362,7 +363,11 @@ namespace TrashEmpire
                 target.x < -config.park.halfSize.x && target.z <= config.park.halfSize.y))
                 target = scene.gate;
             target = ThroughPassages(target);
-            if (model.Count == 0)
+            bool output = model.ReservedOutput.HasValue || hint is "yard.take" or "works.pick" or "works.take" ||
+                hint == null && goal == Destination.Pickup;
+            if (output && !model.AllowsPickup(Cargo.Flakes))
+                hint = model.AutoPickup ? "pickup.needProducts" : "pickup.resume";
+            else if (model.Count == 0)
             {
                 Cargo? required = hint switch
                 {

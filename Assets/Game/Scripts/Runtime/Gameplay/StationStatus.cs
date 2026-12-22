@@ -44,7 +44,7 @@ namespace TrashEmpire
             Vector3 feet = city.worker.position;
             bool Near(Vector3 point) => (feet-point).sqrMagnitude <= c.feedback.stationRadius*c.feedback.stationRadius;
             if (yard.Inside && yard.Built && Near(p.origin+p.press))
-                return Press(yard.State,p,model.Load);
+                return Press(yard.State,p,model.Carries(Cargo.Cardboard) ? Cargo.Cardboard : model.Load);
             if (factory.Open)
             {
                 var s = factory.State;

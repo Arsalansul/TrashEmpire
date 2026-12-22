@@ -11,7 +11,7 @@ namespace TrashEmpire
         readonly ParkSession park;
         readonly CityShift scene;
 
-        (int count, int sold, int input, int ready, int installed, Cargo cargo,
+        (int count, int sold, int input, int ready, int installed, int cardboard,
             Upgrade upgrade, bool press, bool loader, bool fountain, bool carousel) last;
 
         [VContainer.Inject]
@@ -55,7 +55,7 @@ namespace TrashEmpire
         {
             var state = yard.State;
             last = (model.Count, model.Sold, model.Line.Input, state.blocks + state.bales, state.installed,
-                model.Load, model.Next, yard.Built, yard.Hired, park.Running, yard.Finished);
+                model.Amount(Cargo.Cardboard), model.Next, yard.Built, yard.Hired, park.Running, yard.Finished);
         }
 
         public void OnChanged()
@@ -63,7 +63,7 @@ namespace TrashEmpire
             var before = last;
             Remember();
             if (last.count > before.count)
-                audio.Play(last.cargo switch
+                audio.Play(model.LastAdded switch
                 {
                     Cargo.Bottle => Sound.Bottle,
                     Cargo.Glass => Sound.Glass,
@@ -73,7 +73,7 @@ namespace TrashEmpire
             if (last.sold > before.sold) audio.Play(Sound.Sale);
             if (last.input > before.input) audio.Play(Sound.Crusher);
             if (last.ready > before.ready && world.CanHearPress()) audio.Play(Sound.PressReady);
-            if (before.cargo == Cargo.Cardboard && last.count < before.count && last.sold == before.sold)
+            if (last.cardboard < before.cardboard && last.sold == before.sold)
                 audio.Play(Sound.PressFeed);
             if (last.installed > before.installed) audio.Play(Sound.Install);
             if (last.upgrade != before.upgrade || last.press != before.press || last.loader != before.loader)

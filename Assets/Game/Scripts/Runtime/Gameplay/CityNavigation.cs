@@ -119,6 +119,10 @@ namespace TrashEmpire
             var f=c.factory;
             return p.Id switch
             {
+                Stop.Crusher when model.Carries(Cargo.Bottle) && model.Line.CanLoad => p.At,
+                Stop.Press when model.Carries(Cargo.Cardboard) => p.At,
+                Stop.Sorter when model.Carries(Cargo.Glass) && factory.State.glass < f.capacity => p.At,
+                Stop.Molder when model.Carries(Cargo.Block) && factory.State.blocks < Mathf.Max(f.capacity,f.blocksPerCrate) => p.At,
                 Stop.Crusher when conveyor && !model.Has(Upgrade.Conveyor) && model.Line.Output>0 &&
                     model.CanCarry(Cargo.Flakes) => conveyor.transform.TransformPoint(conveyor.pickup),
                 Stop.Press when yard.State.blocks>0 && model.CanCarry(Cargo.Block) ||
@@ -134,22 +138,21 @@ namespace TrashEmpire
         public string Action(Place p)
         {
             if (Broken(p)) return "nav.repair";
-            if (Interaction(p)!=p.At) return "nav.take";
-            bool carrying=model.Count>0;
+            if (Interaction(p)!=p.At) return model.AllowsPickup(Cargo.Flakes) ? "nav.take" : "pickup.products";
             if (p.Counter.HasValue)
-                return carrying && model.Buyer(model.Load)==p.Counter ? "nav.sell" : null;
+                return model.SaleItem(p.Counter.Value).HasValue ? "nav.sell" : null;
             var f=city.config.factory;
             return p.Id switch
             {
-                Stop.Crusher when carrying && model.Load==Cargo.Bottle && model.Line.CanLoad => "nav.crush",
-                Stop.Press when carrying && model.Load==Cargo.Cardboard => "nav.press",
-                Stop.Sorter when model.Glass && factory.State.glass<f.capacity => "nav.sort",
-                Stop.Molder when carrying && model.Load==Cargo.Block &&
+                Stop.Crusher when model.Carries(Cargo.Bottle) && model.Line.CanLoad => "nav.crush",
+                Stop.Press when model.Carries(Cargo.Cardboard) => "nav.press",
+                Stop.Sorter when model.Carries(Cargo.Glass) && factory.State.glass<f.capacity => "nav.sort",
+                Stop.Molder when model.Carries(Cargo.Block) &&
                     factory.State.blocks<Mathf.Max(f.capacity,f.blocksPerCrate) => "nav.mold",
                 Stop.Depot when !delivery.Loading => "trip.accept",
                 Stop.Depot when delivery.Ready => "trip.start",
-                Stop.Depot when factory.State.crates>0 || carrying && model.Load==Cargo.Crate => "nav.load",
-                Stop.Carousel when carrying && model.Load==Cargo.Block &&
+                Stop.Depot when factory.State.crates>0 || model.Carries(Cargo.Crate) => "nav.load",
+                Stop.Carousel when model.Carries(Cargo.Block) &&
                     yard.State.installed<city.config.playground.seats => "yard.fit",
                 _ => null
             };

@@ -34,11 +34,11 @@ namespace TrashEmpire
             var order = factory.delivery;
             if (plan && factory.moldPaid >= plan.moldCost && order.phase == Trip.Loading)
             {
-                int carried = model.Load == Cargo.Crate ? model.Count : 0;
+                int carried = model.Amount(Cargo.Crate);
                 int missing = model.Config.delivery.crates-order.loaded-factory.crates-carried;
                 required += Math.Max(0,missing*plan.blocksPerCrate-factory.blocks);
             }
-            int stock = blocks + (model.Load == Cargo.Block ? model.Count : 0) + (job == Cargo.Block ? 1 : 0);
+            int stock = blocks + model.Amount(Cargo.Block) + (job == Cargo.Block ? 1 : 0);
             return Math.Max(0,(required-stock)*p.inputPerUnit-shipment-flakes);
         }
 

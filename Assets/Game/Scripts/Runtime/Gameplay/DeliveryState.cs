@@ -38,10 +38,10 @@ namespace TrashEmpire
         public bool Load(DeliveryPlan p, FactoryState factory, ShiftModel model)
         {
             if (phase != Trip.Loading || loaded >= p.crates) return false;
-            if (model.Load == Cargo.Crate && model.Count > 0)
+            if (model.Carries(Cargo.Crate))
             {
                 loaded++;
-                model.Remove();
+                model.Remove(Cargo.Crate);
             }
             else if (factory.crates > 0)
             {

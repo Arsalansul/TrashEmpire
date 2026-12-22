@@ -20,7 +20,7 @@ namespace TrashEmpire.Tests
             m.Add(Cargo.Glass);
             m.TogglePickup(PickupBlock.Paused);
             Assert.False(m.CanPickUp(Cargo.Glass));
-            Assert.True(m.AllowsPickup(Cargo.Bale));
+            Assert.False(m.AllowsPickup(Cargo.Bale));
             var data = m.Capture();
             data.street = new bool[40];
             var restored = new ShiftModel(40,c,new ProductionLine(c.crusherRecipe));

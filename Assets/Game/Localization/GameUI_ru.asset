@@ -791,7 +791,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1933097815405104
-    m_Localized: Открой магазин и увеличь рюкзак.
+    m_Localized: Улучши рюкзак, чтобы носить разные грузы.
     m_Metadata:
       m_Items: []
   - m_Id: 1933097815405105
@@ -856,6 +856,18 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1933097815405120
     m_Localized: Отнеси блок к карусели для установки сиденья.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405200
+    m_Localized: Готовые изделия
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405201
+    m_Localized: В одном рюкзаке можно носить разные грузы
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815405202
+    m_Localized: Включи «Готовые изделия»
     m_Metadata:
       m_Items: []
   - m_Id: 1933097815404700

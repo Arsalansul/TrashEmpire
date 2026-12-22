@@ -95,8 +95,8 @@ namespace TrashEmpire
         public void PickupFilters()
         {
             var card = Window(text["pickup.title"],Glyph.Pack);
-            var options = new[] { PickupBlock.Paused, PickupBlock.Plastic, PickupBlock.Cardboard, PickupBlock.Glass };
-            var keys = new[] { "pickup.auto", "pickup.plastic", "pickup.box", "pickup.glass" };
+            var options = new[] { PickupBlock.Paused, PickupBlock.Plastic, PickupBlock.Cardboard, PickupBlock.Glass, PickupBlock.Products };
+            var keys = new[] { "pickup.auto", "pickup.plastic", "pickup.box", "pickup.glass", "pickup.products" };
             var states = new Text[options.Length];
             void Draw()
             {
@@ -110,7 +110,7 @@ namespace TrashEmpire
             for (int i = 0; i < options.Length; i++)
             {
                 var option = options[i];
-                var row = ui.Button(card,HudFactory.Center,0,38-i*57,500,55,() =>
+                var row = ui.Button(card,HudFactory.Center,0,48-i*49,500,48,() =>
                 {
                     model.TogglePickup(option);
                     Draw();
@@ -249,7 +249,7 @@ namespace TrashEmpire
             if (delivery.Loading)
             {
                 ui.Label(card,text.Format("freight.stock",delivery.State.loaded,delivery.Required,factory.State.crates),0,105,510,45,22);
-                bool dock = delivery.Ready || factory.State.crates>0 || model.Load == Cargo.Crate;
+                bool dock = delivery.Ready || factory.State.crates>0 || model.Carries(Cargo.Crate);
                 string help = delivery.Ready ? text["trip.board"] : dock ? text["freight.dock"] :
                     text.Format("freight.make",factory.State.blocks,model.Config.factory.blocksPerCrate);
                 ui.Label(card,help,0,-14,510,74,20);
@@ -306,6 +306,7 @@ namespace TrashEmpire
                 model.Paid > 0 ? text.Format("paid", model.Paid, model.Price(item)) :
                 item == Upgrade.Conveyor ? text["conveyor.info"] :
                 item == Upgrade.Crusher ? text.Format("rate", model.Line.Recipe.secondsPerItem, model.Line.Recipe.unitPrice) :
+                item == Upgrade.Backpack && model.Ready ? text["pickup.mix"] :
                 model.Ready ? text["available"] :
                 text.Format("needed", model.Price(item) - model.Cash);
             ui.Label(card, owned ? name : text.Format("price", name, model.Price(item)), 0, 44, 530, 58, 31);

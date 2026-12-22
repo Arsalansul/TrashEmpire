@@ -362,19 +362,107 @@ namespace TrashEmpire.Tests
         }
 
         [Test]
-        public void MixedAndFullLoadsLeaveItemsInPlace()
+        public void LoadingTruckTakesOnlyCratesFromMixedBag()
+        {
+            model.Add(Cargo.Bottle);
+            model.Add(Cargo.Block);
+            model.Add(Cargo.Crate);
+            var factory = yard.State.factory;
+            var trip = factory.delivery;
+            trip.Accept(city.config.delivery,true);
+            Assert.True(trip.Load(city.config.delivery,factory,model));
+            Assert.AreEqual(1,trip.loaded);
+            Assert.AreEqual(1,model.Amount(Cargo.Bottle));
+            Assert.AreEqual(1,model.Amount(Cargo.Block));
+            Assert.AreEqual(0,model.Amount(Cargo.Crate));
+            Assert.False(trip.Load(city.config.delivery,factory,model));
+        }
+
+        [Test]
+        public void MixedLoadRestoresAndOnlyMatchingGoodsAreSold()
+        {
+            model.MarketOpen = model.PlaygroundOpen = true;
+            model.Add(Cargo.Crate);
+            model.Add(Cargo.Glass);
+            model.Add(Cargo.Bottle);
+            model.Add(Cargo.Cardboard);
+            model.Add(Cargo.Cardboard);
+            Assert.AreEqual(4,model.VisibleLoad);
+            model.TogglePickup(PickupBlock.Products);
+            var data = model.Capture();
+            data.street = new bool[40];
+            data = JsonUtility.FromJson<ShiftSnapshot>(JsonUtility.ToJson(data));
+            Assert.True(model.Compatible(data));
+            model.Restore(data);
+            Assert.False(model.CanTakeProduct(Stop.Press,Cargo.Bale));
+            Assert.True(model.CanPickUp(Cargo.Glass));
+            model.Sell(false,Kiosk.Market);
+            model.Sell(false,Kiosk.Playground);
+            model.Sell(false,Kiosk.Residential);
+            Assert.AreEqual(1,model.Amount(Cargo.Cardboard));
+            Assert.AreEqual(1,model.Amount(Cargo.Crate));
+            Assert.AreEqual(2,model.Count);
+            Assert.AreEqual(city.config.trade.glass+city.config.trade.cardboard+city.config.salePrice,model.Cash);
+            data.contents[(int)Cargo.Glass] = -1;
+            Assert.False(model.Compatible(data));
+        }
+
+        [Test]
+        public void FoldedBoxFitsButOtherGoodsCannotExceedSlots()
+        {
+            model.MarketOpen = true;
+            for(int i=1;i<model.Slots;i++) model.Add(Cargo.Glass);
+            model.Add(Cargo.Cardboard);
+            Assert.False(model.CanCarry(Cargo.Bottle));
+            Assert.True(model.CanCarry(Cargo.Cardboard));
+            model.Add(Cargo.Cardboard);
+            Assert.True(model.Full);
+            Assert.False(model.CanCarry(Cargo.Cardboard));
+        }
+
+        [Test]
+        public void PausedMagnetBlocksAllProductionWithoutPreventingDeposit()
+        {
+            model.Restore(new ShiftSnapshot { street=new bool[40], next=Upgrade.Assistant });
+            Assert.False(model.Has(Upgrade.Conveyor));
+            model.Add(Cargo.Bottle);
+            model.Add(Cargo.Crate);
+            model.TogglePickup(PickupBlock.Paused);
+            Assert.True(model.Deposit());
+            Assert.AreEqual(1,model.Amount(Cargo.Crate));
+            model.Line.Advance(model.Line.Recipe.secondsPerItem);
+            Assert.False(model.PickUpProduct());
+            Assert.AreEqual(1,model.Line.Output);
+            foreach(Cargo item in System.Enum.GetValues(typeof(Cargo)))
+                Assert.False(model.AllowsPickup(item));
+            model.ReservedOutput=Stop.Crusher;
+            Assert.False(model.CanTakeProduct(Stop.Crusher,Cargo.Flakes));
+            model.TogglePickup(PickupBlock.Products);
+            model.TogglePickup(PickupBlock.Paused);
+            Assert.False(model.PickUpProduct());
+            Assert.AreEqual(1,model.Line.Output);
+            model.TogglePickup(PickupBlock.Products);
+            Assert.True(model.PickUpProduct());
+            Assert.AreEqual(1,model.Amount(Cargo.Crate));
+            Assert.AreEqual(1,model.Amount(Cargo.Flakes));
+        }
+
+        [Test]
+        public void UpgradedBackpackMixesUntilFull()
         {
             model.Add(Cargo.Cardboard);
             var glass = Item(Cargo.Glass);
             city.worker.position = glass.position;
-            Assert.False(upkeep.TryCollect(null));
-            Assert.True(glass.gameObject.activeSelf);
+            Assert.True(upkeep.TryCollect(null));
+            Assert.False(glass.gameObject.activeSelf);
+            Assert.AreEqual(1,model.Amount(Cargo.Glass));
+            Assert.AreEqual(1,model.Amount(Cargo.Cardboard));
             while (!model.Full) model.Add(Cargo.Cardboard);
             var box = Item(Cargo.Cardboard);
             city.worker.position = box.position;
             Assert.False(upkeep.TryCollect(null));
             Assert.True(box.gameObject.activeSelf);
-            Assert.AreEqual(3,model.Residents.districts[0].Count);
+            Assert.AreEqual(2,model.Residents.districts[0].Count);
         }
 
         [TestCase(Cargo.Glass)]

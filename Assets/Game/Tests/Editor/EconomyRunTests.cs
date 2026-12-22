@@ -218,8 +218,13 @@ namespace TrashEmpire.Tests
         void FeedOrSell()
         {
             Walk(p.origin+(yard.Built ? p.intake : p.sale));
-            while(m.Count>0) Wait(Dt);
+            while(m.Carries(Cargo.Cardboard)) Wait(Dt);
             Cardboard(false);
+            if (m.Carries(Cargo.Bale))
+            {
+                Walk(p.origin+p.sale);
+                while(m.Carries(Cargo.Bale)) Wait(Dt);
+            }
         }
 
         void Cardboard(bool allow)
@@ -376,12 +381,13 @@ namespace TrashEmpire.Tests
             while(required>0)
             {
                 Walk(p.origin+p.output);
-                int count=Mathf.Min(m.Capacity,required);
-                while(m.Count<count) Wait(Dt);
-                required-=m.Count;
+                // A finished bale may share this output with the blocks for the order.
+                while(!m.Full && m.Amount(Cargo.Block)<required) Wait(Dt);
+                Assert.Positive(m.Amount(Cargo.Block));
+                required-=m.Amount(Cargo.Block);
                 Walk(gate);
                 Walk(c.factory.moldingPosition+c.factory.intake);
-                while(m.Count>0) Wait(Dt);
+                while(m.Carries(Cargo.Block)) Wait(Dt);
                 if(required>0) Walk(gate);
             }
             Walk(c.delivery.boarding);
