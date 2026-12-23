@@ -94,7 +94,7 @@ namespace TrashEmpire
         {
             int best = -1;
             float distance = float.MaxValue;
-            for (int i = Vacuum ? plan.paths.Length : 0; i < (Vacuum ? Total : plan.paths.Length); i++)
+            for (int i = 0; i < Total; i++)
             {
                 if (state.collected[i]) continue;
                 float d = (bottles[i].position - city.worker.position).sqrMagnitude;

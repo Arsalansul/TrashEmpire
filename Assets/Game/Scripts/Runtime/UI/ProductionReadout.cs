@@ -40,6 +40,29 @@ namespace TrashEmpire
             card.gameObject.SetActive(false);
         }
 
+        internal static (Vector2 position, float scale) PanelPosition(Rect area, Rect player, Vector2 size, float bottom)
+        {
+            var normal = new Vector2(0, bottom);
+            var center = new Vector2(area.center.x, area.yMin + bottom);
+            if (!player.Overlaps(new Rect(center - size / 2, size))) return (normal,1f);
+
+            // Move to the roomier edge, above the joystick or shop controls.
+            float side = player.center.x >= area.center.x ? -1 : 1;
+            float width = Mathf.Min(size.x,area.width/2 - player.width/2 - 20);
+            float x = (area.width - width) / 2 - 12;
+            return (new Vector2(side * x, (side < 0 ? 185 : 215) + size.y / 2),width / size.x);
+        }
+
+        internal static void PlacePanel(RectTransform panel, Rect player, float bottom)
+        {
+            if (!panel.gameObject.activeSelf) return;
+            var area = ((RectTransform)panel.parent).rect;
+            var size = panel.rect.size;
+            var (position,scale) = PanelPosition(area,player,size,bottom);
+            panel.localScale = Vector3.one * scale;
+            panel.anchoredPosition = position;
+        }
+
         public void Invalidate()
         {
             last = default;
@@ -69,13 +92,14 @@ namespace TrashEmpire
                 text.Format("route.price",model.Line.Recipe.unitPrice);
         }
 
-        public void Draw(StationStatus s)
+        public void Draw(StationStatus s, Rect player)
         {
             bool visible = s.Kind != Recipe.None;
             if (card.gameObject.activeSelf != visible) card.gameObject.SetActive(visible);
             DrawRouting(s.Kind == Recipe.Plastic && model.Has(Upgrade.Conveyor));
             if (visible)
             {
+                PlacePanel(card,player,80);
                 if (s.Kind != last.Kind)
                 {
                     string key = s.Kind switch

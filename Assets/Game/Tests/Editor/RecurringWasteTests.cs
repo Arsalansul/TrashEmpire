@@ -58,6 +58,22 @@ namespace TrashEmpire.Tests
             upkeep.Tick(plan.litterSeconds*3,false,null,field);
         }
 
+        [Test]
+        public void PlayerCanTakeTheHelpersTargetAndHelperCanRetarget()
+        {
+            var target = field.Reserve(city.helper.position);
+            Assert.IsNotNull(target);
+            var kind = field.Kind(target);
+            city.worker.position = target.position;
+            Assert.True(upkeep.TryCollect(field));
+            Assert.AreEqual(1, model.Amount(kind));
+            Assert.IsNull(field.Reserved);
+            Assert.False(target.gameObject.activeSelf);
+            var next = field.Reserve(city.helper.position);
+            Assert.IsNotNull(next);
+            Assert.AreNotSame(target, next);
+        }
+
         CityNavigation Navigation()
         {
             city.marketSale=Point(15);
@@ -337,7 +353,7 @@ namespace TrashEmpire.Tests
             Assert.AreEqual(4,district.Count);
         }
 
-        Transform Item(Cargo cargo) => upkeep.NearestGround(0,Vector3.zero,float.PositiveInfinity,null,cargo);
+        Transform Item(Cargo cargo) => upkeep.NearestGround(0,Vector3.zero,float.PositiveInfinity,cargo);
 
         [TestCase(Cargo.Bottle)]
         [TestCase(Cargo.Cardboard)]
@@ -348,7 +364,7 @@ namespace TrashEmpire.Tests
             model.Residents.districts[0].anger = 50;
             city.worker.position = item.position;
             int cash = model.Cash;
-            Assert.True(upkeep.TryCollect(null));
+            Assert.True(upkeep.TryCollect(field));
             Assert.AreEqual(50,model.Residents.districts[0].anger);
             Assert.AreEqual(kind,model.Load);
             Assert.AreEqual(1,model.Count);
@@ -453,14 +469,14 @@ namespace TrashEmpire.Tests
             model.Add(Cargo.Cardboard);
             var glass = Item(Cargo.Glass);
             city.worker.position = glass.position;
-            Assert.True(upkeep.TryCollect(null));
+            Assert.True(upkeep.TryCollect(field));
             Assert.False(glass.gameObject.activeSelf);
             Assert.AreEqual(1,model.Amount(Cargo.Glass));
             Assert.AreEqual(1,model.Amount(Cargo.Cardboard));
             while (!model.Full) model.Add(Cargo.Cardboard);
             var box = Item(Cargo.Cardboard);
             city.worker.position = box.position;
-            Assert.False(upkeep.TryCollect(null));
+            Assert.False(upkeep.TryCollect(field));
             Assert.True(box.gameObject.activeSelf);
             Assert.AreEqual(2,model.Residents.districts[0].Count);
         }

@@ -29,13 +29,18 @@ namespace TrashEmpire.Tests
             Assert.AreEqual(60, park.Total);
             void Move(Vector2 p) => scene.worker.position = new Vector3(p.x, .09f, p.y);
             Move(plan.terrace[0]);
-            Assert.IsFalse(park.TryCollect(1));
-            foreach (var points in new[]{plan.paths,plan.terrace})
+            Assert.AreEqual(plan.terrace[0].x, park.Target().x, .01f);
+            Assert.IsTrue(park.TryCollect(1));
+            Assert.AreEqual(1, model.Count);
+            Assert.AreEqual(1, park.Done);
+            Assert.IsFalse(park.Vacuum);
+            park.Restore(JsonUtility.FromJson<ParkState>(JsonUtility.ToJson(park.Capture())));
+            foreach (var points in new[]{plan.terrace,plan.paths})
             {
                 Assert.AreEqual(30, points.Length);
-                foreach (var point in points)
+                for (int i = points == plan.terrace ? 1 : 0; i < points.Length; i++)
                 {
-                    Move(point);
+                    Move(points[i]);
                     Assert.IsTrue(park.TryCollect(1));
                     if (model.Full) while (model.Count > 0) model.Sell(false);
                 }

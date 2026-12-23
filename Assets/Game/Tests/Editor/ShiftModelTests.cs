@@ -39,6 +39,23 @@ namespace TrashEmpire.Tests
             Assert.AreEqual(1, restored.EffectsGain);
         }
 
+        [TestCase(392,112,80)]
+        [TestCase(423,98,74)]
+        public void BottomPanelsClearThePlayerAndReturnWhenFree(float width,float height,float bottom)
+        {
+            var area = new Rect(-475,-300,950,600);
+            var size = new Vector2(width,height);
+            foreach (float x in new[] {-105f,0f,105f})
+            {
+                var player = new Rect(x-72,-226,144,150);
+                var (at,scale) = ProductionReadout.PanelPosition(area,player,size,bottom);
+                var scaled = size * scale;
+                var panel = new Rect(at + Vector2.up * area.yMin - scaled/2,scaled);
+                Assert.False(panel.Overlaps(player));
+            }
+            Assert.AreEqual(new Vector2(0,bottom),ProductionReadout.PanelPosition(area,new Rect(0,0,100,100),size,bottom).position);
+        }
+
         ShiftConfig config;
 
         [SetUp]

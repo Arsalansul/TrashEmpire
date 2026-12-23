@@ -187,7 +187,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1806037032
-    m_Localized: "Collect bottles \xB7 {0}"
+    m_Localized: Collect bottles
     m_Metadata:
       m_Items: []
   - m_Id: 1806037033
@@ -239,11 +239,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 183302042808320
-    m_Localized: "Clean paths \xB7 {0}/{1}"
+    m_Localized: "Vacuum unlock · {0}/{1}"
     m_Metadata:
       m_Items: []
   - m_Id: 183302042808321
-    m_Localized: "Clean caf\xE9 \xB7 {0}/{1}"
+    m_Localized: "Vacuum · {0}/{1}"
     m_Metadata:
       m_Items: []
   - m_Id: 183302042808322
@@ -263,11 +263,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 183302047002625
-    m_Localized: Vacuum the terrace
+    m_Localized: "Vacuum the remaining bottles"
     m_Metadata:
       m_Items: []
   - m_Id: 183302047002626
-    m_Localized: Follow the left path
+    m_Localized: "Collect bottles anywhere in the park"
     m_Metadata:
       m_Items: []
   - m_Id: 184526771187712

@@ -89,14 +89,14 @@ namespace TrashEmpire
             for (int i = 0; i < streetCount; i++)
             {
                 var item = items[i];
-                if ((kind.HasValue && kind != Cargo.Bottle) || !original[i] || item == Reserved || !item.gameObject.activeSelf) continue;
+                if ((kind.HasValue && kind != Cargo.Bottle) || !original[i] || !item.gameObject.activeSelf) continue;
                 var delta = position - item.position;
                 float distance = delta.x * delta.x + delta.z * delta.z;
                 if (distance >= best) continue;
                 closest = item;
                 best = distance;
             }
-            return closest || streetOnly || upkeep == null ? closest : upkeep.NearestGround(0,position,radius,Reserved,kind);
+            return closest || streetOnly || upkeep == null ? closest : upkeep.NearestGround(0,position,radius,kind);
         }
 
         public Transform Reserve(Vector3 position) =>
@@ -104,17 +104,22 @@ namespace TrashEmpire
 
         public Cargo Kind(Transform item) => Array.IndexOf(items,item) >= 0 ? Cargo.Bottle : upkeep.Kind(item);
 
+        internal void Release(Transform item)
+        {
+            if (Reserved == item) Reserved = null;
+        }
+
         public bool Take(Transform item)
         {
             int index = Array.IndexOf(items, item);
             if (index < 0)
             {
                 if (upkeep == null || !upkeep.TakeGround(0,item)) throw new ArgumentException("Unknown bottle.",nameof(item));
-                if (Reserved == item) Reserved = null;
+                Release(item);
                 return false;
             }
             pool.Return(item);
-            if (item == Reserved) Reserved = null;
+            Release(item);
             if (!original[index])
             {
                 foreach (var bin in bins)

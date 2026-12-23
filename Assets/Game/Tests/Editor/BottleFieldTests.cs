@@ -99,7 +99,7 @@ namespace TrashEmpire.Tests
             Assert.AreSame(street,reserved);
             for (int batch=0; batch<3; batch++)
             {
-                Assert.IsNull(field.Nearest(Vector3.zero));
+                Assert.AreSame(reserved,field.Nearest(Vector3.zero));
                 Assert.False(field.Shop(Vector3.right*10,1,out _));
                 for (int i=0; i<6; i++) Assert.True(field.Shop(Vector3.zero,1,out _));
                 Assert.False(field.Shop(Vector3.zero,1,out _));

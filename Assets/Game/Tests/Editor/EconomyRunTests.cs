@@ -160,7 +160,7 @@ namespace TrashEmpire.Tests
                     continue;
                 }
                 Walk(item.position);
-                if(!item.gameObject.activeSelf || item==field.Reserved) continue;
+                if(!item.gameObject.activeSelf) continue;
                 var kind=field.Kind(item);
                 bool initial=field.Take(item);
                 if(kind==Cargo.Bottle) m.Collect(initial,false);

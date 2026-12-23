@@ -166,7 +166,7 @@ namespace TrashEmpire
             bool pickup = scene.line.activeSelf && !model.Has(Upgrade.Conveyor) && Near(conveyor.transform.TransformPoint(conveyor.pickup), config.crusherRadius);
             bool selling = Near(scene.sale, config.saleRadius);
             if (!market.Inside && !yard.Inside && !pickup && !loading && !selling) TryCollect();
-            if (!selling && !loading && !pickup && !model.Full && Time.time >= nextPickup && upkeep.TryCollect(field.Reserved))
+            if (!selling && !loading && !pickup && !model.Full && Time.time >= nextPickup && upkeep.TryCollect(field))
             {
                 avatar.Pickup();
                 nextPickup = Time.time + config.pickupInterval;

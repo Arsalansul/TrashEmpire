@@ -6,6 +6,7 @@ namespace TrashEmpire
     internal sealed class ShiftHud : System.IDisposable
     {
         public Transform Play => play;
+        internal Rect PlayerBounds { get; private set; }
         public Transform Pack => bag;
         public Transform Money => wallet.transform.parent;
         readonly ShiftModel model;
@@ -391,7 +392,7 @@ namespace TrashEmpire
                 model.Next == Upgrade.Conveyor && !model.Unlocked ? text["task.clean"] :
                 model.Cleaned == 0 ? text["learn.move"] :
                 model.Next == Upgrade.Backpack ? text.Format("learn.collect",model.Count,model.Capacity) :
-                text.Format("task.gather", model.Capacity);
+                text["task.gather"];
         }
 
         public void Track(Vector2 stick, Vector3 target, Destination goal, string prompt)
@@ -432,6 +433,7 @@ namespace TrashEmpire
             float radius = bag.gameObject.activeSelf ? bag.rect.width / 2 : bag.rect.height;
             float head = bag.gameObject.activeSelf ? bag.anchoredPosition.y - feet.y + bag.rect.height / 2 : model.Config.bagOffset;
             var player = Rect.MinMaxRect(origin.x-radius-10,origin.y-12,origin.x+radius+10,origin.y+head+10);
+            PlayerBounds = player;
             float top = bounds.yMax - (key == null ? 158 : 215);
             signs.Track(camera,play,delivery.Driving,player,top);
             cityPanel.Track(player,bounds,top);

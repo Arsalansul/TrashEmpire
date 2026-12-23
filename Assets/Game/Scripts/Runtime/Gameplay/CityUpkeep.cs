@@ -135,14 +135,14 @@ namespace TrashEmpire
             }
         }
 
-        public Transform NearestGround(int area, Vector3 position, float radius, Transform reserved, Cargo? kind)
+        public Transform NearestGround(int area, Vector3 position, float radius, Cargo? kind)
         {
             Transform result = null;
             float best = radius*radius;
             for (int j = 0; j < Plan.litterSlots; j++)
             {
                 var item = litter[area,j];
-                if (item == reserved || !item.gameObject.activeSelf || (kind.HasValue && Plan.Kind(j) != kind.Value)) continue;
+                if (!item.gameObject.activeSelf || (kind.HasValue && Plan.Kind(j) != kind.Value)) continue;
                 float distance = (position-item.position).sqrMagnitude;
                 if (distance >= best) continue;
                 best = distance;
@@ -170,7 +170,7 @@ namespace TrashEmpire
             return false;
         }
 
-        public bool TryCollect(Transform reserved)
+        public bool TryCollect(BottleField field)
         {
             float best = city.config.pickupRadius * city.config.pickupRadius;
             int area = -1, slot = -1;
@@ -178,7 +178,7 @@ namespace TrashEmpire
             for (int j = 0; j < Plan.litterSlots; j++)
             {
                 var item = litter[i,j];
-                if (item == reserved || !item.gameObject.activeSelf || !model.CanPickUp(Plan.Kind(j))) continue;
+                if (!item.gameObject.activeSelf || !model.CanPickUp(Plan.Kind(j))) continue;
                 float distance = (city.worker.position-item.position).sqrMagnitude;
                 if (distance >= best) continue;
                 best = distance;
@@ -187,6 +187,7 @@ namespace TrashEmpire
             }
             if (area < 0 || !State.districts[area].Sweep(1 << slot)) return false;
             Draw();
+            field.Release(litter[area,slot]);
             model.Add(Plan.Kind(slot));
             return true;
         }
