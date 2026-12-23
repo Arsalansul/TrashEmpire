@@ -260,14 +260,29 @@ namespace TrashEmpire
         {
             if (delivery.Driving) return;
             if (delivery.Available) menus.Order();
-            else if (factory.Open && factory.Sorting && !factory.Hired) menus.Team();
+            else if (factory.Open && factory.Sorting && !factory.Hired ||
+                yard.Active && !factory.Open && yard.Built && !yard.Hired ||
+                model.Next==Upgrade.Assistant) menus.Team();
             else if (park.Open && !park.Running) menus.ParkObjective(park,quest.text);
             else menus.Shop();
         }
 
-        void UpdateContractButton()
+        Product? announced;
+        float highlightTime;
+        bool highlightTeam;
+
+        void CheckPurchase()
         {
-            shopButton.GetComponentInChildren<Text>(true).text = text[delivery.Available ? "trip.title" : "shop"];
+            var next = menus.Offers.Next();
+            if (!next.HasValue || !next.Value.Open || model.Cash < next.Value.Due)
+            {
+                highlightTime = 0;
+                return;
+            }
+            if (announced == next.Value.Id) return;
+            announced = next.Value.Id;
+            highlightTeam = next.Value.Team;
+            highlightTime = model.Config.feedback.purchaseHintSeconds;
         }
 
         public void Refresh()
@@ -295,7 +310,7 @@ namespace TrashEmpire
             pickupState.color = model.AutoPickup ? Color.white : new Color32(255,210,107,255);
             shopButton.gameObject.SetActive(!delivery.Driving);
             teamButton.gameObject.SetActive(!delivery.Driving);
-            UpdateContractButton();
+            CheckPurchase();
             wallet.text = text.Format("cash", model.Cash);
             load.text = text.Format("load", model.VisibleLoad, model.Slots);
             load.color = model.VisibleLoad >= model.Slots ? new Color32(255, 222, 68, 255) : Color.white;
@@ -414,7 +429,9 @@ namespace TrashEmpire
             bool resume = model.Tutorial.Enabled && prompt == "pickup.resume";
             bool needFilter = model.Tutorial.Enabled && prompt is "pickup.needProducts" or "pickup.needPlastic" or "pickup.needBox" or "pickup.needGlass";
             float pulse = fx.pulse * Mathf.Abs(Mathf.Sin(Time.time * fx.arrowFrequency));
-            shopButton.localScale = Vector3.one * (buying ? 1 + pulse : 1);
+            highlightTime = Mathf.Max(0,highlightTime-Time.deltaTime);
+            shopButton.localScale = Vector3.one * (buying || highlightTime>0 && !highlightTeam ? 1 + pulse : 1);
+            teamButton.localScale = Vector3.one * (highlightTime>0 && highlightTeam ? 1 + pulse : 1);
             toggle.localScale = Vector3.one * (resume || key == "coach.magnet" ? 1 + pulse : 1);
             filters.localScale = Vector3.one * (needFilter || key == "coach.filter" ? 1 + pulse : 1);
             knob.anchoredPosition = stick * model.Config.stickTravel;

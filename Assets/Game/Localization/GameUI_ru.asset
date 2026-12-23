@@ -794,6 +794,158 @@ MonoBehaviour:
     m_Localized: Эффекты
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815501000
+    m_Localized: "Развитие города"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501001
+    m_Localized: "Заказы"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501002
+    m_Localized: "Вози ящики в супермаркет и получай оплату за рейсы."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501003
+    m_Localized: "Для первого заказа построй формовочную линию в промзоне."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501004
+    m_Localized: "Дробилка"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501005
+    m_Localized: "Помощник"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501006
+    m_Localized: "Конвейер"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501007
+    m_Localized: "Вход в парк"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501008
+    m_Localized: "Пресс"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501009
+    m_Localized: "Погрузчик"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501010
+    m_Localized: "Сортировка"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501011
+    m_Localized: "Сборщик стекла"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501012
+    m_Localized: "Формовочная линия"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501013
+    m_Localized: "Больше места для разных видов груза."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501014
+    m_Localized: "Перерабатывает бутылки в хлопья."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501015
+    m_Localized: "Собирает и продаёт мусор в квартале."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501016
+    m_Localized: "Доставляет хлопья в киоск автоматически."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501017
+    m_Localized: "Открывает парк, фонтан и сбор стекла."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501018
+    m_Localized: "Прессует коробки и делает блоки для карусели."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501019
+    m_Localized: "Возит хлопья от дробилки к прессу."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501020
+    m_Localized: "Готовит стекло для производства ящиков."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501021
+    m_Localized: "Возит стекло из парка на сортировку."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501022
+    m_Localized: "Делает ящики для заказов супермаркета."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501023
+    m_Localized: "Запусти фонтан в парке"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501024
+    m_Localized: "Убери коробки на площадке · {2} шт."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501025
+    m_Localized: "Построй пресс"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501026
+    m_Localized: "Убери коробки у супермаркета"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501027
+    m_Localized: "Построй сортировку"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501028
+    m_Localized: "Найми сборщика стекла"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501029
+    m_Localized: "Куплено"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501030
+    m_Localized: "Внесено ${0} · Осталось ${1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501031
+    m_Localized: "Не хватает ${0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501032
+    m_Localized: "Копи деньги"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501033
+    m_Localized: "Закрыто"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501034
+    m_Localized: "В магазин"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501035
+    m_Localized: "К бригаде"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501036
+    m_Localized: "К воротам"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501037
+    m_Localized: "К воротам парка"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815498100
     m_Localized: "Магнит отключает весь подбор, даже готовых изделий."
     m_Metadata:

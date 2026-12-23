@@ -74,6 +74,46 @@ namespace TrashEmpire.Tests
             Assert.AreNotSame(target, next);
         }
 
+        [Test]
+        public void CatalogHonorsPurchaseOrderContributionsAndParkGate()
+        {
+            var config = city.config;
+            var factory = new FactorySession(upkeep,city,config.factory,model,yard,park,market,null);
+            var catalog = new UpgradeCatalog(model,yard,factory);
+            void Restore(Upgrade next,int cash) => model.Restore(new ShiftSnapshot
+            {
+                next=next,cash=cash,street=new bool[40],completed=config.district.quests.Length
+            });
+            Restore(Upgrade.Backpack,config.backpackCost+1);
+            Assert.AreEqual(Product.Pack,catalog.Next().Value.Id);
+            catalog.Purchase(Product.Assistant);
+            Assert.AreEqual(Upgrade.Backpack,model.Next);
+            catalog.Purchase(Product.Pack);
+            catalog.Purchase(Product.Crusher);
+            Assert.AreEqual(1,catalog.Get(Product.Crusher).Paid);
+            Assert.AreEqual(config.crusherCost-1,catalog.Get(Product.Crusher).Due);
+            Assert.False(catalog.Get(Product.Assistant).Open);
+            Restore(Upgrade.Park,config.parkCost);
+            catalog.Purchase(Product.Park);
+            Assert.AreEqual(config.parkCost,model.Cash);
+            var nav=Navigation();
+            nav.GuideToPark();
+            var target=Vector3.one;
+            string hint=null;
+            nav.Guide(ref target,ref hint);
+            Assert.AreEqual(city.gate,target);
+            Assert.AreEqual("nav.parkGate",hint);
+            Assert.False(catalog.Get(Product.Press).Open);
+            Restore(Upgrade.Complete,config.playground.pressCost);
+            park.Capture().running=true;
+            Assert.False(catalog.Get(Product.Press).Open);
+            System.Array.Fill(yard.State.cleared,true);
+            catalog.Purchase(Product.Press);
+            Assert.True(yard.Built);
+            Assert.AreEqual(Product.Loader,catalog.Next().Value.Id);
+            Assert.False(catalog.Get(Product.Sorter).Open);
+        }
+
         CityNavigation Navigation()
         {
             city.marketSale=Point(15);

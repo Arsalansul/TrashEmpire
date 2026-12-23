@@ -743,6 +743,158 @@ MonoBehaviour:
     m_Key: audio.effects
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815501000
+    m_Key: "catalog.title"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501001
+    m_Key: "catalog.orders"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501002
+    m_Key: "catalog.contract"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501003
+    m_Key: "catalog.contractLock"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501004
+    m_Key: "catalog.Crusher"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501005
+    m_Key: "catalog.Assistant"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501006
+    m_Key: "catalog.Conveyor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501007
+    m_Key: "catalog.Park"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501008
+    m_Key: "catalog.Press"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501009
+    m_Key: "catalog.Loader"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501010
+    m_Key: "catalog.Sorter"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501011
+    m_Key: "catalog.Worker"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501012
+    m_Key: "catalog.Mold"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501013
+    m_Key: "catalog.infoPack"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501014
+    m_Key: "catalog.infoCrusher"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501015
+    m_Key: "catalog.infoAssistant"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501016
+    m_Key: "catalog.infoConveyor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501017
+    m_Key: "catalog.infoPark"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501018
+    m_Key: "catalog.infoPress"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501019
+    m_Key: "catalog.infoLoader"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501020
+    m_Key: "catalog.infoSorter"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501021
+    m_Key: "catalog.infoWorker"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501022
+    m_Key: "catalog.infoMold"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501023
+    m_Key: "catalog.start"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501024
+    m_Key: "catalog.entry"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501025
+    m_Key: "catalog.press"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501026
+    m_Key: "catalog.clear"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501027
+    m_Key: "catalog.sort"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501028
+    m_Key: "catalog.worker"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501029
+    m_Key: "catalog.owned"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501030
+    m_Key: "catalog.balance"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501031
+    m_Key: "catalog.short"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501032
+    m_Key: "catalog.save"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501033
+    m_Key: "catalog.locked"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501034
+    m_Key: "catalog.toShop"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501035
+    m_Key: "catalog.toTeam"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501036
+    m_Key: "catalog.gate"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501037
+    m_Key: "nav.parkGate"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815498100
     m_Key: "coach.magnet"
     m_Metadata:

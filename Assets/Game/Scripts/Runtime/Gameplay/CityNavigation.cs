@@ -85,8 +85,16 @@ namespace TrashEmpire
         public bool Broken(Place p) => p.Id is Stop.Carousel or Stop.Festival
             ? model.Residents.districts[p.Area].AmenityDown
             : p.Area>=0 && !model.Operational(p.Area);
+        bool parkGate;
+        public void GuideToPark()
+        {
+            Choose(null);
+            parkGate=model.Next==Upgrade.Park && model.Unlocked;
+        }
+
         public void EndRoute()
         {
+            parkGate=false;
             Selected=null;
             model.ReservedOutput=null;
         }
@@ -94,6 +102,7 @@ namespace TrashEmpire
         public void Choose(Place p)
         {
             if (Driving || p!=null && Locked(p)!=null) return;
+            parkGate=false;
             Selected=p;
             if (p!=null) selectedPoint=Broken(p) ? p.At : Interaction(p);
             model.ReservedOutput=p!=null && selectedPoint!=p.At ? p.Id : null;
@@ -102,6 +111,18 @@ namespace TrashEmpire
 
         public void Guide(ref Vector3 target,ref string hint)
         {
+            if (parkGate)
+            {
+                if (Driving || upkeep.Target>=0 || model.Next!=Upgrade.Park ||
+                    (city.gate-Player).sqrMagnitude<=city.config.gateRadius*city.config.gateRadius)
+                    parkGate=false;
+                else
+                {
+                    target=city.gate;
+                    hint="nav.parkGate";
+                    return;
+                }
+            }
             var p=Selected;
             if (p==null) return;
             if (Driving || upkeep.Target>=0 || Locked(p)!=null) { EndRoute(); return; }

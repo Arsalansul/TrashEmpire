@@ -233,6 +233,7 @@ MonoBehaviour:
     collectionSeconds: 0.45
     paymentSeconds: 1.15
     constructionSeconds: 0.58
+    purchaseHintSeconds: 3
     pulse: 0.16
     coinSeconds: 0.52
     coinArc: 76

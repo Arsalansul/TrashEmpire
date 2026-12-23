@@ -746,6 +746,158 @@ MonoBehaviour:
     m_Localized: Effects
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815501000
+    m_Localized: "City upgrades"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501001
+    m_Localized: "Orders"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501002
+    m_Localized: "Deliver crates to the supermarket and earn money for each trip."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501003
+    m_Localized: "Build the molding line in the industrial district to unlock orders."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501004
+    m_Localized: "Crusher"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501005
+    m_Localized: "Cleaner"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501006
+    m_Localized: "Conveyor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501007
+    m_Localized: "Park entrance"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501008
+    m_Localized: "Press"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501009
+    m_Localized: "Forklift"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501010
+    m_Localized: "Sorter"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501011
+    m_Localized: "Glass collector"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501012
+    m_Localized: "Molding line"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501013
+    m_Localized: "Carry more items and mix cargo types."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501014
+    m_Localized: "Turn bottles into plastic flakes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501015
+    m_Localized: "Collects and sells street litter."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501016
+    m_Localized: "Sends flakes to the kiosk automatically."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501017
+    m_Localized: "Unlock the park, fountain and glass collection."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501018
+    m_Localized: "Compact boxes and make blocks for the carousel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501019
+    m_Localized: "Moves flakes from the crusher to the press."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501020
+    m_Localized: "Sort glass for crate production."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501021
+    m_Localized: "Takes glass from the park to the sorter."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501022
+    m_Localized: "Make crates for supermarket orders."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501023
+    m_Localized: "Start the park fountain"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501024
+    m_Localized: "Clear {2} boxes at the playground"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501025
+    m_Localized: "Build the press"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501026
+    m_Localized: "Clear the supermarket boxes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501027
+    m_Localized: "Build the sorter"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501028
+    m_Localized: "Hire the glass collector"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501029
+    m_Localized: "Purchased"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501030
+    m_Localized: "Paid ${0} · Left ${1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501031
+    m_Localized: "Need ${0} more"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501032
+    m_Localized: "Save up"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501033
+    m_Localized: "Locked"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501034
+    m_Localized: "View shop"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501035
+    m_Localized: "View crew"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501036
+    m_Localized: "Show gate"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815501037
+    m_Localized: "Go to the park gate"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815498100
     m_Localized: "Turn off the magnet to stop all pickups, even finished goods."
     m_Metadata:

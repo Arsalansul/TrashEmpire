@@ -6,6 +6,7 @@ namespace TrashEmpire
     internal sealed class HudMenus
     {
         readonly CityNavigation navigation;
+        internal readonly UpgradeCatalog Offers;
         readonly HudFactory ui;
         readonly GameText text;
         readonly ProjectOpening opening;
@@ -25,6 +26,7 @@ namespace TrashEmpire
 
         public HudMenus(CityNavigation navigation, HudFactory ui, RectTransform root, RectTransform play, Camera camera, ShiftModel model, RectTransform joystick, GameText text, Playground yard, FactorySession factory, DeliverySession delivery, CityUpkeep upkeep, ProjectView projects, ProjectOpening opening)
         {
+            Offers = new UpgradeCatalog(model,yard,factory);
             this.navigation = navigation;
             this.opening = opening;
             this.projects = projects;
@@ -277,18 +279,139 @@ namespace TrashEmpire
             ui.Label(resume,text["resume"],0,0,390,49,30);
         }
 
-        public void Shop()
+        public void Shop() => Catalog(CatalogTab.Shop);
+        public void Team() => Catalog(CatalogTab.Team);
+        public void Order() => Catalog(CatalogTab.Orders);
+
+        enum CatalogTab { Shop, Team, Orders }
+
+        void Catalog(CatalogTab tab, Product? focus=null)
         {
-            if (!delivery.Available) { Catalog(false); return; }
-            Order();
+            Open();
+            overlay.gameObject.AddComponent<Image>().color = new Color(.02f,.05f,.17f,.64f);
+            var card = ui.Icon(overlay,Glyph.Plate,0,0,840,568).rectTransform;
+            card.name = "Catalog";
+            CloseButton(card);
+            ui.Icon(card,Glyph.Coin,-360,233,44,44);
+            ui.Label(card,text.Format("cash",model.Cash),-245,233,180,46,29);
+            ui.Label(card,text["catalog.title"],0,233,300,46,32);
+
+            void Tab(CatalogTab id,string key,int x)
+            {
+                var button = ui.Button(card,HudFactory.Center,x,162,250,63,() =>
+                {
+                    if (id==tab) return;
+                    Close();
+                    Catalog(id);
+                },id==tab ? Glyph.Blue : Glyph.Plate);
+                ui.Label(button,text[key],0,0,230,51,25).color = id==tab ? Color.white : new Color32(177,199,241,255);
+            }
+            Tab(CatalogTab.Shop,"shop",-258);
+            Tab(CatalogTab.Team,"team",0);
+            Tab(CatalogTab.Orders,"catalog.orders",258);
+            if (tab==CatalogTab.Orders)
+            {
+                var body = ui.Rect(card,"Orders",HudFactory.Center,0,-43,760,360);
+                if (delivery.Available) DrawOrder(body);
+                else
+                {
+                    ui.Item(body,Cargo.Crate,0,77,80);
+                    ui.Label(body,text["catalog.contract"],0,-16,680,84,26);
+                    ui.Label(body,text["catalog.contractLock"],0,-108,680,72,23).color = Gold;
+                }
+                return;
+            }
+            DrawProducts(card,tab==CatalogTab.Team,focus);
         }
 
-        public void Order()
+        static readonly Color Gold = new Color32(255,217,93,255);
+        static readonly Color Mint = new Color32(138,250,164,255);
+
+        void DrawProducts(RectTransform card,bool team,Product? focus)
         {
-            var card = Window(text["freight.title"],Glyph.Map);
-            card.sizeDelta = new Vector2(580,460);
-            foreach (RectTransform child in card)
-                if (child.anchorMax == HudFactory.Center) child.anchoredPosition += Vector2.up*49;
+            const int step=118;
+            var viewport=ui.Rect(card,"Offers",HudFactory.Center,0,-58,784,3*step);
+            viewport.gameObject.AddComponent<Image>().color=Color.clear;
+            viewport.gameObject.AddComponent<RectMask2D>();
+            var content=ui.Rect(viewport,"Content",HudFactory.Top,0,0,780,0);
+            content.pivot=HudFactory.Top;
+            var scroll=viewport.gameObject.AddComponent<ScrollRect>();
+            scroll.horizontal=false;
+            scroll.viewport=viewport;
+            scroll.content=content;
+            scroll.movementType=ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity=step;
+            int count=0, first=-1;
+            foreach(var id in UpgradeCatalog.Products)
+            {
+                var item=Offers.Get(id);
+                if (item.Team!=team) continue;
+                if (focus.HasValue ? focus.Value==id : !item.Owned && first<0) first=count;
+                var row=ui.Icon(content,Glyph.Plate,0,-step*(count+.5f),770,112,HudFactory.Top);
+                row.color=item.Open ? Color.white : new Color32(185,199,221,255);
+                DrawProduct(row.rectTransform,item);
+                count++;
+            }
+            content.sizeDelta=new Vector2(780,count*step);
+            int pages=count-3;
+            if (pages<=0) return;
+            content.anchoredPosition=new Vector2(0,step*Mathf.Clamp(first<0 ? pages : first,0,pages));
+            var track=ui.Rect(card,"Scroll",HudFactory.Center,399,-58,6,336);
+            track.gameObject.AddComponent<Image>().color=new Color32(12,25,62,255);
+            var thumb=ui.Rect(track,"Position",HudFactory.Center,0,0,6,336f*3/count);
+            thumb.gameObject.AddComponent<Image>().color=Gold;
+            void UpdateThumb() => thumb.anchoredPosition=Vector2.up*(.5f-content.anchoredPosition.y/(pages*step))*(336-thumb.rect.height);
+            scroll.onValueChanged.AddListener(_=>UpdateThumb());
+            UpdateThumb();
+        }
+
+        void DrawProduct(RectTransform row,Offer item)
+        {
+            var id=item.Id;
+            var district=id<=Product.Conveyor ? "district" : id==Product.Park ? "park.name" :
+                id<=Product.Loader ? "yard.name" : "works.name";
+            string title=id==Product.Pack ? text.Format("backpack",model.Config.backpackCapacity) : text["catalog."+id];
+            ui.Label(row,text[district],-258,35,232,25,16).color=new Color32(156,210,255,255);
+            ui.Label(row,title,-258,0,232,45,22);
+            ui.Label(row,text.Format("cash",item.Cost),-258,-33,228,28,20).color=Gold;
+            ui.Label(row,text["catalog.info"+id],15,21,304,54,19);
+            string status=item.Owned ? "catalog.owned" : item.Requirement ??
+                (item.Paid>0 ? "catalog.balance" : item.CanPay(model.Cash) ? "available" : "catalog.short");
+            ui.Label(row,text.Format(status,item.Paid>0 ? item.Paid : item.Due-model.Cash,item.Due,
+                model.Config.playground.pileSize),15,-26,314,44,18).color=item.Owned || item.Open && item.CanPay(model.Cash) ? Mint : Gold;
+
+            if (item.Owned)
+            {
+                ui.Label(row,"✓",275,0,170,56,36).color=Mint;
+                return;
+            }
+            Product? prerequisite=item.Requirement switch
+            {
+                "task.assistant"=>Product.Assistant, "catalog.worker"=>Product.Worker,
+                "task.crusher"=>Product.Crusher, "catalog.press"=>Product.Press,
+                "catalog.sort"=>Product.Sorter, _=>null
+            };
+            bool link=prerequisite.HasValue;
+            bool gate=id==Product.Park && item.Open;
+            if (!link && !gate && !item.CanPay(model.Cash))
+            {
+                ui.Label(row,text[item.Open ? "catalog.save" : "catalog.locked"],275,0,176,65,19).color=new Color32(193,208,233,255);
+                return;
+            }
+            var action=ui.Button(row,HudFactory.Center,275,0,185,64,() =>
+            {
+                Close();
+                if (link) Catalog(item.Team ? CatalogTab.Shop : CatalogTab.Team,prerequisite);
+                else if (gate) navigation.GuideToPark();
+                else Offers.Purchase(id);
+            });
+            string key=link ? item.Team ? "catalog.toShop" : "catalog.toTeam" : gate ? "catalog.gate" :
+                item.Due>model.Cash || item.Paid>0 ? "invest" : item.Team ? "hire" : "buy";
+            ui.Label(action,text.Format(key,Mathf.Min(item.Due,model.Cash)),0,0,169,55,21);
+        }
+
+        void DrawOrder(RectTransform card)
+        {
             ui.Item(card,Cargo.Block,-205,55,45);
             ui.Item(card,Cargo.Crate,205,55,45);
             ui.Label(card,text.Format("freight.recipe",model.Config.factory.blocksPerCrate),0,55,350,54,20);
@@ -320,52 +443,6 @@ namespace TrashEmpire
                 var direct = ui.Button(card,HudFactory.Center,0,-122,490,63,()=>Accept(false));
                 ui.Label(direct,text.Format("order.direct",delivery.Value),0,0,470,58,25);
             }
-        }
-        public void Team() => Catalog(true);
-
-        void Catalog(bool team)
-        {
-            var card = Window(team ? text["team"] : text["shop"], team ? Glyph.Team : Glyph.Shop);
-            if (yard.Active)
-            {
-                var due = factory.Open ? factory.Due(team) : yard.Due(team);
-                bool enabled = factory.Open ? !factory.Locked(team) && due>0 && model.Cash>0 : yard.CanBuy(team);
-                ui.Label(card, text[factory.Open ? factory.Item(team) : team ? "yard.loader" : "yard.press"],0,44,530,58,31);
-                var infoKey = due == 0 ? "owned" : factory.Open ? (factory.Locked(team) ? (team ? "works.sort" : "works.hire") : "needed") : !yard.EntryClear ? "yard.entry" : team && !yard.Built ? "yard.press" : "needed";
-                ui.Label(card, text.Format(infoKey,due),0,-10,540,44,24);
-                var pay = ui.Button(card,HudFactory.Center,0,-99,407,83,() => { if(enabled) { if(factory.Open) factory.Buy(team); else yard.Buy(team); } Close(); });
-                ui.Label(pay,enabled ? text.Format("invest",Mathf.Min(model.Cash,due)) : text["resume"],0,0,390,57,30);
-                return;
-            }
-            var item = team ? Upgrade.Assistant : !model.Has(Upgrade.Backpack) ? Upgrade.Backpack : !model.Has(Upgrade.Crusher) ? Upgrade.Crusher : Upgrade.Conveyor;
-            string name = item switch
-            {
-                Upgrade.Assistant => text["assistant"],
-                Upgrade.Conveyor => text["conveyor"],
-                Upgrade.Backpack => text.Format("backpack", model.Config.backpackCapacity),
-                _ => text["crusher"]
-            };
-            bool owned = model.Has(item);
-            string info = owned ? team ? text["assistant.info"] : text["owned"] :
-                model.Next != item ? text[team ? "prerequisite" : "need.assistant"] :
-                !model.Unlocked ? text["task.clean"] :
-                model.Paid > 0 ? text.Format("paid", model.Paid, model.Price(item)) :
-                item == Upgrade.Conveyor ? text["conveyor.info"] :
-                item == Upgrade.Crusher ? text.Format("rate", model.Line.Recipe.secondsPerItem, model.Line.Recipe.unitPrice) :
-                item == Upgrade.Backpack && model.Ready ? text["pickup.mix"] :
-                model.Ready ? text["available"] :
-                text.Format("needed", model.Price(item) - model.Cash);
-            ui.Label(card, owned ? name : text.Format("price", name, model.Price(item)), 0, 44, 530, 58, 31);
-            ui.Label(card, info, 0, -10, 540, 44, 24);
-            bool available = !owned && model.Next == item && model.Unlocked &&
-                (model.Ready || model.CanBuild && model.Cash > 0);
-            var action = ui.Button(card, HudFactory.Center, 0, -99, 407, 83, () =>
-            {
-                if (available) model.Buy(item);
-                Close();
-            });
-            var caption = !available ? text["resume"] : team ? text["hire"] : model.CanBuild ? text.Format("invest", Mathf.Min(model.Remaining, model.Cash)) : text["buy"];
-            ui.Label(action, caption, 0, 0, 390, 57, 30);
         }
     }
 }
