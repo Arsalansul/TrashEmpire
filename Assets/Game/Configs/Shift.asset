@@ -170,6 +170,10 @@ MonoBehaviour:
     riders: 3
     lightSpeed: 4
     jetSpeed: 3
+    patternSeconds: 4
+    centerRise: 2.1
+    outerRise: 1.35
+    hueSpeed: 0.12
     danceSpeed: 7
     burstCount: 64
     sprayRate: 32

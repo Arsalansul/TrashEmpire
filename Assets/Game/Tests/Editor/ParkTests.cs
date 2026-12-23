@@ -43,6 +43,28 @@ namespace TrashEmpire.Tests
         }
 
         [Test]
+        public void IlluminatedJetsChangeHeightAndColorThroughTheShow()
+        {
+            var plan = AssetDatabase.LoadAssetAtPath<ShiftConfig>("Assets/Game/Configs/Shift.asset").projects;
+            root = Object.Instantiate(plan.fountain.gameObject);
+            var fx = new ProjectEffects(0,root.transform,plan);
+            var mesh = root.GetComponent<MeshFilter>().sharedMesh;
+            try
+            {
+                fx.Draw(0,1);
+                var colors = mesh.colors;
+                var vertices = mesh.vertices;
+                for (int i=1; i<=3; i++)
+                {
+                    fx.Draw(plan.patternSeconds*i,1);
+                    CollectionAssert.AreNotEqual(colors,mesh.colors);
+                    CollectionAssert.AreNotEqual(vertices,mesh.vertices);
+                }
+            }
+            finally { Object.DestroyImmediate(mesh); }
+        }
+
+        [Test]
         public void RouteUnlocksVacuumThenFountainAndPersistsGlass()
         {
             root = new GameObject("Park test");

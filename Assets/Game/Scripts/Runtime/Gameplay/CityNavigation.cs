@@ -32,6 +32,7 @@ namespace TrashEmpire
         public Place Selected { get; private set; }
         Vector3 selectedPoint;
         readonly ConveyorView conveyor;
+        public bool DancingFountain => yard.State.projects.Built(model.Config.projects,0) && !model.Residents.districts[1].broken;
         public Vector3 Player => delivery.Driving ? delivery.Position : city.worker.position;
         public bool Driving => delivery.Driving;
 

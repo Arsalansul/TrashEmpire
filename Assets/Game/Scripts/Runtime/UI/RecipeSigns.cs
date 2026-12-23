@@ -137,6 +137,8 @@ namespace TrashEmpire
                 if (!visible[i]) continue;
                 RectTransformUtility.ScreenPointToLocalPointInRectangle(play,
                     camera.WorldToScreenPoint(p.At+Vector3.up*config.recipeHeight),null,out var at);
+                if (p.Id == Stop.Fountain && nav.DancingFountain)
+                    at.x += (at.x > bounds.xMax - signs[i].rect.width - 50 ? -1 : 1) * (signs[i].rect.width/2 + 50);
                 if (i==nearest)
                 {
                     float half=signs[i].rect.height/2;

@@ -14,6 +14,9 @@ namespace TrashEmpire
         [Min(1)] public float rideMultiplier = 1.65f, accelerationSeconds = 2;
         [Min(0)] public int spectators = 5, butterflies = 4, riders = 3;
         [Min(1)] public float lightSpeed = 4, jetSpeed = 3, danceSpeed = 7;
+        [Header("Dancing fountain")]
+        [Min(.1f)] public float patternSeconds = 4, centerRise = 2.1f, outerRise = 1.35f;
+        [Range(0,1)] public float hueSpeed = .12f;
         [Min(1)] public int burstCount = 64, sprayRate = 32, confettiRate = 10;
         public Transform wing, balloons;
         public Vector3 gardenPosition = new(-5,0,48);

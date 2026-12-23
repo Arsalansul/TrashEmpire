@@ -16,6 +16,36 @@ namespace TrashEmpire
         readonly ParticleSystem spray;
         readonly Transform[] benches;
         bool finished;
+        // The illuminated prefab has eight stepped jets around the bowl.
+        const int Jets = 8;
+        readonly float[] heights = new float[Jets];
+        readonly Color[] tint = new Color[Jets];
+
+        Color WaterColor(float time, float offset) =>
+            Color.HSVToRGB(Mathf.Repeat(time * plan.hueSpeed + offset, 1), .86f, 1);
+
+        void Choreograph(float time)
+        {
+            float beat = time * plan.jetSpeed;
+            float cycle = Mathf.Repeat(time / plan.patternSeconds, 3);
+            int pattern = (int)cycle;
+            float blend = Mathf.SmoothStep(0,1,cycle-pattern);
+            for (int i=0; i<Jets; i++)
+            {
+                float offset = (float)i / Jets;
+                float chase = Mathf.Sin(beat - offset * Mathf.PI * 2);
+                float pairs = (i%2==0 ? 1 : -1) * Mathf.Cos(beat);
+                float pulse = Mathf.Sin(beat);
+                float wave = pattern switch
+                {
+                    0 => Mathf.Lerp(chase,pairs,blend),
+                    1 => Mathf.Lerp(pairs,pulse,blend),
+                    _ => Mathf.Lerp(pulse,chase,blend)
+                };
+                heights[i] = .5f + .5f * wave;
+                tint[i] = WaterColor(time,offset);
+            }
+        }
 
         public ProjectEffects(int site, Transform root, ProjectPlan plan)
         {
@@ -114,6 +144,8 @@ namespace TrashEmpire
         {
             SetSpray(emit);
             float clock = time * plan.jetSpeed;
+            float rise = plan.centerRise * (.6f + .4f * Mathf.Sin(clock));
+            var centerTint = WaterColor(time,0);
             for (int i = 0; i < source.Length; i++)
             {
                 var v = source[i];
@@ -124,8 +156,9 @@ namespace TrashEmpire
                 float angle = center ? 0 : Mathf.Round(phase[i] * 3 / Mathf.PI) * Mathf.PI / 3;
                 float wave = Mathf.Sin(clock + angle);
                 v.y += (center ? .42f : .26f) * wave;
+                if (!emit && center) v.y += rise;
                 vertices[i] = v;
-                colors[i] = Color.Lerp(original[i],Color.white,.3f * (1 + wave));
+                colors[i] = Color.Lerp(emit ? original[i] : centerTint,Color.white,.3f * (1 + wave));
             }
             mesh.vertices = vertices;
             mesh.colors = colors;
@@ -148,6 +181,11 @@ namespace TrashEmpire
                 finished = build>=1;
             }
             SetSpray(build>.55f);
+            if (site==0)
+            {
+                Choreograph(time);
+                spray.transform.localPosition = Vector3.up * (1.7f + plan.centerRise * (.6f + .4f*Mathf.Sin(time*plan.jetSpeed)));
+            }
             for (int i=0;i<vertices.Length;i++)
             {
                 var v = source[i];
@@ -160,10 +198,13 @@ namespace TrashEmpire
                 {
                     float a = phase[i];
                     float wave = .5f+.5f*Mathf.Cos(a*3-time*plan.lightSpeed);
-                    if (site==0 && v.y>.76f)
+                    if (site==0)
                     {
-                        v.y = .76f+(v.y-.76f)*(.91f+.28f*Mathf.Sin(time*plan.jetSpeed+2*a));
-                        colors[i] = Color.Lerp(original[i],Color.white,wave*.45f);
+                        int jet = (Mathf.RoundToInt(a * Jets / (2*Mathf.PI)) + Jets) % Jets;
+                        float lift = heights[jet];
+                        if (v.y>.76f)
+                            v.y += (v.y-.66f) / 1.565f * (plan.outerRise * lift - .35f);
+                        colors[i] = Color.Lerp(tint[jet],Color.white,.08f + .32f*lift);
                     }
                     else colors[i] = Color.Lerp(original[i]*.48f,Color.white,wave*wave*wave);
                     v.y *= Mathf.SmoothStep(0,1,(build-(a+Mathf.PI)*.085f)*2.2f);
