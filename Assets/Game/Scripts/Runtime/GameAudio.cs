@@ -93,6 +93,8 @@ namespace TrashEmpire
             if (track) music.Play();
         }
 
+        int crusherIndex;
+
         public void Play(Sound sound)
         {
             var clip = sound switch
@@ -111,13 +113,14 @@ namespace TrashEmpire
                 Sound.Glass => plan.glass,
                 Sound.Cardboard => plan.cardboard,
                 Sound.Product => plan.product,
-                Sound.Crusher => plan.crusher,
+                Sound.Crusher when plan.crusherHits is { Length: > 0 } => plan.crusherHits[crusherIndex],
                 Sound.PressFeed => plan.pressFeed,
                 Sound.PressReady => plan.pressReady,
                 Sound.Install => plan.install,
                 _ => null
             };
             if (!clip || Time.unscaledTime < next[(int)sound]) return;
+            if (sound == Sound.Crusher) crusherIndex = (crusherIndex + 1) % plan.crusherHits.Length;
             next[(int)sound] = Time.unscaledTime + plan.repeatDelay;
             effects.PlayOneShot(clip, sound is Sound.Click or Sound.Toggle or Sound.WindowOpen or Sound.WindowClose ? plan.clickVolume : plan.effectsVolume);
         }

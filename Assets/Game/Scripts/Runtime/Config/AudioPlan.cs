@@ -15,6 +15,7 @@ namespace TrashEmpire
         [Header("Collection")]
         public AudioClip bottle, glass, cardboard, product;
         [Header("Production")]
-        public AudioClip crusher, pressFeed, pressReady, install;
+        public AudioClip[] crusherHits;
+        public AudioClip pressFeed, pressReady, install;
     }
 }

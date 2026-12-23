@@ -322,7 +322,10 @@ MonoBehaviour:
     glass: {fileID: 8300000, guid: 0c6b1efa216d869469263097793c7ab0, type: 3}
     cardboard: {fileID: 8300000, guid: 999166019bcc99e498478dbfd1439c47, type: 3}
     product: {fileID: 8300000, guid: 373b5bedf59bce14595d5a5f0e0429da, type: 3}
-    crusher: {fileID: 8300000, guid: 81ce2ab60bc3b014c935b8fabf472bcf, type: 3}
+    crusherHits:
+    - {fileID: 8300000, guid: 4e75af5d0d4d442a90e2c06db67d4c23, type: 3}
+    - {fileID: 8300000, guid: f208942bc50949e9865ca7e151ec0230, type: 3}
+    - {fileID: 8300000, guid: 349f3bb97653499ab7eb480294b4986f, type: 3}
     pressFeed: {fileID: 8300000, guid: 98173f0b75fb96f40b496047845750ef, type: 3}
     pressReady: {fileID: 8300000, guid: 392d31269819e9e44bbf7cc7eb714d87, type: 3}
     install: {fileID: 8300000, guid: beac8e83cdc93404ea19e6a6621db169, type: 3}
