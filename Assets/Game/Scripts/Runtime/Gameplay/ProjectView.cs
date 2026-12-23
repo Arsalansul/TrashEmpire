@@ -5,6 +5,8 @@ namespace TrashEmpire
     internal sealed class ProjectView : System.IDisposable
     {
         readonly Playground yard;
+        readonly Transform parkWater;
+        ProjectEffects parkJets;
         readonly ShiftModel model;
         readonly ProjectPlan plan;
         readonly Transform root;
@@ -19,8 +21,9 @@ namespace TrashEmpire
         public int Preview { get; private set; } = -1;
 
         [VContainer.Inject]
-        public ProjectView(Playground yard, CityShift city, ShiftModel model)
+        public ProjectView(Playground yard, CityShift city, ShiftModel model, ParkSession park)
         {
+            parkWater = park.FountainView;
             this.yard = yard;
             this.model = model;
             config = model.Config;
@@ -37,6 +40,7 @@ namespace TrashEmpire
 
         public void Dispose()
         {
+            parkJets?.Dispose();
             foreach (var item in effects) item?.Dispose();
         }
 
@@ -78,6 +82,16 @@ namespace TrashEmpire
 
         public void Animate(Vector3 focus,float time,int opening,float build,bool cheering)
         {
+            if (parkWater.gameObject.activeInHierarchy)
+            {
+                bool nearby = (focus-parkWater.position).sqrMagnitude < plan.effectRange*plan.effectRange;
+                if (nearby)
+                {
+                    parkJets ??= new ProjectEffects(0,parkWater,plan);
+                    parkJets.DrawParkJets(time,!views[0] || !views[0].gameObject.activeSelf);
+                }
+                else parkJets?.SetSpray(false);
+            }
             if (yard.State.factory.delivery.completed==0) return;
             for (int i=0;i<views.Length;i++)
             {

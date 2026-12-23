@@ -274,6 +274,10 @@ MonoBehaviour:
     m_Localized: "\u0421\u0442\u0435\u043A\u043B\u043E \xB7 ${0}/\u0448\u0442."
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815498300
+    m_Localized: Освободи рюкзак в киоске или у дробилки и вернись за бутылками в парк.
+    m_Metadata:
+      m_Items: []
   - m_Id: 183302047002624
     m_Localized: "\u0412\u0441\u0442\u0430\u043D\u044C \u043D\u0430 \u0433\u043E\u043B\u0443\u0431\u043E\u0439
       \u043A\u0440\u0443\u0433"

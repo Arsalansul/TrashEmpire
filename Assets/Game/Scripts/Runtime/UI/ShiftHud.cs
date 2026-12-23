@@ -261,6 +261,7 @@ namespace TrashEmpire
             if (delivery.Driving) return;
             if (delivery.Available) menus.Order();
             else if (factory.Open && factory.Sorting && !factory.Hired) menus.Team();
+            else if (park.Open && !park.Running) menus.ParkObjective(park,quest.text);
             else menus.Shop();
         }
 

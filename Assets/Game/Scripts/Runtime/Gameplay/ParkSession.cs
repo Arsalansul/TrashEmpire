@@ -32,6 +32,12 @@ namespace TrashEmpire
                               Mathf.Abs(city.worker.position.z) < plan.halfSize.y;
         public string Objective => Running ? "park.glass" : Clean == Total ? "park.start" :
             Vacuum ? "park.terrace" : "park.paths";
+        internal string ObjectiveHint => Clean == Total ? "park.valve" :
+            !model.CanCarry(Cargo.Bottle) ? "park.unload" :
+            !model.AutoPickup ? "pickup.resume" :
+            !model.AllowsPickup(Cargo.Bottle) ? "pickup.needPlastic" :
+            Vacuum ? "park.suck" : "park.walk";
+
         public int Done => Vacuum ? Clean - plan.paths.Length : Clean;
         public int Goal => Vacuum ? plan.terrace.Length : plan.paths.Length;
 

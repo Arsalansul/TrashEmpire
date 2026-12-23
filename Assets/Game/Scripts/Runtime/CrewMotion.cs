@@ -12,7 +12,8 @@ namespace TrashEmpire
         public float Burden { get; set; }
 
         Transform torso, head;
-        readonly Transform[] legs = new Transform[2], arms = new Transform[2];
+        // Unity restores mutable fields during script reload, but skips readonly arrays.
+        Transform[] legs = new Transform[2], arms = new Transform[2];
         Mesh skin;
         bool shared;
         internal float Protest, Strike;
@@ -72,14 +73,27 @@ namespace TrashEmpire
             source.enabled = false;
         }
 
-        void OnEnable() => previous = transform.position;
+        void OnEnable()
+        {
+            previous = transform.position;
+            if (!skin || (legs[0] && legs[1] && arms[0] && arms[1])) return;
+            // Rebind live characters created before the reload without creating another skeleton.
+            var body = transform.Find("Body");
+            if (!body || !body.TryGetComponent<SkinnedMeshRenderer>(out var renderer)) return;
+            var bones = renderer.bones;
+            if (bones.Length != 6) return;
+            legs[0] = bones[1];
+            legs[1] = bones[2];
+            arms[0] = bones[3];
+            arms[1] = bones[4];
+        }
         void OnDestroy() { if (skin && !shared) Destroy(skin); }
         public void Pickup() => pickupTime = Settings.pickupDuration;
 
         void LateUpdate()
         {
             float dt = Time.deltaTime;
-            if (!skin || dt <= 0) return;
+            if (!skin || dt <= 0 || !legs[0] || !legs[1] || !arms[0] || !arms[1]) return;
             Vector3 travel = transform.position - previous;
             previous = transform.position;
             travel.y = 0;

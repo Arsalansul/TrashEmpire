@@ -23,7 +23,8 @@ namespace TrashEmpire
             this.root = root;
             this.plan = plan;
             var filter = root.GetComponent<MeshFilter>();
-            mesh = filter.mesh;
+            mesh = Object.Instantiate(filter.sharedMesh);
+            filter.sharedMesh = mesh;
             mesh.MarkDynamic();
             source = mesh.vertices;
             vertices = mesh.vertices;
@@ -100,6 +101,36 @@ namespace TrashEmpire
             return ps;
         }
 
+        internal void SetSpray(bool active)
+        {
+            if (!spray || spray.isPlaying == active) return;
+            if (active) spray.Play();
+            else spray.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
+        }
+
+        // ParkBuilder.Jets combines two pools and seven streams into one mesh.
+        // Move the tips only, keeping both water surfaces fixed to their bowls.
+        internal void DrawParkJets(float time, bool emit)
+        {
+            SetSpray(emit);
+            float clock = time * plan.jetSpeed;
+            for (int i = 0; i < source.Length; i++)
+            {
+                var v = source[i];
+                if (v.y < 1.8f) continue;
+                float radius = v.x*v.x + v.z*v.z;
+                bool center = radius < .1f;
+                if (center && v.y < 2f || !center && v.y > 1.82f) continue;
+                float angle = center ? 0 : Mathf.Round(phase[i] * 3 / Mathf.PI) * Mathf.PI / 3;
+                float wave = Mathf.Sin(clock + angle);
+                v.y += (center ? .42f : .26f) * wave;
+                vertices[i] = v;
+                colors[i] = Color.Lerp(original[i],Color.white,.3f * (1 + wave));
+            }
+            mesh.vertices = vertices;
+            mesh.colors = colors;
+        }
+
         public void Draw(float time,float build)
         {
             if (site==1)
@@ -116,11 +147,7 @@ namespace TrashEmpire
                 if (build>=1 && finished) return;
                 finished = build>=1;
             }
-            if (spray && spray.isPlaying != (build>.55f))
-            {
-                if (build>.55f) spray.Play();
-                else spray.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
-            }
+            SetSpray(build>.55f);
             for (int i=0;i<vertices.Length;i++)
             {
                 var v = source[i];

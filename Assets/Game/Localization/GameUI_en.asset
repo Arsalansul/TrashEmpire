@@ -258,6 +258,10 @@ MonoBehaviour:
     m_Localized: "Sell glass \xB7 ${0} each"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815498300
+    m_Localized: Empty your backpack at the kiosk or crusher, then return to collect the remaining bottles.
+    m_Metadata:
+      m_Items: []
   - m_Id: 183302047002624
     m_Localized: Stand on the blue pad
     m_Metadata:

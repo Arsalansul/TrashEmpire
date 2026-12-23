@@ -268,6 +268,15 @@ namespace TrashEmpire
             ui.Label(resume, text["resume"], 0, 0, 390, 49, 30);
         }
 
+        public void ParkObjective(ParkSession park, string progress)
+        {
+            var card = Window(text["park.name"], Glyph.Trees);
+            ui.Label(card,progress,0,51,500,48,27);
+            ui.Label(card,text[park.ObjectiveHint],0,-17,502,84,23);
+            var resume = ui.Button(card,HudFactory.Center,0,-111,414,63,Close);
+            ui.Label(resume,text["resume"],0,0,390,49,30);
+        }
+
         public void Shop()
         {
             if (!delivery.Available) { Catalog(false); return; }
