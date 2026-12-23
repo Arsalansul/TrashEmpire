@@ -22,6 +22,23 @@ namespace TrashEmpire.Tests
             Assert.LessOrEqual(sign.xMax,bounds.xMax);
         }
 
+        [Test]
+        public void VolumeSurvivesSaveAndDefaultsToFullMixForOldSaves()
+        {
+            var model = Create(40);
+            model.SetVolume(0, .42f);
+            var snapshot = model.Capture();
+            snapshot.street = new bool[40];
+            var restored = Create(40);
+            restored.Restore(JsonUtility.FromJson<ShiftSnapshot>(JsonUtility.ToJson(snapshot)));
+            Assert.AreEqual(0, restored.MusicGain);
+            Assert.AreEqual(.42f, restored.EffectsGain);
+            snapshot.hasVolume = false;
+            restored.Restore(snapshot);
+            Assert.AreEqual(1, restored.MusicGain);
+            Assert.AreEqual(1, restored.EffectsGain);
+        }
+
         ShiftConfig config;
 
         [SetUp]

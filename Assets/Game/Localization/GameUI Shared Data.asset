@@ -731,6 +731,14 @@ MonoBehaviour:
     m_Key: coach.sell
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815498200
+    m_Key: audio.music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815498201
+    m_Key: audio.effects
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815498100
     m_Key: "coach.magnet"
     m_Metadata:

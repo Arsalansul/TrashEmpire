@@ -102,7 +102,7 @@ namespace TrashEmpire
 
         public void Tick(bool playing)
         {
-            master = model.Config.audio.effectsVolume * plan.volume;
+            master = model.EffectsGain * model.Config.audio.effectsVolume * plan.volume;
             playing &= master > 0;
             step = plan.fadeSeconds > 0 ? Time.unscaledDeltaTime / plan.fadeSeconds : 1;
             origin = delivery.Driving ? delivery.Position : city.worker.position;

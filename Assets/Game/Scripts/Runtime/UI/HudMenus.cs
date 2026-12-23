@@ -50,6 +50,11 @@ namespace TrashEmpire
             overlay.gameObject.SetActive(false);
             Object.Destroy(overlay.gameObject);
             play.gameObject.SetActive(true);
+            if (volumeEdited)
+            {
+                volumeEdited = false;
+                model.CommitVolume();
+            }
         }
 
         void Open()
@@ -197,14 +202,46 @@ namespace TrashEmpire
                 text.Format("city.paid",state.Paid(id),p.Cost(id))+" · "+text.Format("cash",model.Cash);
         }
 
+        bool volumeEdited;
+
+        void VolumeRow(RectTransform card, string key, float y, float gain, System.Action<float> apply)
+        {
+            ui.Label(card,text[key],-172,y,138,44,24);
+            var percent = ui.Label(card,"",201,y,82,44,23);
+            var row = ui.Rect(card,key,HudFactory.Center,40,y,272,58);
+            row.gameObject.AddComponent<Image>().color = Color.clear;
+            ui.Rect(row,"Track",HudFactory.Center,0,0,248,10).gameObject.AddComponent<Image>().color =
+                new Color32(10,20,51,255);
+            var rail = ui.Rect(row,"Rail",HudFactory.Center,0,0,248,10);
+            var fill = ui.Rect(rail,"Fill",HudFactory.Center,0,0,0,0);
+            fill.gameObject.AddComponent<Image>().color = new Color32(123,236,91,255);
+            var handle = ui.Icon(rail,Glyph.Circle,0,0,34,24);
+            var slider = row.gameObject.AddComponent<Slider>();
+            slider.targetGraphic = handle;
+            slider.fillRect = fill;
+            slider.handleRect = handle.rectTransform;
+            slider.maxValue = 100;
+            slider.wholeNumbers = true;
+            slider.value = gain * 100;
+            percent.text = slider.value + "%";
+            slider.onValueChanged.AddListener(value =>
+            {
+                percent.text = value + "%";
+                apply(value / 100);
+                volumeEdited = true;
+            });
+        }
+
         public void Settings()
         {
             var card = Window(text["settings"], Glyph.Gear);
-            card.sizeDelta = new Vector2(580,450);
+            card.sizeDelta = new Vector2(580,560);
             foreach (RectTransform child in card)
-                if (child.anchorMax == HudFactory.Center) child.anchoredPosition += Vector2.up*40;
+                if (child.anchorMax == HudFactory.Center) child.anchoredPosition += Vector2.up*94;
+            VolumeRow(card,"audio.music",133,model.MusicGain,v => model.SetVolume(v,model.EffectsGain));
+            VolumeRow(card,"audio.effects",73,model.EffectsGain,v => model.SetVolume(model.MusicGain,v));
             Text label = null;
-            var stick = ui.Button(card, HudFactory.Center, 0, 83, 414, 63, ToggleStick, sound: Sound.Toggle);
+            var stick = ui.Button(card, HudFactory.Center, 0, 4, 414, 63, ToggleStick, sound: Sound.Toggle);
             label = ui.Label(stick, "", 0, 0, 400, 56, 29);
             void UpdateLabel() => label.text = joystick.gameObject.activeSelf ? text["hide"] : text["show"];
             void ToggleStick()
@@ -213,21 +250,21 @@ namespace TrashEmpire
                 UpdateLabel();
             }
             UpdateLabel();
-            var language = ui.Button(card, HudFactory.Center, 0, 9, 414, 63, () =>
+            var language = ui.Button(card, HudFactory.Center, 0, -66, 414, 63, () =>
             {
                 Close();
                 text.Toggle();
                 Settings();
             }, sound: Sound.Toggle);
             ui.Label(language, text["language"], 0, 0, 400, 49, 28);
-            var tutorial = ui.Button(card, HudFactory.Center, 0, -65, 414, 63, () =>
+            var tutorial = ui.Button(card, HudFactory.Center, 0, -136, 414, 63, () =>
             {
                 model.Tutorial.Toggle();
                 Close();
                 Settings();
             }, sound: Sound.Toggle);
             ui.Label(tutorial, text[model.Tutorial.Enabled ? "coach.disable" : "coach.enable"], 0, 0, 400, 49, 26);
-            var resume = ui.Button(card, HudFactory.Center, 0, -139, 414, 63, Close);
+            var resume = ui.Button(card, HudFactory.Center, 0, -206, 414, 63, Close);
             ui.Label(resume, text["resume"], 0, 0, 390, 49, 30);
         }
 

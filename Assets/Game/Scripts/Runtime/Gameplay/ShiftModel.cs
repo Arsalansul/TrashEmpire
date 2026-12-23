@@ -11,6 +11,18 @@ namespace TrashEmpire
 
     public sealed class ShiftModel
     {
+        internal float MusicGain { get; private set; } = 1;
+        internal float EffectsGain { get; private set; } = 1;
+        internal event Action VolumeChanged;
+        internal void CommitVolume() => Notify();
+
+        internal void SetVolume(float music, float effects)
+        {
+            MusicGain = UnityEngine.Mathf.Clamp01(music);
+            EffectsGain = UnityEngine.Mathf.Clamp01(effects);
+            VolumeChanged?.Invoke();
+        }
+
         internal ShiftTutorial Tutorial { get; } = new();
         internal ResidentState Residents { get; set; } = new();
         internal bool Operational(int area) => !Residents.districts[area].EnterpriseDown;
@@ -243,6 +255,7 @@ namespace TrashEmpire
 
         internal ShiftSnapshot Capture() => new()
         {
+            hasVolume = true, musicGain = MusicGain, effectsGain = EffectsGain,
             lessons = Tutorial.Progress,
             next = Next, cash = Cash, paid = Paid, completed = Completed, sold = Sold,
             blocked = Blocked, contents = bag.Capture(), cargo = Load, count = Count, glass = Glass, processed = CarryingProduct, elapsed = Elapsed, delivery = delivery,
@@ -260,6 +273,7 @@ namespace TrashEmpire
 
         internal void Restore(ShiftSnapshot data)
         {
+            SetVolume(data.hasVolume ? data.musicGain : 1, data.hasVolume ? data.effectsGain : 1);
             Tutorial.Progress = data.lessons;
             Blocked = data.blocked;
             Next = data.next;

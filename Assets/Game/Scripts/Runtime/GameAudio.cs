@@ -13,6 +13,7 @@ namespace TrashEmpire
 
     internal sealed class GameAudio : IGameAudio, System.IDisposable
     {
+        readonly ShiftModel model;
         readonly AudioPlan plan;
         readonly AudioSource music, effects;
         AudioClip tune;
@@ -43,7 +44,7 @@ namespace TrashEmpire
         readonly float[] next = new float[System.Enum.GetValues(typeof(Sound)).Length];
 
         [VContainer.Inject]
-        public GameAudio(Camera camera, AudioPlan plan)
+        public GameAudio(Camera camera, AudioPlan plan, ShiftModel model)
         {
             this.plan = plan;
             if (!Object.FindFirstObjectByType<AudioListener>())
@@ -60,6 +61,15 @@ namespace TrashEmpire
             music = Channel("Music");
             music.loop = true;
             effects = Channel("Effects");
+            this.model = model;
+            model.VolumeChanged += ApplyVolume;
+            ApplyVolume();
+        }
+
+        void ApplyVolume()
+        {
+            music.volume = plan.musicVolume * model.MusicGain;
+            effects.volume = model.EffectsGain;
         }
 
         public void SetMusic(MusicZone zone)
@@ -74,7 +84,6 @@ namespace TrashEmpire
                 _ => plan.city
             };
             if (!track) track = plan.city;
-            music.volume = plan.musicVolume;
             if (music.clip == track) return;
             // Keep the current zone audible while the next clip finishes preloading.
             if (track && track.loadState == AudioDataLoadState.Loading) return;
@@ -115,6 +124,7 @@ namespace TrashEmpire
 
         public void Dispose()
         {
+            model.VolumeChanged -= ApplyVolume;
             if (music) Object.Destroy(music.gameObject);
             if (effects) Object.Destroy(effects.gameObject);
             if (ownedListener) Object.Destroy(ownedListener);
