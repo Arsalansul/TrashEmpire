@@ -95,12 +95,12 @@ namespace TrashEmpire
                     markers[i].text=text[city.Damage(i)];
             }
             int work = city.Work > 0 ? Mathf.CeilToInt(city.Plan.repairSeconds - city.Work) : 0;
-            int local = previous[area].level;
+            int local = area<0 ? -1 : previous[area].level;
             var key = (area, local, work, text["civic.title"]);
             if (last == key) return;
             last = key;
             caption.color = work > 0 ? concern : local < 0 ? Color.gray : Tint(local);
-            caption.text = work > 0 ? text.Format("civic.work",work) :
+            caption.text = area<0 ? text["civic.title"] : work > 0 ? text.Format("civic.work",work) :
                 text["civic.area"+area] + " · " + (local < 0 ? "—" : local + "%");
         }
 

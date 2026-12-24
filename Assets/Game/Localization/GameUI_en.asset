@@ -898,6 +898,74 @@ MonoBehaviour:
     m_Localized: "Go to the park gate"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815511000
+    m_Localized: "Unlock scrapyard"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511001
+    m_Localized: "Unlock airport"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511002
+    m_Localized: "Remove part"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511003
+    m_Localized: "Deliver tires to garage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511004
+    m_Localized: "Compact scrap"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511005
+    m_Localized: "Smelt scrap"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511006
+    m_Localized: "Sell ingot"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511007
+    m_Localized: "Remove aircraft section"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511008
+    m_Localized: "Deliver parts to hangar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511009
+    m_Localized: "Reopen airport"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511010
+    m_Localized: "Airport open"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511011
+    m_Localized: "Airport"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511012
+    m_Localized: "Scrapyard"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511013
+    m_Localized: "Unlock for ${0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511014
+    m_Localized: "Trips · {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511015
+    m_Localized: "Cars · {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511016
+    m_Localized: "Sections · {0}/{1}"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815498100
     m_Localized: "Turn off the magnet to stop all pickups, even finished goods."
     m_Metadata:

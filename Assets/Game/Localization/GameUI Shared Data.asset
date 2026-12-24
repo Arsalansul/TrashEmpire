@@ -895,6 +895,74 @@ MonoBehaviour:
     m_Key: "nav.parkGate"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815511000
+    m_Key: "scrap.enter"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511001
+    m_Key: "scrap.air"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511002
+    m_Key: "scrap.strip"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511003
+    m_Key: "scrap.tires"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511004
+    m_Key: "scrap.crush"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511005
+    m_Key: "scrap.melt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511006
+    m_Key: "scrap.sell"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511007
+    m_Key: "scrap.plane"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511008
+    m_Key: "scrap.hangar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511009
+    m_Key: "scrap.finish"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511010
+    m_Key: "scrap.done"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511011
+    m_Key: "scrap.airport"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511012
+    m_Key: "scrap.yard"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511013
+    m_Key: "scrap.buy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511014
+    m_Key: "scrap.trips"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511015
+    m_Key: "scrap.cars"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511016
+    m_Key: "scrap.parts"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815498100
     m_Key: "coach.magnet"
     m_Metadata:

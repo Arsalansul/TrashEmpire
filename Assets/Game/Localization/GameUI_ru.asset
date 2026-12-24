@@ -946,6 +946,74 @@ MonoBehaviour:
     m_Localized: "К воротам парка"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815511000
+    m_Localized: "Открыть автосвалку"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511001
+    m_Localized: "Открыть аэропорт"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511002
+    m_Localized: "Снять деталь"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511003
+    m_Localized: "Сдать шины в гараж"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511004
+    m_Localized: "Спрессовать металл"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511005
+    m_Localized: "Переплавить в печи"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511006
+    m_Localized: "Продать слиток"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511007
+    m_Localized: "Снять секцию самолёта"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511008
+    m_Localized: "Сдать детали в ангар"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511009
+    m_Localized: "Запустить аэропорт"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511010
+    m_Localized: "Аэропорт открыт"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511011
+    m_Localized: "Аэропорт"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511012
+    m_Localized: "Автосвалка"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511013
+    m_Localized: "Открыть за ${0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511014
+    m_Localized: "Рейсы · {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511015
+    m_Localized: "Машины · {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815511016
+    m_Localized: "Секции · {0}/{1}"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815498100
     m_Localized: "Магнит отключает весь подбор, даже готовых изделий."
     m_Metadata:

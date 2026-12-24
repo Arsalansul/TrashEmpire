@@ -122,6 +122,23 @@ MonoBehaviour:
       facing: {x: 0, y: 1}
   recipeRange: 8
   recipeHeight: 5.3
+  salvage:
+    salvageCenter: {x: -64, y: -12}
+    airportCenter: {x: -64, y: 21}
+    salvageHalf: {x: 15, y: 12}
+    airportHalf: {x: 17, y: 17}
+    gateX: -46
+    passage: 1.6
+    margin: 0.6
+    reach: 2.4
+    trips: 3
+    admission: 5000
+    flightsCost: 20000
+    requiredCars: 3
+    tireReward: 200
+    metalReward: 600
+    aircraftReward: 15000
+    spacing: 7
   industry:
     south: -21
     entranceX: -31.35

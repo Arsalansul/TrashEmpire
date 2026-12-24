@@ -35,7 +35,7 @@ namespace TrashEmpire
         public void UpdateDistricts()
         {
             int area = delivery.Driving ? (delivery.Position.z >= model.Config.passageEnd ? 3 : 4) :
-                yard.InIndustry ? 4 :
+                salvage.Inside ? -1 : yard.InIndustry ? 4 :
                 trade.Inside ? 3 : yard.Inside ? 2 : park.Inside ? 1 : 0;
             cityPanel.Tick(area);
             var order = delivery.State;
@@ -50,6 +50,13 @@ namespace TrashEmpire
         int lastRemaining = -1;
         string instruction;
         Destination lastGoal;
+        readonly SalvageSession salvage;
+        readonly RectTransform salvageButton;
+        readonly Text salvageLabel;
+        bool exploring;
+        string previousJob;
+        int lastDone=-1, lastCash=-1;
+        bool lastAirport;
         readonly GameText text;
         readonly ParkSession park;
         readonly DeliverySession delivery;
@@ -85,6 +92,10 @@ namespace TrashEmpire
             play.anchorMax = Vector2.one;
             Resize();
 
+            salvage=new SalvageSession(model,yard,scene);
+            salvageButton=ui.Button(play,new Vector2(.5f,0),0,84,372,76,salvage.Act);
+            salvageLabel=ui.Label(salvageButton,"",0,0,350,68,22);
+            salvageButton.gameObject.SetActive(false);
             entranceSign = ui.Icon(play,Glyph.Plate,0,0,246,70,Vector2.zero).rectTransform;
             entranceHint = ui.Label(entranceSign,text["yard.unlock"],0,0,226,60,21);
             entranceHint.color = new Color32(255,220,110,255);
@@ -259,7 +270,8 @@ namespace TrashEmpire
         void OpenObjective()
         {
             if (delivery.Driving) return;
-            if (delivery.Available) menus.Order();
+            if (salvage.Inside) menus.Map();
+            else if (delivery.Available) menus.Order();
             else if (factory.Open && factory.Sorting && !factory.Hired ||
                 yard.Active && !factory.Open && yard.Built && !yard.Hired ||
                 model.Next==Upgrade.Assistant) menus.Team();
@@ -287,6 +299,8 @@ namespace TrashEmpire
 
         public void Refresh()
         {
+            salvage.Refresh();
+            previousJob=null;
             projects.Refresh();
             projectTitle.transform.parent.gameObject.SetActive(delivery.State.completed>0 && !delivery.Driving);
             pickup.gameObject.SetActive(!delivery.Driving);
@@ -435,7 +449,27 @@ namespace TrashEmpire
             toggle.localScale = Vector3.one * (resume || key == "coach.magnet" ? 1 + pulse : 1);
             filters.localScale = Vector3.one * (needFilter || key == "coach.filter" ? 1 + pulse : 1);
             knob.anchoredPosition = stick * model.Config.stickTravel;
-            bool changed = market != (actor.position.z >= model.Config.passageEnd);
+            salvage.Guide();
+            bool routing=prompt is "scrap.airport" or "scrap.yard" ||
+                prompt?.StartsWith("nav.",System.StringComparison.Ordinal)==true;
+            bool active=!delivery.Driving && salvage.Hint!=null && (!routing || salvage.Price>0);
+            if (routing && salvage.Inside && !active)
+            {
+                var plan=model.Config.salvage;
+                if(salvage.AtAirport) target=plan.Yard(0,10);
+                else if(prompt=="scrap.airport") target=plan.Air(0,-15);
+                else target=new Vector3(plan.gateX+1,0,model.Config.industry.bridgeZ);
+            }
+            bool changed = market != trade.Inside || exploring!=active;
+            if (active)
+            {
+                target=salvage.Target;
+                prompt=salvage.Hint;
+            }
+            if (exploring && !active) Refresh();
+            exploring=active;
+            bool action=active && salvage.InReach && prompt!="scrap.done";
+            if (salvageButton.gameObject.activeSelf!=action) salvageButton.gameObject.SetActive(action);
             if (changed || inYard != yard.Inside) { market = trade.Inside; inYard = yard.Inside; RefreshDistrict(); }
             bool newHint = hint != prompt;
             hint = prompt;
@@ -443,6 +477,28 @@ namespace TrashEmpire
             bottleHint.enabled = !cargoHint.enabled;
             if (newHint || changed || goal != lastGoal || park.Running && inside != park.Inside) ShowTask(goal);
 
+            if(active && (previousJob!=prompt || changed || newHint || lastDone!=salvage.Done ||
+                lastCash!=model.Cash || lastAirport!=salvage.AtAirport))
+            {
+                previousJob=prompt;
+                lastDone=salvage.Done;
+                lastCash=model.Cash;
+                lastAirport=salvage.AtAirport;
+                district.text=text[lastAirport?"scrap.airport":"scrap.yard"];
+                DrawProgress(Mathf.Clamp01((float)lastDone/salvage.Required));
+                task.text=text[prompt];
+                cargoHint.enabled=true;
+                bottleHint.enabled=false;
+                salvageLabel.text=salvage.Price>0 ? text.Format("scrap.buy",salvage.Price) : text[prompt];
+                salvageLabel.color=salvage.Price>0 && !salvage.Enabled ? Color.gray : Color.white;
+                quest.text=text.Format(salvage.Price>0 && !salvage.Inside ? "scrap.trips" :
+                    lastAirport ? "scrap.parts" : "scrap.cars",lastDone,salvage.Required);
+            }
+            if (active)
+            {
+                bottleHint.enabled=false;
+                cargoHint.enabled=true;
+            }
             Vector2 Local(Vector3 world) => ((Vector2)camera.WorldToScreenPoint(world) - Screen.safeArea.min) / canvas.scaleFactor;
             Vector2 feet = Local(delivery.Driving ? delivery.Position : actor.position);
             bag.anchoredPosition = feet + Vector2.up * (model.Config.bagOffset + Mathf.Max(0, model.VisibleLoad - model.Config.visibleStackBase) * model.Config.bagRisePerItem);

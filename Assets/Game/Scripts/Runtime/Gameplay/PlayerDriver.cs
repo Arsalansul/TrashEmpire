@@ -34,6 +34,16 @@ namespace TrashEmpire
             Vector3 p = actor.position;
             Vector3 dest = p + heading * (dt * config.moveSpeed);
             var area = config.playground;
+            var expansion=config.salvage;
+            if (yard.State.salvageOpen && (p.x<expansion.gateX ||
+                dest.x<expansion.gateX && Mathf.Abs(p.z-config.industry.bridgeZ)<=expansion.passage))
+            {
+                dest=expansion.Move(p,dest,config.industry.bridgeZ,yard.State.airportOpen && yard.State.scrapStep is 0 or 5);
+                dest.y=config.groundHeight;
+                motor.Move(dest-p);
+                Follow(dt);
+                return;
+            }
             float west = area.origin.x - area.halfSize.x;
             float east = area.origin.x + area.halfSize.x;
             dest.x = Mathf.Clamp(dest.x, yard.Active ? west + (yard.Finished ? -3 : .4f) : -config.halfWidth, config.halfWidth);
@@ -86,6 +96,11 @@ namespace TrashEmpire
                 blend = Mathf.Max(blend,Mathf.InverseLerp(-config.halfWidth+5,-config.halfWidth,p.x));
             var focus = new Vector3(Mathf.Lerp(p.x*config.horizontalFollow,p.x,blend),config.focusHeight,
                 Mathf.Lerp(Mathf.Max(yard.Finished ? config.factory.focusLimit : config.focusLimit,p.z+Mathf.Lerp(config.focusAhead,config.marketLookAhead,market)),p.z+config.focusAhead,blend));
+            if (p.x < config.salvage.gateX)
+            {
+                camera.transform.position = p + Vector3.forward*config.focusAhead - camera.transform.forward*config.cameraDistance;
+                return;
+            }
             // Ease towards the playground at the west crossing, then resume normal follow inside.
             var playground = config.playground;
             if (playground.previewRange > 0 && blend < 1)

@@ -86,6 +86,16 @@ namespace TrashEmpire
             ? model.Residents.districts[p.Area].AmenityDown
             : p.Area>=0 && !model.Operational(p.Area);
         bool parkGate;
+        bool? westRoute;
+        public bool WestReachable => yard.Finished;
+        public Vector3 WestCenter(bool airport) => airport ? city.config.salvage.Air(0,0) : city.config.salvage.Yard(0,0);
+
+        public void GuideWest(bool airport)
+        {
+            if (Driving || !WestReachable) return;
+            Choose(null);
+            westRoute=airport;
+        }
         public void GuideToPark()
         {
             Choose(null);
@@ -94,6 +104,7 @@ namespace TrashEmpire
 
         public void EndRoute()
         {
+            westRoute=null;
             parkGate=false;
             Selected=null;
             model.ReservedOutput=null;
@@ -103,6 +114,7 @@ namespace TrashEmpire
         {
             if (Driving || p!=null && Locked(p)!=null) return;
             parkGate=false;
+            westRoute=null;
             Selected=p;
             if (p!=null) selectedPoint=Broken(p) ? p.At : Interaction(p);
             model.ReservedOutput=p!=null && selectedPoint!=p.At ? p.Id : null;
@@ -111,6 +123,26 @@ namespace TrashEmpire
 
         public void Guide(ref Vector3 target,ref string hint)
         {
+            if(westRoute.HasValue)
+            {
+                var plan=city.config.salvage;
+                bool airport=westRoute.Value;
+                bool inside=Player.x<plan.gateX;
+                bool north=inside && Player.z>plan.salvageCenter.y+plan.salvageHalf.y;
+                if(Driving || upkeep.Target>=0 || inside && north==airport)
+                    westRoute=null;
+                else
+                {
+                    hint=airport ? "scrap.airport" : "scrap.yard";
+                    if(!inside)
+                        target=new Vector3(plan.gateX-2,0,city.config.industry.bridgeZ);
+                    else if(north)
+                        target=plan.Yard(0,10);
+                    else
+                        target=plan.Air(0,-15);
+                    return;
+                }
+            }
             if (parkGate)
             {
                 if (Driving || upkeep.Target>=0 || model.Next!=Upgrade.Park ||

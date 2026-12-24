@@ -114,6 +114,49 @@ namespace TrashEmpire.Tests
             Assert.False(catalog.Get(Product.Sorter).Open);
         }
 
+        [Test]
+        public void SalvageGatesAndSectionPaymentsSurviveReload()
+        {
+            var p=city.config.salvage;
+            city.salvageGate=Point(p.gateX).gameObject;
+            city.airGate=Point(p.salvageCenter.x).gameObject;
+            city.wreckParts=System.Array.ConvertAll(new int[12],i=>Point(0).gameObject);
+            city.airParts=System.Array.ConvertAll(new int[6],i=>Point(0).gameObject);
+            System.Array.Fill(yard.State.cleared,true);
+            yard.State.installed=city.config.playground.seats;
+            var session=new SalvageSession(model,yard,city);
+            model.ContractIncome(p.admission+p.flightsCost);
+            city.worker.position=city.salvageGate.transform.position;
+            session.Act();
+            Assert.False(yard.State.salvageOpen);
+            yard.State.factory.delivery.completed=p.trips;
+            session.Act();
+            Assert.True(yard.State.salvageOpen);
+            void Work()
+            {
+                session.Guide();
+                city.worker.position=session.Target;
+                session.Act();
+            }
+            city.worker.position=p.Yard(7,-3);
+            for(int i=0;i<42;i++) Work();
+            Assert.AreEqual(3,yard.State.vehicles);
+            city.worker.position=city.airGate.transform.position;
+            session.Act();
+            Assert.True(yard.State.airportOpen);
+            city.worker.position=p.Air(0,-13);
+            Work();
+            yard.Restore(JsonUtility.FromJson<Workshop>(JsonUtility.ToJson(yard.State)));
+            session.Refresh();
+            Assert.False(city.airParts[2].activeSelf);
+            for(int i=0;i<12;i++) Work();
+            Assert.True(yard.State.airportRestored);
+            int cash=model.Cash;
+            session.Act();
+            Assert.AreEqual(cash,model.Cash);
+            Assert.AreEqual(p.aircraftReward+3*(p.tireReward+3*p.metalReward),cash);
+        }
+
         CityNavigation Navigation()
         {
             city.marketSale=Point(15);

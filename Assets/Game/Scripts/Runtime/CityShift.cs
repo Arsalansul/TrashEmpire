@@ -11,6 +11,8 @@ namespace TrashEmpire
         public BoxCollider[] marketPiles;
         public Transform worker, helper;
         public GameObject line, park, barrier;
+        public GameObject salvageGate, airGate;
+        public GameObject[] wreckParts, airParts;
         public Transform[] plastic, supplies;
         public GameObject[] piles;
         public Vector3 sale, crusher, gate;

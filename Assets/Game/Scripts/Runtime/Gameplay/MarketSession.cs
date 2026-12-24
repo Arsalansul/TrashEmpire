@@ -13,7 +13,7 @@ namespace TrashEmpire
         ShiftConfig Config => model.Config;
         Vector3 Player => city.worker.position;
         public bool Open => yard.Finished;
-        public bool Inside => Player.z >= Config.passageEnd;
+        public bool Inside => Player.x >= Config.salvage.gateX && Player.z >= Config.passageEnd;
         public int Clean { get; private set; }
         public int Total => parcels.Length;
         public bool Clear => Clean == Total;

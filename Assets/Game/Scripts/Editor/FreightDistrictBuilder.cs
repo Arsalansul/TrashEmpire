@@ -43,7 +43,7 @@ namespace TrashEmpire
             Add("Industrial plaza",P(-35,0,-17),b.Plaza);
             Add("Dispatch garage",P(-41.6f,0,-14.8f),b.Garage);
             Add("Freight bypass",Vector3.zero,()=>b.Bypass(c.delivery));
-            Add("Freight pallets",P(-45,0,-17),b.Pallets);
+            Add("Freight pallets",P(-45,0,-12),b.Pallets);
             Add("Depot crossing",P(-35.5f,0,-20),b.LoadingPad);
             AssetDatabase.SaveAssets();
             EditorSceneManager.MarkSceneDirty(current);
@@ -61,7 +61,7 @@ namespace TrashEmpire
                 if(j%3==0) Tree(x,-31+.6f*Mathf.Cos(j*4),.77f);
                 else Bush(x,.02f,-30.4f,.73f,j%2==0?green:leaf);
             }
-            for(int j=0;j<6;j++) Tree(-51,-23+j*5,.95f);
+            for(int j=0;j<6;j++) Tree(-81,-23+j*5,.95f);
             Slab(0x36bcea,-49,-19,2,19,-.03f);
         }
 
