@@ -15,6 +15,14 @@ namespace TrashEmpire
         public ResidentPlan residents = new();
         public FeedbackPlan feedback = new();
         public FinalePlan finale = new();
+        [System.Serializable]
+        public sealed class EquipmentTier
+        {
+            [Min(1)] public int cost, slots, helperSlots;
+            [Min(.01f)] public float radius, speed, interval;
+        }
+        public EquipmentTier[] equipment = new EquipmentTier[0];
+
         [Min(1)] public int assistantCapacity = 5;
         public AudioPlan audio = new();
 

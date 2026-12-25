@@ -234,7 +234,6 @@ MonoBehaviour:
     pressCost: 150
     dockCost: 200
     factoryCost: 200
-    sweepCost: 50
     overflowDelay: 60
     safeMinutes: 30
     angerPerHour: 5
@@ -266,6 +265,10 @@ MonoBehaviour:
     marketSize: 14
     parkSize: 8
     playgroundSize: 10
+  equipment:
+  - {cost: 300, slots: 14, helperSlots: 7, radius: 3.3, speed: 13, interval: 0.09}
+  - {cost: 900, slots: 18, helperSlots: 9, radius: 3.6, speed: 16, interval: 0.075}
+  - {cost: 2400, slots: 24, helperSlots: 12, radius: 4, speed: 20, interval: 0.055}
   assistantCapacity: 5
   audio:
     musicVolume: 0.35

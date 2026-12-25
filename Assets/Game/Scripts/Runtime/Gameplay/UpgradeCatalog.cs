@@ -40,6 +40,11 @@ namespace TrashEmpire
             this.factory=factory;
         }
 
+        public int UnlockedGear => yard.State.salvageOpen ? 3 : factory.Molding ? 2 :
+            yard.State.installed>=model.Config.playground.seats ? 1 : 0;
+
+        public bool PurchaseGear(Gear gear) => model.BuyGear(gear,UnlockedGear);
+
         public Offer Get(Product id)
         {
             var c=model.Config;

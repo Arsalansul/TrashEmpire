@@ -59,6 +59,35 @@ namespace TrashEmpire.Tests
         }
 
         [Test]
+        public void EquipmentPreservesFullBagAndDoesNotAllowPaidCleaning()
+        {
+            var save=model.Capture();
+            save.street=new bool[city.plastic.Length];
+            save.cash=20000;
+            model.Restore(save);
+            Assert.False(upkeep.Service(0));
+            Assert.False(model.BuyGear(Gear.Pack,0));
+            foreach (Gear gear in System.Enum.GetValues(typeof(Gear)))
+            {
+                for(int i=1;i<=3;i++) Assert.True(model.BuyGear(gear,i));
+                Assert.False(model.BuyGear(gear,3));
+            }
+            Assert.AreEqual(5600,model.Cash);
+            for(int i=0;i<24;i++) model.Add(Cargo.Bottle);
+            save=model.Capture();
+            save.street=new bool[city.plastic.Length];
+            save=JsonUtility.FromJson<ShiftSnapshot>(JsonUtility.ToJson(save));
+            Assert.True(Backpack.Valid(save,city.config));
+            model.Restore(save);
+            Assert.True(model.Full);
+            Assert.AreEqual(24,model.Count);
+            Assert.AreEqual(12,model.HelperSlots);
+            Assert.AreEqual(4,model.Radius);
+            Assert.AreEqual(20,model.PullSpeed);
+            Assert.Less(model.PickupInterval,city.config.pickupInterval);
+        }
+
+        [Test]
         public void PlayerCanTakeTheHelpersTargetAndHelperCanRetarget()
         {
             var target = field.Reserve(city.helper.position);

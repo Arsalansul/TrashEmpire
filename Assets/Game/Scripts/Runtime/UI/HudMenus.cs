@@ -304,7 +304,51 @@ namespace TrashEmpire
         public void Team() => Catalog(CatalogTab.Team);
         public void Order() => Catalog(CatalogTab.Orders);
 
-        enum CatalogTab { Shop, Team, Orders }
+        public void TrackLitter(int area)
+        {
+            bool cancel = upkeep.CleanupArea==area;
+            navigation.Choose(null);
+            upkeep.TrackLitter(cancel ? -1 : area);
+            Close();
+        }
+
+        enum CatalogTab { Shop, Team, Orders, Equipment }
+
+        void DrawEquipment(RectTransform card)
+        {
+            int unlocked = Offers.UnlockedGear;
+            foreach (Gear gear in System.Enum.GetValues(typeof(Gear)))
+            {
+                int level=model.Level(gear);
+                var tier=ShiftModel.Tier(model.Config,level+1);
+                int y=78-95*(int)gear;
+                var row=ui.Icon(card,Glyph.Plate,0,y,770,90).rectTransform;
+                string value=gear switch
+                {
+                    Gear.Pack => $"{model.Slots} → {tier?.slots ?? model.Slots}",
+                    Gear.Helper => $"{model.HelperSlots} → {tier?.helperSlots ?? model.HelperSlots}",
+                    Gear.Radius => $"{model.Radius:0.#} → {tier?.radius ?? model.Radius:0.#}",
+                    _ => $"{model.PullSpeed:0.#} → {tier?.speed ?? model.PullSpeed:0.#}"
+                };
+                ui.Label(row,text["gear."+gear],-193,15,364,38,24);
+                ui.Label(row,tier==null ? text["gear.max"] : value,-193,-20,360,34,21).color=Mint;
+                ui.Label(row,$"{level}/{model.Config.equipment.Length}",49,0,90,44,24);
+                if (tier==null) continue;
+                if (level>=unlocked)
+                {
+                    ui.Label(row,text["gear.lock"+level],233,0,270,74,20).color=Gold;
+                    continue;
+                }
+                var buy=ui.Button(row,HudFactory.Center,233,0,240,64,() =>
+                {
+                    if (!Offers.PurchaseGear(gear)) return;
+                    Close();
+                    Catalog(CatalogTab.Equipment);
+                });
+                buy.GetComponent<Button>().interactable=model.Cash>=tier.cost;
+                ui.Label(buy,text.Format("cash",tier.cost),0,0,220,48,26);
+            }
+        }
 
         void Catalog(CatalogTab tab, Product? focus=null)
         {
@@ -319,17 +363,19 @@ namespace TrashEmpire
 
             void Tab(CatalogTab id,string key,int x)
             {
-                var button = ui.Button(card,HudFactory.Center,x,162,250,63,() =>
+                var button = ui.Button(card,HudFactory.Center,x,162,190,63,() =>
                 {
                     if (id==tab) return;
                     Close();
                     Catalog(id);
                 },id==tab ? Glyph.Blue : Glyph.Plate);
-                ui.Label(button,text[key],0,0,230,51,25).color = id==tab ? Color.white : new Color32(177,199,241,255);
+                ui.Label(button,text[key],0,0,180,51,22).color = id==tab ? Color.white : new Color32(177,199,241,255);
             }
-            Tab(CatalogTab.Shop,"shop",-258);
-            Tab(CatalogTab.Team,"team",0);
-            Tab(CatalogTab.Orders,"catalog.orders",258);
+            Tab(CatalogTab.Shop,"shop",-294);
+            Tab(CatalogTab.Equipment,"gear.title",-98);
+            Tab(CatalogTab.Team,"team",98);
+            Tab(CatalogTab.Orders,"catalog.orders",294);
+            if (tab==CatalogTab.Equipment) { DrawEquipment(card); return; }
             if (tab==CatalogTab.Orders)
             {
                 var body = ui.Rect(card,"Orders",HudFactory.Center,0,-43,760,360);

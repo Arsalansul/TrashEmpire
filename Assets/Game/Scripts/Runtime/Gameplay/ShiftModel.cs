@@ -9,6 +9,8 @@ namespace TrashEmpire
     internal enum PickupBlock { None = 0, Plastic = 1, Cardboard = 2, Glass = 4, Paused = 8, Products = 16,
         Materials = Plastic | Cardboard | Glass | Products }
 
+    internal enum Gear { Pack, Radius, Speed, Helper }
+
     public sealed class ShiftModel
     {
         internal float MusicGain { get; private set; } = 1;
@@ -120,7 +122,27 @@ namespace TrashEmpire
         public int Count => bag.Count;
         public int Cleaned { get; private set; }
         public int Total { get; }
-        internal int Slots => Has(Upgrade.Backpack) ? Config.backpackCapacity : Config.startingCapacity;
+        readonly int[] equipment = new int[4];
+        internal int Level(Gear gear) => equipment[(int)gear];
+        internal static ShiftConfig.EquipmentTier Tier(ShiftConfig config,int level) =>
+            level > 0 && level <= config.equipment.Length ? config.equipment[level-1] : null;
+        ShiftConfig.EquipmentTier Current(Gear gear) => Tier(Config,Level(gear));
+        internal float Radius => Current(Gear.Radius)?.radius ?? Config.park.suctionRadius;
+        internal float PullSpeed => Current(Gear.Speed)?.speed ?? Config.park.pullSpeed;
+        internal float PickupInterval => Current(Gear.Speed)?.interval ?? Config.pickupInterval;
+        internal int HelperSlots => Current(Gear.Helper)?.helperSlots ?? Config.assistantCapacity;
+        internal bool BuyGear(Gear gear,int unlocked)
+        {
+            int level = Level(gear);
+            var tier = Tier(Config,level+1);
+            if (level>=unlocked || tier==null || tier.cost<=0 || Cash<tier.cost) return false;
+            Pay(tier.cost);
+            equipment[(int)gear]++;
+            Notify();
+            return true;
+        }
+
+        internal int Slots => Has(Upgrade.Backpack) ? (Current(Gear.Pack)?.slots ?? Config.backpackCapacity) : Config.startingCapacity;
         internal int BoxesPerSlot => MarketOpen ? Math.Max(1,Config.playground.boxesPerSlot) : 1;
         internal int CardboardCapacity => Slots*BoxesPerSlot;
         public int Capacity => !Mixed && Load==Cargo.Cardboard ? CardboardCapacity : Slots;
@@ -257,6 +279,7 @@ namespace TrashEmpire
 
         internal ShiftSnapshot Capture() => new()
         {
+            equipment = (int[])equipment.Clone(),
             hasVolume = true, musicGain = MusicGain, effectsGain = EffectsGain,
             lessons = Tutorial.Progress,
             next = Next, cash = Cash, paid = Paid, completed = Completed, sold = Sold,
@@ -283,6 +306,9 @@ namespace TrashEmpire
             Paid = data.paid;
             Completed = data.completed;
             Sold = data.sold;
+            for (int i=0;i<equipment.Length;i++)
+                equipment[i] = data.equipment != null && i<data.equipment.Length && Tier(Config,data.equipment[i])!=null
+                    ? data.equipment[i] : 0;
             bag.Restore(data);
             Elapsed = data.elapsed;
             Finished = data.shiftFinished;

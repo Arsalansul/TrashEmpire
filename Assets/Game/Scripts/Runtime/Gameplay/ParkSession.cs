@@ -162,14 +162,14 @@ namespace TrashEmpire
             if (pending < 0) return false;
             var item = bottles[pending];
             var target = city.worker.position + Vector3.up;
-            if (Vector3.Distance(item.position, city.worker.position) > (Vacuum ? plan.suctionRadius : model.Config.pickupRadius))
+            if (Vector3.Distance(item.position, city.worker.position) > (Vacuum ? model.Radius : model.Config.pickupRadius))
             {
                 pending = -1;
                 return false;
             }
             if (Vacuum)
             {
-                item.position = Vector3.MoveTowards(item.position, target, plan.pullSpeed * dt);
+                item.position = Vector3.MoveTowards(item.position, target, model.PullSpeed * dt);
                 if (item.position != target) return false;
             }
             state.collected[pending] = true;

@@ -125,7 +125,7 @@ namespace TrashEmpire
                 int free = Mathf.Clamp(p.capacity-s.glass,0,p.carryLimit);
                 while (s.transit < free)
                 {
-                    var item = upkeep.NearestGround(1,worker.position,model.Config.park.suctionRadius,Cargo.Glass);
+                    var item = upkeep.NearestGround(1,worker.position,model.Radius,Cargo.Glass);
                     if (!item || !upkeep.TakeGround(1,item)) break;
                     s.transit++;
                 }

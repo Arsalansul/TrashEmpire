@@ -115,6 +115,7 @@ namespace TrashEmpire
             if (Driving || p!=null && Locked(p)!=null) return;
             parkGate=false;
             westRoute=null;
+            upkeep.TrackLitter(-1);
             Selected=p;
             if (p!=null) selectedPoint=Broken(p) ? p.At : Interaction(p);
             model.ReservedOutput=p!=null && selectedPoint!=p.At ? p.Id : null;

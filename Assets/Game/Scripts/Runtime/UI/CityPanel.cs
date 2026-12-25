@@ -140,8 +140,14 @@ namespace TrashEmpire
                     });
                     ui.Label(guide,text[city.Target == i ? "civic.cancel" : "civic.walk"],0,0,99,40,17);
                 }
-                else if (d.litter == 0) continue;
-                int cost = d.broken ? city.RepairCost(i) : p.sweepCost;
+                else
+                {
+                    if (d.litter == 0) continue;
+                    var path = ui.Button(row,HudFactory.Center,285,0,166,50,()=>menus.TrackLitter(area));
+                    ui.Label(path,text[city.CleanupArea==area ? "civic.cancel" : "yard.path"],0,0,154,42,17);
+                    continue;
+                }
+                int cost = city.RepairCost(i);
                 var action = ui.Button(row,HudFactory.Center,285,0,166,50,() =>
                 {
                     if (!city.Service(area)) return;
@@ -149,7 +155,7 @@ namespace TrashEmpire
                     Show(false);
                 });
                 action.GetComponent<Button>().interactable = model.Cash >= cost;
-                ui.Label(action,text.Format(d.broken ? "civic.pay" : "civic.sweep",cost),0,0,154,42,18);
+                ui.Label(action,text.Format("civic.pay",cost),0,0,154,42,18);
             }
             ui.Label(card,text.Format("civic.tip",p.repairSeconds),0,-191,750,52,19);
         }

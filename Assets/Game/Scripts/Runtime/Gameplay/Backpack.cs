@@ -58,7 +58,7 @@ namespace TrashEmpire
 
         public static bool Valid(ShiftSnapshot data, ShiftConfig config)
         {
-            int slots = data.next > Upgrade.Backpack ? config.backpackCapacity : config.startingCapacity;
+            int slots = data.next > Upgrade.Backpack ? (ShiftModel.Tier(config,data.equipment is { Length: > 0 } ? data.equipment[0] : 0)?.slots ?? config.backpackCapacity) : config.startingCapacity;
             int fold = config.playground ? Math.Max(1,config.playground.boxesPerSlot) : 1;
             if (data.count < 0 || (uint)Legacy(data) >= Kinds) return false;
             if (data.contents == null || data.contents.Length == 0)

@@ -95,13 +95,13 @@ namespace TrashEmpire
             }
             if (Clear || !model.CanPickUp(Cargo.Cardboard)) return false;
             int i = Closest();
-            if (i < 0 || Vector3.Distance(Player, Point(i)) > Config.park.suctionRadius)
+            if (i < 0 || Vector3.Distance(Player, Point(i)) > model.Radius)
                 return false;
             collected[i] = true;
             Clean++;
             parcels[i].gameObject.SetActive(false);
             model.Add(Cargo.Cardboard);
-            delay = Config.pickupInterval;
+            delay = model.PickupInterval;
             return true;
         }
 

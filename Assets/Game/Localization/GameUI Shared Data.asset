@@ -963,6 +963,46 @@ MonoBehaviour:
     m_Key: "scrap.parts"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815523000
+    m_Key: "gear.title"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815523001
+    m_Key: "gear.Pack"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815523002
+    m_Key: "gear.Helper"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815523003
+    m_Key: "gear.Speed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815523004
+    m_Key: "gear.Radius"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815523005
+    m_Key: "gear.max"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815523006
+    m_Key: "gear.lock0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815523007
+    m_Key: "gear.lock1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815523008
+    m_Key: "gear.lock2"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815523009
+    m_Key: "gear.clean"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815522000
     m_Key: "yard.carousel"
     m_Metadata:

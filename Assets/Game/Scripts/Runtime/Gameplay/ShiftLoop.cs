@@ -169,7 +169,7 @@ namespace TrashEmpire
             if (!selling && !loading && !pickup && !model.Full && Time.time >= nextPickup && upkeep.TryCollect(field))
             {
                 avatar.Pickup();
-                nextPickup = Time.time + config.pickupInterval;
+                nextPickup = Time.time + model.PickupInterval;
             }
             if (Time.time >= nextSale)
             {
@@ -193,16 +193,16 @@ namespace TrashEmpire
                 if (park.TryCollect(Time.deltaTime))
                 {
                     avatar.Pickup();
-                    nextPickup = Time.time + config.pickupInterval;
+                    nextPickup = Time.time + model.PickupInterval;
                 }
                 return;
             }
             if (!model.CanPickUp(Cargo.Bottle) || park.Open && !park.Running && !model.Full && Near(scene.gate, config.gateRadius)) return;
-            var item = field.Nearest(scene.worker.position, config.pickupRadius, streetOnly:true);
+            var item = field.Nearest(scene.worker.position, park.Open && park.Vacuum ? model.Radius : config.pickupRadius, streetOnly:true);
             if (!item) return;
             model.Collect(field.Take(item), false);
             avatar.Pickup();
-            nextPickup = Time.time + config.pickupInterval;
+            nextPickup = Time.time + model.PickupInterval;
         }
 
         Destination ChooseDestination(bool selling, bool loading, bool pickup, bool hasItem)
@@ -373,6 +373,7 @@ namespace TrashEmpire
                     hint = "civic.fix0";
                 }
             }
+            if (!delivery.Driving && upkeep.Target<0) upkeep.GuideLitter(ref target,ref hint);
             navigation.Guide(ref target,ref hint);
             if (park.Inside && (target.z < -config.park.halfSize.y ||
                 target.x < -config.park.halfSize.x && target.z <= config.park.halfSize.y))

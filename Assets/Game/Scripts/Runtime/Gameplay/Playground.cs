@@ -236,14 +236,14 @@ namespace TrashEmpire
             else if(model.CanPickUp(Cargo.Cardboard) && !Near(p.sale) && !Near(p.intake) && !Near(p.output))
             {
                 int i=Nearest();
-                if(i>=0 && Vector3.Distance(boxes[i].position,actor.position)<model.Config.park.suctionRadius)
+                if(i>=0 && Vector3.Distance(boxes[i].position,actor.position)<model.Radius)
                     s.cleared[i]=true;
                 else if(EntryClear && Near(p.supply) && s.stock>0) s.stock--;
                 else return;
                 model.Add(Cargo.Cardboard);
             }
             else return;
-            next=model.Config.pickupInterval;
+            next=model.Count>0 && model.Load==Cargo.Cardboard ? model.PickupInterval : model.Config.pickupInterval;
         }
 
         public string Goal => Finished ? "yard.done" : !EntryClear ? "yard.entry" : !Built ? "yard.press" :

@@ -60,8 +60,8 @@ namespace TrashEmpire
             deliveryStep = Mathf.Clamp(gateStep,0,2);
             waypoint = deliveryStep > 0 ? length : Mathf.Clamp(step,0,length);
             state = State.Returning;
-            Load = Mathf.Clamp(count, 1, Config.assistantCapacity);
-            view.SetLoad(Load, Config.assistantCapacity, LoadKind);
+            Load = Mathf.Clamp(count, 1, model.HelperSlots);
+            view.SetLoad(Load, model.HelperSlots, LoadKind);
         }
 
         Vector3 Gate(Kiosk destination, int step)
@@ -140,7 +140,7 @@ namespace TrashEmpire
                 Load = 0;
                 model.SellAssistantBatch(count,count * model.Price(LoadKind,buyer));
                 LoadKind = Cargo.Bottle;
-                view.SetLoad(0, Config.assistantCapacity);
+                view.SetLoad(0, model.HelperSlots);
                 state = State.Searching;
             }
             else
@@ -153,11 +153,11 @@ namespace TrashEmpire
                 {
                     Load++;
                     model.Collect(field.Take(item), true);
-                    if (Load >= Config.assistantCapacity) break;
+                    if (Load >= model.HelperSlots) break;
                     item = field.Nearest(actor.position, Config.pickupRadius, kind:LoadKind);
                 } while (item);
                 view.Pickup();
-                view.SetLoad(Load, Config.assistantCapacity, LoadKind);
+                view.SetLoad(Load, model.HelperSlots, LoadKind);
                 state = State.Returning;
             }
         }

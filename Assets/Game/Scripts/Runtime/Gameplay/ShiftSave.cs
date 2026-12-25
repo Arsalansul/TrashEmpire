@@ -13,6 +13,7 @@ namespace TrashEmpire
     [Serializable]
     internal sealed class ShiftSnapshot
     {
+        public int[] equipment;
         public bool hasVolume;
         public float musicGain, effectsGain;
         public Lessons lessons;

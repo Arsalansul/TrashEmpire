@@ -172,7 +172,8 @@ namespace TrashEmpire
 
         public bool TryCollect(BottleField field)
         {
-            float best = city.config.pickupRadius * city.config.pickupRadius;
+            float radius = park.Open && park.Vacuum ? model.Radius : city.config.pickupRadius;
+            float best = radius * radius;
             int area = -1, slot = -1;
             for (int i = 0; i < Spawning; i++)
             for (int j = 0; j < Plan.litterSlots; j++)
@@ -194,8 +195,21 @@ namespace TrashEmpire
 
         public event System.Action Serviced;
 
+        public int CleanupArea { get; private set; } = -1;
+        public void TrackLitter(int area) => CleanupArea = area;
+        public void GuideLitter(ref Vector3 target,ref string hint)
+        {
+            if (CleanupArea<0) return;
+            var item = NearestGround(CleanupArea,city.worker.position,float.PositiveInfinity,null);
+            if (!item || State.districts[CleanupArea].broken) { CleanupArea=-1; return; }
+            if (model.Full) return;
+            target = item.position;
+            hint = model.AutoPickup ? "gear.clean" : "pickup.resume";
+        }
+
         public void Select(int i)
         {
+            CleanupArea = -1;
             Target = i;
             Work = 0;
         }
@@ -204,11 +218,11 @@ namespace TrashEmpire
         {
             if (i < 0 || i >= Open) return false;
             var d = State.districts[i];
-            int cost = d.broken ? RepairCost(i) : Plan.sweepCost;
-            if (model.Cash < cost || (!d.broken && d.litter == 0)) return false;
+            if (!d.broken) return false;
+            int cost = RepairCost(i);
+            if (model.Cash < cost) return false;
             model.Pay(cost);
-            if (d.broken) d.Repair(Plan);
-            else d.Sweep(-1);
+            d.Repair(Plan);
             if (Target == i) Select(-1);
             Draw();
             model.ParkChanged();
