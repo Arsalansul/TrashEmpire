@@ -1014,6 +1014,46 @@ MonoBehaviour:
     m_Localized: "Секции · {0}/{1}"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815524000
+    m_Localized: "Забери готовое стекло слева"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815524001
+    m_Localized: "Забери ящики слева"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815524002
+    m_Localized: "Забери хлопья на выходе"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815524003
+    m_Localized: "Вход заполнен"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815524004
+    m_Localized: "Дождись переработки"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815524005
+    m_Localized: "Выход заполнен"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815524006
+    m_Localized: "Дождись отгрузки конвейером"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815524007
+    m_Localized: "Освободи место в рюкзаке"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815524008
+    m_Localized: "Включи изделия в фильтре"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815524009
+    m_Localized: "Отмени маршрут к другому станку"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815523000
     m_Localized: "Снаряжение"
     m_Metadata:

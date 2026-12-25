@@ -16,6 +16,7 @@ namespace TrashEmpire
         readonly string[] keys = { "route.auto","route.sell","route.make" };
         (PlasticMode mode, bool enabled, bool reserve, int missing, int shipment)? shown;
         StationStatus last;
+        string lastAction;
 
         public ProductionReadout(HudFactory ui, Transform parent, GameText text, Playground yard, ShiftModel model)
         {
@@ -100,7 +101,9 @@ namespace TrashEmpire
             if (visible)
             {
                 PlacePanel(card,player,80);
-                if (s.Kind != last.Kind)
+                var warning = s.Warning(model);
+                bool changed = s.Kind != last.Kind || warning.action != lastAction;
+                if (changed)
                 {
                     string key = s.Kind switch
                     {
@@ -110,13 +113,14 @@ namespace TrashEmpire
                         Recipe.Crate => "recipe.crate",
                         _ => "recipe.paper"
                     };
-                    recipe.text = text.Format(key,s.Required,s.Seconds);
+                    recipe.text = warning.title!=null ? text[warning.title] : text.Format(key,s.Required,s.Seconds);
                 }
-                if (s.Kind!=last.Kind || s.Input!=last.Input || s.Output!=last.Output || s.Blocked!=last.Blocked)
+                if (changed || s.Input!=last.Input || s.Output!=last.Output)
                 {
-                    quantity.text = s.Blocked ? text["recipe.full"] : text.Format("recipe.stock",s.Input,s.Output);
-                    quantity.color = s.Blocked ? new Color32(255,208,65,255) : new Color32(167,238,255,255);
+                    quantity.text = warning.action!=null ? text[warning.action] : text.Format("recipe.stock",s.Input,s.Output);
+                    quantity.color = warning.action!=null ? new Color32(255,208,65,255) : new Color32(167,238,255,255);
                 }
+                lastAction = warning.action;
                 fill.sizeDelta = new Vector2(342*s.Progress,12);
             }
             last = s;

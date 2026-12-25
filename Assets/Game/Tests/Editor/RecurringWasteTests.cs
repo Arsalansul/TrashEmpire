@@ -93,6 +93,23 @@ namespace TrashEmpire.Tests
             Assert.AreEqual(sold,model.Sold);
         }
 
+        [Test]
+        public void SorterExplainsWhenToWaitOrCollect()
+        {
+            var p=city.config.factory;
+            var queue=new StationStatus(Recipe.Glass,p.capacity,1,0,p.sortSeconds,0);
+            var full=new StationStatus(Recipe.Glass,p.capacity,1,p.SortedCapacity,p.sortSeconds,0,true);
+            Assert.IsNull(queue.Warning(model).action);
+            model.Add(Cargo.Glass);
+            Assert.AreEqual("recipe.wait",queue.Warning(model).action);
+            Assert.AreEqual("recipe.takeGlass",full.Warning(model).action);
+            model.ReservedOutput=Stop.Molder;
+            Assert.AreEqual("recipe.route",full.Warning(model).action);
+            model.ReservedOutput=null;
+            for(int i=1;i<model.Slots;i++) model.Add(Cargo.Glass);
+            Assert.AreEqual("recipe.space",full.Warning(model).action);
+        }
+
         [TestCase(24)]
         [TestCase(12)]
         public void UpgradedLoadsUseTwoBalancedColumns(int capacity)

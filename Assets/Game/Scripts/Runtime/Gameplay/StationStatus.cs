@@ -23,6 +23,33 @@ namespace TrashEmpire
             Blocked = blocked;
         }
 
+        public (string title,string action) Warning(ShiftModel model)
+        {
+            (Cargo raw,Cargo product,Stop station,int limit,string take) info;
+            switch (Kind)
+            {
+                case Recipe.Glass:
+                    info=(Cargo.Glass,Cargo.SortedGlass,Stop.Sorter,model.Config.factory.capacity,"recipe.takeGlass");
+                    break;
+                case Recipe.Crate:
+                    info=(Cargo.Block,Cargo.Crate,Stop.Molder,Mathf.Max(model.Config.factory.capacity,Required),"recipe.takeCrate");
+                    break;
+                case Recipe.Plastic:
+                    info=(Cargo.Bottle,Cargo.Flakes,Stop.Crusher,model.Line.Recipe.inputCapacity,"recipe.takeFlakes");
+                    break;
+                default: return default;
+            }
+            if (!model.Operational(Kind==Recipe.Plastic ? 0 : 4)) return default;
+            if (!Blocked)
+                return Input>=info.limit && model.Carries(info.raw) ? ("recipe.queue","recipe.wait") : default;
+            const string full="recipe.outputFull";
+            if (Kind==Recipe.Plastic && model.Has(Upgrade.Conveyor)) return (full,"recipe.conveyor");
+            if (!model.CanCarry(info.product)) return (full,"recipe.space");
+            if (!model.AllowsPickup(info.product)) return (full,model.AutoPickup ? "recipe.filter" : "pickup.resume");
+            if (model.ReservedOutput.HasValue && model.ReservedOutput!=info.station) return (full,"recipe.route");
+            return (full,info.take);
+        }
+
         public static StationStatus Press(Workshop state, PlaygroundPlan p, Cargo held)
         {
             bool block = state.job == Cargo.Block || state.remaining <= 0 &&

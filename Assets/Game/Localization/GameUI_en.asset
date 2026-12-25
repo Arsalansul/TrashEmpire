@@ -966,6 +966,46 @@ MonoBehaviour:
     m_Localized: "Sections · {0}/{1}"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815524000
+    m_Localized: "Collect sorted glass on the left"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815524001
+    m_Localized: "Collect crates on the left"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815524002
+    m_Localized: "Collect flakes at the output"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815524003
+    m_Localized: "Input full"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815524004
+    m_Localized: "Wait for processing"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815524005
+    m_Localized: "Output full"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815524006
+    m_Localized: "Wait for the conveyor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815524007
+    m_Localized: "Make room in your backpack"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815524008
+    m_Localized: "Enable products in the filter"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815524009
+    m_Localized: "Cancel the other station route"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815523000
     m_Localized: "Equipment"
     m_Metadata:
