@@ -271,6 +271,7 @@ namespace TrashEmpire
         {
             if (delivery.Driving) return;
             if (salvage.Inside) menus.Map();
+            else if (yard.Repairing && !trade.Open) menus.CarouselObjective();
             else if (delivery.Available) menus.Order();
             else if (factory.Open && factory.Sorting && !factory.Hired ||
                 yard.Active && !factory.Open && yard.Built && !yard.Hired ||

@@ -1014,6 +1014,34 @@ MonoBehaviour:
     m_Localized: "Секции · {0}/{1}"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815522000
+    m_Localized: "Карусель"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815522001
+    m_Localized: "Сдай бутылки в дробилку. Погрузчик отвезёт хлопья к прессу. Отнеси красный блок к карусели. Картон даёт только тюки."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815522002
+    m_Localized: "Включить «Авто» и показать путь"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815522003
+    m_Localized: "Показать путь"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815522004
+    m_Localized: "Забери красный блок у пресса"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815522005
+    m_Localized: "Погрузчик везёт хлопья"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815522006
+    m_Localized: "Пресс делает красный блок"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815498100
     m_Localized: "Магнит отключает весь подбор, даже готовых изделий."
     m_Metadata:

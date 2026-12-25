@@ -31,7 +31,7 @@ namespace TrashEmpire
             p.gate = Module("West gate",()=>Fence(0,0,8,true)).transform;
             p.pressView = Module("Twin press",Press).transform;
             p.loader = Module("Loader cart",Cart).transform;
-            p.block = Module("Plastic block",()=>Bundle(teal)).transform;
+            p.block = Module("Plastic block",PlasticBlock).transform;
             p.bale = Module("Paper bale",()=>Bundle(0xcf8749)).transform;
             p.kiosk = Module("Playground sales",PlaygroundKiosk).transform;
             AssetDatabase.CreateAsset(p,path);
@@ -186,6 +186,20 @@ namespace TrashEmpire
             B(teal,1.91f,.21f,.23f,.95f,.21f,1.05f);
             for (int i=0;i<4;i++) B(0xa0b3ba,1.57f+i*.23f,.42f,.23f,.17f,.11f,.89f);
             Block(0,0,3,3,2);
+        }
+
+        [UnityEditor.MenuItem("Trash Empire/Refresh plastic block")]
+        public static void RefreshPlasticBlock()
+        {
+            var b = new DistrictBuilder { mat=UnityEditor.AssetDatabase.LoadAssetAtPath<Material>(Dir+"Art/Materials/Daylight.mat") };
+            b.Redraw("Plastic block",b.PlasticBlock);
+            UnityEditor.AssetDatabase.SaveAssets();
+        }
+
+        void PlasticBlock()
+        {
+            B(0xe33236,0,0,0,.46f,.27f,.46f);
+            B(0xff5445,0,.27f,0,.46f,.04f,.46f);
         }
 
         void Bundle(int color)

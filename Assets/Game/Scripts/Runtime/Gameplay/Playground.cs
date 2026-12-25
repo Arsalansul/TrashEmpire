@@ -33,6 +33,7 @@ namespace TrashEmpire
         public bool InIndustry => Finished && model.Config.industry.Inside(actor.position,p);
         public bool Inside => Active && !InIndustry && actor.position.x < p.origin.x + p.halfSize.x;
         public bool CanRoute => Active && Built && Hired;
+        public bool Repairing => CanRoute && State.installed < p.seats;
         public bool Reserve => CanRoute && State.NeedsPlastic(p,model);
 
         public void Route(PlasticMode mode)
@@ -122,6 +123,7 @@ namespace TrashEmpire
         public void Refresh()
         {
             model.PlaygroundOpen = Active;
+            model.RepairBlocksNeeded = Active ? Mathf.Max(0,p.seats-State.installed) : 0;
             model.MarketOpen = Active && Finished;
             // Keep the district visible while PlayerDriver still limits travel to the residential edge.
             press.gameObject.SetActive(Active && Built);
@@ -247,6 +249,39 @@ namespace TrashEmpire
         public string Goal => Finished ? "yard.done" : !EntryClear ? "yard.entry" : !Built ? "yard.press" :
             !Hired ? "yard.loader" : State.installed<p.seats ? "yard.repair" : "yard.clean";
 
+        public void GuideRepair(Vector3 crusher, Transform bottle, ref Vector3 target, ref string hint)
+        {
+            if (!Repairing) return;
+            if (model.Carries(Cargo.Block))
+            {
+                target = root.position+p.repair;
+                hint = "yard.fit";
+                return;
+            }
+            if (State.blocks>0 && model.CanCarry(Cargo.Block))
+            {
+                target = root.position+p.output;
+                hint = "yard.takeBlock";
+                return;
+            }
+            if (!model.CanCarry(Cargo.Block) && !model.Carries(Cargo.Bottle)) return;
+            if (State.job==Cargo.Block || State.flakes>=p.inputPerUnit || State.shipment>=p.inputPerUnit-State.flakes)
+            {
+                target = root.position+p.output;
+                hint = State.job!=Cargo.Block && State.flakes<p.inputPerUnit ? "yard.transit" : "yard.waitBlock";
+                return;
+            }
+            target = crusher;
+            if (State.mode==PlasticMode.Sell) hint = "route.switch";
+            else if (model.Carries(Cargo.Bottle)) hint = "yard.plastic";
+            else if (bottle && model.CanCarry(Cargo.Bottle))
+            {
+                target = bottle.position;
+                hint = "learn.bottles";
+            }
+            else hint = "yard.plastic";
+        }
+
         public Vector3 Guide(out string key)
         {
             key="yard.go";
@@ -256,7 +291,7 @@ namespace TrashEmpire
                 return new Vector3(-model.Config.halfWidth,0,p.origin.z);
             }
             if(model.Count>0 && Near(p.sale)){key="yard.sell";return root.position+p.sale;}
-            if(model.Load==Cargo.Block && State.installed<p.seats){key="yard.fit";return root.position+p.repair;}
+            if(model.Carries(Cargo.Block) && State.installed<p.seats){key="yard.fit";return root.position+p.repair;}
             if(model.Load==Cargo.Cardboard && Built && (model.Full || Near(p.intake) || Nearest()<0)){key="yard.feed";return root.position+p.intake;}
             if(model.Count>0 && (model.Load!=Cargo.Cardboard || model.Full || Nearest()<0)){key="yard.sell";return root.position+p.sale;}
             if(model.Count==0 && State.blocks+State.bales>0){key="yard.take";return root.position+p.output;}

@@ -359,12 +359,26 @@ namespace TrashEmpire
                 hint = upkeep.RepairHint(upkeep.Target);
             }
             if (upkeep.Target < 0) GuideSale(selling,goal,ref target,ref hint);
+            if (upkeep.Target < 0 && !delivery.Driving && !market.Open && yard.Repairing)
+            {
+                yard.GuideRepair(scene.crusher,item,ref target,ref hint);
+                if (!model.Operational(2) && hint is not ("yard.fit" or "yard.takeBlock"))
+                {
+                    target = upkeep.Site(2);
+                    hint = "civic.fix2";
+                }
+                else if (!model.Operational(0) && hint is ("yard.plastic" or "route.switch" or "learn.bottles"))
+                {
+                    target = scene.crusher;
+                    hint = "civic.fix0";
+                }
+            }
             navigation.Guide(ref target,ref hint);
             if (park.Inside && (target.z < -config.park.halfSize.y ||
                 target.x < -config.park.halfSize.x && target.z <= config.park.halfSize.y))
                 target = scene.gate;
             target = ThroughPassages(target);
-            bool output = model.ReservedOutput.HasValue || hint is "yard.take" or "works.pick" or "works.take" ||
+            bool output = model.ReservedOutput.HasValue || hint is "yard.take" or "yard.takeBlock" or "works.pick" or "works.take" ||
                 hint == null && goal == Destination.Pickup;
             if (output && !model.AllowsPickup(Cargo.Flakes))
                 hint = model.AutoPickup ? "pickup.needProducts" : "pickup.resume";

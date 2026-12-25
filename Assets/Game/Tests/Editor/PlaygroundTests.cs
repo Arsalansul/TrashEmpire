@@ -96,7 +96,16 @@ namespace TrashEmpire.Tests
                 m.AdvanceProduction(.1f,yard.Reserve);
             }
             Assert.AreEqual(5,yard.State.blocks);
+            var target = Vector3.zero;
+            string hint = null;
+            yard.GuideRepair(Vector3.zero,null,ref target,ref hint);
+            Assert.AreEqual("yard.takeBlock",hint);
+            Assert.AreEqual(p.origin+p.output,target);
             Visit(p.output,5);
+            Assert.IsNull(m.SaleItem(Kiosk.Playground));
+            yard.GuideRepair(Vector3.zero,null,ref target,ref hint);
+            Assert.AreEqual("yard.fit",hint);
+            Assert.AreEqual(p.origin+p.repair,target);
             Visit(p.repair,5);
             yard.Restore(JsonUtility.FromJson<Workshop>(JsonUtility.ToJson(yard.State)));
             Assert.IsTrue(yard.Finished);

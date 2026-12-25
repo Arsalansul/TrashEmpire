@@ -270,6 +270,27 @@ namespace TrashEmpire
             ui.Label(resume, text["resume"], 0, 0, 390, 49, 30);
         }
 
+        public void CarouselObjective()
+        {
+            var p = model.Config.playground;
+            var card = Window(text["yard.carousel"],Glyph.Gear);
+            ui.Item(card,Cargo.Bottle,-185,54,44);
+            ui.Label(card,$"×{p.inputPerUnit} →",-120,54,82,40,25);
+            ui.Item(card,Cargo.Flakes,-52,54,44);
+            ui.Label(card,$"×{p.inputPerUnit} →",15,54,82,40,25);
+            ui.Item(card,Cargo.Block,85,54,44);
+            ui.Label(card,$"→ {yard.State.installed}/{p.seats}",170,54,116,40,25);
+            ui.Label(card,text["yard.recipe"],0,-20,530,94,22);
+            bool sell = yard.State.mode == PlasticMode.Sell;
+            var guide = ui.Button(card,HudFactory.Center,0,-111,454,63,() =>
+            {
+                if (sell) yard.Route(PlasticMode.Auto);
+                navigation.Choose(null);
+                Close();
+            });
+            ui.Label(guide,text[sell ? "yard.autoPath" : "yard.path"],0,0,430,49,25);
+        }
+
         public void ParkObjective(ParkSession park, string progress)
         {
             var card = Window(text["park.name"], Glyph.Trees);

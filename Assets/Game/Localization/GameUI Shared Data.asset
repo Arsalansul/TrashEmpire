@@ -963,6 +963,34 @@ MonoBehaviour:
     m_Key: "scrap.parts"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815522000
+    m_Key: "yard.carousel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815522001
+    m_Key: "yard.recipe"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815522002
+    m_Key: "yard.autoPath"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815522003
+    m_Key: "yard.path"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815522004
+    m_Key: "yard.takeBlock"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815522005
+    m_Key: "yard.transit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815522006
+    m_Key: "yard.waitBlock"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815498100
     m_Key: "coach.magnet"
     m_Metadata:

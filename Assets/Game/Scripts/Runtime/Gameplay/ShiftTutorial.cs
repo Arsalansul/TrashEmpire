@@ -52,7 +52,7 @@ namespace TrashEmpire
                 if ((Progress & Lessons.Press) == 0)
                 {
                     if (route == "yard.feed") return "coach.press";
-                    if (route == "yard.take") return "coach.output";
+                    if (route is "yard.take" or "yard.takeBlock") return "coach.output";
                     if (route == "yard.fit") return "coach.fit";
                 }
                 if (route != "learn.bottles") return route is "yard.collect" or "trade.collect"

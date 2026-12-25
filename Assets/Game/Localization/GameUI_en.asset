@@ -966,6 +966,34 @@ MonoBehaviour:
     m_Localized: "Sections · {0}/{1}"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815522000
+    m_Localized: "Carousel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815522001
+    m_Localized: "Feed bottles into the crusher. The loader takes flakes to the press. Bring the red block to the carousel. Cardboard only makes bales."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815522002
+    m_Localized: "Enable Auto and show route"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815522003
+    m_Localized: "Show route"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815522004
+    m_Localized: "Take the red block from the press"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815522005
+    m_Localized: "Loader delivering flakes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815522006
+    m_Localized: "Press making a red block"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815498100
     m_Localized: "Turn off the magnet to stop all pickups, even finished goods."
     m_Metadata:

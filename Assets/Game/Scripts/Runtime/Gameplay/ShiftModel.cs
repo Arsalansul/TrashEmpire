@@ -205,6 +205,7 @@ namespace TrashEmpire
         }
 
         internal bool PlaygroundOpen { get; set; }
+        internal int RepairBlocksNeeded { get; set; }
         internal bool MarketOpen { get; set; }
 
         internal Kiosk? Buyer(Cargo item) => Config.trade.Destination(item) switch
@@ -237,6 +238,7 @@ namespace TrashEmpire
             for (int i=0;i<Backpack.Kinds;i++)
             {
                 var kind = (Cargo)i;
+                if (kind == Cargo.Block && Amount(kind) <= RepairBlocksNeeded) continue;
                 if (Carries(kind) && Buyer(kind)==kiosk) return kind;
             }
             return null;
