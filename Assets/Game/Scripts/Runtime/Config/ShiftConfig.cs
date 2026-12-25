@@ -60,6 +60,7 @@ namespace TrashEmpire
         [Min(.01f)] public float crusherRadius = 1.25f;
         [Min(.01f)] public float gateRadius = 1.6f;
         [Min(.01f)] public float stackSpacing = .34f;
+        [Min(.01f)] public float stackWidth = .82f;
 
         [Header("Movement and input")]
         [Min(.01f)] public float moveSpeed = 6;
@@ -120,6 +121,7 @@ namespace TrashEmpire
             public float reachResponse = 20;
             public Vector3 pitch = new(5, 6, 13);
             public float sway = .026f;
+            public float loadSway = 6, loadBounce = 2;
             public float bounce = .065f;
             public float breathing = .016f;
             public float bend = .045f;

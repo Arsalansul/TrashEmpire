@@ -58,6 +58,20 @@ namespace TrashEmpire.Tests
             upkeep.Tick(plan.litterSeconds*3,false,null,field);
         }
 
+        [TestCase(24)]
+        [TestCase(12)]
+        public void UpgradedLoadsUseTwoBalancedColumns(int capacity)
+        {
+            var config = city.config;
+            for (int slot=0;slot<capacity;slot++)
+            {
+                var pos = CollectorView.Position(slot,true,config);
+                Assert.AreEqual((slot/2)*config.stackSpacing,pos.y);
+                Assert.AreEqual((slot%2==0 ? -1 : 1)*config.stackWidth/2,pos.x);
+                Assert.AreEqual(Vector3.up*(slot*config.stackSpacing),CollectorView.Position(slot,false,config));
+            }
+        }
+
         [Test]
         public void EquipmentPreservesFullBagAndDoesNotAllowPaidCleaning()
         {

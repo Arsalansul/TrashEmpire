@@ -111,7 +111,7 @@ namespace TrashEmpire
             float shake = Mathf.Sin(Clock * 12) * Protest;
             torso.localRotation = Quaternion.Euler(pitch + 26 * Strike, 7 * swing + 19 * Strike, 3 * swing + 5 * shake);
             head.localRotation = Quaternion.Euler(-pitch * .62f + 2 * breath, -5 * swing + shake * 27, -2 * swing);
-            Load.localRotation = Quaternion.Euler(-pitch * .8f + 2 * bounce, 0, -6 * swing);
+            Load.localRotation = Quaternion.Euler(-pitch * .8f + Settings.loadBounce * bounce, 0, -Settings.loadSway * swing);
             for (int i = 0; i < 2; i++)
             {
                 float side = 2 * i - 1;

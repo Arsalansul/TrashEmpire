@@ -377,6 +377,7 @@ MonoBehaviour:
   crusherRadius: 1.25
   gateRadius: 1.6
   stackSpacing: 0.34
+  stackWidth: 0.82
   moveSpeed: 6
   assistantSpeed: 4
   arrivalRadius: 0.3
@@ -424,6 +425,8 @@ MonoBehaviour:
     reachResponse: 20
     pitch: {x: 5, y: 6, z: 13}
     sway: 0.026
+    loadSway: 6
+    loadBounce: 2
     bounce: 0.065
     breathing: 0.016
     bend: 0.045
