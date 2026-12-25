@@ -27,6 +27,7 @@ namespace TrashEmpire
         int waypoint;
         int length;
         float searchDelay;
+        float pickupRemaining;
 
         public AssistantDriver(Transform actor, IAssistantView view, BottleField field, ShiftModel model, Vector3 sale, Transform marketSale = null)
         {
@@ -49,7 +50,7 @@ namespace TrashEmpire
             int gateStep = 0, Kiosk route = Kiosk.Residential)
         {
             buyer = route;
-            if (!returning)
+            if (!returning && count <= 0)
             {
                 returnStep = Mathf.Clamp(-gateStep,0,2);
                 return;
@@ -62,6 +63,8 @@ namespace TrashEmpire
             state = State.Returning;
             Load = Mathf.Clamp(count, 1, model.HelperSlots);
             view.SetLoad(Load, model.HelperSlots, LoadKind);
+            // Ground litter is restored by CityUpkeep after the driver.
+            if (!returning) state = State.Searching;
         }
 
         Vector3 Gate(Kiosk destination, int step)
@@ -86,9 +89,35 @@ namespace TrashEmpire
             return buyer == Kiosk.Market ? marketSale.position : Config.playground.origin + Config.playground.sale;
         }
 
+        void ContinueTrip()
+        {
+            waypoint = 0;
+            // A trip serves one buyer with a single cargo type. Walk directly between local pickups.
+            if (Load < model.HelperSlots && field.Reserve(actor.position,Config.assistantSearchRadius,LoadKind))
+            {
+                length = 0;
+                state = State.Collecting;
+                return;
+            }
+            SetPath(actor.position);
+            if (model.Buyer(LoadKind)!=Kiosk.Residential) length=0;
+            state = State.Returning;
+        }
+
         public void Tick(float dt)
         {
-            if (state == State.Collecting && (!field.Reserved || !field.Reserved.gameObject.activeSelf)) state = State.Searching;
+            if (pickupRemaining>0)
+            {
+                pickupRemaining-=dt;
+                if (pickupRemaining>0) return;
+                dt=-pickupRemaining;
+            }
+            if (state == State.Searching && Load>0) ContinueTrip();
+            if (state == State.Collecting && (!field.Reserved || !field.Reserved.gameObject.activeSelf))
+            {
+                if (Load>0) ContinueTrip();
+                else state = State.Searching;
+            }
             if (returnStep > 0)
             {
                 Vector3 gate = Gate(buyer,returnStep-1);
@@ -145,10 +174,8 @@ namespace TrashEmpire
             }
             else
             {
-                waypoint = 0;
                 var item = field.Reserved;
                 LoadKind = field.Kind(item);
-                if (model.Buyer(LoadKind)!=Kiosk.Residential) length=0;
                 do
                 {
                     Load++;
@@ -157,8 +184,9 @@ namespace TrashEmpire
                     item = field.Nearest(actor.position, Config.pickupRadius, kind:LoadKind);
                 } while (item);
                 view.Pickup();
+                pickupRemaining = Config.motion.pickupDuration;
                 view.SetLoad(Load, model.HelperSlots, LoadKind);
-                state = State.Returning;
+                ContinueTrip();
             }
         }
 

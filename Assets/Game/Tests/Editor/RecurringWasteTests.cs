@@ -58,6 +58,41 @@ namespace TrashEmpire.Tests
             upkeep.Tick(plan.litterSeconds*3,false,null,field);
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void HelperChainsNearbyPickupsAndKeepsPartialLoad(bool playerTakesNext)
+        {
+            var c=city.config;
+            int capacity=model.HelperSlots;
+            var street=new Transform[capacity+1];
+            for(int i=0;i<street.Length;i++)
+            {
+                street[i]=Point(i*c.assistantSearchRadius*.6f);
+                street[i].position+=Vector3.back*15;
+            }
+            if (playerTakesNext)
+                for(int i=2;i<street.Length;i++) street[i].position+=Vector3.right*30;
+            var local=new BottleField(street,new[]{Point(-40)},city.bottlePrefab,root.transform,c);
+            city.helper.position=street[0].position;
+            AssistantDriver Create() => new AssistantDriver(city.helper,new View(),local,model,city.sale);
+            var driver=Create();
+            driver.Tick(.1f);
+            Assert.AreEqual(1,driver.Load);
+            Assert.False(driver.Returning);
+            Assert.AreSame(street[1],local.Reserved);
+            driver=Create();
+            driver.Restore(false,1);
+            if (playerTakesNext) local.Take(street[1]);
+            for(int i=0;i<300 && !driver.Returning;i++) driver.Tick(.05f);
+            Assert.True(driver.Returning);
+            Assert.AreEqual(playerTakesNext ? 1 : capacity,driver.Load);
+            Assert.IsNull(local.Reserved);
+            Assert.False(local.Vacant(capacity));
+            int sold=model.Sold+driver.Load;
+            for(int i=0;i<300 && driver.Returning;i++) driver.Tick(.05f);
+            Assert.AreEqual(sold,model.Sold);
+        }
+
         [TestCase(24)]
         [TestCase(12)]
         public void UpgradedLoadsUseTwoBalancedColumns(int capacity)

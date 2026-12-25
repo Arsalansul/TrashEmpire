@@ -380,6 +380,7 @@ MonoBehaviour:
   stackWidth: 0.82
   moveSpeed: 6
   assistantSpeed: 4
+  assistantSearchRadius: 3.5
   arrivalRadius: 0.3
   joystickRadius: 54
   stickSnap: 1.7

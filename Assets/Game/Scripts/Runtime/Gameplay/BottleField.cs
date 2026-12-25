@@ -99,8 +99,8 @@ namespace TrashEmpire
             return closest || streetOnly || upkeep == null ? closest : upkeep.NearestGround(0,position,radius,kind);
         }
 
-        public Transform Reserve(Vector3 position) =>
-            Reserved = Nearest(position, kind:null);
+        public Transform Reserve(Vector3 position, float radius = float.PositiveInfinity, Cargo? kind = null) =>
+            Reserved = Nearest(position, radius, kind:kind);
 
         public Cargo Kind(Transform item) => Array.IndexOf(items,item) >= 0 ? Cargo.Bottle : upkeep.Kind(item);
 

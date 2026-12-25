@@ -65,6 +65,7 @@ namespace TrashEmpire
         [Header("Movement and input")]
         [Min(.01f)] public float moveSpeed = 6;
         [Min(.01f)] public float assistantSpeed = 4;
+        [Min(0)] public float assistantSearchRadius = 5;
         [Min(.01f)] public float arrivalRadius = .3f;
         [Min(1)] public float joystickRadius = 54;
         [Min(1)] public float stickSnap = 1.7f;
