@@ -966,6 +966,38 @@ MonoBehaviour:
     m_Localized: "Sections · {0}/{1}"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815527000
+    m_Localized: "Dancing jets and lights"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815527001
+    m_Localized: "Benches and flower beds by the supermarket"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815527002
+    m_Localized: "Lights, music and {0:0.##}× spin speed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815527003
+    m_Localized: "Complete all projects to unlock the festival · {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815527004
+    m_Localized: "During the festival, discontent at the supermarket grows {0}% slower"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815527005
+    m_Localized: "Once unlocked, each festival costs ${0} and lasts {1} trips."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815527006
+    m_Localized: "Decorates the square. Required to unlock the festival."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815527007
+    m_Localized: "Required for the festival. The district bonus stays the same."
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815526000
     m_Localized: "Stay here · {0}s left"
     m_Metadata:

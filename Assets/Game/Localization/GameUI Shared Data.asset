@@ -963,6 +963,38 @@ MonoBehaviour:
     m_Key: "scrap.parts"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815527000
+    m_Key: "city.effect0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815527001
+    m_Key: "city.effect1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815527002
+    m_Key: "city.effect2"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815527003
+    m_Key: "city.goal"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815527004
+    m_Key: "city.benefit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815527005
+    m_Key: "city.terms"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815527006
+    m_Key: "city.decor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815527007
+    m_Key: "city.baseBonus"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815526000
     m_Key: "repair.stay"
     m_Metadata:

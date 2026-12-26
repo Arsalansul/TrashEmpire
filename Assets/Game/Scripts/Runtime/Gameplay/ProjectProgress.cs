@@ -15,7 +15,14 @@ namespace TrashEmpire
         };
 
         public bool Built(ProjectPlan p,int id) => Paid(id) >= p.Cost(id);
-        public bool Complete(ProjectPlan p) => Built(p,0) && Built(p,1) && Built(p,2);
+        public const int Total = 3;
+        public int Completed(ProjectPlan p)
+        {
+            int count=0;
+            for (int i=0;i<Total;i++) if (Built(p,i)) count++;
+            return count;
+        }
+        public bool Complete(ProjectPlan p) => Completed(p)==Total;
         public int Remaining(int trips) => Math.Max(0,festivalEnd-trips);
 
         public bool Fund(ShiftModel model,int trips,int id,bool full)
