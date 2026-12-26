@@ -5,42 +5,58 @@ namespace TrashEmpire
     [System.Serializable]
     public sealed class SalvagePlan
     {
-        public Vector2 salvageCenter = new(-64,-12), airportCenter = new(-64,21);
+        public Vector2 salvageCenter = new(52,44), airportCenter = new(52,0);
         public Vector2 salvageHalf = new(15,12), airportHalf = new(17,17);
-        public float gateX = -46, passage = 1.6f, margin=.6f, reach=2.4f;
+        public float gateX = 30, passage = 1.6f, margin=.6f, reach=2.4f;
         [Min(1)] public int trips=3, admission=5000, flightsCost=20000, requiredCars=3;
         [Min(1)] public int tireReward=200, metalReward=600, aircraftReward=15000;
         public float spacing=7;
         public Vector3 Yard(float x,float z) => new(salvageCenter.x+x,0,salvageCenter.y+z);
         public Vector3 Air(float x,float z) => new(airportCenter.x+x,0,airportCenter.y+z);
 
-        public Vector3 Move(Vector3 p,Vector3 d,float bridge,bool airport)
+        public bool Inside(Vector3 p) => p.x>gateX;
+        public float YardEdge => salvageCenter.y-salvageHalf.y;
+        public float AirEdge => airportCenter.y+airportHalf.y;
+        public bool AtAirport(Vector3 p) => Inside(p) && p.z<=AirEdge;
+        public Vector3 Entry => new(gateX,0,salvageCenter.y);
+        public Vector3 YardDoor => Yard(0,-salvageHalf.y+passage);
+        public Vector3 AirDoor => Air(0,airportHalf.y-passage);
+
+        public Vector3 Move(Vector3 p,Vector3 d,bool airport)
         {
-            float east=salvageCenter.x+salvageHalf.x;
-            if (p.z<=salvageCenter.y+salvageHalf.y && (p.x>east || d.x>east))
+            float west=salvageCenter.x-salvageHalf.x;
+            if (p.z>=YardEdge && (p.x<west || d.x<west))
             {
-                if (Mathf.Abs(p.z-bridge)>passage) d.x=east;
+                if (Mathf.Abs(p.z-Entry.z)>passage) d.x=west;
                 else
                 {
-                    d.z=Mathf.Clamp(d.z,bridge-passage,bridge+passage);
-                    d.x=Mathf.Min(gateX+.1f,d.x);
+                    d.z=Mathf.Clamp(d.z,Entry.z-passage,Entry.z+passage);
+                    d.x=Mathf.Max(gateX-.1f,d.x);
                     return d;
                 }
             }
-            float north=salvageCenter.y+salvageHalf.y;
-            float south=airportCenter.y-airportHalf.y;
-            if (airport && (p.z>north && p.z<south || d.z>north && d.z<south) &&
-                Mathf.Abs(p.x-salvageCenter.x)<=passage)
+            // A carried aircraft section must be delivered before leaving the airport.
+            bool air=p.z<=AirEdge;
+            if (airport && (p.z<YardEdge && p.z>AirEdge || d.z<YardEdge && d.z>AirEdge)
+                && Mathf.Abs(p.x-salvageCenter.x)<=passage)
             {
                 d.x=Mathf.Clamp(d.x,salvageCenter.x-passage,salvageCenter.x+passage);
                 return d;
             }
-            bool air=airport && p.z>=south;
             var center=air?airportCenter:salvageCenter;
             var extent=air?airportHalf:salvageHalf;
-            d.x=Mathf.Clamp(d.x,center.x-extent.x+margin,center.x+extent.x);
+            d.x=Mathf.Clamp(d.x,center.x-extent.x,center.x+extent.x-margin);
             d.z=Mathf.Clamp(d.z,center.y-extent.y,center.y+extent.y);
             return d;
+        }
+
+        public Vector3 RelocateLegacy(Vector3 position)
+        {
+            if (position.x>=-46) return position;
+            var point=position.z>0 ? Air(position.x+64,Mathf.Clamp(position.z-21,-airportHalf.y,airportHalf.y))
+                                   : Yard(Mathf.Clamp(position.x+64,-salvageHalf.x,salvageHalf.x),position.z+12);
+            point.y=position.y;
+            return point;
         }
     }
 }

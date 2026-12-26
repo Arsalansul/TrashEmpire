@@ -24,6 +24,20 @@ namespace TrashEmpire
         {
             var env=GameObject.Find("Environment").transform;
             var city=Object.FindFirstObjectByType<CityShift>();
+            var plan=city.config.salvage;
+            // Retain the original eastern roads, tree belts and service vehicles.
+            foreach(var path in new[]{"Environment/03 Industrial estate","Environment/04 Airport",
+                "Gameplay/Dismantling/Airliner","Gameplay/Pickups/Glass"})
+            {
+                var legacy=GameObject.Find(path);
+                if(legacy) legacy.SetActive(false);
+            }
+            var service=GameObject.Find("Vehicles/Airport service");
+            if(service)
+            {
+                service.transform.position=plan.Air(6,-13);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(service.transform);
+            }
             Redraw("South embankment",Embankment);
             var pallets=env.Find("05 Industrial park/Freight pallets");
             if(pallets)
@@ -39,7 +53,7 @@ namespace TrashEmpire
                 folder.localPosition=pos;
                 return folder;
             }
-            Transform parent=District("06 Auto salvage",P(-64,0,-12));
+            Transform parent=District("06 Auto salvage",plan.Yard(0,0));
             var generated=new System.Collections.Generic.Dictionary<string,GameObject>();
             GameObject Put(string key,float x,float z,System.Action draw,bool moving=false,float yaw=0,string label=null)
             {
@@ -61,8 +75,8 @@ namespace TrashEmpire
                 return t.gameObject;
             }
             Put("Salvage court",0,0,SalvageFloor);
-            city.salvageGate=Put("Salvage barrier",17.6f,-4.65f,SalvageGate,true,90);
-            city.airGate=Put("Salvage barrier",0,11.7f,SalvageGate,true,0,"Runway barrier");
+            city.salvageGate=Put("Salvage barrier",plan.gateX-plan.salvageCenter.x+.3f,0,SalvageGate,true,90);
+            city.airGate=Put("Salvage barrier",0,-11.7f,SalvageGate,true,0,"Runway barrier");
             Put("Hydraulic baler",-8,8,Baler);
             Put("Scrap furnace",8,8,Furnace);
             Put("Restoration garage",-9,-8,()=>Shed(teal));
@@ -81,7 +95,7 @@ namespace TrashEmpire
                     city.wreckParts[i*4+j]=Put(key,(i-1)*7,0,()=>Wreck(color,part),true,32,"Wreck "+i+" section "+j);
                 }
             }
-            parent=District("07 Airport",P(-64,0,21));
+            parent=District("07 Airport",plan.Air(0,0));
             Put("Airport apron",0,0,AirApron);
             Put("Air traffic control",12,11,Tower);
             Put("Maintenance hangar",12,2,()=>Shed(azure));
@@ -116,19 +130,19 @@ namespace TrashEmpire
         {
             Slab(green,-3,0,36,34,-.1f);
             Slab(0xe3c49d,0,0,30,24,.065f);
-            Slab(paving,16.5f,-4.65f,3.2f,4,.09f);
-            Slab(paving,0,14,4,4.2f,.094f);
+            Slab(paving,-18.5f,0,7.1f,4,.09f);
+            Slab(asphalt,0,-15,4,6.1f,.094f);
             for(int i=-15;i<15;i++)
             {
-                Fence(i+.5f,-12,false);
-                if(Mathf.Abs(i+.5f)>2)Fence(i+.5f,12,false);
+                Fence(i+.5f,12,false);
+                if(Mathf.Abs(i+.5f)>2)Fence(i+.5f,-12,false);
                 if(i%3==0&&Mathf.Abs(i)>3)Tree(i,-14,.78f);
             }
             for(int i=-12;i<12;i++)
             {
-                Fence(-15,i+.5f,true);
-                if(Mathf.Abs(i+.5f+4.65f)>2) Fence(15,i+.5f,true);
-                if(i%3==0)Tree(-17,i,.93f);
+                if(Mathf.Abs(i+.5f)>2) Fence(-15,i+.5f,true);
+                Fence(15,i+.5f,true);
+                if(i%3==0) Tree(Mathf.Abs(i)<=3 ? 18 : -17,i,.93f);
             }
             foreach(int side in new[]{-1,1})
             {
@@ -136,8 +150,8 @@ namespace TrashEmpire
                 for(int i=-8;i<=8;i++) Slab(lemon,side*2,i*1.4f,.13f,.94f,.08f);
                 for(int i=0;i<3;i++)
                 {
-                    Slab(lemon,side*.47f,7+1.35f*i,1.23f,.27f,.09f,side*35);
-                    Slab(lemon,12+i*1.6f,-4.65f+side*.47f,.27f,1.23f,.095f,-side*35);
+                    Slab(lemon,side*.47f,-7-1.35f*i,1.23f,.27f,.09f,-side*35);
+                    Slab(lemon,-12-i*1.6f,side*.47f,.27f,1.23f,.095f,side*35);
                 }
             }
             for(int i=-1;i<=1;i++)
@@ -282,10 +296,10 @@ namespace TrashEmpire
                 for(int j=-17;j<17;j++)
                 {
                     Fence(17*s,j+.5f,true);
-                    if(s>0||Mathf.Abs(j+.5f)>2) Fence(j+.5f,s*17,false);
+                    if(s<0||Mathf.Abs(j+.5f)>2) Fence(j+.5f,s*17,false);
                     if(j%3==0) Tree(19*s,j,.8f);
                 }
-                for(int n=0;n<3;n++)Slab(lemon,s*.52f,-15.6f+n*1.4f,1.4f,.29f,.1f,s*35);
+                for(int n=0;n<3;n++)Slab(lemon,s*.52f,15.6f-n*1.4f,1.4f,.29f,.1f,-s*35);
             }
         }
 

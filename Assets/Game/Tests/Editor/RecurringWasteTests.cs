@@ -210,11 +210,33 @@ namespace TrashEmpire.Tests
         }
 
         [Test]
+        public void EastBridgeAndAirportRoadWorkInBothDirections()
+        {
+            var p=city.config.salvage;
+            Assert.Greater(p.gateX,city.config.halfWidth);
+            Vector3 Walk(Vector3 start,Vector3 goal,bool open)
+            {
+                for(int i=0;i<600 && start!=goal;i++)
+                    start=p.Move(start,Vector3.MoveTowards(start,goal,.15f),open);
+                return start;
+            }
+            var yardCenter=p.Yard(0,0);
+            Assert.AreEqual(yardCenter,Walk(p.Entry,yardCenter,false));
+            Assert.AreEqual(p.Entry,Walk(yardCenter,p.Entry,false));
+            Assert.False(p.AtAirport(Walk(yardCenter,p.AirDoor,false)));
+            Assert.AreEqual(p.AirDoor,Walk(yardCenter,p.AirDoor,true));
+            Assert.AreEqual(yardCenter,Walk(p.AirDoor,yardCenter,true));
+            Assert.AreEqual(yardCenter,p.RelocateLegacy(new Vector3(-64,0,-12)));
+            Assert.AreEqual(p.Air(0,0),p.RelocateLegacy(new Vector3(-64,0,21)));
+        }
+
+        [Test]
         public void SalvageGatesAndSectionPaymentsSurviveReload()
         {
             var p=city.config.salvage;
             city.salvageGate=Point(p.gateX).gameObject;
             city.airGate=Point(p.salvageCenter.x).gameObject;
+            city.airGate.transform.position=p.YardDoor;
             city.wreckParts=System.Array.ConvertAll(new int[12],i=>Point(0).gameObject);
             city.airParts=System.Array.ConvertAll(new int[6],i=>Point(0).gameObject);
             System.Array.Fill(yard.State.cleared,true);

@@ -123,11 +123,11 @@ MonoBehaviour:
   recipeRange: 8
   recipeHeight: 5.3
   salvage:
-    salvageCenter: {x: -64, y: -12}
-    airportCenter: {x: -64, y: 21}
+    salvageCenter: {x: 52, y: 44}
+    airportCenter: {x: 52, y: 0}
     salvageHalf: {x: 15, y: 12}
     airportHalf: {x: 17, y: 17}
-    gateX: -46
+    gateX: 30
     passage: 1.6
     margin: 0.6
     reach: 2.4

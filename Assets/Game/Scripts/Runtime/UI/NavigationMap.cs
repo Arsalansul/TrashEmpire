@@ -51,12 +51,12 @@ namespace TrashEmpire
             float width=portrait ? size.x : size.x-348*scale;
             float height=portrait ? size.y-450 : size.y;
             var center=new Vector2((width-size.x)/2,(size.y-height)/2);
-            float units=Mathf.Max(126/width,100/height);
+            float units=Mathf.Max(152/width,100/height);
             var canvas=overlay.GetComponentInParent<Canvas>();
             camera.transform.rotation=Quaternion.Euler(65,0,0);
             camera.orthographicSize=units*Screen.height/(2*canvas.scaleFactor);
             var offset=center+(Screen.safeArea.center-new Vector2(Screen.width,Screen.height)*.5f)/canvas.scaleFactor;
-            camera.transform.position=new Vector3(-26,0,15)-camera.transform.forward*85
+            camera.transform.position=new Vector3(12,0,15)-camera.transform.forward*85
                 -units*(camera.transform.right*offset.x+camera.transform.up*offset.y);
 
             var list=ui.Icon(overlay,Glyph.Plate,portrait ? 0 : width/2,portrait ? -height/2 : 0,
@@ -122,23 +122,23 @@ namespace TrashEmpire
                 ui.Label(button,mark,0,0,pin-3,pin-3,21).color=tint;
             }
 
-            void West(bool airport)
+            void East(bool airport)
             {
-                var point=Project(nav.WestCenter(airport));
+                var point=Project(nav.EastCenter(airport));
                 var button=ui.Button(overlay,HudFactory.Center,point.x,point.y,142*scale,46*scale,()=>
                 {
-                    if(nav.Driving || !nav.WestReachable)
+                    if(nav.Driving || !nav.EastReachable)
                     {
                         notice.text=text[nav.Driving ? "nav.driving" : "yard.finish"];
                         return;
                     }
-                    nav.GuideWest(airport);
+                    nav.GuideEast(airport);
                     close();
-                },nav.WestReachable ? Glyph.Blue : Glyph.Plate);
+                },nav.EastReachable ? Glyph.Blue : Glyph.Plate);
                 ui.Label(button,text[airport?"scrap.airport":"scrap.yard"],0,0,136*scale,42*scale,18);
             }
-            West(true);
-            West(false);
+            East(true);
+            East(false);
             float w=width/ResidentState.Areas;
             for(int i=0;i<ResidentState.Areas;i++)
             {

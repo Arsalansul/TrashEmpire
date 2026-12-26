@@ -117,7 +117,7 @@ namespace TrashEmpire
                 market.Restore(state.marketRemoved, state.marketCollected);
                 var motor = city.worker.GetComponent<CharacterController>();
                 motor.enabled = false;
-                city.worker.position = state.player;
+                city.worker.position = yard.State.salvageOpen ? city.config.salvage.RelocateLegacy(state.player) : state.player;
                 motor.enabled = true;
                 city.helper.position = state.helper;
                 assistant.Restore(state.returning, state.assistantLoad, state.assistantStep, state.assistantCargo,

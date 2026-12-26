@@ -457,9 +457,11 @@ namespace TrashEmpire
             if (routing && salvage.Inside && !active)
             {
                 var plan=model.Config.salvage;
-                if(salvage.AtAirport) target=plan.Yard(0,10);
-                else if(prompt=="scrap.airport") target=plan.Air(0,-15);
-                else target=new Vector3(plan.gateX+1,0,model.Config.industry.bridgeZ);
+                if(actor.position.x<plan.salvageCenter.x-plan.salvageHalf.x && prompt is ("scrap.yard" or "scrap.airport"))
+                    target=plan.Yard(-plan.salvageHalf.x+plan.passage,0);
+                else if(actor.position.z<plan.YardEdge && prompt!="scrap.airport") target=plan.YardDoor;
+                else if(prompt=="scrap.airport") target=plan.AirDoor;
+                else target=plan.Entry-Vector3.right*plan.passage;
             }
             bool changed = market != trade.Inside || exploring!=active;
             if (active)

@@ -270,6 +270,7 @@ namespace TrashEmpire
         Vector3 ThroughPassages(Vector3 target)
         {
             var at = scene.worker.position;
+            if(config.salvage.Inside(at)) return target;
             var p = config.playground;
             float east = p.origin.x+p.halfSize.x;
             if (at.z >= config.passageStart && target.z <= config.passageStart)

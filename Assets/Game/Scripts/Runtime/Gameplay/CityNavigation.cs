@@ -86,15 +86,15 @@ namespace TrashEmpire
             ? model.Residents.districts[p.Area].AmenityDown
             : p.Area>=0 && !model.Operational(p.Area);
         bool parkGate;
-        bool? westRoute;
-        public bool WestReachable => yard.Finished;
-        public Vector3 WestCenter(bool airport) => airport ? city.config.salvage.Air(0,0) : city.config.salvage.Yard(0,0);
+        bool? eastRoute;
+        public bool EastReachable => yard.Finished;
+        public Vector3 EastCenter(bool airport) => airport ? city.config.salvage.Air(0,0) : city.config.salvage.Yard(0,0);
 
-        public void GuideWest(bool airport)
+        public void GuideEast(bool airport)
         {
-            if (Driving || !WestReachable) return;
+            if (Driving || !EastReachable) return;
             Choose(null);
-            westRoute=airport;
+            eastRoute=airport;
         }
         public void GuideToPark()
         {
@@ -104,7 +104,7 @@ namespace TrashEmpire
 
         public void EndRoute()
         {
-            westRoute=null;
+            eastRoute=null;
             parkGate=false;
             Selected=null;
             model.ReservedOutput=null;
@@ -114,7 +114,7 @@ namespace TrashEmpire
         {
             if (Driving || p!=null && Locked(p)!=null) return;
             parkGate=false;
-            westRoute=null;
+            eastRoute=null;
             upkeep.TrackLitter(-1);
             Selected=p;
             if (p!=null) selectedPoint=Broken(p) ? p.At : Interaction(p);
@@ -124,23 +124,26 @@ namespace TrashEmpire
 
         public void Guide(ref Vector3 target,ref string hint)
         {
-            if(westRoute.HasValue)
+            if(eastRoute.HasValue)
             {
                 var plan=city.config.salvage;
-                bool airport=westRoute.Value;
-                bool inside=Player.x<plan.gateX;
-                bool north=inside && Player.z>plan.salvageCenter.y+plan.salvageHalf.y;
-                if(Driving || upkeep.Target>=0 || inside && north==airport)
-                    westRoute=null;
+                bool airport=eastRoute.Value;
+                bool inside=plan.Inside(Player);
+                bool atAirport=plan.AtAirport(Player);
+                bool arrived=airport ? atAirport : inside && Player.z>=plan.YardEdge && Player.x>=plan.salvageCenter.x-plan.salvageHalf.x;
+                if(Driving || upkeep.Target>=0 || arrived)
+                    eastRoute=null;
                 else
                 {
                     hint=airport ? "scrap.airport" : "scrap.yard";
                     if(!inside)
-                        target=new Vector3(plan.gateX-2,0,city.config.industry.bridgeZ);
-                    else if(north)
-                        target=plan.Yard(0,10);
+                        target=plan.Entry+Vector3.right*plan.passage;
+                    else if(Player.x<plan.salvageCenter.x-plan.salvageHalf.x)
+                        target=plan.Yard(-plan.salvageHalf.x+plan.passage,0);
+                    else if(!airport)
+                        target=plan.YardDoor;
                     else
-                        target=plan.Air(0,-15);
+                        target=plan.AirDoor;
                     return;
                 }
             }

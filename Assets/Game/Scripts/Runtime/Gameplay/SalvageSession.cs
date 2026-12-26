@@ -10,8 +10,8 @@ namespace TrashEmpire
         readonly SalvagePlan plan;
         Workshop State => yard.State;
         Vector3 Player => city.worker.position;
-        public bool Inside => Player.x < plan.gateX;
-        public bool AtAirport => Inside && Player.z > plan.salvageCenter.y+plan.salvageHalf.y;
+        public bool Inside => plan.Inside(Player);
+        public bool AtAirport => plan.AtAirport(Player);
         public Vector3 Target { get; private set; }
         public string Hint { get; private set; }
         public int Done { get; private set; }
@@ -71,7 +71,7 @@ namespace TrashEmpire
                 Done=0;
                 Required=city.airParts.Length;
                 for(int i=0;i<Required;i++) if((s.planeMask & (1<<i))!=0) Done++;
-                if(s.airportRestored) Set(Job.Complete,"scrap.done",plan.Air(0,-17));
+                if(s.airportRestored) Set(Job.Complete,"scrap.done",plan.AirDoor);
                 else if(s.scrapStep==5) Set(Job.Hangar,"scrap.hangar",plan.Air(12,-1.6f));
                 else if(Done==Required) Set(Job.Finish,"scrap.finish",plan.Air(12,8));
                 else
@@ -95,7 +95,7 @@ namespace TrashEmpire
                 case 2:Set(Job.Crush,"scrap.crush",plan.Yard(-8,5));return;
                 case 3:Set(Job.Melt,"scrap.melt",plan.Yard(8,5));return;
                 case 4:Set(Job.Sell,"scrap.sell",plan.Yard(11,-6.4f));return;
-                case 5:Set(Job.Hangar,"scrap.hangar",plan.Air(0,-17));return;
+                case 5:Set(Job.Hangar,"scrap.hangar",plan.AirDoor);return;
             }
             float best=float.MaxValue;
             for(int i=0;i<3;i++)

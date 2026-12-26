@@ -35,10 +35,21 @@ namespace TrashEmpire
             Vector3 dest = p + heading * (dt * config.moveSpeed);
             var area = config.playground;
             var expansion=config.salvage;
-            if (yard.State.salvageOpen && (p.x<expansion.gateX ||
-                dest.x<expansion.gateX && Mathf.Abs(p.z-config.industry.bridgeZ)<=expansion.passage))
+            // Share the market road up to the pedestrian gate beyond the freight turn.
+            if (!expansion.Inside(p) && (p.x>config.halfWidth ||
+                dest.x>config.halfWidth && Mathf.Abs(p.z-expansion.Entry.z)<=expansion.passage))
             {
-                dest=expansion.Move(p,dest,config.industry.bridgeZ,yard.State.airportOpen && yard.State.scrapStep is 0 or 5);
+                dest.z=Mathf.Clamp(dest.z,expansion.Entry.z-expansion.passage,expansion.Entry.z+expansion.passage);
+                if (!yard.State.salvageOpen) dest.x=Mathf.Min(expansion.gateX,dest.x);
+                dest.y=config.groundHeight;
+                motor.Move(dest-p);
+                Follow(dt);
+                return;
+            }
+            if (yard.State.salvageOpen && (expansion.Inside(p) ||
+                expansion.Inside(dest) && Mathf.Abs(p.z-expansion.Entry.z)<=expansion.passage))
+            {
+                dest=expansion.Move(p,dest,yard.State.airportOpen && yard.State.scrapStep is 0 or 5);
                 dest.y=config.groundHeight;
                 motor.Move(dest-p);
                 Follow(dt);
@@ -46,7 +57,7 @@ namespace TrashEmpire
             }
             float west = area.origin.x - area.halfSize.x;
             float east = area.origin.x + area.halfSize.x;
-            dest.x = Mathf.Clamp(dest.x, yard.Active ? west + (yard.Finished ? -3 : .4f) : -config.halfWidth, config.halfWidth);
+            dest.x = Mathf.Clamp(dest.x, yard.Active ? west + .4f : -config.halfWidth, config.halfWidth);
             var industry = config.industry;
             float boundary = area.origin.z-area.halfSize.y;
             bool southern = yard.Finished && (dest.z<boundary || p.z<boundary);
@@ -94,9 +105,9 @@ namespace TrashEmpire
             float blend = Mathf.InverseLerp(-config.halfWidth, config.playground.origin.x+config.playground.halfSize.x,p.x);
             if (yard.Finished && p.z<config.playground.origin.z-config.playground.halfSize.y && p.x< -config.halfWidth+5)
                 blend = Mathf.Max(blend,Mathf.InverseLerp(-config.halfWidth+5,-config.halfWidth,p.x));
-            var focus = new Vector3(Mathf.Lerp(p.x*config.horizontalFollow,p.x,blend),config.focusHeight,
+            var focus = new Vector3(Mathf.Lerp(p.x*config.horizontalFollow,p.x,Mathf.Max(blend,Mathf.InverseLerp(0,config.halfWidth,p.x))),config.focusHeight,
                 Mathf.Lerp(Mathf.Max(yard.Finished ? config.factory.focusLimit : config.focusLimit,p.z+Mathf.Lerp(config.focusAhead,config.marketLookAhead,market)),p.z+config.focusAhead,blend));
-            if (p.x < config.salvage.gateX)
+            if (config.salvage.Inside(p))
             {
                 camera.transform.position = p + Vector3.forward*config.focusAhead - camera.transform.forward*config.cameraDistance;
                 return;
