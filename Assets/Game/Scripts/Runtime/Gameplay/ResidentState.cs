@@ -38,15 +38,15 @@ namespace TrashEmpire
             anger = Mathf.Min(anger, p.afterIncident);
         }
 
-        void ApplyRate(ResidentPlan p, float seconds, float growth)
+        void ApplyRate(ResidentPlan p, float seconds, float growth, float recovery, bool activePlay)
         {
             float rate = p.AngerRate(Count);
-            anger = Mathf.Clamp(anger + rate * (rate > 0 ? growth : 1f) * seconds / 60f, 0, 100);
+            anger = Mathf.Clamp(anger + rate * (rate > 0 ? (activePlay ? growth : 0f) : recovery) * seconds / 60f, 0, 100);
         }
 
         // Active play uses each fill level for its exact duration. Only offline
         // simulation uses the returned seconds of overflow after the grace period.
-        public float Accumulate(ResidentPlan p, float seconds, int allowed = -1, bool activePlay = false, float growth = 1f)
+        public float Accumulate(ResidentPlan p, float seconds, int allowed = -1, bool activePlay = false, float growth = 1f, float recovery = 1f)
         {
             int full = (1 << p.litterSlots) - 1;
             litter &= full;
@@ -54,7 +54,7 @@ namespace TrashEmpire
             while ((litter & available) != available)
             {
                 float wait = Mathf.Max(0, p.litterSeconds - spawn);
-                if (activePlay) ApplyRate(p, Mathf.Min(seconds, wait), growth);
+                if (activePlay || recovery>1) ApplyRate(p, Mathf.Min(seconds, wait), growth,recovery,activePlay);
                 if (seconds < wait) { spawn += seconds; return 0; }
                 seconds -= wait;
                 spawn = 0;
@@ -64,7 +64,7 @@ namespace TrashEmpire
                 litter |= 1 << cursor;
                 cursor = (cursor+1) % p.litterSlots;
             }
-            if (activePlay) ApplyRate(p, seconds, growth);
+            if (activePlay || recovery>1) ApplyRate(p, seconds, growth,recovery,activePlay);
             if (litter != full) return 0;
             float grace = Mathf.Max(0, p.overflowDelay - overflow);
             overflow = Mathf.Min(p.overflowDelay, overflow + seconds);
@@ -90,7 +90,7 @@ namespace TrashEmpire
         public bool TargetsAmenity(int area,int amenities) =>
             area is 2 or 3 && HasBonus(area,amenities) && !districts[area].enterpriseNext;
 
-        public bool Advance(ResidentPlan p, int unlocked, float dt, Func<int,bool> ready = null, int amenities = 0)
+        public bool Advance(ResidentPlan p, int unlocked, float dt, Func<int,bool> ready = null, int amenities = 0, float recovery = 1f)
         {
             cooldown = Mathf.Max(0, cooldown - dt);
             bool incident = false;
@@ -98,7 +98,7 @@ namespace TrashEmpire
             {
                 var d = districts[i];
                 d.protection = Mathf.Max(0, d.protection - dt);
-                d.Accumulate(p, dt, activePlay: true, growth: Growth(p,i,amenities));
+                d.Accumulate(p, dt, activePlay: true, growth: Growth(p,i,amenities), recovery: recovery);
                 if (p.AngerRate(d.Count) <= 0) continue;
                 if (incident || cooldown > 0 || d.protection > 0 || d.broken || d.anger < p.critical) continue;
                 if (ready != null && !ready(i)) continue;
@@ -119,24 +119,25 @@ namespace TrashEmpire
         }
 
         // Simulate patrols in chronological order. Complexity is bounded by the absence cap.
-        public int Away(ResidentPlan p, int unlocked, int seconds, bool hired, Action<Cargo> sell = null, int amenities = 0)
+        public int Away(ResidentPlan p, int unlocked, int seconds, bool hired, Action<Cargo> sell = null, int amenities = 0, float recovery = 1f, float helperSpeed = 1f)
         {
             if (unlocked == 0 || seconds <= 0) return 0;
             var pressure = new float[unlocked];
             int collected = 0;
+            float interval=Mathf.Max(1f,p.helperSeconds/Mathf.Max(1f,helperSpeed));
             float elapsed = 0;
             while (elapsed < seconds)
             {
-                float step = hired ? Mathf.Min(seconds - elapsed, Mathf.Max(0, p.helperSeconds - helperTime)) : seconds - elapsed;
+                float step = hired ? Mathf.Min(seconds - elapsed, Mathf.Max(0, interval - helperTime)) : seconds - elapsed;
                 for (int i = 0; i < unlocked; i++)
                 {
-                    float dirty = districts[i].Accumulate(p, step);
+                    float dirty = districts[i].Accumulate(p, step, recovery: recovery);
                     pressure[i] += Mathf.Clamp(elapsed + step - p.safeMinutes * 60, 0, dirty);
                 }
                 elapsed += step;
                 if (!hired) break;
                 helperTime += step;
-                if (helperTime < p.helperSeconds) break;
+                if (helperTime < interval) break;
                 helperTime = 0;
                 for (int n = 0; n < unlocked; n++)
                 {

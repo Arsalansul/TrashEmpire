@@ -118,7 +118,7 @@ namespace TrashEmpire
             AwaySeconds = seconds;
             Earnings = 0;
             Collected = State.Away(Plan, Open, seconds, model.Has(Upgrade.Assistant),
-                kind => Earnings += model.Price(kind,model.Buyer(kind) ?? Kiosk.Residential), Amenities);
+                kind => Earnings += model.Price(kind,model.Buyer(kind) ?? Kiosk.Residential), Amenities,model.RecoveryMultiplier,model.HelperMultiplier);
             if (Collected > 0) model.SellAssistantBatch(Collected,Earnings);
             Report = seconds >= Plan.reportSeconds;
             Draw();
@@ -236,7 +236,7 @@ namespace TrashEmpire
             RefillUnmonitored(dt,field);
             int count = Open;
             if (count == 0) { Draw(); return; }
-            bool changed = State.Advance(Plan, count, dt, ready, Amenities);
+            bool changed = State.Advance(Plan, count, dt, ready, Amenities,model.RecoveryMultiplier);
             var pos = city.worker.position;
             pos.y = 0;
             // During unloading the driver cannot leave the cab. The truck is already at the repair site.

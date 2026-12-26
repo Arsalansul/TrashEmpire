@@ -966,6 +966,22 @@ MonoBehaviour:
     m_Localized: "Sections · {0}/{1}"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815528000
+    m_Localized: "Discontent falls {0}% faster in clean districts"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815528001
+    m_Localized: "Supermarket pays {0}% more per crate"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815528002
+    m_Localized: "Helper works {0}% faster in play and offline"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815528003
+    m_Localized: "Permanent bonuses once fully funded"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815527000
     m_Localized: "Dancing jets and lights"
     m_Metadata:

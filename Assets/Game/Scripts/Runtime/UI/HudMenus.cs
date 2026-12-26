@@ -196,7 +196,12 @@ namespace TrashEmpire
             ui.Label(button,text[next],0,0,430,52,24);
         }
 
-        string ProjectEffect(int id) => text.Format("city.effect"+id,model.Config.projects.rideMultiplier);
+        string ProjectEffect(int id)
+        {
+            var p=model.Config.projects;
+            int percent=id==0 ? p.recoveryBonus : id==1 ? p.deliveryBonus : p.helperBonus;
+            return text.Format("city.perk"+id,percent);
+        }
 
         public void Projects()
         {
@@ -204,7 +209,8 @@ namespace TrashEmpire
             var p = model.Config.projects;
             var state = yard.State.projects;
             int trips = delivery.State.completed;
-            ui.Label(card,text.Format("city.balance",model.Cash),0,139,620,37,22);
+            ui.Label(card,text.Format("city.balance",model.Cash),-207,139,338,37,21);
+            ui.Label(card,text["city.permanent"],142,139,442,37,18).color=Mint;
             int completed=state.Completed(p);
             for (int i=0;i<ProjectProgress.Total;i++)
             {
@@ -250,7 +256,7 @@ namespace TrashEmpire
             var card = ui.Icon(overlay,Glyph.Plate,218,0,405,404,new Vector2(0,.5f)).rectTransform;
             ui.Label(card,text["city.site"+id],0,151,370,50,26);
             ui.Label(card,ProjectEffect(id),0,108,370,39,20).color=Mint;
-            ui.Label(card,text[id==1 ? "city.decor" : "city.baseBonus"],0,65,374,48,17);
+            ui.Label(card,text.Format("city.effect"+id,p.rideMultiplier),0,65,374,48,17);
             var paid = ui.Label(card,"",0,15,370,38,20);
             var back = ui.Button(card,HudFactory.Center,0,-141,354,60,()=>{ Close(); Projects(); });
             ui.Label(back,text["city.projects"],0,0,330,50,22);

@@ -102,7 +102,7 @@ namespace TrashEmpire
                     phase = Trip.Returning;
                     waypoint = p.route.Length - 2;
                 }
-                model.ContractIncome(model.Config.factory.cratePrice);
+                model.ContractIncome(model.DeliveryPrice);
             }
         }
     }

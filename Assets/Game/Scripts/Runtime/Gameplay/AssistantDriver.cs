@@ -22,6 +22,7 @@ namespace TrashEmpire
         // Follow the same gates back to the residential collection loop.
         int returnStep;
         ShiftConfig Config => model.Config;
+        float Speed => Config.assistantSpeed * model.HelperMultiplier;
         readonly Vector3[] path = new Vector3[3];
         State state;
         int waypoint;
@@ -122,7 +123,7 @@ namespace TrashEmpire
             {
                 Vector3 gate = Gate(buyer,returnStep-1);
                 gate.y = actor.position.y;
-                actor.position = Vector3.MoveTowards(actor.position,gate,Config.assistantSpeed*dt);
+                actor.position = Vector3.MoveTowards(actor.position,gate,Speed*dt);
                 if (Vector3.Distance(actor.position,gate) <= Config.arrivalRadius) returnStep--;
                 else actor.LookAt(gate);
                 return;
@@ -152,7 +153,7 @@ namespace TrashEmpire
             bool reaching = !returning && waypoint == length;
             float reach = reaching ? Mathf.Min(Config.feedback.helperReach,Config.pickupRadius) : Config.arrivalRadius;
             if (!reaching || Vector3.Distance(actor.position,goal)>reach)
-                actor.position = Vector3.MoveTowards(actor.position, goal, Config.assistantSpeed * dt);
+                actor.position = Vector3.MoveTowards(actor.position, goal, Speed * dt);
             if ((goal - actor.position).sqrMagnitude > reach * reach)
             {
                 actor.LookAt(goal);

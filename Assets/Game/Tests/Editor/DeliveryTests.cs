@@ -83,6 +83,36 @@ namespace TrashEmpire.Tests
             Assert.Zero(model.Cash);
         }
 
+        [Test]
+        public void PermanentBonusesSurviveReloadAndDamage()
+        {
+            var p=model.Config.projects;
+            var residents=model.Config.residents;
+            model.ContractIncome(p.fountainCost+p.gardenCost+p.lightsCost);
+            var projects=yard.projects;
+            model.Projects=projects;
+            projects.Fund(model,1,0,false);
+            Assert.AreEqual(1f,model.RecoveryMultiplier);
+            for(int i=0;i<ProjectProgress.Total;i++) projects.Fund(model,1,i,true);
+            model.Projects=JsonUtility.FromJson<Workshop>(JsonUtility.ToJson(yard)).projects;
+            model.Residents.districts[1].broken=true;
+            Assert.AreEqual(1.25f,model.RecoveryMultiplier);
+            Assert.AreEqual(1.2f,model.HelperMultiplier);
+            Assert.AreEqual(330,model.DeliveryPrice);
+            TripState.phase=Trip.Unloading;
+            TripState.loaded=plan.crates;
+            TripState.Unload(plan,model,10);
+            Assert.AreEqual(plan.crates*model.DeliveryPrice,model.Cash);
+            var city=new ResidentState();
+            city.districts[0].anger=50;
+            city.Advance(residents,1,1,recovery:model.RecoveryMultiplier);
+            float expected=50-residents.recoveryPerMinute*1.25f/60;
+            Assert.AreEqual(expected,city.districts[0].anger,.001f);
+            city.Away(residents,1,1,false,recovery:model.RecoveryMultiplier);
+            Assert.AreEqual(2*expected-50,city.districts[0].anger,.001f);
+            Assert.AreEqual(1,city.Away(residents,1,75,true,helperSpeed:model.HelperMultiplier));
+        }
+
         void ReachDock(Trip phase)
         {
             for(int i=0;i<plan.route.Length && TripState.phase==phase;i++)

@@ -29,6 +29,11 @@ namespace TrashEmpire
         internal ResidentState Residents { get; set; } = new();
         internal bool Operational(int area) => !Residents.districts[area].EnterpriseDown;
         internal ShiftConfig Config { get; }
+        internal ProjectProgress Projects { get; set; } = new();
+        internal float RecoveryMultiplier => Projects.Built(Config.projects,0) ? 1f+Config.projects.recoveryBonus/100f : 1f;
+        internal float HelperMultiplier => Projects.Built(Config.projects,2) ? 1f+Config.projects.helperBonus/100f : 1f;
+        internal int DeliveryPrice => Config.factory.cratePrice + (Projects.Built(Config.projects,1)
+            ? UnityEngine.Mathf.RoundToInt(Config.factory.cratePrice*Config.projects.deliveryBonus/100f) : 0);
         public event Action Changed;
         public Upgrade Next { get; private set; }
         public int Cash { get; private set; }

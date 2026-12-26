@@ -1014,6 +1014,22 @@ MonoBehaviour:
     m_Localized: "Секции · {0}/{1}"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815528000
+    m_Localized: "Недовольство в чистых районах спадает на {0}% быстрее"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815528001
+    m_Localized: "Супермаркет платит на {0}% больше за ящики"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815528002
+    m_Localized: "Помощник на {0}% быстрее в игре и офлайн"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815528003
+    m_Localized: "Бонусы навсегда после полной оплаты"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815527000
     m_Localized: "Танцующие струи и подсветка"
     m_Metadata:

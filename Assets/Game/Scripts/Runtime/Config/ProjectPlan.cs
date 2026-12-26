@@ -7,6 +7,9 @@ namespace TrashEmpire
     {
         [Min(1)] public int fountainCost = 600, gardenCost = 1800, lightsCost = 3600;
         [Min(1)] public int installment = 300, festivalCost = 1500, festivalTrips = 3;
+        [Header("Permanent bonuses (%)")]
+        [Range(0,100)] public int recoveryBonus = 25, deliveryBonus = 10, helperBonus = 20;
+        [Header("Presentation")]
         [Min(1)] public float musicRadius = 6, previewSize = 7;
         [Header("Opening ceremony")]
         [Min(.1f)] public float approachSeconds = .85f, revealSeconds = 1.35f, applauseSeconds = 1.8f, returnSeconds = .85f;

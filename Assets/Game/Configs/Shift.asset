@@ -171,6 +171,9 @@ MonoBehaviour:
     installment: 300
     festivalCost: 1500
     festivalTrips: 3
+    recoveryBonus: 25
+    deliveryBonus: 10
+    helperBonus: 20
     musicRadius: 6
     previewSize: 7
     approachSeconds: 0.85
