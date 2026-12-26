@@ -132,7 +132,41 @@ namespace TrashEmpire
         {
             Open();
             var map = new NavigationMap(ui,text,navigation,upkeep,camera,overlay,Close);
-            map.Draw(delivery.State.completed>0 ? () => { Close(); Projects(); } : null);
+            map.Draw(delivery.State.completed>0 ? () => { Close(); Projects(); } : null,EastRequirements);
+        }
+
+        public void EastRequirements(bool airport)
+        {
+            var p=model.Config.salvage;
+            int done=airport ? yard.State.vehicles : delivery.State.completed;
+            int required=airport ? p.requiredCars : p.trips;
+            int price=airport ? p.flightsCost : p.admission;
+            var card=Window(text[airport ? "scrap.airport" : "scrap.yard"],Glyph.Map);
+            ui.Label(card,text.Format(airport ? "scrap.cars" : "scrap.trips",Mathf.Min(done,required),required),
+                -128,58,230,38,23).color=done>=required ? Mint : Gold;
+            int missing=Mathf.Max(0,price-model.Cash);
+            ui.Label(card,text.Format("scrap.buy",price),122,58,260,38,22).color=missing==0 ? Mint : Gold;
+            bool needsYard=airport && !yard.State.salvageOpen;
+            bool needsOrders=!airport && (done<required || missing>0);
+            bool needsScrap=airport && (done<required || missing>0 || yard.State.scrapStep!=0);
+            string help=needsYard ? "east.first" : !navigation.EastReachable ? "yard.finish" :
+                !delivery.Available ? "east.factory" : airport ? "east.cars" : "east.trips";
+            ui.Label(card,text[help],0,0,525,76,21);
+            ui.Label(card,missing>0 ? text.Format("east.missing",missing) :
+                text[airport ? "east.south" : "east.bridge"],0,-52,520,36,20).color=missing>0 ? Gold : Mint;
+            string next=needsYard ? "scrap.yard" : !navigation.EastReachable || !delivery.Available ? "resume" :
+                needsOrders ? "catalog.orders" : needsScrap ? "scrap.yard" : "east.gate";
+            var button=ui.Button(card,HudFactory.Center,0,-115,458,62,() =>
+            {
+                Close();
+                if(needsYard) EastRequirements(false);
+                else if(navigation.EastReachable && delivery.Available)
+                {
+                    if(needsOrders) Order();
+                    else navigation.GuideEast(airport && !needsScrap);
+                }
+            });
+            ui.Label(button,text[next],0,0,430,52,24);
         }
 
         public void Projects()

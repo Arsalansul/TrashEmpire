@@ -93,7 +93,11 @@ namespace TrashEmpire
             Resize();
 
             salvage=new SalvageSession(model,yard,scene);
-            salvageButton=ui.Button(play,new Vector2(.5f,0),0,84,372,76,salvage.Act);
+            salvageButton=ui.Button(play,new Vector2(.5f,0),0,84,372,76,() =>
+            {
+                if (salvage.Price>0 && !salvage.Enabled) menus.EastRequirements(salvage.Inside);
+                else salvage.Act();
+            });
             salvageLabel=ui.Label(salvageButton,"",0,0,350,68,22);
             salvageButton.gameObject.SetActive(false);
             entranceSign = ui.Icon(play,Glyph.Plate,0,0,246,70,Vector2.zero).rectTransform;
@@ -267,10 +271,14 @@ namespace TrashEmpire
             if (IsOpen) menus.Close(); else menus.Settings();
         }
 
+        bool ShowEastGoal => delivery.Available && !delivery.Loading && !delivery.Driving &&
+            !yard.State.airportOpen && (yard.State.salvageOpen || delivery.State.completed>0);
+
         void OpenObjective()
         {
             if (delivery.Driving) return;
-            if (salvage.Inside) menus.Map();
+            if (ShowEastGoal && !salvage.AtAirport) menus.EastRequirements(yard.State.salvageOpen);
+            else if (salvage.Inside) menus.Map();
             else if (yard.Repairing && !trade.Open) menus.CarouselObjective();
             else if (delivery.Available) menus.Order();
             else if (factory.Open && factory.Sorting && !factory.Hired ||
@@ -335,6 +343,14 @@ namespace TrashEmpire
                 quest.text = text.Format("trip.paid",delivery.Value);
             else if (delivery.Driving || delivery.Loading)
                 quest.text = text.Format("order.loaded",delivery.State.loaded,delivery.Required);
+            else if (ShowEastGoal)
+            {
+                var plan=model.Config.salvage;
+                bool airport=yard.State.salvageOpen;
+                int required=airport ? plan.requiredCars : plan.trips;
+                int done=airport ? yard.State.vehicles : delivery.State.completed;
+                quest.text=text.Format(airport ? "east.air" : "east.yard",Mathf.Min(done,required),required);
+            }
             else if (delivery.Available)
                 quest.text = text.Format("order.invite",delivery.Value);
             else if (factory.Open)
@@ -492,10 +508,13 @@ namespace TrashEmpire
                 task.text=text[prompt];
                 cargoHint.enabled=true;
                 bottleHint.enabled=false;
-                salvageLabel.text=salvage.Price>0 ? text.Format("scrap.buy",salvage.Price) : text[prompt];
+                salvageLabel.text=salvage.Price<=0 ? text[prompt] :
+                    salvage.Done<salvage.Required ? text.Format(salvage.Inside ? "east.needCars" : "east.needTrips",salvage.Required-salvage.Done) :
+                    model.Cash<salvage.Price ? text.Format("east.missing",salvage.Price-model.Cash) : text.Format("scrap.buy",salvage.Price);
                 salvageLabel.color=salvage.Price>0 && !salvage.Enabled ? Color.gray : Color.white;
-                quest.text=text.Format(salvage.Price>0 && !salvage.Inside ? "scrap.trips" :
-                    lastAirport ? "scrap.parts" : "scrap.cars",lastDone,salvage.Required);
+                quest.text=text.Format(salvage.Price>0 && !salvage.Inside ? "east.yard" :
+                    lastAirport ? "scrap.parts" : yard.State.airportOpen ? "scrap.cars" : "east.air",
+                    Mathf.Min(lastDone,salvage.Required),salvage.Required);
             }
             if (active)
             {

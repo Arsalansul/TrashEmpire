@@ -88,6 +88,7 @@ namespace TrashEmpire
         bool parkGate;
         bool? eastRoute;
         public bool EastReachable => yard.Finished;
+        public bool EastOpen(bool airport) => airport ? yard.State.airportOpen : yard.State.salvageOpen;
         public Vector3 EastCenter(bool airport) => airport ? city.config.salvage.Air(0,0) : city.config.salvage.Yard(0,0);
 
         public void GuideEast(bool airport)

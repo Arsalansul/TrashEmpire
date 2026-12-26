@@ -966,6 +966,58 @@ MonoBehaviour:
     m_Localized: "Sections · {0}/{1}"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815525000
+    m_Localized: "How to unlock"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815525001
+    m_Localized: "Unlock the scrapyard first. The road south leads to the airport."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815525002
+    m_Localized: "Start making crates at the factory to unlock supermarket orders."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815525003
+    m_Localized: "Dismantle cars at the scrapyard. Each car counts when you sell the metal from its frame."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815525004
+    m_Localized: "Deliver crates to the supermarket. A trip counts when the truck returns."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815525005
+    m_Localized: "You need ${0} more"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815525006
+    m_Localized: "Gate south of the scrapyard"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815525007
+    m_Localized: "Across the bridge east of the supermarket"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815525008
+    m_Localized: "Show gate"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815525009
+    m_Localized: "Airport · {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815525010
+    m_Localized: "Scrapyard · {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815525011
+    m_Localized: "Cars left to dismantle · {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815525012
+    m_Localized: "Trips remaining · {0}"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815524000
     m_Localized: "Collect sorted glass on the left"
     m_Metadata:

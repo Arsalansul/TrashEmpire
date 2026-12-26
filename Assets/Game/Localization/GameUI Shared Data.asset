@@ -963,6 +963,58 @@ MonoBehaviour:
     m_Key: "scrap.parts"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815525000
+    m_Key: "east.how"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815525001
+    m_Key: "east.first"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815525002
+    m_Key: "east.factory"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815525003
+    m_Key: "east.cars"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815525004
+    m_Key: "east.trips"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815525005
+    m_Key: "east.missing"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815525006
+    m_Key: "east.south"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815525007
+    m_Key: "east.bridge"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815525008
+    m_Key: "east.gate"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815525009
+    m_Key: "east.air"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815525010
+    m_Key: "east.yard"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815525011
+    m_Key: "east.needCars"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815525012
+    m_Key: "east.needTrips"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815524000
     m_Key: "recipe.takeGlass"
     m_Metadata:

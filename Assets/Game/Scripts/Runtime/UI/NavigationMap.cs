@@ -43,7 +43,7 @@ namespace TrashEmpire
             return at;
         }
 
-        public void Draw(UnityAction projects)
+        public void Draw(UnityAction projects, UnityAction<bool> showRequirements)
         {
             var size=overlay.rect.size;
             bool portrait=size.y>size.x;
@@ -125,17 +125,25 @@ namespace TrashEmpire
             void East(bool airport)
             {
                 var point=Project(nav.EastCenter(airport));
-                var button=ui.Button(overlay,HudFactory.Center,point.x,point.y,142*scale,46*scale,()=>
+                bool locked=!nav.EastOpen(airport);
+                var button=ui.Button(overlay,HudFactory.Center,point.x,point.y,150*scale,(locked?72:46)*scale,()=>
                 {
-                    if(nav.Driving || !nav.EastReachable)
+                    if(nav.Driving)
                     {
-                        notice.text=text[nav.Driving ? "nav.driving" : "yard.finish"];
+                        notice.text=text["nav.driving"];
+                        return;
+                    }
+                    if(locked)
+                    {
+                        close();
+                        showRequirements(airport);
                         return;
                     }
                     nav.GuideEast(airport);
                     close();
-                },nav.EastReachable ? Glyph.Blue : Glyph.Plate);
-                ui.Label(button,text[airport?"scrap.airport":"scrap.yard"],0,0,136*scale,42*scale,18);
+                },locked ? Glyph.Plate : Glyph.Blue);
+                ui.Label(button,text[airport?"scrap.airport":"scrap.yard"],0,locked?13*scale:0,140*scale,34*scale,18);
+                if(locked) ui.Label(button,text["east.how"],0,-14*scale,140*scale,28*scale,16).color=Color.yellow;
             }
             East(true);
             East(false);

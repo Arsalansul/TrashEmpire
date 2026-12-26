@@ -1014,6 +1014,58 @@ MonoBehaviour:
     m_Localized: "Секции · {0}/{1}"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815525000
+    m_Localized: "Как открыть?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815525001
+    m_Localized: "Сначала открой автосвалку. Оттуда на юг идёт дорога в аэропорт."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815525002
+    m_Localized: "Запусти формовку ящиков на заводе, чтобы получить заказы супермаркета."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815525003
+    m_Localized: "Разбери машины на автосвалке. Машина засчитывается после продажи металла из рамы."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815525004
+    m_Localized: "Доставляй ящики в супермаркет. Рейс засчитывается после возвращения грузовика."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815525005
+    m_Localized: "Не хватает ${0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815525006
+    m_Localized: "Шлагбаум на юге автосвалки"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815525007
+    m_Localized: "За мостом справа от супермаркета"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815525008
+    m_Localized: "К шлагбауму"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815525009
+    m_Localized: "Аэропорт · {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815525010
+    m_Localized: "Автосвалка · {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815525011
+    m_Localized: "Осталось разобрать машин · {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815525012
+    m_Localized: "Осталось рейсов · {0}"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815524000
     m_Localized: "Забери готовое стекло слева"
     m_Metadata:
