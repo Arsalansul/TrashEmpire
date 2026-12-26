@@ -133,7 +133,7 @@ namespace TrashEmpire
             for(int i=0;i<signs.Length;i++)
             {
                 var p=nav.Places[i];
-                visible[i]=!driving && nav.Locked(p)==null;
+                visible[i]=!driving && nav.Locked(p)==null && (!nav.Broken(p) || p.Id==Stop.Molder);
                 if (!visible[i]) continue;
                 RectTransformUtility.ScreenPointToLocalPointInRectangle(play,
                     camera.WorldToScreenPoint(p.At+Vector3.up*config.recipeHeight),null,out var at);

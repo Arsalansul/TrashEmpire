@@ -131,8 +131,35 @@ namespace TrashEmpire
         public void Map()
         {
             Open();
-            var map = new NavigationMap(ui,text,navigation,upkeep,camera,overlay,Close);
+            var map = new NavigationMap(ui,text,navigation,upkeep,camera,overlay,Close,Repair);
             map.Draw(delivery.State.completed>0 ? () => { Close(); Projects(); } : null,EastRequirements);
+        }
+
+        public void Repair(int area)
+        {
+            if (IsOpen || !upkeep.State.districts[area].broken) return;
+            var card=Window(text["nav.repair"],Glyph.Gear);
+            ui.Label(card,text[upkeep.Damage(area)],0,58,520,36,25).color=Gold;
+            string site=upkeep.State.districts[area].AmenityDown ? upkeep.RepairHint(area) : "repair.site"+area;
+            ui.Label(card,text[site],0,18,530,40,21);
+            ui.Label(card,text.Format("repair.help",upkeep.Plan.repairSeconds),0,-34,530,68,19).color=Mint;
+            var walk=ui.Button(card,HudFactory.Center,-132,-116,250,64,() =>
+            {
+                if (!delivery.Driving && upkeep.Target!=area)
+                {
+                    navigation.Choose(null);
+                    upkeep.Select(area);
+                }
+                Close();
+            });
+            ui.Label(walk,text[delivery.Driving || upkeep.Work>0 && upkeep.Target==area ? "resume" : "yard.path"],0,0,232,52,21);
+            int cost=upkeep.RepairCost(area);
+            var pay=ui.Button(card,HudFactory.Center,132,-116,250,64,() =>
+            {
+                if (upkeep.Service(area)) Close();
+            });
+            pay.GetComponent<Button>().interactable=model.Cash>=cost;
+            ui.Label(pay,text.Format("repair.instant",cost),0,0,232,52,21);
         }
 
         public void EastRequirements(bool airport)

@@ -5,6 +5,29 @@ namespace TrashEmpire
 {
     public partial class DistrictBuilder
     {
+        [MenuItem("Trash Empire/Refresh repair hammer")]
+        public static void RefreshRepairHammer()
+        {
+            var b = new DistrictBuilder { mat=AssetDatabase.LoadAssetAtPath<Material>(Dir+"Art/Materials/Daylight.mat") };
+            const string key="Repair hammer";
+            var config=AssetDatabase.LoadAssetAtPath<ShiftConfig>(Dir+"Configs/Shift.asset");
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath(key))) b.Redraw(key,b.Hammer);
+            config.motion.repairHammer=b.Module(key,b.Hammer);
+            EditorUtility.SetDirty(config);
+            AssetDatabase.SaveAssetIfDirty(config);
+        }
+
+        // Local origin is the right shoulder. The grip crosses the closed hand.
+        void Hammer()
+        {
+            B(0x27324b,0,-.56f,.07f,.105f,.25f,.105f);
+            B(0xffad19,0,-.87f,.07f,.085f,.32f,.085f);
+            B(0x33445e,0,-.96f,.07f,.22f,.21f,.39f);
+            foreach (int side in new[]{-1,1})
+                B(0xc5d9ee,0,-.95f,.07f+side*.21f,.2f,.19f,.06f);
+            B(0xffbd25,0,-.97f,.07f,.23f,.23f,.09f);
+        }
+
         [MenuItem("Trash Empire/Refresh trees and press")]
         static void UpdateDistricts()
         {

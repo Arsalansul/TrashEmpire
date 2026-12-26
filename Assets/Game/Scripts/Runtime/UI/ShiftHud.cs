@@ -467,9 +467,9 @@ namespace TrashEmpire
             filters.localScale = Vector3.one * (needFilter || key == "coach.filter" ? 1 + pulse : 1);
             knob.anchoredPosition = stick * model.Config.stickTravel;
             salvage.Guide();
-            bool routing=prompt is "scrap.airport" or "scrap.yard" ||
+            bool routing=upkeep.Target>=0 || prompt is "scrap.airport" or "scrap.yard" ||
                 prompt?.StartsWith("nav.",System.StringComparison.Ordinal)==true;
-            bool active=!delivery.Driving && salvage.Hint!=null && (!routing || salvage.Price>0);
+            bool active=!delivery.Driving && upkeep.Target<0 && salvage.Hint!=null && (!routing || salvage.Price>0);
             if (routing && salvage.Inside && !active)
             {
                 var plan=model.Config.salvage;
@@ -532,7 +532,7 @@ namespace TrashEmpire
             PlayerBounds = player;
             float top = bounds.yMax - (key == null ? 158 : 215);
             signs.Track(camera,play,delivery.Driving,player,top);
-            cityPanel.Track(player,bounds,top);
+            cityPanel.Track(player,bounds,top,origin);
             string gateKey = yard.GateHint(out var gatePoint);
             bool showEntrance = !delivery.Driving && gateKey != null;
             if (entranceSign.gameObject.activeSelf != showEntrance) entranceSign.gameObject.SetActive(showEntrance);

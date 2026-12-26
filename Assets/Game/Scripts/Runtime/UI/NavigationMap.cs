@@ -13,12 +13,13 @@ namespace TrashEmpire
         readonly Camera camera;
         readonly RectTransform overlay;
         readonly UnityAction close;
+        readonly UnityAction<int> repair;
         readonly Color warning=new Color32(255,104,85,255);
         readonly Color good=new Color32(146,252,161,255);
         Text notice;
 
         public NavigationMap(HudFactory ui,GameText text,CityNavigation nav,CityUpkeep city,
-            Camera camera,RectTransform overlay,UnityAction close)
+            Camera camera,RectTransform overlay,UnityAction close,UnityAction<int> repair)
         {
             this.ui=ui;
             this.text=text;
@@ -27,12 +28,19 @@ namespace TrashEmpire
             this.camera=camera;
             this.overlay=overlay;
             this.close=close;
+            this.repair=repair;
         }
 
         void Choose(CityNavigation.Place p)
         {
             string reason=nav.Driving ? "nav.driving" : p==null ? null : nav.Locked(p);
             if (reason!=null) { notice.text=text[reason]; notice.color=Color.yellow; return; }
+            if (p!=null && nav.Broken(p))
+            {
+                close();
+                repair(p.Area);
+                return;
+            }
             nav.Choose(p);
             close();
         }

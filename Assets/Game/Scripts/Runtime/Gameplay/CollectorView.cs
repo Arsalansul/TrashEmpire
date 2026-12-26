@@ -67,6 +67,7 @@ namespace TrashEmpire
         }
 
         public void Pickup() => motion.Pickup();
+        public void Repair(float seconds) => motion.Repair(seconds);
 
         public void SetLoad(int count, int capacity, Cargo cargo = Cargo.Bottle)
         {

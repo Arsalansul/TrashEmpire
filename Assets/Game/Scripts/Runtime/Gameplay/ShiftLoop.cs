@@ -136,6 +136,9 @@ namespace TrashEmpire
             if (input.PausePressed) hud.TogglePause();
             if (hud.IsOpen) { player.CancelDrag(); return false; }
             upkeep.Tick(Time.deltaTime, delivery.Driving, incidentReady, field);
+            float work=delivery.Driving ? 0 : upkeep.Work;
+            avatar.Repair(work);
+            park.SetRepairing(work>0);
             pedestrians.Tick(Time.deltaTime);
             hud.UpdateDistricts();
             if (hud.IsOpen) return false;

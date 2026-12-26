@@ -963,6 +963,50 @@ MonoBehaviour:
     m_Key: "scrap.parts"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815526000
+    m_Key: "repair.stay"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815526001
+    m_Key: "repair.zone"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815526002
+    m_Key: "repair.free"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815526003
+    m_Key: "repair.instant"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815526004
+    m_Key: "repair.help"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815526005
+    m_Key: "repair.site0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815526006
+    m_Key: "repair.site1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815526007
+    m_Key: "repair.site2"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815526008
+    m_Key: "repair.site3"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815526009
+    m_Key: "repair.site4"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815526010
+    m_Key: "repair.alert"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815525000
     m_Key: "east.how"
     m_Metadata:

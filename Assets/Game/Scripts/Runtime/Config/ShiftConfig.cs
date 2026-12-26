@@ -113,6 +113,11 @@ namespace TrashEmpire
         [System.Serializable]
         public sealed class MotionSettings
         {
+            public GameObject repairHammer;
+            [Min(.1f)] public float repairHitsPerSecond = 1.65f;
+            public Vector2 hammerAngles = new(-128,-26);
+            public Vector2 repairLean = new(14,31);
+            [Min(0)] public float repairDip = .095f;
             [Min(.01f)] public float pickupDuration = .24f;
             [Min(.01f)] public float fullStrideSpeed = 3;
             public float gaitResponse = 9;

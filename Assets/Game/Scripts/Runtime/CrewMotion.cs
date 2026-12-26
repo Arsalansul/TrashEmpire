@@ -10,6 +10,31 @@ namespace TrashEmpire
         public Transform Load { get; private set; }
         ShiftConfig.MotionSettings Settings;
         public float Burden { get; set; }
+        float repairTime;
+        GameObject hammer;
+
+        internal void Repair(float seconds)
+        {
+            repairTime=seconds;
+            if (seconds>0 && !hammer && Settings.repairHammer)
+                hammer=Instantiate(Settings.repairHammer,Hand,false);
+            if (hammer && hammer.activeSelf!=(seconds>0)) hammer.SetActive(seconds>0);
+        }
+
+        void HammerPose()
+        {
+            float cycle=Mathf.Repeat(repairTime*Settings.repairHitsPerSecond,1);
+            // Long backswing, quick downstroke and a short rebound.
+            float impact=cycle<.65f ? 1-Mathf.SmoothStep(0,1,cycle/.65f) :
+                Mathf.SmoothStep(0,1,(cycle-.65f)/.26f);
+            float lean=Mathf.Lerp(Settings.repairLean.x,Settings.repairLean.y,impact);
+            torso.localPosition+=Vector3.down*(Settings.repairDip*impact);
+            torso.localRotation=Quaternion.Euler(lean,12-24*impact,3-6*impact);
+            head.localRotation=Quaternion.Euler(16-lean*.45f,7,0);
+            Load.localRotation=Quaternion.Euler(-lean*.9f,0,0);
+            arms[0].localRotation=Quaternion.Euler(-62+16*impact,0,-12);
+            arms[1].localRotation=Quaternion.Euler(Mathf.Lerp(Settings.hammerAngles.x,Settings.hammerAngles.y,impact),0,7);
+        }
 
         Transform torso, head;
         // Unity restores mutable fields during script reload, but skips readonly arrays.
@@ -142,6 +167,7 @@ namespace TrashEmpire
                 legs[i].localRotation = Quaternion.Euler(-Settings.legSwing * stride + 12 * lift, 0, 0);
                 arms[i].localRotation = Quaternion.Euler(Settings.armSwing * stride - 34 * reach - 9 * weight - Protest * (55 + 18 * shake) - (i == 1 ? 123 : 52) * Strike, 0, side * (4 + 3 * breath + 41 * Protest));
             }
+            if (repairTime>0) HammerPose();
         }
     }
 }

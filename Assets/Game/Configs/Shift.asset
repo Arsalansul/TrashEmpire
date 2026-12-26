@@ -417,6 +417,11 @@ MonoBehaviour:
   visibleStackBase: 3
   bagRisePerItem: 6
   motion:
+    repairHammer: {fileID: 871939930505998203, guid: d2e6685028b5d694f9379d0d4eb3ada1, type: 3}
+    repairHitsPerSecond: 1.65
+    hammerAngles: {x: -128, y: -26}
+    repairLean: {x: 14, y: 31}
+    repairDip: 0.095
     pickupDuration: 0.24
     fullStrideSpeed: 3
     gaitResponse: 9

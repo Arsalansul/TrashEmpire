@@ -41,6 +41,7 @@ namespace TrashEmpire
 
         public int Target { get; private set; } = -1;
         public float Work { get; private set; }
+        public float RepairProgress => Mathf.Clamp01(Work/Plan.repairSeconds);
         public int AwaySeconds { get; private set; }
         public int Earnings { get; private set; }
         public int Collected { get; private set; }

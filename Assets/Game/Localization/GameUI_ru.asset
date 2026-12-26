@@ -1014,6 +1014,50 @@ MonoBehaviour:
     m_Localized: "Секции · {0}/{1}"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815526000
+    m_Localized: "Не уходи · ещё {0} с"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815526001
+    m_Localized: "Встань в круг на {0} с"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815526002
+    m_Localized: "Бесплатно"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815526003
+    m_Localized: "Сразу за ${0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815526004
+    m_Localized: "Для бесплатного ремонта оставайся в круге {0} с. Если выйти, отсчёт начнётся заново."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815526005
+    m_Localized: "Подойди ко входу дробилки"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815526006
+    m_Localized: "Подойди к вентилю фонтана"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815526007
+    m_Localized: "Подойди ко входу пресса"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815526008
+    m_Localized: "Подойди к рампе или начни разгрузку"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815526009
+    m_Localized: "Оба станка чинятся у входа сортировщика"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815526010
+    m_Localized: "Поломки · {0}  ›"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815525000
     m_Localized: "Как открыть?"
     m_Metadata:

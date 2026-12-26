@@ -966,6 +966,50 @@ MonoBehaviour:
     m_Localized: "Sections · {0}/{1}"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815526000
+    m_Localized: "Stay here · {0}s left"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815526001
+    m_Localized: "Stand in the circle for {0}s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815526002
+    m_Localized: "Free"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815526003
+    m_Localized: "Instant · ${0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815526004
+    m_Localized: "Stay in the circle for {0}s to repair for free. Leaving resets the timer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815526005
+    m_Localized: "Go to the crusher intake"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815526006
+    m_Localized: "Go to the fountain valve"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815526007
+    m_Localized: "Go to the press intake"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815526008
+    m_Localized: "Go to the dock or start unloading"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815526009
+    m_Localized: "Repair both machines at the sorter intake"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815526010
+    m_Localized: "Repairs · {0}  ›"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815525000
     m_Localized: "How to unlock"
     m_Metadata:
