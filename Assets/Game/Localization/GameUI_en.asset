@@ -966,6 +966,18 @@ MonoBehaviour:
     m_Localized: "Sections · {0}/{1}"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815529000
+    m_Localized: "All requirements met! Unlock this district now."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815529001
+    m_Localized: "Unlock scrapyard"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815529002
+    m_Localized: "Unlock airport"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815528000
     m_Localized: "Discontent falls {0}% faster in clean districts"
     m_Metadata:

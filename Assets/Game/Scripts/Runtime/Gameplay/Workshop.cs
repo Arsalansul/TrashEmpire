@@ -12,6 +12,7 @@ namespace TrashEmpire
         public PlasticMode mode;
         public ProjectProgress projects = new();
         public bool salvageOpen, airportOpen, pendingFrame, airportRestored;
+        public bool salvageAnnounced, airportAnnounced;
         public int salvageMask, planeMask, vehicles, scrapStep;
         public FactoryState factory = new();
         public bool[] cleared;

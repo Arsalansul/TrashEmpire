@@ -1014,6 +1014,18 @@ MonoBehaviour:
     m_Localized: "Секции · {0}/{1}"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815529000
+    m_Localized: "Условия выполнены! Можно открыть район."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815529001
+    m_Localized: "Открыть автосвалку"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815529002
+    m_Localized: "Открыть аэропорт"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815528000
     m_Localized: "Недовольство в чистых районах спадает на {0}% быстрее"
     m_Metadata:

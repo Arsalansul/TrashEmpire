@@ -18,7 +18,37 @@ namespace TrashEmpire
         public int Required { get; private set; }
         public int Price { get; private set; }
         public bool InReach => Hint!=null && (Target-Player).sqrMagnitude<=plan.reach*plan.reach;
-        public bool Enabled => InReach && (Price==0 || Done>=Required && model.Cash>=Price);
+        public bool Enabled => InReach && (Price==0 || CanUnlock(job==Job.Fly));
+
+        public bool CanUnlock(bool airport)
+        {
+            var s=State;
+            if (!yard.Finished || s.factory.delivery.Driving) return false;
+            return airport
+                ? s.salvageOpen && !s.airportOpen && s.scrapStep==0 && s.vehicles>=plan.requiredCars && model.Cash>=plan.flightsCost
+                : !s.salvageOpen && s.factory.delivery.completed>=plan.trips && model.Cash>=plan.admission;
+        }
+
+        public bool TryAnnounce(out bool airport)
+        {
+            airport=State.salvageOpen;
+            if ((airport ? State.airportAnnounced : State.salvageAnnounced) || !CanUnlock(airport)) return false;
+            if (airport) State.airportAnnounced=true;
+            else State.salvageAnnounced=true;
+            model.ParkChanged();
+            return true;
+        }
+
+        public bool TryUnlock(bool airport)
+        {
+            if (!CanUnlock(airport)) return false;
+            model.Pay(airport ? plan.flightsCost : plan.admission);
+            if (airport) State.airportOpen=true;
+            else State.salvageOpen=true;
+            Refresh();
+            model.ParkChanged();
+            return true;
+        }
         int part;
         enum Job { Enter, Fly, Remove, Tires, Crush, Melt, Sell, Plane, Hangar, Finish, Complete }
         Job job;
@@ -120,8 +150,8 @@ namespace TrashEmpire
             int income=0;
             switch(job)
             {
-                case Job.Enter:model.Pay(Price);s.salvageOpen=true;break;
-                case Job.Fly:model.Pay(Price);s.airportOpen=true;break;
+                case Job.Enter:TryUnlock(false);return;
+                case Job.Fly:TryUnlock(true);return;
                 case Job.Remove:
                     s.salvageMask|=1<<part;
                     s.pendingFrame=part%4==3;

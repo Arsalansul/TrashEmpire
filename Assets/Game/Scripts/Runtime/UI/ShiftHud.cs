@@ -39,6 +39,11 @@ namespace TrashEmpire
                 salvage.Inside ? -1 : yard.InIndustry ? 4 :
                 trade.Inside ? 3 : yard.Inside ? 2 : park.Inside ? 1 : 0;
             cityPanel.Tick(area);
+            if (!menus.IsOpen && upkeep.Work<=0 && salvage.TryAnnounce(out bool airport))
+            {
+                menus.EastRequirements(airport);
+                return;
+            }
             var order = delivery.State;
             if (menus.IsOpen || !delivery.Available || order.offered || order.completed > 0 || delivery.Driving) return;
             order.offered = true;
@@ -143,7 +148,7 @@ namespace TrashEmpire
             ui.Icon(bag, Glyph.Pack, -38, 2, 46, 46);
             load = ui.Label(bag, "", 19, 1, 76, 37, 23);
             arrow = ui.Icon(play, Glyph.Arrow, 0, 0, 45, 45, Vector2.zero).rectTransform;
-            menus = new HudMenus(navigation,ui, root, play, camera, model, joystick, text, yard, factory, delivery, upkeep, projects, opening);
+            menus = new HudMenus(navigation,ui, root, play, camera, model, joystick, text, yard, factory, delivery, upkeep, projects, opening,salvage);
             var projectButton = ui.Button(play,Vector2.up,143,-168,258,54,menus.Projects);
             projectTitle = ui.Label(projectButton,text["city.projects"],0,0,236,44,20);
             cityPanel = new CityPanel(ui, play, text, model, upkeep, menus, camera);
@@ -338,6 +343,8 @@ namespace TrashEmpire
                 quest.text = text.Format("trip.paid",delivery.Value);
             else if (delivery.Driving || delivery.Loading)
                 quest.text = text.Format("order.loaded",delivery.State.loaded,delivery.Required);
+            else if (ShowEastGoal && salvage.CanUnlock(yard.State.salvageOpen))
+                quest.text=text[yard.State.salvageOpen ? "east.readyAir" : "east.readyYard"];
             else if (ShowEastGoal)
             {
                 var plan=model.Config.salvage;
@@ -463,7 +470,7 @@ namespace TrashEmpire
             salvage.Guide();
             bool routing=upkeep.Target>=0 || prompt is "scrap.airport" or "scrap.yard" ||
                 prompt?.StartsWith("nav.",System.StringComparison.Ordinal)==true;
-            bool active=!delivery.Driving && upkeep.Target<0 && salvage.Hint!=null && (!routing || salvage.Price>0);
+            bool active=!delivery.Driving && salvage.Hint!=null && (!routing || salvage.Price>0);
             if (routing && salvage.Inside && !active)
             {
                 var plan=model.Config.salvage;

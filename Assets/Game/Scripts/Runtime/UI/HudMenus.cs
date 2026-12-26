@@ -15,6 +15,7 @@ namespace TrashEmpire
         readonly DeliverySession delivery;
         readonly FactorySession factory;
         readonly Playground yard;
+        readonly SalvageSession salvage;
         readonly RectTransform root, play, joystick;
         readonly Camera camera;
         readonly ShiftModel model;
@@ -24,8 +25,9 @@ namespace TrashEmpire
         float zoom;
         public bool IsOpen => overlay && overlay.gameObject.activeSelf;
 
-        public HudMenus(CityNavigation navigation, HudFactory ui, RectTransform root, RectTransform play, Camera camera, ShiftModel model, RectTransform joystick, GameText text, Playground yard, FactorySession factory, DeliverySession delivery, CityUpkeep upkeep, ProjectView projects, ProjectOpening opening)
+        public HudMenus(CityNavigation navigation, HudFactory ui, RectTransform root, RectTransform play, Camera camera, ShiftModel model, RectTransform joystick, GameText text, Playground yard, FactorySession factory, DeliverySession delivery, CityUpkeep upkeep, ProjectView projects, ProjectOpening opening, SalvageSession salvage)
         {
+            this.salvage=salvage;
             Offers = new UpgradeCatalog(model,yard,factory);
             this.navigation = navigation;
             this.opening = opening;
@@ -172,6 +174,20 @@ namespace TrashEmpire
             ui.Label(card,text.Format(airport ? "scrap.cars" : "scrap.trips",Mathf.Min(done,required),required),
                 -128,58,230,38,23).color=done>=required ? Mint : Gold;
             int missing=Mathf.Max(0,price-model.Cash);
+            if (salvage.CanUnlock(airport))
+            {
+                ui.Label(card,text.Format("cash",model.Cash),122,58,260,38,22);
+                ui.Label(card,text["east.ready"],0,4,520,54,25).color=Mint;
+                ui.Label(card,text[airport ? "east.south" : "east.bridge"],0,-46,520,40,20);
+                var unlock=ui.Button(card,HudFactory.Center,0,-115,458,62,() =>
+                {
+                    if (!salvage.TryUnlock(airport)) return;
+                    Close();
+                    navigation.GuideEast(airport);
+                });
+                ui.Label(unlock,text.Format("scrap.buy",price),0,0,430,52,24);
+                return;
+            }
             ui.Label(card,text.Format("scrap.buy",price),122,58,260,38,22).color=missing==0 ? Mint : Gold;
             bool needsYard=airport && !yard.State.salvageOpen;
             bool needsOrders=!airport && (done<required || missing>0);

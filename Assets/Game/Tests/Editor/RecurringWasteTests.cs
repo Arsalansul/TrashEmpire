@@ -231,6 +231,33 @@ namespace TrashEmpire.Tests
         }
 
         [Test]
+        public void ScrapyardCanBePurchasedFromMapOnceAndAnnouncesAcrossSaves()
+        {
+            var plan=city.config.salvage;
+            System.Array.Fill(yard.State.cleared,true);
+            yard.State.installed=city.config.playground.seats;
+            var session=new SalvageSession(model,yard,city);
+            yard.State.factory.delivery.completed=plan.trips;
+            model.ContractIncome(plan.admission-1);
+            Assert.False(session.TryAnnounce(out _));
+            Assert.False(session.TryUnlock(false));
+            model.ContractIncome(1);
+            yard.State.factory.delivery.phase=Trip.Returning;
+            Assert.False(session.TryAnnounce(out _));
+            yard.State.factory.delivery.phase=Trip.Available;
+            Assert.True(session.TryAnnounce(out bool airport));
+            Assert.False(airport);
+            yard.Restore(JsonUtility.FromJson<Workshop>(JsonUtility.ToJson(yard.State)));
+            Assert.False(session.TryAnnounce(out _));
+            Assert.True(session.TryUnlock(false));
+            Assert.Zero(model.Cash);
+            model.ContractIncome(plan.admission);
+            Assert.False(session.TryUnlock(false));
+            Assert.AreEqual(plan.admission,model.Cash);
+            Assert.True(yard.State.salvageOpen);
+        }
+
+        [Test]
         public void SalvageGatesAndSectionPaymentsSurviveReload()
         {
             var p=city.config.salvage;
