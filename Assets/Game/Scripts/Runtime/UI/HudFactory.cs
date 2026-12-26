@@ -8,25 +8,26 @@ namespace TrashEmpire
 
     internal sealed class HudProgressBar
     {
-        const float Width = 274;
+        readonly float width;
         readonly Image fill;
         public RectTransform Track { get; }
 
-        public HudProgressBar(HudFactory ui, Transform parent, float x, float y)
+        public HudProgressBar(HudFactory ui, Transform parent, float x, float y, float width = 274)
         {
-            Track = ui.Icon(parent, Glyph.Plate, x, y, Width + 8, 29).rectTransform;
-            fill = ui.Icon(Track, Glyph.Green, 0, 0, Width, 20);
+            this.width = width;
+            Track = ui.Icon(parent, Glyph.Plate, x, y, width + 8, 29).rectTransform;
+            fill = ui.Icon(Track, Glyph.Green, 0, 0, width, 20);
             fill.type = Image.Type.Sliced;
             fill.pixelsPerUnitMultiplier = 6;
             fill.rectTransform.pivot = new Vector2(0, .5f);
-            fill.rectTransform.anchoredPosition = Vector2.left * (Width / 2);
+            fill.rectTransform.anchoredPosition = Vector2.left * (width / 2);
             Set(0);
         }
 
         public void Set(float fraction)
         {
             fill.enabled = fraction > 0;
-            fill.rectTransform.sizeDelta = new Vector2(Width * Mathf.Clamp01(fraction), 20);
+            fill.rectTransform.sizeDelta = new Vector2(width * Mathf.Clamp01(fraction), 20);
         }
     }
 

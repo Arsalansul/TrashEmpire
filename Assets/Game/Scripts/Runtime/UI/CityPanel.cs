@@ -16,7 +16,7 @@ namespace TrashEmpire
         readonly Text[] markers = new Text[ResidentState.Areas];
         readonly Text[] instructions = new Text[ResidentState.Areas];
         readonly Image[] zones = new Image[ResidentState.Areas];
-        readonly Image[] progress = new Image[ResidentState.Areas];
+        readonly HudProgressBar[] progress = new HudProgressBar[ResidentState.Areas];
         readonly RepairRing ring;
         readonly string[] damage = new string[ResidentState.Areas];
         readonly Color alert = new Color32(255,117,87,255);
@@ -42,9 +42,9 @@ namespace TrashEmpire
                 zones[i].gameObject.SetActive(false);
                 var badge=ui.Button(play,HudFactory.Center,0,0,232,74,()=>menus.Repair(index),Glyph.Plate);
                 markers[i] = ui.Label(badge,"",0,15,218,27,18);
-                instructions[i]=ui.Label(badge,"",0,-10,218,25,16);
-                progress[i]=ui.Icon(badge,Glyph.Green,-101,-27,202,6);
-                progress[i].rectTransform.pivot=new Vector2(0,.5f);
+                progress[i]=new HudProgressBar(ui,badge,0,-14,202);
+                progress[i].Track.gameObject.SetActive(false);
+                instructions[i]=ui.Label(badge,"",0,-14,198,25,16);
                 markers[i].color = alert;
                 badge.gameObject.SetActive(false);
             }
@@ -137,18 +137,18 @@ namespace TrashEmpire
                 }
                 bool working=city.Target==i && work>0;
                 failures++;
-                progress[i].rectTransform.localScale=new Vector3(working ? city.RepairProgress : 0,1,1);
+                if (working) progress[i].Set(city.RepairProgress);
                 zones[i].color=working ? new Color(0,1,.4f,.13f) : new Color(1,.48f,.03f,.42f);
                 string keyDamage=city.Damage(i);
-                if (last.locale!=text["civic.title"] || damage[i]!=keyDamage || last.work!=work || progress[i].enabled!=working)
+                if (last.locale!=text["civic.title"] || damage[i]!=keyDamage || last.work!=work || progress[i].Track.gameObject.activeSelf!=working)
                 {
-                    progress[i].enabled=working;
+                    progress[i].Track.gameObject.SetActive(working);
                     damage[i]=keyDamage;
                     markers[i].text=working ? text["nav.repair"] : text[keyDamage];
                     markers[i].color=working ? Color.white : alert;
                     instructions[i].text=working ? text.Format("repair.stay",work) :
                         text.Format("repair.zone",city.Plan.repairSeconds);
-                    instructions[i].color=working ? calm : concern;
+                    instructions[i].color=working ? Color.white : concern;
                 }
             }
             int local = area<0 ? -1 : previous[area].level;
