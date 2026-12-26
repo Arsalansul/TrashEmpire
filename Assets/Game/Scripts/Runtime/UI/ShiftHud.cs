@@ -16,7 +16,8 @@ namespace TrashEmpire
         readonly Canvas canvas;
         readonly RectTransform root, play, joystick, knob, bag, arrow;
         readonly Text wallet, district, progress, task, load, quest;
-        readonly Image fill, bottleHint, cargoHint;
+        readonly Image bottleHint, cargoHint;
+        readonly HudProgressBar bar;
         readonly HudMenus menus;
         readonly CityPanel cityPanel;
         readonly RecipeSigns signs;
@@ -115,14 +116,8 @@ namespace TrashEmpire
             var status = ui.Icon(play, Glyph.Plate, 0, -49, 375, 86, HudFactory.Top).transform;
             ui.Icon(status, Glyph.Trees, -151, 1, 74, 72);
             district = ui.Label(status, text["district"], 26, 17, 295, 38, 29);
-            var bar = ui.Icon(status, Glyph.Plate, 24, -17, 282, 29).transform;
-            fill = ui.Icon(bar, Glyph.Green, 0, 0, 274, 20);
-            fill.type = Image.Type.Sliced;
-            fill.pixelsPerUnitMultiplier = 6;
-            fill.rectTransform.pivot = new Vector2(0, .5f);
-            fill.rectTransform.anchoredPosition = new Vector2(-137, 0);
-
-            progress = ui.Label(bar, "", 0, 1, 268, 32, 21);
+            bar = new HudProgressBar(ui,status,24,-17);
+            progress = ui.Label(bar.Track, "", 0, 1, 268, 32, 21);
             progress.horizontalOverflow = HorizontalWrapMode.Overflow;
             var objective = ui.Icon(play, Glyph.Plate, 0, -121, 340, 54, HudFactory.Top).transform;
             bottleHint = ui.Icon(objective, Glyph.Bottle, -139, 1, 41, 46);
@@ -411,8 +406,7 @@ namespace TrashEmpire
 
         void DrawProgress(float fraction)
         {
-            fill.enabled = fraction > 0;
-            fill.rectTransform.sizeDelta = new Vector2(274 * fraction, 20);
+            bar.Set(fraction);
             progress.text = text.Format("percent", Mathf.FloorToInt(fraction * 100));
         }
 

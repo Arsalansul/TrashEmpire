@@ -6,7 +6,8 @@ namespace TrashEmpire
     internal sealed class ProductionReadout
     {
         readonly GameText text;
-        readonly RectTransform card, fill;
+        readonly RectTransform card;
+        readonly HudProgressBar bar;
         readonly Text recipe, quantity, routing;
         readonly Playground yard;
         readonly ShiftModel model;
@@ -24,10 +25,9 @@ namespace TrashEmpire
             this.yard = yard;
             this.model = model;
             card = ui.Icon(parent,Glyph.Plate,0,80,392,112,new Vector2(.5f,0)).rectTransform;
-            recipe = ui.Label(card,"",0,26,365,38,22);
-            quantity = ui.Label(card,"",0,-9,359,30,19);
-            fill = ui.Icon(card,Glyph.Green,-171,-33,342,12).rectTransform;
-            fill.pivot = new Vector2(0,.5f);
+            recipe = ui.Label(card,"",0,29,365,32,22);
+            quantity = ui.Label(card,"",0,-2,359,28,19);
+            bar = new HudProgressBar(ui,card,0,-33);
             choices = ui.Icon(parent,Glyph.Plate,-212,0,392,104,new Vector2(1,.5f)).rectTransform;
             choices.gameObject.SetActive(false);
             routing = ui.Label(choices,"",0,27,372,35,19);
@@ -121,7 +121,7 @@ namespace TrashEmpire
                     quantity.color = warning.action!=null ? new Color32(255,208,65,255) : new Color32(167,238,255,255);
                 }
                 lastAction = warning.action;
-                fill.sizeDelta = new Vector2(342*s.Progress,12);
+                bar.Set(s.Progress);
             }
             last = s;
         }

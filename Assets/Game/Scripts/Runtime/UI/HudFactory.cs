@@ -6,6 +6,30 @@ namespace TrashEmpire
 {
     internal enum Glyph { Plate, Blue, Circle, Coin, Trees, Bottle, Pack, Map, Gear, Shop, Team, Stick, Arrow, Tip, Green, Close }
 
+    internal sealed class HudProgressBar
+    {
+        const float Width = 274;
+        readonly Image fill;
+        public RectTransform Track { get; }
+
+        public HudProgressBar(HudFactory ui, Transform parent, float x, float y)
+        {
+            Track = ui.Icon(parent, Glyph.Plate, x, y, Width + 8, 29).rectTransform;
+            fill = ui.Icon(Track, Glyph.Green, 0, 0, Width, 20);
+            fill.type = Image.Type.Sliced;
+            fill.pixelsPerUnitMultiplier = 6;
+            fill.rectTransform.pivot = new Vector2(0, .5f);
+            fill.rectTransform.anchoredPosition = Vector2.left * (Width / 2);
+            Set(0);
+        }
+
+        public void Set(float fraction)
+        {
+            fill.enabled = fraction > 0;
+            fill.rectTransform.sizeDelta = new Vector2(Width * Mathf.Clamp01(fraction), 20);
+        }
+    }
+
     internal sealed class HudFactory : System.IDisposable
     {
         readonly IGameAudio audio;
