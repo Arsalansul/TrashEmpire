@@ -50,24 +50,40 @@ namespace TrashEmpire
             EditorSceneManager.SaveScene(current);
         }
 
+        [MenuItem("Trash Empire/Refresh streets and landscaping")]
+        public static void RefreshStreets()
+        {
+            if (Application.isPlaying) return;
+            var b = new DistrictBuilder { mat=AssetDatabase.LoadAssetAtPath<Material>(Dir+"Art/Materials/Daylight.mat") };
+            var c = AssetDatabase.LoadAssetAtPath<ShiftConfig>(Dir+"Configs/Shift.asset");
+            b.Redraw("Canal",b.CanalGround);
+            b.Redraw("Playground paths",()=>b.YardGround(c.playground));
+            b.Redraw("South embankment",b.Embankment);
+            b.Redraw("Industrial plaza",b.Plaza);
+            b.Redraw("Freight bypass",()=>b.Bypass(c.delivery));
+            b.Redraw("Salvage court",b.SalvageFloor);
+            AssetDatabase.SaveAssets();
+        }
+
         void Embankment()
         {
-            Slab(0x36bcea,-12,-24,77,11,-.041f);
-            Slab(0x36bcea,-22,-14,4,11,-.025f);
+            Slab(0x86c74b,-13,-24,79,11,-.041f);
+            Slab(lawn,-22,-14,4,11,-.025f);
             for(int j=0;j<26;j++)
             {
                 float x=-47+j*2.65f;
-                Slab(0x75def8,x,-28.7f+.27f*Mathf.Sin(j*11),.61f,.11f,-.022f);
+                Bush(x,0,-29.5f+.3f*Mathf.Sin(j*11),.61f,leaf);
                 if(j%3==0) Tree(x,-31+.6f*Mathf.Cos(j*4),.77f);
                 else Bush(x,.02f,-30.4f,.73f,j%2==0?green:leaf);
             }
-            for(int j=0;j<6;j++) Tree(-81,-23+j*5,.95f);
-            Slab(0x36bcea,-49,-19,2,19,-.03f);
+            for(int j=0;j<6;j++) Tree(-49,-25+j*4,.95f);
+            for(int i=0;i<12;i++) Bush(-47.4f,0,-26+i*1.28f,.8f,leaf);
+            for(int i=0;i<5;i++) B(i%2==0?gold:ink,-46.36f,.09f,-26+i, .35f,.66f,1);
+            for(int i=0;i<4;i++) Bush(-22,0,-12.2f-i,.55f,leaf);
         }
 
         void Plaza()
         {
-            B(0x36bcea,0,-.05f,-2,28,.02f,17);
             B(navy,0,-.18f,-1,23,.21f,15);
             Slab(0xb7b7b2,0,-1,22.6f,14.6f,.052f);
             for (int x=-5;x<=5;x++) for (int z=-3;z<=2;z++)
@@ -134,44 +150,76 @@ namespace TrashEmpire
 
         void Bypass(DeliveryPlan plan)
         {
-            var start=plan.Point(0);
-            Slab(asphalt,start.x-5.35f,start.z,10.8f,5.42f,.096f);
-            Slab(ivory,start.x-5.35f,start.z-2.56f,10.8f,.13f,.114f);
-            for(int i=0;i<6;i++) Slab(gold,start.x-1.5f-i*1.65f,start.z,.85f,.15f,.119f);
-            for(int i=1;i<plan.route.Length-3;i++)
+            // Join the freight lane to the through street at a single T junction.
+            int bend=1;
+            while(bend<plan.route.Length-1 && plan.Point(bend).x>=plan.Point(bend-1).x) bend++;
+            float street=plan.Point(plan.route.Length-4).z;
+            const float half=2.7f;
+            var points=new System.Collections.Generic.List<Vector3>();
+            points.Add(P(-46,plan.roadHeight,plan.Point(0).z));
+            for(int i=0;i<bend-1;i++) points.Add(plan.Point(i));
+            float junction=points[points.Count-1].x;
+            points.Add(P(junction,plan.roadHeight,street-half));
+            Vector3 Edge(int i,float width,float height)
             {
-                Vector3 a=plan.Point(i-1), b=plan.Point(i), mid=(a+b)/2;
-                var dir=(b-a).normalized;
-                float len=Vector3.Distance(a,b);
-                float yaw=Mathf.Atan2(dir.x,dir.z)*Mathf.Rad2Deg;
-                B(navy,mid.x,-.5f,mid.z,5.7f,.58f,len+.8f,yaw);
-                Slab(asphalt,mid.x,mid.z,5.42f,len+.92f,.098f+i*.0007f,yaw);
-                for(float t=.48f;t<len;t+=1.94f)
+                var a=points[Mathf.Max(0,i-1)];
+                var b=points[Mathf.Min(points.Count-1,i+1)];
+                var here=points[i];
+                var before=(here-a).normalized;
+                var after=(b-here).normalized;
+                var normal=Vector3.Cross(Vector3.up,(before+after).normalized);
+                var tangent=i==0 ? after : before;
+                var corner=normal*(width/Vector3.Dot(normal,Vector3.Cross(Vector3.up,tangent)));
+                return P(here.x+corner.x,height,here.z+corner.z);
+            }
+            for(int i=1;i<points.Count;i++)
+            {
+                void Ribbon(int color,float lo,float hi,float y)
                 {
-                    var center=a+dir*t;
-                    Slab(gold,center.x,center.z,.15f,1,.134f,yaw);
-                    if (t>3 && ((int)t)%8<2)
-                        foreach(int s in new[]{-1,1})
+                    Face(color,Edge(i-1,lo,y),Edge(i,lo,y),Edge(i,hi,y),Edge(i-1,hi,y));
+                }
+                Ribbon(asphalt,-half,half,.104f);
+                foreach(int sign in new[]{-1,1})
+                {
+                    float side=sign*(half-.16f);
+                    Ribbon(ivory,side-.055f,side+.055f,.115f);
+                    Ribbon(0x49506a,side-.14f,side+.14f,.108f);
+                }
+                var a=points[i-1];
+                var dir=(points[i]-a).normalized;
+                float len=Vector3.Distance(a,points[i]);
+                float yaw=Mathf.Atan2(dir.x,dir.z)*Mathf.Rad2Deg;
+                int count=Mathf.Max(1,Mathf.RoundToInt(len/2));
+                for(int j=0;j<count;j++)
+                {
+                    var center=a+dir*(len*(j+.5f)/count);
+                    if (i==points.Count-1 && center.z>street-5.5f) continue;
+                    Slab(gold,center.x,center.z,.15f,.9f,.134f,yaw);
+                    if (len>10 && j%4==2)
+                        foreach(int sign in new[]{-1,1})
                         {
-                            var tip=center+Vector3.Cross(Vector3.up,dir)*s*.24f;
-                            Slab(gold,tip.x,tip.z,.14f,.74f,.135f,yaw-s*42);
+                            var tip=center+Vector3.Cross(Vector3.up,dir)*sign*.24f;
+                            Slab(gold,tip.x,tip.z,.14f,.74f,.135f,yaw-sign*42);
                         }
                 }
-                if(i<=2) continue;
-                foreach(int s in new[]{-1,1})
-                {
-                    var edge=mid+Vector3.Cross(Vector3.up,dir)*s*2.58f;
-                    Slab(ivory,edge.x,edge.z,.1f,len+.3f,.13f,yaw);
-                    if(len<8)continue;
-                    B(0xb7c4d5,edge.x,.14f,edge.z,.22f,.38f,len,yaw);
-                    for(float t=1;t<len;t+=5)
-                    {
-                        var post=edge+dir*(t-len/2);
-                        B(ivory,post.x,.14f,post.z,.38f,.66f,.38f);
-                        B(gold,post.x,.8f,post.z,.38f,.08f,.38f);
-                    }
-                }
             }
+            const float marketEdge=19.2f, yardEdge=37;
+            float middle=(marketEdge+yardEdge)*.5f;
+            Slab(asphalt,middle,street,yardEdge-marketEdge,half*2,.119f);
+            Slab(ivory,middle,street+half-.14f,yardEdge-marketEdge,.12f,.127f);
+            foreach(int sign in new[]{-1,1})
+            {
+                float end=sign<0?marketEdge:yardEdge;
+                float corner=junction+sign*half;
+                Slab(ivory,(end+corner)/2,street-half+.14f,Mathf.Abs(end-corner),.12f,.127f);
+                for(int i=0;i<5;i++)
+                    Slab(ivory,junction+sign*(3.4f+i*.35f),street,.21f,4.65f,.131f);
+                for(int i=0;i<(sign<0?1:3);i++) Slab(ivory,junction+sign*(6+i*1.78f),street,.83f,.11f,.131f);
+                Lamp(junction+sign*3.4f,street+3.3f);
+                Flowers(junction+sign*5,street+3.3f,false);
+            }
+            for(int i=0;i<8;i++)
+                Slab(ivory,junction-2.1f+i*.6f,street-4,.36f,1.55f,.121f);
         }
     }
 }

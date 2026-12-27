@@ -227,34 +227,69 @@ namespace TrashEmpire
             Orchards();
         }
 
+        // The original ground prefab keeps its GUID for existing city scenes.
         void CanalGround()
         {
-                Slab(lawn, 26, 22, 170, 140, -.06f);
-                for (int i = 0; i < 40; i++)
-                {
-                    float z = -17 + i * 2;
-                    if (z<47) continue; // Leave the eastern freight bridge clear.
-                    foreach (int s in new[] { -1, 1 })
-                    {
-                        Bush(26 + s * 2.8f, 0, z, .83f, leaf);
-                        Bush(26 + s * 2.49f, 0, z + .89f, .71f, 0x657688);
-                    }
-                }
-                Slab(0x36bcea, 26, 22, 5.4f, 116, -.03f);
-                for (int j = 0; j < 3; j++)
-                {
-                    float z = j * 22;
-                    Slab(paving, 26, z, j == 1 ? 43 : 12, 5, .035f);
-                }
-                Tree(19, 22, 1.1f);
-                foreach (int x in new[] { 0, 52 })
-                {
-                    Slab(paving, x, 22, 6, 11, .02f);
-                    Slab(asphalt, x, 22, 4, 11, .03f);
-                    for (int i = 0; i < 6; i++) Slab(ivory, x, 17.8f + i * 1.7f, .11f, .81f, .05f);
-                }
-        }
+            Slab(lawn,16,22,180,140,-.06f);
+            Tree(19,22,1.1f);
+            // Connect the two ring roads all the way to their zebra crossings.
+            Slab(paving,0,23,5.9f,29,.051f);
+            Slab(ivory,0,23,4.26f,29.2f,.087f);
+            Slab(asphalt,0,23,4,29.3f,.092f);
+            for(int j=0;j<15;j++) Slab(ivory,0,9.7f+j*1.9f,.115f,.93f,.101f);
+            foreach(int side in new[]{-1,1})
+            {
+                Lamp(side*2.63f,22);
+                Flowers(side*3.7f,25.4f,false);
+                Flowers(side*3.7f,18.4f,false);
+            }
+            Slab(ivory,52,24.5f,4.26f,15,.058f);
+            Slab(asphalt,52,24.5f,4,15,.077f);
+            for(int i=0;i<8;i++) Slab(ivory,52,17.8f+i*1.85f,.11f,.81f,.106f);
 
+            // Decorative trees are outside walkable bounds. No physics objects per tree.
+            var rng=new System.Random(147);
+            float Roll()=> (float)rng.NextDouble();
+            void Grove(float left,float bottom,int columns,int rows,float step)
+            {
+                for(int j=0;j<rows;j++)
+                for(int i=0;i<columns;i++)
+                {
+                    float x=left+(i+.42f*(j%2))*step+Roll()-.5f;
+                    float z=bottom+j*step+Roll()-.5f;
+                    float size=.74f+Roll()*.58f;
+                    int shade=Roll()<.5f?0x51a949:0x69b73c;
+                    C(0x7ab641,x,-.07f,z,2.1f*size,.035f,2.1f*size,7);
+                    if (Roll()<.18f)
+                    {
+                        Bush(x,0,z,size,shade);
+                        for(int n=0;n<3;n++) C(n==0?gold:ivory,x+Roll()-.5f,.04f,z-1-Roll(),.15f,.12f,.09f,5);
+                        continue;
+                    }
+                    C(wood,x,0,z,.24f,1.5f*size,.17f,6);
+                    C(shade,x,.9f*size,z,.86f*size,1.06f*size,1.6f*size,7);
+                    C(shade,x,1.96f*size,z,1.6f*size,.81f*size,1.14f*size,7);
+                    C(Roll()<.5f?0x93d742:0x84ce39,x,2.77f*size,z,1.14f*size,.52f*size,.49f*size,7);
+                }
+            }
+            Grove(-52,12,8,15,3.65f);
+            Grove(-50,-8,1,6,3.5f);
+            Grove(-62,-28,4,11,3.55f);
+            Grove(-18,64,13,3,3.45f);
+            Grove(25,50,3,5,3.65f);
+            Grove(32,29,1,4,3.4f);
+            Grove(32,48,1,4,3.4f);
+            Grove(-17,22,4,1,3.6f);
+            Grove(6,22,3,1,3.5f);
+            for(int i=0;i<6;i++)
+            {
+                Bush(-22.4f,0,40.5f+i*1.36f,.92f,leaf);
+                Bush(-47,0,-5.5f+i*1.25f,.8f,leaf);
+            }
+            Flowers(-20.7f,42.6f,false);
+            Flowers(-20.7f,45.4f,false);
+            Lamp(-21.1f,44);
+        }
         void Orchards()
         {
             for (int row = 0; row < 2; row++)

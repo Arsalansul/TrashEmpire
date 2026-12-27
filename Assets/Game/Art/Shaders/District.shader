@@ -8,17 +8,23 @@ Shader "TrashEmpire/Daylight" {
  #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
  #pragma multi_compile_fragment _ _SHADOWS_SOFT
  #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
- struct V {float4 p:SV_POSITION; float3 w:TEXCOORD0; half3 c:COLOR;};
+ struct V {float4 p:SV_POSITION; float3 w:TEXCOORD0; half3 c:COLOR; half paving:TEXCOORD1;};
  V vert(float3 p:POSITION,float3 n:NORMAL,half4 c:COLOR){
  V o;
  o.w=TransformObjectToWorld(p);
  o.p=TransformWorldToHClip(o.w);
  n=TransformObjectToWorldNormal(n);
+ // Only the warm, horizontal pavement near ground level gets tile joints.
+ o.paving=(o.w.y>=0 && o.w.y<.14 && n.y>.98 && c.r>.8 && c.g>.46 && c.b>.25 && c.r>c.g*1.08 && c.g>c.b*1.1) ? 1 : 0;
  o.c=c.rgb*(0.68+0.12*n.y+0.42*saturate(dot(n,_MainLightPosition.xyz)));
  return o;
  }
  half4 frag(V i):SV_Target{
  half s=MainLightRealtimeShadow(TransformWorldToShadowCoord(i.w));
+ float2 tile=abs(frac(i.w.xz)-.5);
+ float2 pixel=max(fwidth(i.w.xz),.001);
+ float2 seam=saturate((tile-.48)/pixel+.5);
+ i.c*=1-.12*i.paving*max(seam.x,seam.y)*saturate(1-4*max(pixel.x,pixel.y));
  return half4(i.c*lerp(half3(.57,.66,.82),half3(1,1,1),s),1);
  }
  ENDHLSL

@@ -163,7 +163,7 @@ namespace TrashEmpire
         {
             Slab(green,-3,0,36,34,-.1f);
             Slab(0xe3c49d,0,0,30,24,.065f);
-            Slab(paving,-18.5f,0,7.1f,4,.09f);
+            // The approach is part of the continuous freight road.
             Slab(asphalt,0,-15,4,6.1f,.094f);
             for(int i=-15;i<15;i++)
             {
@@ -184,7 +184,7 @@ namespace TrashEmpire
                 for(int i=0;i<3;i++)
                 {
                     Slab(lemon,side*.47f,-7-1.35f*i,1.23f,.27f,.09f,-side*35);
-                    Slab(lemon,-12-i*1.6f,side*.47f,.27f,1.23f,.095f,side*35);
+                    Slab(lemon,-12-i*1.6f,side*.47f,.27f,1.23f,.145f,side*35);
                 }
             }
             for(int i=-1;i<=1;i++)

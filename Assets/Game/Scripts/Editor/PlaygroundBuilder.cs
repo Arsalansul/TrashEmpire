@@ -79,7 +79,7 @@ namespace TrashEmpire
             Slab(0x62bdeb,0,0,22,16,.08f);
             Slab(0xffce4c,-5.5f,-4,11,8,.09f);
             Slab(0xff808e,5.5f,-4,11,8,.09f);
-            Slab(paving,1,0,29,3.3f,.105f);
+            Slab(paving,2.3f,0,26.4f,3.3f,.105f);
             Slab(paving,-1,0,3,16,.11f);
             C(paving,-1,.1f,0,4.6f,.02f,4.6f,36);
             foreach(int s in new[]{-1,1})
@@ -94,7 +94,8 @@ namespace TrashEmpire
                 }
                 foreach(int t in new[]{-1,1})
                 {
-                    Fence(s*10.96f,t*4.77f,17,true);
+                    if (s<0) Fence(-10.96f,t*3.99f,21,true);
+                    else Fence(10.96f,t*4.77f,17,true);
                     Tree(s*12,t*6.3f);
                     Tree(s*7,t*9.6f);
                     if (s<0 || t>0) Flowers(s*3,t*8.9f);

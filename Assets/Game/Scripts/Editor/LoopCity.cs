@@ -158,7 +158,7 @@ namespace TrashEmpire
             C(0xffebad, x, 2.45f, z, .16f, .43f, .24f, 6);
             C(navy, x, 2.88f, z, .32f, .28f, .045f, 6);
         }
-        void Flowers(float x, float z)
+        void Flowers(float x, float z, bool blocking = true)
         {
             B(ivory, x, 0, z, 2, .32f, 1.04f);
             for (int i = -1; i <= 1; i++)
@@ -166,7 +166,7 @@ namespace TrashEmpire
                 Bush(x + i * .58f, .29f, z, .5f, leaf);
                 Bush(x + i * .58f, .91f, z - .18f, .14f, i == 0 ? gold : ivory);
             }
-            Block(x, z, 2, .8f, 1);
+            if (blocking) Block(x, z, 2, .8f, 1);
         }
         void Fence(float x, float z, int count, bool vertical = false)
         {
