@@ -7,6 +7,8 @@ namespace TrashEmpire
     public sealed class CrewMotion : MonoBehaviour
     {
         internal Transform Hand => arms[1];
+        internal Transform Chest => torso;
+        internal bool CarryingSalvage { get; set; }
         public Transform Load { get; private set; }
         ShiftConfig.MotionSettings Settings;
         public float Burden { get; set; }
@@ -168,6 +170,11 @@ namespace TrashEmpire
                 arms[i].localRotation = Quaternion.Euler(Settings.armSwing * stride - 34 * reach - 9 * weight - Protest * (55 + 18 * shake) - (i == 1 ? 123 : 52) * Strike, 0, side * (4 + 3 * breath + 41 * Protest));
             }
             if (repairTime>0) HammerPose();
+            else if (CarryingSalvage)
+            {
+                arms[0].localRotation=Quaternion.Euler(-77,0,-10);
+                arms[1].localRotation=Quaternion.Euler(-77,0,10);
+            }
         }
     }
 }

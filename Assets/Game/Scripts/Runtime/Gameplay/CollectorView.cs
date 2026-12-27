@@ -67,7 +67,62 @@ namespace TrashEmpire
         }
 
         public void Pickup() => motion.Pickup();
-        public void Repair(float seconds) => motion.Repair(seconds);
+        MeshFilter carried;
+        MeshRenderer carriedRenderer;
+        GameObject source;
+
+        internal static GameObject SalvageSource(Workshop state,CityShift scene)
+        {
+            var p=scene.config.salvage;
+            int index=state.carriedSection-1;
+            return state.scrapStep switch
+            {
+                1 => p.tires,
+                2 => scene.wreckParts[index>=0 && index<scene.wreckParts.Length ? index : state.pendingFrame ? 3 : 1],
+                3 => p.compacted,
+                4 => p.ingots,
+                5 => scene.airParts[index>=0 && index<scene.airParts.Length ? index : 0],
+                _ => null
+            };
+        }
+
+        public void SetSalvage(Workshop state,CityShift scene)
+        {
+            var next=SalvageSource(state,scene);
+            if (next==source) return;
+            source=next;
+            motion.CarryingSalvage=next!=null;
+            if (!next)
+            {
+                if (carried) carried.gameObject.SetActive(false);
+                return;
+            }
+            // Reuse the original mesh without copying the wreck's collision or static flags.
+            if (!carried)
+            {
+                var go=new GameObject("Carried salvage");
+                go.transform.SetParent(motion.Chest,false);
+                carried=go.AddComponent<MeshFilter>();
+                carriedRenderer=go.AddComponent<MeshRenderer>();
+            }
+            carried.sharedMesh=next.GetComponent<MeshFilter>().sharedMesh;
+            carriedRenderer.sharedMaterial=next.GetComponent<MeshRenderer>().sharedMaterial;
+            var bounds=carried.sharedMesh.bounds;
+            var t=carried.transform;
+            t.localRotation=bounds.size.z>bounds.size.x ? Quaternion.Euler(0,90,0) : Quaternion.identity;
+            float scale=config.salvage.carryWidth/Mathf.Max(.01f,bounds.size.x,bounds.size.y,bounds.size.z);
+            t.localScale=Vector3.one*scale;
+            t.localPosition=config.salvage.carryOffset-t.localRotation*(bounds.center*scale);
+            carried.gameObject.SetActive(true);
+            motion.Pickup();
+        }
+
+        public void Repair(float seconds)
+        {
+            motion.Repair(seconds);
+            if (carried && source && carried.gameObject.activeSelf!=(seconds<=0))
+                carried.gameObject.SetActive(seconds<=0);
+        }
 
         public void SetLoad(int count, int capacity, Cargo cargo = Cargo.Bottle)
         {

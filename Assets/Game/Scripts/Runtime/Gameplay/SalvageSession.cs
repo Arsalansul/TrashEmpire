@@ -153,6 +153,7 @@ namespace TrashEmpire
                 case Job.Enter:TryUnlock(false);return;
                 case Job.Fly:TryUnlock(true);return;
                 case Job.Remove:
+                    s.carriedSection=part+1;
                     s.salvageMask|=1<<part;
                     s.pendingFrame=part%4==3;
                     s.scrapStep=part%4==0?1:2;
@@ -167,12 +168,13 @@ namespace TrashEmpire
                     s.pendingFrame=false;
                     if(s.salvageMask==4095) s.salvageMask=0;
                     break;
-                case Job.Plane:s.planeMask|=1<<part;s.scrapStep=5;break;
+                case Job.Plane:s.carriedSection=part+1;s.planeMask|=1<<part;s.scrapStep=5;break;
                 case Job.Hangar:if(!AtAirport)return;s.scrapStep=0;break;
                 case Job.Finish:s.airportRestored=true;income=plan.aircraftReward;break;
                 default:return;
             }
             Refresh();
+            if (s.scrapStep==0) s.carriedSection=0;
             if(income>0)model.ContractIncome(income);
             else model.ParkChanged();
         }

@@ -11,6 +11,9 @@ namespace TrashEmpire
         [Min(1)] public int trips=3, admission=5000, flightsCost=20000, requiredCars=3;
         [Min(1)] public int tireReward=200, metalReward=600, aircraftReward=15000;
         public float spacing=7;
+        public GameObject tires, compacted, ingots;
+        public Vector3 carryOffset=new(0,.4f,.8f);
+        [Min(.1f)] public float carryWidth=1.35f;
         public Vector3 Yard(float x,float z) => new(salvageCenter.x+x,0,salvageCenter.y+z);
         public Vector3 Air(float x,float z) => new(airportCenter.x+x,0,airportCenter.y+z);
 

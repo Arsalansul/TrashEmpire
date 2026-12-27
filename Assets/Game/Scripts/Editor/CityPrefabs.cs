@@ -11,7 +11,7 @@ namespace TrashEmpire
             var folder = key switch
             {
                 "Collector" or "Assistant" or "Repair hammer" => "Characters",
-                "Plastic" or "Glass" or "Cardboard" or "Discarded bags" => "Pickups",
+                "Plastic" or "Glass" or "Cardboard" or "Discarded bags" or "Tire bundle" or "Pressed scrap" or "Metal ingots" => "Pickups",
                 "Truck" => "Vehicles",
                 "Supply bin" or "Recycling kiosk" or "Open gates" or "Locked gates" => "Gameplay",
                 _ => "Environment"

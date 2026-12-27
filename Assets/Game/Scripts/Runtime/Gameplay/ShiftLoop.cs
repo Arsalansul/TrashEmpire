@@ -97,6 +97,8 @@ namespace TrashEmpire
             scene.park.SetActive(model.Has(Upgrade.Park));
             scene.barrier.SetActive(!scene.park.activeSelf);
             avatar.SetLoad(model);
+            avatar.SetSalvage(yard.State,scene);
+            park.SetHandsBusy(upkeep.Work>0 || yard.State.scrapStep!=0);
             conveyor.Draw(model.DeliveryProgress);
             hud.Refresh();
         }
@@ -138,7 +140,7 @@ namespace TrashEmpire
             upkeep.Tick(Time.deltaTime, delivery.Driving, incidentReady, field);
             float work=delivery.Driving ? 0 : upkeep.Work;
             avatar.Repair(work);
-            park.SetRepairing(work>0);
+            park.SetHandsBusy(work>0 || yard.State.scrapStep!=0);
             pedestrians.Tick(Time.deltaTime);
             hud.UpdateDistricts();
             if (hud.IsOpen) return false;

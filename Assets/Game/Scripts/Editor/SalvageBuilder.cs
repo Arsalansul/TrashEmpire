@@ -8,6 +8,39 @@ namespace TrashEmpire
     public partial class DistrictBuilder
     {
         const int steel=0x8797a6, ink=0x26344a, snow=0xf2f6ff, azure=0x2981df, lemon=0xffd331;
+        [MenuItem("Trash Empire/Refresh salvage cargo")]
+        public static void BuildSalvageCargo()
+        {
+            var b=new DistrictBuilder { mat=AssetDatabase.LoadAssetAtPath<Material>(Dir+"Art/Materials/Daylight.mat") };
+            var config=AssetDatabase.LoadAssetAtPath<ShiftConfig>(Dir+"Configs/Shift.asset");
+            var p=config.salvage;
+            GameObject CargoPrefab(string label,System.Action draw)
+            {
+                if (AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath(label))) b.Redraw(label,draw);
+                return b.Module(label,draw);
+            }
+            p.tires=CargoPrefab("Tire bundle",() => {
+                for(int i=0;i<4;i++) b.C(ink,0,i*.21f,0,.44f,.18f,.44f,12);
+                b.C(steel,0,.81f,0,.25f,.02f,.25f,10);
+                b.C(ink,0,.83f,0,.11f,.02f,.11f,8);
+            });
+            p.compacted=CargoPrefab("Pressed scrap",() => {
+                for(int i=0;i<5;i++) b.B(i%2==0 ? steel : 0x995238,0,i*.15f,0,1.16f,.16f,.76f,i%2==0 ? 6 : -6);
+                foreach(int side in new[]{-1,1}) b.B(ink,side*.34f,-.02f,0,.09f,.8f,.9f);
+            });
+            p.ingots=CargoPrefab("Metal ingots",() => {
+                for(int row=0;row<3;row++)
+                    for(int j=0;j<3-row;j++)
+                    {
+                        float x=(j-1+row*.5f)*.38f;
+                        b.B(0x7895b2,x,row*.23f,0,.35f,.22f,.68f);
+                        b.B(snow,x,row*.23f+.21f,0,.32f,.02f,.66f);
+                    }
+            });
+            EditorUtility.SetDirty(config);
+            AssetDatabase.SaveAssets();
+        }
+
         [MenuItem("Trash Empire/Rebuild salvage districts")]
         public static void BuildSalvage()
         {

@@ -139,6 +139,11 @@ MonoBehaviour:
     metalReward: 600
     aircraftReward: 15000
     spacing: 7
+    tires: {fileID: 7868031842948948167, guid: abac770d988153541847be52fc22d78a, type: 3}
+    compacted: {fileID: 628234374819814789, guid: ad5e8a5f6616c734083a4ede3cb134f3, type: 3}
+    ingots: {fileID: 7965104236961698821, guid: d3ac5cfa8f7b67a48809293eac8fd2d5, type: 3}
+    carryOffset: {x: 0, y: 0.4, z: 0.8}
+    carryWidth: 1.35
   industry:
     south: -21
     entranceX: -31.35

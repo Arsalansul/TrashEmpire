@@ -86,18 +86,18 @@ namespace TrashEmpire
             Refresh();
         }
 
-        bool repairing;
-        public void SetRepairing(bool value)
+        bool handsBusy;
+        public void SetHandsBusy(bool value)
         {
-            if (repairing==value) return;
-            repairing=value;
-            vacuum.gameObject.SetActive(Open && Vacuum && !repairing);
+            if (handsBusy==value) return;
+            handsBusy=value;
+            vacuum.gameObject.SetActive(Open && Vacuum && !handsBusy);
         }
 
         public void Refresh()
         {
             root.gameObject.SetActive(Open);
-            vacuum.gameObject.SetActive(Open && Vacuum && !repairing);
+            vacuum.gameObject.SetActive(Open && Vacuum && !handsBusy);
             water.gameObject.SetActive(Running && !model.Residents.districts[1].broken);
             awning.gameObject.SetActive(Clean >= Total * plan.cafeOpens);
             bin.gameObject.SetActive(Running);

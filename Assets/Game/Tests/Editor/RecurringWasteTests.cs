@@ -283,7 +283,21 @@ namespace TrashEmpire.Tests
                 session.Act();
             }
             city.worker.position=p.Yard(7,-3);
-            for(int i=0;i<42;i++) Work();
+            Work();
+            Assert.AreSame(p.tires,CollectorView.SalvageSource(yard.State,city));
+            Work();
+            Assert.IsNull(CollectorView.SalvageSource(yard.State,city));
+            city.worker.position=p.Yard(7,-3);
+            Work();
+            var saved=JsonUtility.FromJson<Workshop>(JsonUtility.ToJson(yard.State));
+            Assert.AreSame(city.wreckParts[9],CollectorView.SalvageSource(saved,city));
+            Work();
+            Assert.AreSame(p.compacted,CollectorView.SalvageSource(yard.State,city));
+            Work();
+            Assert.AreSame(p.ingots,CollectorView.SalvageSource(yard.State,city));
+            Work();
+            Assert.IsNull(CollectorView.SalvageSource(yard.State,city));
+            for(int i=6;i<42;i++) Work();
             Assert.AreEqual(3,yard.State.vehicles);
             city.worker.position=city.airGate.transform.position;
             session.Act();
@@ -293,6 +307,7 @@ namespace TrashEmpire.Tests
             yard.Restore(JsonUtility.FromJson<Workshop>(JsonUtility.ToJson(yard.State)));
             session.Refresh();
             Assert.False(city.airParts[2].activeSelf);
+            Assert.AreSame(city.airParts[2],CollectorView.SalvageSource(yard.State,city));
             for(int i=0;i<12;i++) Work();
             Assert.True(yard.State.airportRestored);
             int cash=model.Cash;

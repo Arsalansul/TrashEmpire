@@ -14,6 +14,8 @@ namespace TrashEmpire
         public bool salvageOpen, airportOpen, pendingFrame, airportRestored;
         public bool salvageAnnounced, airportAnnounced;
         public int salvageMask, planeMask, vehicles, scrapStep;
+        // One-based so legacy saves can fall back to a representative part.
+        public int carriedSection;
         public FactoryState factory = new();
         public bool[] cleared;
         public int paid, hired, boxes, flakes, blocks, bales, installed, stock, shipment, waypoint;
