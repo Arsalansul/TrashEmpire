@@ -49,12 +49,18 @@ namespace TrashEmpire
             model.ParkChanged();
             return true;
         }
+        static readonly string[] SectionNames={"air.left","air.right","air.tail","air.nose","air.aft","air.forward"};
         int part;
         enum Job { Wait, Enter, Fly, Remove, Tires, Crush, Melt, Sell, Plane, Hangar, Finish, Complete }
         Job job;
         float duration;
         public bool Busy => duration>0;
-        public bool Stripping => Busy && job==Job.Remove;
+        public bool Stripping => Busy && job is Job.Remove or Job.Plane;
+        public bool Aircraft => Busy && job==Job.Plane;
+        public bool Unloading => Busy && job==Job.Hangar;
+        public bool DeparturePending { get; private set; }
+        public void AcknowledgeDeparture()=>DeparturePending=false;
+        public AirFreight Freight { get; }
         public bool Crushing => Busy && job==Job.Crush;
         public int Section => part;
         public float Elapsed { get; private set; }
@@ -89,6 +95,7 @@ namespace TrashEmpire
 
         public void Tick(float dt)
         {
+            if(State.airportOpen && Freight.Tick(dt)) model.ParkChanged();
             if(!Busy) return;
             Elapsed+=dt;
             if(Elapsed<duration) return;
@@ -102,6 +109,7 @@ namespace TrashEmpire
             this.yard=yard;
             this.city=city;
             plan=model.Config.salvage;
+            Freight=new AirFreight(yard,plan);
         }
 
         public void Refresh()
@@ -110,8 +118,8 @@ namespace TrashEmpire
             var s=State;
             city.salvageGate.SetActive(!s.salvageOpen);
             city.airGate.SetActive(!s.airportOpen);
-            for(int i=0;i<city.wreckParts.Length;i++) city.wreckParts[i].SetActive((s.salvageMask & (1<<i))==0 && !(Stripping && part==i));
-            for(int i=0;i<city.airParts.Length;i++) city.airParts[i].SetActive((s.planeMask & (1<<i))==0);
+            for(int i=0;i<city.wreckParts.Length;i++) city.wreckParts[i].SetActive((s.salvageMask & (1<<i))==0 && !(Stripping && !Aircraft && part==i));
+            for(int i=0;i<city.airParts.Length;i++) city.airParts[i].SetActive((s.planeMask & (1<<i))==0 && !(Aircraft && part==i));
         }
 
         void Set(Job action,string key,Vector3 target)
@@ -146,14 +154,13 @@ namespace TrashEmpire
                 Required=city.airParts.Length;
                 for(int i=0;i<Required;i++) if((s.planeMask & (1<<i))!=0) Done++;
                 if(s.airportRestored) Set(Job.Complete,"scrap.done",plan.AirDoor);
-                else if(s.scrapStep==5) Set(Job.Hangar,"scrap.hangar",plan.Air(12,-1.6f));
+                else if(s.scrapStep==5) Set(Job.Hangar,"scrap.hangar",plan.Air(plan.hangarDoor.x,plan.hangarDoor.y));
+                else if(Done==Required && Freight.Pending) Set(Job.Wait,"air.wait",plan.Air(12,8));
                 else if(Done==Required) Set(Job.Finish,"scrap.finish",plan.Air(12,8));
                 else
                 {
                     part=Done switch {0=>2,1=>Player.x<plan.airportCenter.x-1?0:1,2=>(s.planeMask&1)==0?0:1,3=>3,4=>4,_=>5};
-                    var point=part switch {0=>plan.Air(-10,-2),1=>plan.Air(8,-2),2=>plan.Air(-1,-10.8f),
-                        3=>plan.Air(-1,10),4=>plan.Air(-1,-6),_=>plan.Air(-1,-1)};
-                    Set(Job.Plane,"scrap.plane",point);
+                    Set(Job.Plane,SectionNames[part],plan.SectionPoint(part));
                 }
                 return;
             }
@@ -193,12 +200,15 @@ namespace TrashEmpire
             if(!Enabled) return;
             duration=job switch {
                 Job.Remove=>plan.stripSeconds, Job.Crush=>plan.pressSeconds,
-                Job.Melt=>plan.meltSeconds, _=>0
+                Job.Melt=>plan.meltSeconds, Job.Plane=>plan.dismantleSeconds, Job.Hangar=>plan.handoverSeconds, _=>0
             };
             if(!Busy){ Complete(); return; }
             Elapsed=0;
-            Hint=job==Job.Remove?"scrap.stripping":job==Job.Crush?"scrap.pressing":"scrap.melting";
-            var direction=(job==Job.Remove?city.wreckParts[part].transform.position:Target+Vector3.forward*3)-Player;
+            Hint=job switch {
+                Job.Remove=>"scrap.stripping",Job.Crush=>"scrap.pressing",Job.Plane=>"air.removing",
+                Job.Hangar=>"air.unloading",_=>"scrap.melting"
+            };
+            var direction=(Aircraft?plan.Air(-1,0):job==Job.Remove?city.wreckParts[part].transform.position:Target+Vector3.forward*3)-Player;
             direction.y=0;
             if(direction.sqrMagnitude>.001f) city.worker.forward=direction;
         }
@@ -226,9 +236,19 @@ namespace TrashEmpire
                     if(s.pendingFrame) s.vehicles++;
                     s.pendingFrame=false;
                     break;
-                case Job.Plane:s.carriedSection=part+1;s.planeMask|=1<<part;s.scrapStep=5;break;
+                case Job.Plane:
+                    s.carriedSection=part+1;
+                    s.planeMask|=1<<part;
+                    s.scrapStep=5;
+                    Freight.Enqueue(part);
+                    break;
                 case Job.Hangar:if(!AtAirport)return;s.scrapStep=0;break;
-                case Job.Finish:s.airportRestored=true;income=plan.aircraftReward;break;
+                case Job.Finish:
+                    if(s.airportRestored || Freight.Pending) return;
+                    s.airportRestored=true;
+                    DeparturePending=true;
+                    income=plan.aircraftReward;
+                    break;
                 default:return;
             }
             Refresh();

@@ -413,13 +413,45 @@ namespace TrashEmpire.Tests
             yard.Restore(JsonUtility.FromJson<Workshop>(JsonUtility.ToJson(yard.State)));
             session.Refresh();
             Assert.False(city.airParts[2].activeSelf);
-            Assert.AreSame(city.airParts[2],CollectorView.SalvageSource(yard.State,city));
+            Assert.AreSame(p.electronics,CollectorView.SalvageSource(yard.State,city));
             for(int i=0;i<12;i++) Work();
             Assert.True(yard.State.airportRestored);
             int cash=model.Cash;
             session.Act();
             Assert.AreEqual(cash,model.Cash);
             Assert.AreEqual(p.aircraftReward+3*(p.tireReward+3*p.metalReward),cash);
+        }
+
+        [Test]
+        public void AirportFreightResumesMidTripAndBlocksTowerUntilLastDrop()
+        {
+            var session=PrepareScrapyard();
+            var plan=city.config.salvage;
+            city.airParts=System.Array.ConvertAll(new int[6],_=>Point(0).gameObject);
+            yard.State.airportOpen=true;
+            yard.State.planeMask=63;
+            city.worker.position=plan.Air(12,8);
+            var freight=session.Freight;
+            freight.Enqueue(2);
+            freight.Enqueue(0);
+            session.Tick(.7f);
+            var position=freight.Position(freight.Time);
+            yard.Restore(JsonUtility.FromJson<Workshop>(JsonUtility.ToJson(yard.State)));
+            Assert.AreEqual(2,freight.Section);
+            Assert.AreEqual(position,freight.Position(freight.Time));
+            session.Tick(freight.Duration-freight.Time+.1f);
+            Assert.AreEqual(0,freight.Section);
+            session.Act();
+            Assert.AreEqual("air.wait",session.Hint);
+            Assert.False(yard.State.airportRestored);
+            session.Tick(60);
+            Assert.False(freight.Pending);
+            session.Act();
+            Assert.True(session.DeparturePending);
+            session.AcknowledgeDeparture();
+            session.Act();
+            Assert.False(session.DeparturePending);
+            Assert.AreEqual(plan.aircraftReward,model.Cash);
         }
 
         CityNavigation Navigation()

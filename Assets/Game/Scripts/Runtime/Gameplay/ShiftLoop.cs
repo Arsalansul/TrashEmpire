@@ -35,15 +35,19 @@ namespace TrashEmpire
         readonly ProjectOpening opening;
         readonly CityNavigation navigation;
         readonly ShiftHud hud;
+        readonly AirportView airport;
+        readonly AirportOpening firstFlight;
         readonly SalvageSession salvage;
         readonly SalvageAnimation salvageAnimation;
         readonly IShiftInput input;
         float nextPickup, nextSale;
 
         [VContainer.Inject]
-        public ShiftLoop(SalvageSession salvage, SalvageAnimation salvageAnimation, WorldAudio world, CityNavigation navigation, ProjectOpening opening, PedestrianSystem pedestrians, CityUpkeep upkeep, GameText text, ShiftFeedback feedback, ShiftFinale finale, DeliverySession delivery, FactorySession factory, MarketSession market, ShiftAudio audio, Playground yard, ParkSession park, ShiftSave save, DistrictView district, ConveyorView conveyor, CityShift scene, ShiftConfig config, ShiftModel model, BottleField field,
+        public ShiftLoop(AirportView airport, AirportOpening firstFlight, SalvageSession salvage, SalvageAnimation salvageAnimation, WorldAudio world, CityNavigation navigation, ProjectOpening opening, PedestrianSystem pedestrians, CityUpkeep upkeep, GameText text, ShiftFeedback feedback, ShiftFinale finale, DeliverySession delivery, FactorySession factory, MarketSession market, ShiftAudio audio, Playground yard, ParkSession park, ShiftSave save, DistrictView district, ConveyorView conveyor, CityShift scene, ShiftConfig config, ShiftModel model, BottleField field,
             PlayerDriver player, AssistantDriver assistant, CollectorView avatar, ShiftHud hud, IShiftInput input)
         {
+            this.airport=airport;
+            this.firstFlight=firstFlight;
             this.salvage=salvage;
             this.salvageAnimation=salvageAnimation;
             this.world = world;
@@ -138,6 +142,7 @@ namespace TrashEmpire
                 save.Tick(Time.deltaTime);
                 return false;
             }
+            if (!hud.IsOpen && firstFlight.Tick(Time.deltaTime,input.PausePressed)) return false;
             if (!hud.IsOpen && finale.Tick(Time.deltaTime)) return false;
             if (input.PausePressed) hud.TogglePause();
             if (hud.IsOpen) { player.CancelDrag(); return false; }
@@ -145,6 +150,7 @@ namespace TrashEmpire
             float work=delivery.Driving ? 0 : upkeep.Work;
             salvage.Tick(Time.deltaTime);
             salvageAnimation.Tick(Time.deltaTime);
+            airport.Tick(Time.deltaTime);
             avatar.Repair(salvage.Stripping ? salvage.Elapsed : work, salvage.Busy);
             park.SetHandsBusy(work>0 || yard.State.scrapStep!=0);
             pedestrians.Tick(Time.deltaTime);

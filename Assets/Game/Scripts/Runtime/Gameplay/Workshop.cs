@@ -14,6 +14,9 @@ namespace TrashEmpire
         public bool salvageOpen, airportOpen, pendingFrame, airportRestored;
         public bool salvageAnnounced, airportAnnounced;
         public int salvageMask, planeMask, vehicles, scrapStep;
+        // Zero pending bits also describe legacy deliveries, which were immediate.
+        public int airFreightMask, airFreightSection;
+        public float airFreightSeconds;
         // One-based so legacy saves can fall back to a representative part.
         public int carriedSection;
         public FactoryState factory = new();

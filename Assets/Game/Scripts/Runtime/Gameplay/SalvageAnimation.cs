@@ -64,13 +64,13 @@ namespace TrashEmpire
             impact=false;
             sparks??=Pool(plan.spark,plan.sparks);
             if(session.Stripping){
-                removed=city.wreckParts[session.Section].transform;
+                removed=(session.Aircraft?city.airParts:city.wreckParts)[session.Section].transform;
                 Show(removed.gameObject);
                 removed.gameObject.SetActive(false);
                 audio.Play(Sound.Repair);
             } else {
                 Show(CollectorView.SalvageSource(yard.State,city));
-                audio.Play(session.Crushing?Sound.PressFeed:Sound.Crusher);
+                audio.Play(session.Unloading?Sound.Install:session.Crushing?Sound.PressFeed:Sound.Crusher);
             }
         }
 
@@ -96,6 +96,14 @@ namespace TrashEmpire
             if(!active) Begin();
             var t=session.Progress;
             var hand=city.worker.TransformPoint(plan.carryOffset)+Vector3.up*.72f;
+            if(session.Unloading){
+                var end=plan.Air(12,1)+Vector3.up;
+                var at=Vector3.Lerp(hand,end,Ease(t,0,1))+Vector3.up*Mathf.Sin(Mathf.PI*t);
+                cargo.rotation=Quaternion.identity;
+                cargo.localScale=Vector3.one*(plan.carryWidth/MaxSize()*(1-Ease(t,.63f,1)));
+                cargo.position=at-Vector3.Scale(offset,cargo.localScale);
+                return;
+            }
             var station=session.Stripping ? removed.TransformPoint(offset) :
                 session.Crushing ? city.salvagePress.position+new Vector3(0,.93f,-1.79f) :
                 city.salvageFurnace.position+new Vector3(-.4f,1,-2.56f);
@@ -105,10 +113,11 @@ namespace TrashEmpire
             if(session.Stripping){
                 // The preview follows the same mesh pivot as the real section.
                 float fly=Ease(t,.46f,1);
-                center=Vector3.Lerp(station,hand,fly)+Vector3.up*(plan.liftHeight*Mathf.Sin(fly*Mathf.PI));
+                var destination=session.Aircraft ? session.Target+Vector3.up*.48f : hand;
+                center=Vector3.Lerp(station,destination,fly)+Vector3.up*(plan.liftHeight*Mathf.Sin(fly*Mathf.PI));
                 cargo.rotation=Quaternion.Slerp(removed.rotation,city.worker.rotation,fly);
                 width=Mathf.Lerp(MaxSize(),plan.carryWidth,fly);
-                Burst(station,Mathf.Repeat(t*2,1),t<.67f);
+                Burst(session.Aircraft ? Vector3.Lerp(session.Target,station,.35f)+Vector3.up : station,Mathf.Repeat(t*2,1),t<.67f);
             } else {
                 float feed=Ease(t,0,.28f), depart=Ease(t,.76f,1);
                 float travel=feed-depart;

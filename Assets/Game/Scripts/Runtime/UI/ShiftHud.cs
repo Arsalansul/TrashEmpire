@@ -58,7 +58,8 @@ namespace TrashEmpire
         Destination lastGoal;
         readonly SalvageSession salvage;
         readonly RectTransform salvageButton;
-        readonly Text salvageLabel;
+        readonly Text salvageLabel, freightStatus;
+        int lastFreight=-1, lastFreightStage=-1;
         readonly HudProgressBar salvageProgress;
         bool exploring;
         string previousJob;
@@ -109,6 +110,9 @@ namespace TrashEmpire
             salvageProgress=new HudProgressBar(ui,salvageButton,0,-22,310);
             salvageProgress.Track.gameObject.SetActive(false);
             salvageButton.gameObject.SetActive(false);
+            freightStatus=ui.Label(ui.Icon(play,Glyph.Plate,0,-183,340,54,HudFactory.Top).transform,"",0,0,320,44,20);
+            freightStatus.color=new Color32(255,222,112,255);
+            freightStatus.transform.parent.gameObject.SetActive(false);
             entranceSign = ui.Icon(play,Glyph.Plate,0,0,246,70,Vector2.zero).rectTransform;
             entranceHint = ui.Label(entranceSign,text["yard.unlock"],0,0,226,60,21);
             entranceHint.color = new Color32(255,220,110,255);
@@ -209,6 +213,7 @@ namespace TrashEmpire
         {
             if (lesson != null) coach.text = text[lesson];
             entranceHint.text = text["yard.unlock"];
+            lastFreight=-1;
             signs.Translate();
             projectTitle.text = text["city.projects"];
             shopButton.GetComponentInChildren<Text>(true).text = text["shop"];
@@ -459,7 +464,7 @@ namespace TrashEmpire
 
             if (!delivery.Driving && stick != Vector2.zero) model.Tutorial.Complete(Lessons.Movement);
             if (yard.State.installed > 0) model.Tutorial.Complete(Lessons.Press);
-            var key = model.Tutorial.Hint(model,goal,prompt,delivery.State,delivery.Ready,upkeep.Open);
+            var key = salvage.AtAirport && salvage.Freight.Pending ? null : model.Tutorial.Hint(model,goal,prompt,delivery.State,delivery.Ready,upkeep.Open);
             if (key != lesson)
             {
                 lesson = key;
@@ -479,6 +484,18 @@ namespace TrashEmpire
             filters.localScale = Vector3.one * (needFilter || key == "coach.filter" ? 1 + pulse : 1);
             knob.anchoredPosition = stick * model.Config.stickTravel;
             salvage.Guide();
+            var freight=salvage.Freight;
+            var freightCard=freightStatus.transform.parent.gameObject;
+            bool transporting=salvage.AtAirport && freight.Pending;
+            if(freightCard.activeSelf!=transporting) freightCard.SetActive(transporting);
+            if(transporting){
+                int stage=freight.Time<freight.Outbound ? 0 : 1;
+                if(lastFreight!=freight.Section || lastFreightStage!=stage){
+                    lastFreight=freight.Section;
+                    lastFreightStage=stage;
+                    freightStatus.text=text[stage==0?"air.collect":"air.transit"];
+                }
+            }
             bool routing=upkeep.Target>=0 || prompt is "scrap.airport" or "scrap.yard" ||
                 prompt?.StartsWith("nav.",System.StringComparison.Ordinal)==true;
             bool active=!delivery.Driving && salvage.Hint!=null && (!routing || salvage.Price>0 || salvage.Busy);
@@ -499,7 +516,7 @@ namespace TrashEmpire
             }
             if (exploring && !active) Refresh();
             exploring=active;
-            bool action=active && salvage.InReach && prompt is not ("scrap.done" or "scrap.tow");
+            bool action=active && salvage.InReach && prompt is not ("scrap.done" or "scrap.tow" or "air.wait");
             if(salvageProgress.Track.gameObject.activeSelf!=salvage.Busy){
                 salvageProgress.Track.gameObject.SetActive(salvage.Busy);
                 salvageButton.GetComponent<Button>().interactable=!salvage.Busy;

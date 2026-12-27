@@ -186,6 +186,30 @@ MonoBehaviour:
     ram: {fileID: 5397840937607936717, guid: 834091351830d4547807969151fa78d8, type: 3}
     spark: {fileID: 3723451947230570177, guid: 4ec16fcc49dfd5a42aa695dcb30b51e5, type: 3}
     smoke: {fileID: 756390969987536930, guid: 4d1597da628f120499c641869f347832, type: 3}
+    dismantleSeconds: 1.65
+    handoverSeconds: 0.85
+    freightSpeed: 7
+    hoistSeconds: 0.77
+    freightBay: {x: 8, y: -6.2}
+    hangarDoor: {x: 12, y: -1.6}
+    freightLane: -8.4
+    electronics: {fileID: 5069282537063172716, guid: 7de85e69eb756aa4d8a09005c162bb5d, type: 3}
+    airportTug: {fileID: 982828830397161466, guid: 639382f5d3394534eaab207ad10afc1c, type: 3}
+    servicePlane: {fileID: 4348870377129668451, guid: 1b5c043195b8d0947934edf1e7e2f598, type: 3}
+    propeller: {fileID: 911451139176636656, guid: 46790b8f1627c9b4eade6069cac9335c, type: 3}
+    runwayLights: {fileID: 1243845917538065350, guid: d39b1fb40299c754e9fa8e79dae442a2, type: 3}
+    beacon: {fileID: 4807749094057781057, guid: 290321b486092b84a82421cbaf178c70, type: 3}
+    rollSeconds: 3.2
+    climbSeconds: 2.3
+    cameraSeconds: 1
+    runwayZoom: 10
+    runwayX: -12.8
+    startZ: -12
+    liftZ: 2
+    climbHeight: 8
+    propellerRpm: 720
+    beaconRpm: 42
+    repeatFlightSeconds: 50
     tires: {fileID: 7868031842948948167, guid: abac770d988153541847be52fc22d78a, type: 3}
     compacted: {fileID: 628234374819814789, guid: ad5e8a5f6616c734083a4ede3cb134f3, type: 3}
     ingots: {fileID: 7965104236961698821, guid: d3ac5cfa8f7b67a48809293eac8fd2d5, type: 3}

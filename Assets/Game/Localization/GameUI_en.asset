@@ -922,6 +922,54 @@ MonoBehaviour:
     m_Localized: "Melting scrap"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815734100
+    m_Localized: "Remove left wing"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734101
+    m_Localized: "Remove right wing"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734102
+    m_Localized: "Remove tail"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734103
+    m_Localized: "Remove nose"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734104
+    m_Localized: "Strip aft fuselage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734105
+    m_Localized: "Strip front fuselage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734106
+    m_Localized: "Wait for the crew"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734107
+    m_Localized: "Removing section"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734108
+    m_Localized: "Unloading electronics"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734109
+    m_Localized: "Crew collecting section"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734110
+    m_Localized: "Crew delivering metal"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734111
+    m_Localized: "Airport open! First departure"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815511002
     m_Localized: "Remove part"
     m_Metadata:
@@ -947,7 +995,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1933097815511008
-    m_Localized: "Deliver parts to hangar"
+    m_Localized: "Deliver electronics"
     m_Metadata:
       m_Items: []
   - m_Id: 1933097815511009

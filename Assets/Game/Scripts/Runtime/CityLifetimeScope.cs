@@ -32,6 +32,8 @@ namespace TrashEmpire
             builder.RegisterInstance(config.factory);
             builder.RegisterInstance(config.delivery);
             builder.Register<SalvageSession>(Lifetime.Singleton);
+            builder.Register<AirportView>(Lifetime.Singleton);
+            builder.Register<AirportOpening>(Lifetime.Singleton);
             builder.Register<SalvageAnimation>(Lifetime.Singleton);
             builder.Register<DeliverySession>(Lifetime.Singleton);
             builder.Register<FactorySession>(Lifetime.Singleton);

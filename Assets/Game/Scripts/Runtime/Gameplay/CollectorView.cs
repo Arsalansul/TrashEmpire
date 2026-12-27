@@ -81,7 +81,7 @@ namespace TrashEmpire
                 2 => scene.wreckParts[index>=0 && index<scene.wreckParts.Length ? index : state.pendingFrame ? 3 : 1],
                 3 => p.compacted,
                 4 => p.ingots,
-                5 => scene.airParts[index>=0 && index<scene.airParts.Length ? index : 0],
+                5 => p.electronics,
                 _ => null
             };
         }

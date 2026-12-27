@@ -20,6 +20,19 @@ namespace TrashEmpire
         [Min(.1f)] public float towTurnSpeed=210, towSpeed=7, unloadSeconds=1.25f, towDistance=4.35f, bayClearance=2.35f;
         public float towLane=-4.2f, turnX=-12f, pickupX=-19f;
         public GameObject ram, spark, smoke;
+        [Header("Airport operations")]
+        [Min(.1f)] public float dismantleSeconds=1.65f, handoverSeconds=.85f, freightSpeed=7, hoistSeconds=.77f;
+        public Vector2 freightBay=new(8,-6.2f), hangarDoor=new(12,-1.6f);
+        public float freightLane=-8.4f;
+        public GameObject electronics, airportTug, servicePlane, propeller, runwayLights, beacon;
+        [Header("First departure")]
+        [Min(.1f)] public float rollSeconds=3.2f, climbSeconds=2.3f, cameraSeconds=1, runwayZoom=10;
+        public float runwayX=-12.8f, startZ=-12, liftZ=2, climbHeight=8;
+        [Min(0)] public float propellerRpm=720, beaconRpm=42, repeatFlightSeconds=50;
+        public Vector3 SectionPoint(int part)=>part switch {
+            0=>Air(-10,-2),1=>Air(8,-2),2=>Air(-1,-10.8f),
+            3=>Air(-1,10),4=>Air(-1,-6),_=>Air(-1,-1)
+        };
         public GameObject tires, compacted, ingots;
         public Vector3 carryOffset=new(0,.4f,.8f);
         [Min(.1f)] public float carryWidth=1.35f;

@@ -919,6 +919,54 @@ MonoBehaviour:
     m_Key: "scrap.melting"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815734100
+    m_Key: "air.left"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734101
+    m_Key: "air.right"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734102
+    m_Key: "air.tail"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734103
+    m_Key: "air.nose"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734104
+    m_Key: "air.aft"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734105
+    m_Key: "air.forward"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734106
+    m_Key: "air.wait"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734107
+    m_Key: "air.removing"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734108
+    m_Key: "air.unloading"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734109
+    m_Key: "air.collect"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734110
+    m_Key: "air.transit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734111
+    m_Key: "air.departure"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815511002
     m_Key: "scrap.strip"
     m_Metadata:

@@ -970,6 +970,54 @@ MonoBehaviour:
     m_Localized: "Плавим металл"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815734100
+    m_Localized: "Снять левое крыло"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734101
+    m_Localized: "Снять правое крыло"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734102
+    m_Localized: "Снять хвост"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734103
+    m_Localized: "Снять нос самолёта"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734104
+    m_Localized: "Разобрать заднюю часть"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734105
+    m_Localized: "Разобрать переднюю часть"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734106
+    m_Localized: "Дождись бригады"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734107
+    m_Localized: "Снимаем секцию"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734108
+    m_Localized: "Сдаём электронику"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734109
+    m_Localized: "Бригада едет за секцией"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734110
+    m_Localized: "Бригада везёт металл"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734111
+    m_Localized: "Аэропорт открыт! Первый вылет"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815511002
     m_Localized: "Снять деталь"
     m_Metadata:
@@ -995,7 +1043,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1933097815511008
-    m_Localized: "Сдать детали в ангар"
+    m_Localized: "Сдать электронику"
     m_Metadata:
       m_Items: []
   - m_Id: 1933097815511009
