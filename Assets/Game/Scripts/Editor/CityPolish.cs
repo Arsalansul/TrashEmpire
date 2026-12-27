@@ -28,14 +28,23 @@ namespace TrashEmpire
             B(0xffbd25,0,-.97f,.07f,.23f,.23f,.09f);
         }
 
-        [MenuItem("Trash Empire/Refresh trees and press")]
-        static void UpdateDistricts()
+        [MenuItem("Trash Empire/Refresh residential buildings")]
+        static void RefreshHomes()
         {
             if (Application.isPlaying) return;
             var b = new DistrictBuilder { mat=AssetDatabase.LoadAssetAtPath<Material>(Dir+"Art/Materials/Daylight.mat") };
             b.Redraw("North cottages",b.NorthCottages);
             b.Redraw("East villas",()=>b.Villas(1));
             b.Redraw("West villas",()=>b.Villas(-1));
+            AssetDatabase.SaveAssets();
+        }
+
+        [MenuItem("Trash Empire/Refresh trees and press")]
+        static void UpdateDistricts()
+        {
+            if (Application.isPlaying) return;
+            RefreshHomes();
+            var b = new DistrictBuilder { mat=AssetDatabase.LoadAssetAtPath<Material>(Dir+"Art/Materials/Daylight.mat") };
             b.Redraw("Street furniture",b.StreetFurniture);
             b.Redraw("Orchard 00",()=>b.DrawOrchard(0));
             b.Redraw("Orchard 10",()=>b.DrawOrchard(1));

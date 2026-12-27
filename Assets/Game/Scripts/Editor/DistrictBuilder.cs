@@ -63,27 +63,84 @@ public partial class DistrictBuilder {
  GameObject Root(string name){
     var go=new GameObject(name);SceneManager.MoveGameObjectToScene(go,scene);return go;
  }
+ // Overlapping courses. The dark roof deck closes the joints, so tiles need no underside.
+ void RoofTiles(float x,float z,int side,int roof,int trim){
+    const int courses=4, columns=6;
+    int edge=roof==red?0xff925e:0x53759c;
+    int lip=roof==red?0xd9472a:0x243c59;
+    const float step=.86f, span=.97f;
+    for(int row=0;row<courses;row++)
+    for(int col=0;col<columns;col++){
+        float center=(row+.5f)*step;
+        float depth=z+(col-2.5f)*span;
+        int clay=(row+col*3)%5==0 ? (roof==red?0xe65632:0x30486a) : roof;
+        Vector3 Corner(int u,int v,float inset,float lift){
+            float run=center+side*u*(step*.5f-inset);
+            return P(x+side*run,6.31f-.488f*run+side*u*.045f+lift,depth+v*(span*.5f-inset));
+        }
+        var a=Corner(-1,-1,.064f,.086f);
+        var b=Corner(-1, 1,.064f,.086f);
+        var c=Corner( 1, 1,.064f,.086f);
+        var d=Corner( 1,-1,.064f,.086f);
+        var e=Corner(-1,-1,.013f,.019f);
+        var f=Corner(-1, 1,.013f,.019f);
+        var g=Corner( 1, 1,.013f,.019f);
+        var h=Corner( 1,-1,.013f,.019f);
+        Face(clay,a,b,c,d);
+        // Bake edge highlights and contact shade into the shared vertex colours.
+        Face(side<0?edge:trim,e,f,b,a);
+        Face(edge,f,g,c,b);
+        Face(side>0?edge:trim,g,h,d,c);
+        Face(lip,h,e,a,d);
+        var drop=Vector3.down*.17f;
+        if(side>0) Face(trim,g+drop,h+drop,h,g);
+        else Face(trim,e+drop,f+drop,f,e);
+    }
+ }
  void House(float x,float z,int paint,int roof){
     B(paint,x,0,z,6,4.7f,5);Block(x,z,6,5,5);
     B(ivory,x,2.3f,z,6.1f,.19f,5.1f);
-    B(wood,x,0,z-2.55f,1.12f,2,.16f);
+    B(0x125455,x,0,z-2.55f,1.2f,2.14f,.16f);
+    for(int i=0;i<2;i++) B(0x238579,x,.24f+i*.94f,z-2.65f,.94f,.8f,.09f);
     B(ivory,x,0,z-2.85f,1.7f,.17f,.65f);
-    B(gold,x+.36f,1,z-2.65f,.14f,.14f,.12f);
+    B(gold,x+.36f,1,z-2.76f,.17f,.17f,.15f);
+    int trim=roof==red?0xb93f2d:0x233956;
+    int highlight=roof==red?0xff8350:0x456991;
+    B(trim,x,2.12f,z-2.85f,1.84f,.15f,.85f);
+    B(roof,x,2.27f,z-2.85f,1.9f,.12f,.9f);
+    for(int j=-2;j<=2;j++){
+        float mid=z+j*1.18f;
+        foreach(int sign in new[]{-1,1})
+            B(highlight,x+sign*.105f,6.35f,mid,.29f,.15f,1.15f,0,-sign*31);
+    }
     foreach(int side in new[]{-1,1}){
-        B(roof,x+side*1.65f,5.28f,z,3.98f,.3f,5.75f,0,-side*26);
-        for(int i=0;i<3;i++)
-            B(roof,x+side*(.6f+i*1.06f),5.87f-i*.52f,z,1.36f,.25f,5.82f,0,-side*26);
+        B(trim,x+side*1.65f,5.12f,z,3.98f,.3f,5.75f,0,-side*26);
+        B(ivory,x+side*1.65f,5.29f,z-2.9f,3.98f,.17f,.13f,0,-side*26);
+        RoofTiles(x,z,side,roof,trim);
+        if(side<0 && roof==navy){
+            B(trim,x-1.78f,5.45f,z-.4f,1.72f,.16f,2.25f,0,26);
+            B(blue,x-1.81f,5.58f,z-.4f,1.44f,.09f,1.99f,0,26);
+            B(ivory,x-1.84f,5.67f,z-.4f,1.5f,.06f,.1f,0,26);
+        }
         for(int j=0;j<2;j++){
             float a=x+side*1.8f,b=.7f+j*2.35f;
             B(ivory,a,b,z-2.53f,1.5f,1.36f,.16f);
-            B(0x398fb1,a,b+.13f,z-2.63f,1.24f,1.1f,.09f);
+            B(0x326684,a,b+.13f,z-2.63f,1.24f,1.1f,.09f);
+            B(ivory,a,b+1.25f,z-2.71f,1.67f,.16f,.35f);
+            B(ivory,a,b+.7f,z-2.7f,1.32f,.09f,.07f);
             B(ivory,a,b,z-2.7f,.09f,1.28f,.07f);
             B(ivory,a,b,z-2.7f,1.7f,.13f,.42f);
+            if(j==0){
+                B(wood,a,b-.13f,z-2.89f,1.36f,.24f,.38f);
+                B(leaf,a,b+.09f,z-2.89f,1.29f,.19f,.4f);
+                for(int k=-1;k<=1;k++) B(k==0?gold:ivory,a+k*.42f,b+.26f,z-2.94f,.21f,.15f,.21f);
+            }
         }
     }
     Face(paint,P(x-3,4.67f,z-2.5f),P(x,6.22f,z-2.5f),P(x+3,4.67f,z-2.5f));
     B(paint,x+2,4.7f,z+.8f,.77f,1.6f,.76f);
     B(ivory,x+2,6.3f,z+.8f,.94f,.23f,.95f);
+    B(trim,x+2,6.53f,z+.8f,.56f,.03f,.57f);
  }
  void Truck(){
     B(ivory,8,1.45f,-13.35f,2.52f,1.95f,.16f);
