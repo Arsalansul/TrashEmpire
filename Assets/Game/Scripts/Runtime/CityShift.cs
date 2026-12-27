@@ -12,6 +12,7 @@ namespace TrashEmpire
         public Transform worker, helper;
         public GameObject line, park, barrier;
         public GameObject salvageGate, airGate;
+        public Transform salvageTow, salvagePress, salvageFurnace;
         public GameObject[] wreckParts, airParts;
         public Transform[] plastic, supplies;
         public GameObject[] piles;

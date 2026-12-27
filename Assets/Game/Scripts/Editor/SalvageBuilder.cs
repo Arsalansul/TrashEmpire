@@ -110,11 +110,12 @@ namespace TrashEmpire
             Put("Salvage court",0,0,SalvageFloor);
             city.salvageGate=Put("Salvage barrier",plan.gateX-plan.salvageCenter.x+.3f,0,SalvageGate,true,90);
             city.airGate=Put("Salvage barrier",0,-11.7f,SalvageGate,true,0,"Runway barrier");
-            Put("Hydraulic baler",-8,8,Baler);
-            Put("Scrap furnace",8,8,Furnace);
+            city.salvagePress=Put("Hydraulic baler",-8,8,Baler).transform;
+            city.salvageFurnace=Put("Scrap furnace",8,8,Furnace).transform;
             Put("Restoration garage",-9,-8,()=>Shed(teal));
             Put("Metal exchange",11,-9,()=>Exchange(false));
-            Put("Recovery truck",5,-9,Recovery,false,25);
+            city.salvageTow=Put("Recovery truck",5,-9,Recovery,true,25).transform;
+            MotionPrefabs(city.config);
             for(int j=0;j<3;j++)
                 Put("Tire rack",-5+j*.94f,-9,Tires,false,0,"Tires "+j);
             city.wreckParts=new GameObject[12];
@@ -326,6 +327,51 @@ namespace TrashEmpire
             Block(0,0,.9f,1.35f,.9f);
         }
 
+        [MenuItem("Trash Empire/Install scrapyard motion")]
+        public static void InstallScrapyardMotion()
+        {
+            var current=SceneManager.GetActiveScene();
+            if(Application.isPlaying || current.path!=Dir+"Scenes/City.unity" || current.isDirty)
+                throw new System.InvalidOperationException("Save and open City first.");
+            var b=new DistrictBuilder { scene=current,mat=AssetDatabase.LoadAssetAtPath<Material>(Dir+"Art/Materials/Daylight.mat") };
+            var city=Object.FindFirstObjectByType<CityShift>();
+            var root=GameObject.Find("Environment/06 Auto salvage").transform;
+            city.salvageTow=root.Find("Recovery truck");
+            city.salvagePress=root.Find("Hydraulic baler");
+            city.salvageFurnace=root.Find("Scrap furnace");
+            city.salvageTow.gameObject.isStatic=false;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(city.salvageTow.gameObject);
+            b.Redraw("Hydraulic baler",b.Baler);
+            b.MotionPrefabs(city.config);
+            EditorUtility.SetDirty(city);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(city);
+            AssetDatabase.SaveAssets();
+            EditorSceneManager.MarkSceneDirty(current);
+            EditorSceneManager.SaveScene(current);
+        }
+
+        void MotionPrefabs(ShiftConfig config)
+        {
+            GameObject Part(string key,System.Action draw){
+                if(AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath(key))) Redraw(key,draw);
+                return Module(key,draw);
+            }
+            var plan=config.salvage;
+            plan.ram=Part("Scrap compactor ram",()=>{
+                B(steel,0,2.25f,-.38f,4.1f,.36f,3.65f);
+                B(gold,0,2.28f,-2.24f,4.08f,.31f,.14f);
+                for(int i=-4;i<=4;i++) B(ink,.44f*i,2.3f,-2.32f,.18f,.26f,.05f,0,-28);
+                C(steel,0,2.56f,0,.44f,2.51f,.44f,10);
+                C(ink,0,4.52f,0,.54f,.21f,.54f,10);
+            });
+            plan.spark=Part("Metal spark",()=>B(0xffdb42,0,-.5f,0,1,1,1));
+            plan.smoke=Part("Chimney puff",()=>{
+                C(0x848797,0,-.48f,0,.22f,.47f,.54f,6);
+                C(0xb5b8c2,0,-.01f,0,.54f,.44f,.24f,6);
+            });
+            EditorUtility.SetDirty(config);
+        }
+
         void Baler()
         {
             Block(0,0,6,4,4);
@@ -339,7 +385,6 @@ namespace TrashEmpire
             foreach(int s in new[]{-1,1}) C(steel,s,5.45f,0,.33f,.12f,.29f,8);
             Cap(lemon,0,2.65f,0,6.2f,.95f,4.1f);
             Cap(ink,0,3.6f,0,3.54f,.16f,1.55f);
-            C(steel,0,3.62f,0,.44f,1.43f,.44f,10);
             C(steel,0,5.45f,0,.37f,.22f,.37f,10);
             Cap(gold,-3.65f,.11f,.8f,1.21f,2.31f,1.65f);
             for(int j=0;j<3;j++) B(ink,-3.66f,1.42f+j*.23f,-.05f,.8f,.1f,.09f);
@@ -350,10 +395,7 @@ namespace TrashEmpire
             }
             B(gold,0,.1f,-2.06f,5.98f,.39f,.22f);
             for(int j=-5;j<=5;j++) B(ink,j*.51f,.13f,-2.19f,.24f,.35f,.08f,0,-28);
-            Cap(steel,0,.41f,-1.27f,3.49f,.61f,1.55f);
-            for(int j=-2;j<=2;j++) B(j%2==0?ink:steel,j*.61f,1,-1.25f,.41f,.24f,1.29f,j*9);
             B(gold,0,5,0,3.5f,.45f,1.4f);
-            B(steel,0,2.25f,0,4.1f,.37f,3.8f);
             for(int i=-4;i<=4;i++)B(ink,i*.59f,2.79f,-2.06f,.25f,.64f,.06f,0,-28);
             for(int i=0;i<3;i++)
             {

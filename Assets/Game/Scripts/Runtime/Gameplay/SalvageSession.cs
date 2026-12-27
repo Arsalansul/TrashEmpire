@@ -18,7 +18,7 @@ namespace TrashEmpire
         public int Required { get; private set; }
         public int Price { get; private set; }
         public bool InReach => Hint!=null && (Target-Player).sqrMagnitude<=plan.reach*plan.reach;
-        public bool Enabled => InReach && (Price==0 || CanUnlock(job==Job.Fly));
+        public bool Enabled => !Busy && job!=Job.Wait && InReach && (Price==0 || CanUnlock(job==Job.Fly));
 
         public bool CanUnlock(bool airport)
         {
@@ -50,8 +50,51 @@ namespace TrashEmpire
             return true;
         }
         int part;
-        enum Job { Enter, Fly, Remove, Tires, Crush, Melt, Sell, Plane, Hangar, Finish, Complete }
+        enum Job { Wait, Enter, Fly, Remove, Tires, Crush, Melt, Sell, Plane, Hangar, Finish, Complete }
         Job job;
+        float duration;
+        public bool Busy => duration>0;
+        public bool Stripping => Busy && job==Job.Remove;
+        public bool Crushing => Busy && job==Job.Crush;
+        public int Section => part;
+        public float Elapsed { get; private set; }
+        public float Progress => Busy ? Mathf.Clamp01(Elapsed/duration) : 0;
+
+        // An empty bay is the persistent delivery request. Never respawn an unsold frame.
+        internal static int NextBay(Workshop state)
+        {
+            for(int i=0;i<3;i++) if(NeedsCar(state,i)) return i;
+            return -1;
+        }
+
+        static bool NeedsCar(Workshop state,int bay)
+        {
+            if(bay<0 || bay>=3) return false;
+            int mask=15<<(bay*4);
+            if((state.salvageMask&mask)!=mask) return false;
+            return !state.pendingFrame || state.carriedSection>0 && (state.carriedSection-1)/4!=bay;
+        }
+
+        public int RequestedBay => State.salvageOpen ? NextBay(State) : -1;
+        public bool Deliver(int bay)
+        {
+            if(!State.salvageOpen || !NeedsCar(State,bay)) return false;
+            var delta=Player-plan.Yard((bay-1)*plan.spacing,0);
+            if(delta.x*delta.x+delta.z*delta.z<plan.bayClearance*plan.bayClearance) return false;
+            State.salvageMask&=~(15<<(bay*4));
+            Refresh();
+            model.ParkChanged();
+            return true;
+        }
+
+        public void Tick(float dt)
+        {
+            if(!Busy) return;
+            Elapsed+=dt;
+            if(Elapsed<duration) return;
+            duration=0;
+            Complete();
+        }
 
         public SalvageSession(ShiftModel model,Playground yard,CityShift city)
         {
@@ -67,7 +110,7 @@ namespace TrashEmpire
             var s=State;
             city.salvageGate.SetActive(!s.salvageOpen);
             city.airGate.SetActive(!s.airportOpen);
-            for(int i=0;i<city.wreckParts.Length;i++) city.wreckParts[i].SetActive((s.salvageMask & (1<<i))==0);
+            for(int i=0;i<city.wreckParts.Length;i++) city.wreckParts[i].SetActive((s.salvageMask & (1<<i))==0 && !(Stripping && part==i));
             for(int i=0;i<city.airParts.Length;i++) city.airParts[i].SetActive((s.planeMask & (1<<i))==0);
         }
 
@@ -80,6 +123,7 @@ namespace TrashEmpire
 
         public void Guide()
         {
+            if(Busy) return;
             Hint=null;
             Price=0;
             if (!city.salvageGate || !yard.Finished) return;
@@ -140,12 +184,27 @@ namespace TrashEmpire
                 best=distance;
                 Set(Job.Remove,"scrap.strip",point);
             }
+            if(Hint==null) Set(Job.Wait,"scrap.tow",plan.Yard(0,plan.towLane));
         }
 
         public void Act()
         {
             Guide();
             if(!Enabled) return;
+            duration=job switch {
+                Job.Remove=>plan.stripSeconds, Job.Crush=>plan.pressSeconds,
+                Job.Melt=>plan.meltSeconds, _=>0
+            };
+            if(!Busy){ Complete(); return; }
+            Elapsed=0;
+            Hint=job==Job.Remove?"scrap.stripping":job==Job.Crush?"scrap.pressing":"scrap.melting";
+            var direction=(job==Job.Remove?city.wreckParts[part].transform.position:Target+Vector3.forward*3)-Player;
+            direction.y=0;
+            if(direction.sqrMagnitude>.001f) city.worker.forward=direction;
+        }
+
+        void Complete()
+        {
             var s=State;
             int income=0;
             switch(job)
@@ -166,7 +225,6 @@ namespace TrashEmpire
                     s.scrapStep=0;
                     if(s.pendingFrame) s.vehicles++;
                     s.pendingFrame=false;
-                    if(s.salvageMask==4095) s.salvageMask=0;
                     break;
                 case Job.Plane:s.carriedSection=part+1;s.planeMask|=1<<part;s.scrapStep=5;break;
                 case Job.Hangar:if(!AtAirport)return;s.scrapStep=0;break;

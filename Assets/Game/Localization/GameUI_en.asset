@@ -906,6 +906,22 @@ MonoBehaviour:
     m_Localized: "Unlock airport"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815623400
+    m_Localized: "Tow truck on the way"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815623401
+    m_Localized: "Removing part"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815623402
+    m_Localized: "Compacting scrap"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815623403
+    m_Localized: "Melting scrap"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815511002
     m_Localized: "Remove part"
     m_Metadata:

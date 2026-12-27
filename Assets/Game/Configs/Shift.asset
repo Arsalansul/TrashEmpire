@@ -122,28 +122,6 @@ MonoBehaviour:
       facing: {x: 0, y: 1}
   recipeRange: 8
   recipeHeight: 5.3
-  salvage:
-    salvageCenter: {x: 52, y: 44}
-    airportCenter: {x: 52, y: 0}
-    salvageHalf: {x: 15, y: 12}
-    airportHalf: {x: 17, y: 17}
-    gateX: 30
-    passage: 1.6
-    margin: 0.6
-    reach: 2.4
-    trips: 3
-    admission: 5000
-    flightsCost: 20000
-    requiredCars: 3
-    tireReward: 200
-    metalReward: 600
-    aircraftReward: 15000
-    spacing: 7
-    tires: {fileID: 7868031842948948167, guid: abac770d988153541847be52fc22d78a, type: 3}
-    compacted: {fileID: 628234374819814789, guid: ad5e8a5f6616c734083a4ede3cb134f3, type: 3}
-    ingots: {fileID: 7965104236961698821, guid: d3ac5cfa8f7b67a48809293eac8fd2d5, type: 3}
-    carryOffset: {x: 0, y: 0.4, z: 0.8}
-    carryWidth: 1.35
   industry:
     south: -21
     entranceX: -31.35
@@ -169,6 +147,50 @@ MonoBehaviour:
     - {x: -32, y: -13}
     - {x: -29, y: -12.5}
     - {x: -25, y: -12}
+  salvage:
+    salvageCenter: {x: 52, y: 44}
+    airportCenter: {x: 52, y: 0}
+    salvageHalf: {x: 15, y: 12}
+    airportHalf: {x: 17, y: 17}
+    gateX: 30
+    passage: 1.6
+    margin: 0.6
+    reach: 2.4
+    trips: 3
+    admission: 5000
+    flightsCost: 20000
+    requiredCars: 3
+    tireReward: 200
+    metalReward: 600
+    aircraftReward: 15000
+    spacing: 7
+    stripSeconds: 1.15
+    pressSeconds: 1.65
+    meltSeconds: 1.9
+    ramStroke: 1.24
+    liftHeight: 1.5
+    processWidth: 2.2
+    sparks: 15
+    smokePuffs: 6
+    sparkRadius: 1.65
+    smokeRise: 3.1
+    smokeSeconds: 2.2
+    towTurnSpeed: 210
+    towSpeed: 7
+    unloadSeconds: 1.25
+    towDistance: 4.35
+    bayClearance: 2.35
+    towLane: -4.2
+    turnX: -12
+    pickupX: -19
+    ram: {fileID: 5397840937607936717, guid: 834091351830d4547807969151fa78d8, type: 3}
+    spark: {fileID: 3723451947230570177, guid: 4ec16fcc49dfd5a42aa695dcb30b51e5, type: 3}
+    smoke: {fileID: 756390969987536930, guid: 4d1597da628f120499c641869f347832, type: 3}
+    tires: {fileID: 7868031842948948167, guid: abac770d988153541847be52fc22d78a, type: 3}
+    compacted: {fileID: 628234374819814789, guid: ad5e8a5f6616c734083a4ede3cb134f3, type: 3}
+    ingots: {fileID: 7965104236961698821, guid: d3ac5cfa8f7b67a48809293eac8fd2d5, type: 3}
+    carryOffset: {x: 0, y: 0.4, z: 0.8}
+    carryWidth: 1.35
   projects:
     fountainCost: 600
     gardenCost: 1800
@@ -195,11 +217,11 @@ MonoBehaviour:
     riders: 3
     lightSpeed: 4
     jetSpeed: 3
+    danceSpeed: 7
     patternSeconds: 4
     centerRise: 2.1
     outerRise: 1.35
     hueSpeed: 0.12
-    danceSpeed: 7
     burstCount: 64
     sprayRate: 32
     confettiRate: 10
@@ -274,9 +296,24 @@ MonoBehaviour:
     parkSize: 8
     playgroundSize: 10
   equipment:
-  - {cost: 300, slots: 14, helperSlots: 7, radius: 3.3, speed: 13, interval: 0.09}
-  - {cost: 900, slots: 18, helperSlots: 9, radius: 3.6, speed: 16, interval: 0.075}
-  - {cost: 2400, slots: 24, helperSlots: 12, radius: 4, speed: 20, interval: 0.055}
+  - cost: 300
+    slots: 14
+    helperSlots: 7
+    radius: 3.3
+    speed: 13
+    interval: 0.09
+  - cost: 900
+    slots: 18
+    helperSlots: 9
+    radius: 3.6
+    speed: 16
+    interval: 0.075
+  - cost: 2400
+    slots: 24
+    helperSlots: 12
+    radius: 4
+    speed: 20
+    interval: 0.055
   assistantCapacity: 5
   audio:
     musicVolume: 0.35
@@ -337,9 +374,9 @@ MonoBehaviour:
     carousel: {fileID: 8300000, guid: 4992a301cd3fec645b128d5b2d6ffcfa, type: 3}
     industry: {fileID: 8300000, guid: c69b3b131fa89104291dad299de3fc6b, type: 3}
     click: {fileID: 8300000, guid: f0e54ddd86bdf844d8056e7f93c0cae8, type: 3}
-    windowClose: {fileID: 8300000, guid: ea169603d14bd8541bd3f156618f68ce, type: 3}
-    windowOpen: {fileID: 8300000, guid: 4681e75ae87db484392e881dd1edb004, type: 3}
     toggle: {fileID: 8300000, guid: 6d31ec445e384e8479cba221bf367bc7, type: 3}
+    windowOpen: {fileID: 8300000, guid: 4681e75ae87db484392e881dd1edb004, type: 3}
+    windowClose: {fileID: 8300000, guid: ea169603d14bd8541bd3f156618f68ce, type: 3}
     sale: {fileID: 8300000, guid: 3f129ec94f344a24fba3fcbb6204aad4, type: 3}
     upgrade: {fileID: 8300000, guid: a00ff61017a847f4395310aeced38583, type: 3}
     restored: {fileID: 8300000, guid: 0d51b1d311dab424094e52b68d5df902, type: 3}

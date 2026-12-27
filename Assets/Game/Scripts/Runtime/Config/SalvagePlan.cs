@@ -11,6 +11,15 @@ namespace TrashEmpire
         [Min(1)] public int trips=3, admission=5000, flightsCost=20000, requiredCars=3;
         [Min(1)] public int tireReward=200, metalReward=600, aircraftReward=15000;
         public float spacing=7;
+        [Header("Scrapyard animation")]
+        [Min(.1f)] public float stripSeconds=1.15f, pressSeconds=1.65f, meltSeconds=1.9f;
+        [Min(.1f)] public float ramStroke=1.24f, liftHeight=1.5f, processWidth=2.2f;
+        [Min(0)] public int sparks=15, smokePuffs=6;
+        [Min(.1f)] public float sparkRadius=1.65f, smokeRise=3.1f, smokeSeconds=2.2f;
+        [Header("Tow service")]
+        [Min(.1f)] public float towTurnSpeed=210, towSpeed=7, unloadSeconds=1.25f, towDistance=4.35f, bayClearance=2.35f;
+        public float towLane=-4.2f, turnX=-12f, pickupX=-19f;
+        public GameObject ram, spark, smoke;
         public GameObject tires, compacted, ingots;
         public Vector3 carryOffset=new(0,.4f,.8f);
         [Min(.1f)] public float carryWidth=1.35f;

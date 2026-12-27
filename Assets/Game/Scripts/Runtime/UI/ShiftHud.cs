@@ -59,6 +59,7 @@ namespace TrashEmpire
         readonly SalvageSession salvage;
         readonly RectTransform salvageButton;
         readonly Text salvageLabel;
+        readonly HudProgressBar salvageProgress;
         bool exploring;
         string previousJob;
         int lastDone=-1, lastCash=-1;
@@ -76,7 +77,7 @@ namespace TrashEmpire
         public float JoystickRadius => model.Config.joystickRadius * canvas.scaleFactor;
 
         [VContainer.Inject]
-        public ShiftHud(CityNavigation navigation, ProjectOpening opening, ProjectView projects, CityUpkeep upkeep, DeliverySession delivery, FactorySession factory, MarketSession trade, Playground yard, ParkSession park, GameText text, ShiftModel model, Camera camera, CityShift scene, HudFactory ui)
+        public ShiftHud(SalvageSession salvage, CityNavigation navigation, ProjectOpening opening, ProjectView projects, CityUpkeep upkeep, DeliverySession delivery, FactorySession factory, MarketSession trade, Playground yard, ParkSession park, GameText text, ShiftModel model, Camera camera, CityShift scene, HudFactory ui)
         {
             this.upkeep = upkeep;
             this.projects = projects;
@@ -98,13 +99,15 @@ namespace TrashEmpire
             play.anchorMax = Vector2.one;
             Resize();
 
-            salvage=new SalvageSession(model,yard,scene);
+            this.salvage=salvage;
             salvageButton=ui.Button(play,new Vector2(.5f,0),0,84,372,76,() =>
             {
                 if (salvage.Price>0 && !salvage.Enabled) menus.EastRequirements(salvage.Inside);
                 else salvage.Act();
             });
             salvageLabel=ui.Label(salvageButton,"",0,0,350,68,22);
+            salvageProgress=new HudProgressBar(ui,salvageButton,0,-22,310);
+            salvageProgress.Track.gameObject.SetActive(false);
             salvageButton.gameObject.SetActive(false);
             entranceSign = ui.Icon(play,Glyph.Plate,0,0,246,70,Vector2.zero).rectTransform;
             entranceHint = ui.Label(entranceSign,text["yard.unlock"],0,0,226,60,21);
@@ -478,7 +481,7 @@ namespace TrashEmpire
             salvage.Guide();
             bool routing=upkeep.Target>=0 || prompt is "scrap.airport" or "scrap.yard" ||
                 prompt?.StartsWith("nav.",System.StringComparison.Ordinal)==true;
-            bool active=!delivery.Driving && salvage.Hint!=null && (!routing || salvage.Price>0);
+            bool active=!delivery.Driving && salvage.Hint!=null && (!routing || salvage.Price>0 || salvage.Busy);
             if (routing && salvage.Inside && !active)
             {
                 var plan=model.Config.salvage;
@@ -496,7 +499,13 @@ namespace TrashEmpire
             }
             if (exploring && !active) Refresh();
             exploring=active;
-            bool action=active && salvage.InReach && prompt!="scrap.done";
+            bool action=active && salvage.InReach && prompt is not ("scrap.done" or "scrap.tow");
+            if(salvageProgress.Track.gameObject.activeSelf!=salvage.Busy){
+                salvageProgress.Track.gameObject.SetActive(salvage.Busy);
+                salvageButton.GetComponent<Button>().interactable=!salvage.Busy;
+                salvageLabel.rectTransform.anchoredPosition=salvage.Busy ? Vector2.up*12 : Vector2.zero;
+            }
+            if(salvage.Busy) salvageProgress.Set(salvage.Progress);
             if (salvageButton.gameObject.activeSelf!=action) salvageButton.gameObject.SetActive(action);
             if (changed || inYard != yard.Inside) { market = trade.Inside; inYard = yard.Inside; RefreshDistrict(); }
             bool newHint = hint != prompt;

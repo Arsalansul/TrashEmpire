@@ -903,6 +903,22 @@ MonoBehaviour:
     m_Key: "scrap.air"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815623400
+    m_Key: "scrap.tow"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815623401
+    m_Key: "scrap.stripping"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815623402
+    m_Key: "scrap.pressing"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815623403
+    m_Key: "scrap.melting"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815511002
     m_Key: "scrap.strip"
     m_Metadata:

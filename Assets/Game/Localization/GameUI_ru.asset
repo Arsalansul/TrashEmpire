@@ -954,6 +954,22 @@ MonoBehaviour:
     m_Localized: "Открыть аэропорт"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815623400
+    m_Localized: "Эвакуатор в пути"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815623401
+    m_Localized: "Снимаем деталь"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815623402
+    m_Localized: "Прессуем металл"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815623403
+    m_Localized: "Плавим металл"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815511002
     m_Localized: "Снять деталь"
     m_Metadata:

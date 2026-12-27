@@ -35,13 +35,17 @@ namespace TrashEmpire
         readonly ProjectOpening opening;
         readonly CityNavigation navigation;
         readonly ShiftHud hud;
+        readonly SalvageSession salvage;
+        readonly SalvageAnimation salvageAnimation;
         readonly IShiftInput input;
         float nextPickup, nextSale;
 
         [VContainer.Inject]
-        public ShiftLoop(WorldAudio world, CityNavigation navigation, ProjectOpening opening, PedestrianSystem pedestrians, CityUpkeep upkeep, GameText text, ShiftFeedback feedback, ShiftFinale finale, DeliverySession delivery, FactorySession factory, MarketSession market, ShiftAudio audio, Playground yard, ParkSession park, ShiftSave save, DistrictView district, ConveyorView conveyor, CityShift scene, ShiftConfig config, ShiftModel model, BottleField field,
+        public ShiftLoop(SalvageSession salvage, SalvageAnimation salvageAnimation, WorldAudio world, CityNavigation navigation, ProjectOpening opening, PedestrianSystem pedestrians, CityUpkeep upkeep, GameText text, ShiftFeedback feedback, ShiftFinale finale, DeliverySession delivery, FactorySession factory, MarketSession market, ShiftAudio audio, Playground yard, ParkSession park, ShiftSave save, DistrictView district, ConveyorView conveyor, CityShift scene, ShiftConfig config, ShiftModel model, BottleField field,
             PlayerDriver player, AssistantDriver assistant, CollectorView avatar, ShiftHud hud, IShiftInput input)
         {
+            this.salvage=salvage;
+            this.salvageAnimation=salvageAnimation;
             this.world = world;
             this.navigation = navigation;
             this.opening = opening;
@@ -139,7 +143,9 @@ namespace TrashEmpire
             if (hud.IsOpen) { player.CancelDrag(); return false; }
             upkeep.Tick(Time.deltaTime, delivery.Driving, incidentReady, field);
             float work=delivery.Driving ? 0 : upkeep.Work;
-            avatar.Repair(work);
+            salvage.Tick(Time.deltaTime);
+            salvageAnimation.Tick(Time.deltaTime);
+            avatar.Repair(salvage.Stripping ? salvage.Elapsed : work, salvage.Busy);
             park.SetHandsBusy(work>0 || yard.State.scrapStep!=0);
             pedestrians.Tick(Time.deltaTime);
             hud.UpdateDistricts();
@@ -160,7 +166,8 @@ namespace TrashEmpire
                 save.Tick(Time.deltaTime);
                 return true;
             }
-            player.Tick(Time.deltaTime, hud.JoystickCenter, hud.JoystickRadius);
+            if(salvage.Busy) player.CancelDrag();
+            else player.Tick(Time.deltaTime, hud.JoystickCenter, hud.JoystickRadius);
             delivery.Load(Time.deltaTime);
             audio.UpdateMusic();
             yard.Tick(Time.deltaTime);

@@ -257,6 +257,111 @@ namespace TrashEmpire.Tests
             Assert.True(yard.State.salvageOpen);
         }
 
+        sealed class YardAudio : IGameAudio
+        {
+            public void SetMusic(MusicZone zone) {}
+            public void Play(Sound sound) {}
+        }
+
+        SalvageSession PrepareScrapyard()
+        {
+            var p=city.config.salvage;
+            Transform Place(string key,float x,float z){
+                var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Prefabs/Environment/"+key+".prefab");
+                return Object.Instantiate(prefab,p.Yard(x,z),Quaternion.identity,root.transform).transform;
+            }
+            city.salvageTow=Place("Recovery truck",5,-9);
+            city.salvagePress=Place("Hydraulic baler",-8,8);
+            city.salvageFurnace=Place("Scrap furnace",8,8);
+            city.salvageGate=Point(p.gateX).gameObject;
+            city.airGate=Point(0).gameObject;
+            city.airGate.transform.position=p.YardDoor;
+            city.airParts=System.Array.Empty<GameObject>();
+            city.wreckParts=new GameObject[12];
+            for(int i=0;i<12;i++){
+                string key=new[]{"wheels","hood","cab","frame"}[i%4];
+                city.wreckParts[i]=Place("Salvage "+key+(i%4==0?"":" "+i/4),(i/4-1)*p.spacing,0).gameObject;
+                city.wreckParts[i].transform.rotation=Quaternion.Euler(0,32,0);
+            }
+            System.Array.Fill(yard.State.cleared,true);
+            yard.State.installed=city.config.playground.seats;
+            yard.State.salvageOpen=true;
+            return new SalvageSession(model,yard,city);
+        }
+
+        [Test]
+        public void SalvageWorkCommitsOnceAfterAnimation()
+        {
+            var session=PrepareScrapyard();
+            var p=city.config.salvage;
+            var view=new SalvageAnimation(session,city,yard,new YardAudio());
+            var s=yard.State;
+            s.salvageMask=1;
+            session.Refresh();
+            city.worker.position=p.Yard(-p.spacing,-2.5f);
+            void Work(float seconds,int before,int after){
+                session.Guide();
+                city.worker.position=session.Target;
+                session.Act();
+                Assert.True(session.Busy);
+                for(int n=1;n<=9;n++){
+                    session.Tick(seconds*.1f);
+                    view.Tick(seconds*.1f);
+                    session.Act();
+                    Assert.AreEqual(before,s.scrapStep);
+                    if(n==5){
+                        var saved=JsonUtility.FromJson<Workshop>(JsonUtility.ToJson(s));
+                        Assert.AreEqual(before,saved.scrapStep);
+                        if(before==0) Assert.AreEqual(1,saved.salvageMask);
+                        if(before==2) Assert.Less(city.salvagePress.GetChild(0).localPosition.y,-.5f);
+                    }
+                }
+                session.Tick(seconds*.11f);
+                view.Tick(seconds*.11f);
+                Assert.False(session.Busy);
+                Assert.AreEqual(after,s.scrapStep);
+            }
+            Work(p.stripSeconds,0,2);
+            Assert.AreEqual(3,s.salvageMask);
+            Work(p.pressSeconds,2,3);
+            Work(p.meltSeconds,3,4);
+            Assert.AreSame(p.ingots,CollectorView.SalvageSource(s,city));
+            Assert.AreEqual(Vector3.zero,city.salvagePress.GetChild(0).localPosition);
+        }
+
+        [Test]
+        public void TowResumesFromSoldFrameAndWaitsForClearBay()
+        {
+            var session=PrepareScrapyard();
+            var p=city.config.salvage;
+            var s=yard.State;
+            s.salvageMask=0xf31;
+            s.pendingFrame=true;
+            s.carriedSection=12;
+            s.scrapStep=4;
+            Assert.AreEqual(-1,session.RequestedBay);
+            session.Guide();
+            city.worker.position=p.Yard(11,-6.4f);
+            session.Act();
+            Assert.AreEqual(1,s.vehicles);
+            yard.Restore(JsonUtility.FromJson<Workshop>(JsonUtility.ToJson(s)));
+            session.Refresh();
+            Assert.AreEqual(2,session.RequestedBay);
+            var tow=new ScrapTow(city,session);
+            var home=city.salvageTow.position;
+            city.worker.position=p.Yard(p.spacing,0);
+            for(int i=0;i<500;i++) tow.Tick(.05f);
+            Assert.AreNotEqual(home,city.salvageTow.position);
+            Assert.False(city.wreckParts[11].activeSelf);
+            city.worker.position=p.Yard(0,-8);
+            for(int i=0;i<500;i++) tow.Tick(.05f);
+            Assert.AreEqual(home,city.salvageTow.position);
+            Assert.True(city.wreckParts[11].activeSelf);
+            Assert.AreEqual(0x31,yard.State.salvageMask);
+            Assert.False(session.Deliver(2));
+            Assert.AreEqual(1,yard.State.vehicles);
+        }
+
         [Test]
         public void SalvageGatesAndSectionPaymentsSurviveReload()
         {
@@ -281,6 +386,7 @@ namespace TrashEmpire.Tests
                 session.Guide();
                 city.worker.position=session.Target;
                 session.Act();
+                session.Tick(10);
             }
             city.worker.position=p.Yard(7,-3);
             Work();

@@ -117,11 +117,12 @@ namespace TrashEmpire
             motion.Pickup();
         }
 
-        public void Repair(float seconds)
+        public void Repair(float seconds,bool processing=false)
         {
             motion.Repair(seconds);
-            if (carried && source && carried.gameObject.activeSelf!=(seconds<=0))
-                carried.gameObject.SetActive(seconds<=0);
+            bool show=seconds<=0 && !processing;
+            if (carried && source && carried.gameObject.activeSelf!=show)
+                carried.gameObject.SetActive(show);
         }
 
         public void SetLoad(int count, int capacity, Cargo cargo = Cargo.Bottle)

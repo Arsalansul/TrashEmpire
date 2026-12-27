@@ -4392,7 +4392,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5866112400968936055, guid: 0a5e621c57d1fb24c905e935127c836a, type: 3}
       propertyPath: m_StaticEditorFlags
-      value: 2147483647
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -4737,6 +4737,9 @@ MonoBehaviour:
   barrier: {fileID: 1369652687}
   salvageGate: {fileID: 1869212392}
   airGate: {fileID: 1986100356}
+  salvageTow: {fileID: 710128227}
+  salvagePress: {fileID: 802404553}
+  salvageFurnace: {fileID: 405068045}
   wreckParts:
   - {fileID: 1262266684}
   - {fileID: 255721039}
