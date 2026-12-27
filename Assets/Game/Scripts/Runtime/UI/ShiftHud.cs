@@ -50,7 +50,7 @@ namespace TrashEmpire
             menus.Order();
             model.ParkChanged();
         }
-        readonly RectTransform shopButton, teamButton;
+        readonly RectTransform shopButton, teamButton, orderButton;
 
         bool market, inside, inYard;
         int lastRemaining = -1;
@@ -110,7 +110,7 @@ namespace TrashEmpire
             entranceHint = ui.Label(entranceSign,text["yard.unlock"],0,0,226,60,21);
             entranceHint.color = new Color32(255,220,110,255);
             entranceSign.gameObject.SetActive(false);
-            signs = new RecipeSigns(ui,play,text,navigation,model.Config,delivery);
+            signs = new RecipeSigns(ui,play,text,navigation,model.Config,delivery,OpenOrder);
             var money = ui.Icon(play, Glyph.Plate, 118, -48, 188, 63, Vector2.up).transform;
             ui.Icon(money, Glyph.Coin, -71, 0, 72, 72);
             wallet = ui.Label(money, "", 24, 1, 132, 52, 34);
@@ -125,6 +125,9 @@ namespace TrashEmpire
             progress = ui.Label(bar.Track, "", 0, 1, 268, 32, 21);
             progress.horizontalOverflow = HorizontalWrapMode.Overflow;
             var objective = ui.Icon(play, Glyph.Plate, 0, -121, 340, 54, HudFactory.Top).transform;
+            orderButton = ui.Button(objective,HudFactory.Center,0,0,340,54,OpenOrder);
+            orderButton.name="ObjectiveOrder";
+            orderButton.gameObject.SetActive(false);
             bottleHint = ui.Icon(objective, Glyph.Bottle, -139, 1, 41, 46);
             cargoHint = ui.Icon(objective, Glyph.Pack, -139, 1, 41, 46);
             cargoHint.enabled = false;
@@ -273,6 +276,11 @@ namespace TrashEmpire
 
         bool ShowEastGoal => delivery.Available && !delivery.Loading && !delivery.Driving &&
             !yard.State.airportOpen && (yard.State.salvageOpen || delivery.State.completed>0);
+
+        void OpenOrder()
+        {
+            if (delivery.CanOrder && !menus.IsOpen) menus.Order();
+        }
 
         void OpenObjective()
         {
@@ -493,6 +501,8 @@ namespace TrashEmpire
             if (changed || inYard != yard.Inside) { market = trade.Inside; inYard = yard.Inside; RefreshDistrict(); }
             bool newHint = hint != prompt;
             hint = prompt;
+            bool offer = delivery.CanOrder && (hint is "trip.accept" or "trade.accept");
+            if (orderButton.gameObject.activeSelf != offer) orderButton.gameObject.SetActive(offer);
             cargoHint.enabled = prompt != null && (prompt.StartsWith("nav.", System.StringComparison.Ordinal) || prompt.StartsWith("yard.", System.StringComparison.Ordinal) || prompt.StartsWith("trade.", System.StringComparison.Ordinal) || prompt.StartsWith("works.", System.StringComparison.Ordinal) || prompt.StartsWith("trip.", System.StringComparison.Ordinal)) && prompt != "yard.plastic";
             bottleHint.enabled = !cargoHint.enabled;
             if (newHint || changed || goal != lastGoal || park.Running && inside != park.Inside) ShowTask(goal);
@@ -548,13 +558,13 @@ namespace TrashEmpire
                 entranceSign.anchoredPosition = RecipeSigns.AvoidPlayer(point + bounds.min,
                     entranceSign.rect.size, player, bounds, top) - bounds.min;
             }
-            if (delivery.CanBoard && hint == "trip.board")
+            if (offer || delivery.CanBoard && hint == "trip.board")
             {
                 arrow.gameObject.SetActive(false);
                 return;
             }
             bool guidingRoute = hint?.StartsWith("nav.",System.StringComparison.Ordinal)==true || hint is "trade.toTown" or "trade.toYard" or "trade.toMarket";
-            if (hint is "trip.accept" or "trade.accept" || !guidingRoute && model.Ready && model.Next != Upgrade.Park)
+            if (!guidingRoute && model.Ready && model.Next != Upgrade.Park)
             {
                 var button = model.Next == Upgrade.Assistant ? teamButton : shopButton;
                 arrow.gameObject.SetActive(true);

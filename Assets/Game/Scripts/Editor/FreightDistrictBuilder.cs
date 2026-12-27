@@ -67,8 +67,6 @@ namespace TrashEmpire
 
         void Embankment()
         {
-            Slab(0x86c74b,-13,-24,79,11,-.041f);
-            Slab(lawn,-22,-14,4,11,-.025f);
             for(int j=0;j<26;j++)
             {
                 float x=-47+j*2.65f;

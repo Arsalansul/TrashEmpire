@@ -500,7 +500,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 435076246925326
-    m_Localized: "\u041F\u0440\u0438\u043C\u0438 \u0437\u0430\u043A\u0430\u0437"
+    m_Localized: Выбрать рейс
     m_Metadata:
       m_Items: []
   - m_Id: 435076246925327
@@ -1319,7 +1319,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1933097815405111
-    m_Localized: Открой заказ и выбери рейс.
+    m_Localized: Нажми «Выбрать рейс», затем выбери вариант доставки.
     m_Metadata:
       m_Items: []
   - m_Id: 1933097815405112
@@ -1507,7 +1507,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1933097815404553
-    m_Localized: Прими заказ на рейс
+    m_Localized: Выбрать рейс
     m_Metadata:
       m_Items: []
   - m_Id: 528778453708800

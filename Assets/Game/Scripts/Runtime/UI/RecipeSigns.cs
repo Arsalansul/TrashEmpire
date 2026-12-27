@@ -13,14 +13,14 @@ namespace TrashEmpire
         readonly string[] shown;
         readonly Text automatic;
         readonly DeliverySession delivery;
-        readonly RectTransform driveButton, crate;
-        readonly Text driveLabel;
+        readonly RectTransform driveButton, orderButton, crate;
+        readonly Text driveLabel, orderLabel;
         readonly int depot;
         readonly RectTransform marker;
         readonly Vector2[] screen;
         readonly bool[] visible;
 
-        public RecipeSigns(HudFactory ui,Transform play,GameText text,CityNavigation nav,ShiftConfig config,DeliverySession delivery)
+        public RecipeSigns(HudFactory ui,Transform play,GameText text,CityNavigation nav,ShiftConfig config,DeliverySession delivery,UnityEngine.Events.UnityAction openOrder)
         {
             this.delivery=delivery;
             this.nav=nav;
@@ -68,6 +68,10 @@ namespace TrashEmpire
                     driveButton.name="Drive";
                     driveLabel=ui.Label(driveButton,"",0,0,156,50,26);
                     driveButton.gameObject.SetActive(false);
+                    orderButton=ui.Button(panel,HudFactory.Center,0,-21,174,62,openOrder);
+                    orderButton.name="DepotOrder";
+                    orderLabel=ui.Label(orderButton,"",0,0,166,52,20);
+                    orderButton.gameObject.SetActive(false);
                 }
                 else if (p.Goods.Length==1) ui.Item(panel,p.Goods[0],0,y,35);
                 else ui.Icon(panel,Glyph.Trees,0,y,36,34);
@@ -87,6 +91,7 @@ namespace TrashEmpire
         {
             System.Array.Clear(shown,0,shown.Length);
             driveLabel.text=text["trip.start"];
+            orderLabel.text=text["trip.accept"];
             automatic.text=text["route.auto"]+" →";
         }
 
@@ -112,16 +117,19 @@ namespace TrashEmpire
         public void Track(Camera camera,RectTransform play,bool driving,Rect player, float top)
         {
             bool board=!driving && delivery.CanBoard;
-            if (driveButton.gameObject.activeSelf!=board)
+            bool offer=!driving && delivery.CanOrder;
+            if (driveButton.gameObject.activeSelf!=board || orderButton.gameObject.activeSelf!=offer)
             {
                 driveButton.gameObject.SetActive(board);
-                labels[depot].enabled=!board;
-                crate.anchoredPosition=new Vector2(0,board ? 32 : 15);
-                signs[depot].sizeDelta=new Vector2(186,board ? 118 : 81);
+                orderButton.gameObject.SetActive(offer);
+                labels[depot].enabled=!(board || offer);
+                crate.anchoredPosition=new Vector2(0,board || offer ? 32 : 15);
+                signs[depot].sizeDelta=new Vector2(186,board || offer ? 118 : 81);
             }
-            int nearest=board ? depot : -1;
+            bool focusDepot=board || (offer && delivery.AtDock);
+            int nearest=focusDepot ? depot : -1;
             float best=config.recipeRange*config.recipeRange;
-            for(int i=0;!board && !driving && i<signs.Length;i++)
+            for(int i=0;!focusDepot && !driving && i<signs.Length;i++)
             {
                 var p=nav.Places[i];
                 float distance=(nav.Player-nav.Interaction(p)).sqrMagnitude;

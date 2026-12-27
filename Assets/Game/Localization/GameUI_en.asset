@@ -471,7 +471,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 435076246925326
-    m_Localized: Accept order
+    m_Localized: Choose trip
     m_Metadata:
       m_Items: []
   - m_Id: 435076246925327
@@ -1271,7 +1271,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1933097815405111
-    m_Localized: Open the order and choose a trip.
+    m_Localized: Tap “Choose trip”, then select a delivery option.
     m_Metadata:
       m_Items: []
   - m_Id: 1933097815405112
@@ -1459,7 +1459,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1933097815404553
-    m_Localized: Accept truck order
+    m_Localized: Choose trip
     m_Metadata:
       m_Items: []
   - m_Id: 528778453708800

@@ -23,6 +23,7 @@ namespace TrashEmpire
         public bool Available => factory.Open && factory.Molding;
         public bool Driving => State.Driving;
         public float SpeedRatio => Mathf.Clamp01(speed/p.speed);
+        public bool CanOrder => Available && State.phase == Trip.Available;
         public bool CanBoard => Available && Loading && Ready && AtDock;
         public bool AtDock => Vector3.Distance(city.worker.position,p.boarding) < p.dockRadius;
         public bool Ready => State.loaded == p.crates;
@@ -97,7 +98,7 @@ namespace TrashEmpire
 
         public void Accept(bool collect)
         {
-            if (!Available || State.phase != Trip.Available) return;
+            if (!CanOrder) return;
             State.Accept(p,collect);
             if (yard.State.mode == PlasticMode.Sell) yard.State.mode = PlasticMode.Auto;
             model.ParkChanged();
