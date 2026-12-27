@@ -12,7 +12,7 @@ namespace TrashEmpire
             "Air freight" or "Plant shell" or "Supermarket facade" or "Dispatch garage" or
             "Glass sorter" or "Crate molder" or "Twin press" or "Restoration garage" or
             "Maintenance hangar" or "Hydraulic baler" or "Scrap furnace" or "Air traffic control" or
-            "Truck" or "Loader cart" or "Shopping carts" or "Orchard 00" or "Orchard 10" or "Canal";
+            "Recovery truck" or "Tire rack" or "Truck" or "Loader cart" or "Shopping carts" or "Orchard 00" or "Orchard 10" or "Canal";
 
         public static void Bake(Mesh mesh)
         {

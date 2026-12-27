@@ -120,11 +120,11 @@ namespace TrashEmpire
             city.wreckParts=new GameObject[12];
             for(int i=0;i<3;i++)
             {
-                int color=new[]{0xd94835,azure,0x79ae31}[i];
+                int color=CarPaint(i);
                 for(int j=0;j<4;j++)
                 {
                     int part=j;
-                    string key="Salvage "+new[]{"wheels","hood","cab","frame"}[j]+(j==0?"":" "+i);
+                    string key=SectionName(i,j);
                     city.wreckParts[i*4+j]=Put(key,(i-1)*7,0,()=>Wreck(color,part),true,32,"Wreck "+i+" section "+j);
                 }
             }
@@ -154,6 +154,8 @@ namespace TrashEmpire
         void Fence(float x,float z,bool vertical)
         {
             B(steel,x,.08f,z,vertical?.15f:1,1.05f,vertical?1:.15f);
+            for(int j=-1;j<=1;j+=2)
+                B(0x657080,x+(vertical?0:j*.29f),.1f,z+(vertical?j*.29f:0),vertical?.19f:.065f,1,vertical?.065f:.19f);
             B(dark,x,1.12f,z,vertical?.2f:1,.09f,vertical?1:.2f);
             B(ink,x,.1f,z,.14f,1.2f,.14f);
             B(lemon,x,1.3f,z,.16f,.06f,.16f);
@@ -162,7 +164,14 @@ namespace TrashEmpire
         void SalvageFloor()
         {
             Slab(green,-3,0,36,34,-.1f);
-            Slab(0xe3c49d,0,0,30,24,.065f);
+            Slab(0xd4b496,0,0,30,24,.065f);
+            foreach(int side in new[]{-1,1}){
+                foreach(float z in new[]{-8.5f,8.5f}){
+                    Slab(0xb9a496,side*8.5f,z,11,5.9f,.071f);
+                    Slab(gold,side*8.5f,z-Mathf.Sign(z)*2.94f,11,.13f,.076f);
+                    Slab(gold,side*3,z,.13f,6,.076f);
+                }
+            }
             // The approach is part of the continuous freight road.
             Slab(asphalt,0,-15,4,6.1f,.094f);
             for(int i=-15;i<15;i++)
@@ -190,7 +199,9 @@ namespace TrashEmpire
             for(int i=-1;i<=1;i++)
             {
                 Slab(ink,i*7,0,5,5,.097f);
-                Slab(0xbda17c,i*7,0,4.55f,4.55f,.11f);
+                Slab(0xa9998f,i*7,0,4.55f,4.55f,.11f);
+                for(int j=-1;j<=1;j++)
+                    Slab(0x96867e,i*7+j*.64f,j*.41f,1.3f,.71f,.113f,32);
                 foreach(int s in new[]{-1,1})
                     for(int n=-3;n<4;n++)
                     {
@@ -200,42 +211,118 @@ namespace TrashEmpire
             }
         }
 
+        [MenuItem("Trash Empire/Refresh scrapyard models")]
+        public static void RefreshScrapyard()
+        {
+            if(Application.isPlaying) return;
+            var b=new DistrictBuilder { mat=AssetDatabase.LoadAssetAtPath<Material>(Dir+"Art/Materials/Daylight.mat") };
+            b.Redraw("Salvage court",b.SalvageFloor);
+            b.Redraw("Hydraulic baler",b.Baler);
+            b.Redraw("Scrap furnace",b.Furnace);
+            b.Redraw("Recovery truck",b.Recovery);
+            b.Redraw("Restoration garage",()=>b.Shed(teal));
+            b.Redraw("Tire rack",b.Tires);
+            for(int car=0;car<3;car++)
+                for(int part=car==0?0:1;part<4;part++)
+                    b.Redraw(SectionName(car,part),()=>b.Wreck(CarPaint(car),part));
+            AssetDatabase.SaveAssets();
+        }
+
+        static int CarPaint(int car)=>car==0?0xd94835:car==1?azure:0x79ae31;
+        static string SectionName(int car,int part)=>part==0?"Salvage wheels":
+            "Salvage "+(part==1?"hood":part==2?"cab":"frame")+" "+car;
+
+        // Keep each piece centred on the same chassis pivot for disassembly.
         void Wreck(int color,int part)
         {
+            bool hatch=color==azure, dented=color==CarPaint(2);
+            const int glass=0x263a50, rust=0x974834;
             if(part==0)
             {
-                foreach(int s in new[]{-1,1})foreach(int t in new[]{-1,1})
+                foreach(int s in new[]{-1,1}) foreach(int t in new[]{-1,1})
                 {
-                    C(ink,s*.79f,.49f,t*1.12f,.41f,.32f,.41f,10,true);
-                    C(steel,s*.8f,.49f,t*1.12f,.2f,.35f,.2f,8,true);
+                    float x=s*.88f,z=t*1.12f;
+                    C(0x202531,x-.16f,.53f,z,.41f,.32f,.41f,12,true);
+                    C(steel,x-.18f,.53f,z,.26f,.36f,.26f,10,true);
+                    C(ink,x-.19f,.53f,z,.15f,.38f,.15f,8,true);
                 }
             }
             if(part==1)
             {
-                B(color,0,.83f,-1.15f,1.65f,.22f,1.12f,0,5);
-                B(ink,0,.53f,-1.78f,.92f,.26f,.12f);
-                foreach(int s in new[]{-1,1}) B(ivory,s*.64f,.62f,-1.77f,.31f,.17f,.12f);
+                foreach(int s in new[]{-1,1}){
+                    Cap(color,s*.76f,.78f,-1.19f,.32f,.34f,1.23f);
+                    B(ink,s*.66f,.59f,-1.82f,.42f,.33f,.13f);
+                    B(s<0 && !dented?ivory:rust,s*.66f,.65f,-1.9f,.31f,.18f,.06f);
+                }
+                B(ink,0,.49f,-1.79f,.91f,.41f,.18f);
+                for(int j=0;j<3;j++) B(steel,0,.54f+j*.12f,-1.89f,.78f,.04f,.05f);
+                if(hatch){
+                    // Missing bonnet exposes the engine and battery.
+                    Cap(steel,-.18f,.94f,-1.21f,.62f,.27f,.73f);
+                    for(int i=-1;i<=1;i++) B(ink,-.18f,1.21f,-1.21f+i*.19f,.53f,.06f,.08f);
+                    B(ink,.37f,.93f,-1.3f,.34f,.25f,.48f);
+                    B(red,.37f,1.18f,-1.45f,.18f,.06f,.1f);
+                } else {
+                    foreach(int s in new[]{-1,1})
+                        B(color,s*.32f,.92f,-1.22f,.68f,.21f,1.13f,0,dented?s*19:s*-4);
+                    B(rust,-.41f,1.146f,-1.57f,.31f,.035f,.18f,15);
+                }
             }
             if(part==2)
             {
-                B(0x38546a,0,.92f,.33f,1.56f,.59f,1.83f);
-                B(color,0,1.49f,.33f,1.7f,.14f,1.84f,0,-4);
-                foreach(int s in new[]{-1,1}) B(color,.78f*s,.89f,.43f,.1f,.65f,.12f);
-                B(ink,-.26f,1.1f,-.61f,.52f,.32f,.05f,0,16);
+                float rear=hatch?1.49f:1.04f, roof=dented?1.55f:1.79f;
+                foreach(int s in new[]{-1,1}){
+                    float x=s*.83f;
+                    B(glass,x,1,.34f,.08f,roof-1,1.83f);
+                    B(color,x,1,.24f,.12f,roof-1,.12f);
+                    B(color,s*.98f,1.15f,-.43f,.27f,.14f,.21f);
+                    B(color,x,1,1.19f,.13f,roof-1,.22f);
+                    B(color,x,1,-.54f,.13f,roof-1,.14f);
+                }
+                Face(glass,P(-.85f,1,-.74f),P(-.78f,roof,-.2f),P(.78f,roof,-.2f),P(.85f,1,-.74f));
+                Face(glass,P(.85f,1,1.54f),P(.78f,roof,rear),P(-.78f,roof,rear),P(-.85f,1,1.54f));
+                foreach(int s in new[]{-1,1}){
+                    float x=s*.79f;
+                    Face(color,P(x-.06f,1,-.76f),P(x-.06f,roof,-.22f),P(x+.06f,roof,-.22f),P(x+.06f,1,-.76f));
+                }
+                Cap(color,0,roof-.065f,(rear-.2f)/2,1.73f,.18f,rear+.26f);
+                if(dented){
+                    B(ink,-.12f,roof+.12f,.51f,.98f,.03f,.53f,13);
+                    B(color,.39f,roof+.15f,.44f,.47f,.08f,.81f,12,-23);
+                } else if(!hatch){
+                    Face(0x101924,P(-.52f,1.22f,-.61f),P(-.4f,1.68f,-.3f),P(.26f,1.54f,-.4f),P(.4f,1.26f,-.6f));
+                    Vector3 Crack(float x,float y)=>P(x,y,-.783f+(y-1)*.684f);
+                    Face(steel,Crack(-.36f,1.07f),Crack(-.18f,1.49f),Crack(-.12f,1.44f));
+                    Face(steel,Crack(-.18f,1.49f),Crack(.44f,1.62f),Crack(-.12f,1.44f));
+                } else foreach(int s in new[]{-1,1}) B(ink,s*.66f,roof+.11f,.66f,.09f,.075f,1.31f);
             }
             if(part==3)
             {
-                B(color,0,.42f,0,1.8f,.5f,3.5f);
-                B(steel,0,.32f,-1.8f,1.84f,.15f,.2f,0,5);
-                B(ink,0,.88f,0,1.55f,.05f,1.88f);
+                B(ink,0,.43f,0,1.56f,.34f,3.47f);
+                B(color,0,.72f,.44f,1.8f,.31f,2.51f);
+                B(steel,0,.35f,-1.8f,1.84f,.15f,.2f,0,5);
+                B(ink,0,1.03f,.31f,1.45f,.04f,1.91f);
+                B(ink,0,.77f,-1.21f,1.34f,.12f,1.12f);
+                foreach(int s in new[]{-1,1}){
+                    B(color,s*.85f,.4f,0,.17f,.63f,1.38f);
+                    B(steel,s*.945f,.86f,.25f,.04f,.065f,.21f);
+                    B(red,s*.63f,.79f,1.71f,.42f,.19f,.1f);
+                    B(0x465568,s*.4f,1.07f,.28f,.52f,.19f,.61f);
+                    B(steel,s*.49f,.77f,-1.17f,.12f,.14f,1.16f);
+                    foreach(int t in new[]{-1,1})
+                        C(rust,s*.83f-.1f,.54f,t*1.12f,.23f,.2f,.23f,8,true);
+                }
                 Block(0,0,1.85f,1,3.5f);
             }
         }
 
         void Tires()
         {
-            for(int i=0;i<4;i++)C(ink,0,.09f+i*.33f,0,.46f,.29f,.46f,12);
-            C(dark,0,1.37f,0,.26f,.05f,.26f);
+            for(int i=0;i<4;i++){
+                C(0x242937,0,.09f+i*.33f,0,.46f,.29f,.46f,12);
+                C(0x3c4554,0,.38f+i*.33f,0,.42f,.05f,.43f,12);
+            }
+            C(0x121925,0,1.418f,0,.245f,.01f,.245f);
             Block(0,0,.9f,1.35f,.9f);
         }
 
@@ -251,6 +338,20 @@ namespace TrashEmpire
             }
             foreach(int s in new[]{-1,1}) C(steel,s,5.45f,0,.33f,.12f,.29f,8);
             Cap(lemon,0,2.65f,0,6.2f,.95f,4.1f);
+            Cap(ink,0,3.6f,0,3.54f,.16f,1.55f);
+            C(steel,0,3.62f,0,.44f,1.43f,.44f,10);
+            C(steel,0,5.45f,0,.37f,.22f,.37f,10);
+            Cap(gold,-3.65f,.11f,.8f,1.21f,2.31f,1.65f);
+            for(int j=0;j<3;j++) B(ink,-3.66f,1.42f+j*.23f,-.05f,.8f,.1f,.09f);
+            for(int j=0;j<2;j++){
+                float z=.64f+j*.41f;
+                C(ink,-3.67f,2.42f,z,.11f,1.45f,.11f,8);
+                B(ink,-2.37f,3.76f,z,2.73f,.23f,.21f);
+            }
+            B(gold,0,.1f,-2.06f,5.98f,.39f,.22f);
+            for(int j=-5;j<=5;j++) B(ink,j*.51f,.13f,-2.19f,.24f,.35f,.08f,0,-28);
+            Cap(steel,0,.41f,-1.27f,3.49f,.61f,1.55f);
+            for(int j=-2;j<=2;j++) B(j%2==0?ink:steel,j*.61f,1,-1.25f,.41f,.24f,1.29f,j*9);
             B(gold,0,5,0,3.5f,.45f,1.4f);
             B(steel,0,2.25f,0,4.1f,.37f,3.8f);
             for(int i=-4;i<=4;i++)B(ink,i*.59f,2.79f,-2.06f,.25f,.64f,.06f,0,-28);
@@ -259,6 +360,8 @@ namespace TrashEmpire
                 float x=-3.95f-(i%2)*1.35f;
                 B(steel,x,.09f+i/2*1.3f,-1,1.28f,1.28f,1.28f);
                 B(wood,x,.09f+i/2*1.3f,-1,.15f,1.31f,1.32f);
+                B(wood,x,.09f+i/2*1.3f,-1,1.32f,1.31f,.14f);
+                for(int j=-1;j<=1;j++) B(j==0?ink:0xb4c1ce,x+j*.4f,.24f+i/2*1.3f,-1.65f,.22f,.74f,.06f,0,21*j);
             }
             Block(-4.6f,-1,2.6f,2,1.4f);
         }
@@ -266,23 +369,50 @@ namespace TrashEmpire
         void Furnace()
         {
             Block(0,0,6,4,4);
-            B(steel,0,0,0,6,3,4);
-            RoofFan(-1.65f,3.3f,.62f);
-            C(ink,1.85f,7.14f,.75f,.66f,.12f,.68f);
-            C(steel,1.85f,7.1f,.75f,.8f,.12f,.8f);
-            for(int j=0;j<5;j++) B(ink,0,2.25f+j*.14f,-2.36f,2.44f,.08f,.12f);
-            Cap(red,0,3,0,6.2f,.3f,4.25f);
-            for(int i=0;i<6;i++)C(i%2==0?ivory:red,1.85f,3.3f+i*.64f,.75f,.62f,.64f,.62f);
-            B(ink,0,.1f,-2.1f,3,2.6f,.4f);
-            B(0xff5b0a,0,.22f,-2.32f,2.5f,2,.1f);
-            B(lemon,0,.25f,-2.4f,2,.94f,.1f);
-            foreach(int s in new[]{-1,1}) C(dark,2.4f*s,3.3f,-1,.23f,.81f,.23f);
+            Cap(0x697383,0,.09f,0,5.92f,2.92f,4);
+            Cap(steel,-.4f,3,0,3.42f,1.03f,3.64f);
+            foreach(int s in new[]{-1,1}){
+                B(0xc94535,-.4f+s*.88f,4.18f,0,1.96f,.21f,3.94f,0,-s*20);
+                B(ink,-.4f+s*.82f,3.18f,-1.84f,.66f,.52f,.1f);
+                B(ink,1.96f+s*.68f,.09f,-1.75f,.17f,3.32f,.17f);
+                B(gold,1.96f+s*.68f,.09f,-1.88f,.13f,3.32f,.14f);
+            }
+            B(ink,-.4f,3.18f,-1.84f,.66f,.52f,.1f);
+            for(int i=0;i<7;i++)
+                C(i%2==0?0xbb4935:snow,1.97f,3+i*.55f,.83f,.68f-i*.024f,.55f,.656f-i*.024f,12);
+            C(steel,1.97f,6.85f,.83f,.59f,.16f,.59f,12);
+            C(ink,1.97f,7.01f,.83f,.44f,.02f,.44f,12);
+            B(gold,1.96f,3.3f,-1.27f,1.68f,.16f,1.56f);
+            for(int j=0;j<5;j++) B(gold,1.96f,.38f+j*.58f,-1.96f,1.27f,.1f,.1f);
+            // Overlapping arched layers keep the hot core readable without point lights.
+            void Arch(int paint,float r,float z){
+                B(paint,-.4f,.13f,z,2*r,1.25f,.1f);
+                Vector3 Arc(int j)=>P(-.4f+r*Mathf.Cos(j*Mathf.PI/8),1.38f+.68f*r*Mathf.Sin(j*Mathf.PI/8),z-.05f);
+                for(int j=0;j<8;j++) Face(paint,P(-.4f,1.38f,z-.05f),Arc(j+1),Arc(j));
+            }
+            Arch(ink,1.72f,-2.05f);
+            Arch(0x993320,1.51f,-2.13f);
+            Arch(0xff650b,1.27f,-2.21f);
+            Arch(0xffba12,.94f,-2.29f);
+            for(int j=-3;j<=3;j++){
+                float x=-.4f+j*.24f;
+                float h=j==0?1.33f:Mathf.Abs(j)==2?1.04f:.7f;
+                Face(0xffef7a,P(x-.19f,.18f,-2.38f),P(x+.07f,h,-2.38f),P(x+.18f,.18f,-2.38f));
+            }
+            B(0xffdf45,-.4f,.13f,-2.4f,1.83f,.22f,.08f);
+            Slab(ink,-.4f,-2.67f,3.46f,1.15f,.12f);
+            for(int j=-3;j<=3;j++) Slab(gold,-.4f+j*.46f,-3.05f,.21f,.34f,.13f,-29);
+            Cap(steel,-3.55f,.11f,-.65f,1.89f,1.62f,2.35f);
+            B(ink,-3.55f,1.73f,-.65f,1.64f,.09f,2.13f);
+            for(int j=0;j<8;j++) B(j%3==0?0x96563a:steel,-4+j%3*.45f,1.8f+j*.052f,-1.3f+j%4*.42f,.33f,.23f,.9f,j*47,22);
+            C(ink,-3.51f,2.04f,.12f,.24f,1.47f,.24f,8);
+            B(ink,-2.79f,3.18f,.12f,1.78f,.41f,.43f);
         }
 
         void Shed(int color)
         {
             Block(0,0,6,3,5);
-            B(color,0,0,0,6,3,5);
+            B(color,0,0,color==azure?0:-.6f,6,3,color==azure?5:3.8f);
             if(color==azure){
                 // Arched maintenance hangar, with the yellow entrance frame from the airport.
                 for(int i=0;i<12;i++){
@@ -301,18 +431,22 @@ namespace TrashEmpire
                 return;
             }
             BayLights(0,2.94f,-2.65f,1.28f);
-            B(ink,0,4.35f,0,.34f,.17f,5.64f);
+            B(ink,0,4.35f,-.64f,.34f,.17f,4.36f);
             foreach(int s in new[]{-1,1}){
                 B(gold,s*2.18f,0,-2.57f,.26f,2.72f,.28f);
                 B(ivory,s*1.57f,3.52f,-2.76f,3.47f,.16f,.18f,0,-s*20);
                 for(int j=0;j<3;j++) B(ink,s*2.18f,.25f+j*.52f,-2.73f,.27f,.17f,.06f);
             }
-            for(int i=-2;i<=2;i++) B(blue,i*.72f,1.82f,-2.59f,.62f,.51f,.08f);
+            for(int i=-2;i<=2;i++) B(0x384957,i*.72f,2.01f,-2.59f,.62f,.36f,.08f);
             B(ink,0,.1f,-2.51f,4,2.6f,.1f);
+            Cap(0xbf3823,-2.59f,.1f,-2.69f,.82f,1.06f,.61f);
+            for(int i=0;i<3;i++) B(steel,-2.59f,.3f+i*.27f,-3.01f,.55f,.07f,.055f);
+            B(navy,0,3.27f,-2.62f,.68f,.26f,.4f);
+            B(0xffec93,0,3.22f,-2.81f,.49f,.16f,.18f);
             B(ivory,0,2.64f,-2.56f,4.3f,.2f,.21f);
             foreach(int s in new[]{-1,1})
-                B(color,s*1.57f,3.54f,0,3.47f,.32f,5.51f,0,-s*20);
-            for(int i=-6;i<=6;i++) B(0x73d6e4,i*.46f,4.42f-Mathf.Abs(i)*.167f,0,.1f,.09f,5.48f);
+                B(color,s*1.57f,3.54f,-.64f,3.47f,.32f,4.23f,0,-s*20);
+            for(int i=-6;i<=6;i++) B(0x73d6e4,i*.46f,4.42f-Mathf.Abs(i)*.167f,-.64f,.1f,.09f,4.2f);
         }
 
         void Exchange(bool airport)
@@ -350,14 +484,36 @@ namespace TrashEmpire
         void Recovery()
         {
             Block(0,0,2.55f,2,5);
-            B(ink,0,.44f,0,2.4f,.54f,5);
-            B(gold,0,.95f,-1.41f,2.45f,1.61f,2.23f);
+            Cap(ink,0,.44f,0,2.4f,.54f,5);
+            Cap(gold,0,.95f,-1.41f,2.45f,1.61f,2.23f);
             B(0x37688d,0,1.44f,-1.44f,2.49f,.84f,2.25f);
-            B(lemon,0,2.56f,-1.4f,2.59f,.14f,2.31f);
-            B(red,0,2.7f,-1.4f,1.2f,.24f,.4f);
-            B(dark,0,1.47f,1,.5f,.44f,3.7f,0,0);
-            foreach(int s in new[]{-1,1})foreach(int t in new[]{-1,1})
-                C(ink,s*1.09f,.61f,t*1.6f,.55f,.44f,.55f,10,true);
+            Cap(lemon,0,2.48f,-1.4f,2.59f,.22f,2.31f);
+            B(ink,0,2.7f,-1.4f,1.43f,.13f,.49f);
+            B(red,0,2.83f,-1.4f,1.22f,.22f,.41f);
+            B(ink,0,.91f,-2.55f,1.39f,.45f,.16f);
+            for(int j=0;j<3;j++)B(steel,0,.94f+j*.15f,-2.65f,1.24f,.07f,.1f);
+            B(steel,0,.54f,-2.58f,2.45f,.26f,.23f);
+            foreach(int s in new[]{-1,1}){
+                B(snow,s*.94f,.92f,-2.55f,.43f,.34f,.12f);
+                B(gold,s*1.17f,1.42f,-2.48f,.2f,.94f,.24f);
+                B(ink,s*1.33f,1.71f,-2.19f,.29f,.39f,.21f);
+                Cap(gold,s*1.06f,.94f,1.08f,.34f,.44f,2.83f);
+                for(int i=0;i<5;i++) B(ink,s*1.24f,1.01f,.12f+i*.49f,.05f,.28f,.22f,30);
+                foreach(int t in new[]{-1,1}){
+                    C(ink,s*1.09f-.22f,.61f,t*1.6f,.55f,.44f,.55f,12,true);
+                    C(steel,s*1.09f-.24f,.61f,t*1.6f,.31f,.48f,.31f,10,true);
+                    C(dark,s*1.09f-.27f,.61f,t*1.6f,.15f,.54f,.15f,8,true);
+                }
+            }
+            C(steel,0,.98f,.32f,.73f,.35f,.69f,10);
+            B(ink,0,1.31f,.32f,.92f,.67f,.83f);
+            B(0x485568,0,2.18f,1.63f,3.32f,.42f,.52f,-90,28);
+            C(gold,-.34f,3.16f,3.06f,.24f,.68f,.24f,10,true);
+            C(ink,0,1.94f,3.06f,.055f,1.22f,.055f,6);
+            B(steel,0,1.68f,3.06f,.33f,.31f,.24f);
+            B(ink,0,1.36f,3.06f,.1f,.32f,.1f);
+            B(ink,.12f,1.31f,3.06f,.34f,.11f,.13f);
+            B(ink,.25f,1.42f,3.06f,.1f,.15f,.12f);
         }
 
         void AirApron()
