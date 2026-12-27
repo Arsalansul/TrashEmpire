@@ -20,18 +20,20 @@ Shader "TrashEmpire/Daylight" {
  half3 sun=_MainLightPosition.xyz;
  half3 view=UNITY_MATRIX_V[2].xyz;
  half sky=saturate(n.y*.5h+.5h);
- half diffuse=saturate(dot(n,sun)*.85h+.15h);
- half3 fill=lerp(half3(.40,.32,.30),half3(.66,.74,.85),sky);
- half3 direct=half3(.58,.49,.36)*diffuse;
+ half diffuse=saturate(dot(n,sun)*.94h+.06h);
+ half3 fill=lerp(half3(.39,.28,.23),half3(.52,.61,.76),sky);
+ half3 direct=half3(.84,.69,.49)*diffuse;
  half glint=saturate(dot(n,SafeNormalize(sun+view)));
  glint*=glint;
  glint*=glint;
  glint*=glint;
  // Keep the roadway matte and give the lower part of upright walls a darker base.
  half upright=1-abs(n.y);
- half baseShade=1-.23h*upright*saturate(1-o.w.y*.65);
- half sheen=glint*glint*saturate(o.w.y-.18)*.075h;
- o.c=(c.rgb*(fill+direct)+sheen)*baseShade;
+ half baseShade=1-.29h*upright*saturate(1-o.w.y*.65);
+ half sheen=glint*glint*saturate(o.w.y-.18)*.11h;
+ // CrewMotion uses low alpha bytes as part IDs. Baked visibility occupies 32..255.
+ half visibility=c.a>=.125h ? lerp(.34h,1.0h,(c.a*255.h-32.h)/223.h) : 1.0h;
+ o.c=(c.rgb*(fill+direct)+sheen)*baseShade*visibility;
  return o;
  }
  half4 frag(V i):SV_Target{
@@ -40,7 +42,7 @@ Shader "TrashEmpire/Daylight" {
  float2 pixel=max(fwidth(i.w.xz),.001);
  float2 seam=saturate((tile-.48)/pixel+.5);
  i.c*=1-.12*i.paving*max(seam.x,seam.y)*saturate(1-4*max(pixel.x,pixel.y));
- return half4(i.c*lerp(half3(.57,.66,.82),half3(1,1,1),s),1);
+ return half4(i.c*lerp(half3(.49,.59,.76),half3(1,1,1),s),1);
  }
  ENDHLSL
  }

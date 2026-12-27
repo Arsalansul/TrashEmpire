@@ -80,8 +80,8 @@ namespace TrashEmpire
             b.Redraw("Maintenance hangar",()=>b.Shed(azure));
             b.Redraw("Hydraulic baler",b.Baler);
             b.Redraw("Scrap furnace",b.Furnace);
-            b.Redraw("Metal exchange",b.Exchange);
-            b.Redraw("Air freight",b.Exchange);
+            b.Redraw("Metal exchange",()=>b.Exchange(false));
+            b.Redraw("Air freight",()=>b.Exchange(true));
             b.Redraw("Air traffic control",b.Tower);
             AssetDatabase.SaveAssets();
         }

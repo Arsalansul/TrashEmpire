@@ -14,6 +14,8 @@ namespace TrashEmpire
             builder.RebuildCounter("Corner services",builder.CornerServices);
             builder.RebuildCounter("Playground sales",builder.PlaygroundKiosk);
             builder.RebuildCounter("Market recycling",builder.MarketKiosk);
+            builder.RebuildCounter("Metal exchange",()=>builder.Exchange(false));
+            builder.RebuildCounter("Air freight",()=>builder.Exchange(true));
             AssetDatabase.SaveAssets();
         }
 
@@ -26,13 +28,39 @@ namespace TrashEmpire
 
         void PlaygroundKiosk()
         {
-            B(0xed7434,0,.1f,0,2,1.35f,1);
-            B(navy,0,.62f,-.52f,1.65f,.64f,.09f);
-            B(ivory,0,.57f,-.65f,1.87f,.11f,.38f);
-            B(wood,0,1.43f,0,2.45f,.14f,1.35f);
-            Cap(0xff892e,0,1.57f,0,2.62f,.23f,1.53f);
+            Counter(Kiosk.Playground,0,2,1,1.8f,0xeb6925,0xffa323);
             Block(0,0,2,1.6f,1);
-            ProductBoard(Kiosk.Playground,0xff892e,1.8f,0);
+
+        }
+
+        void Counter(Kiosk kiosk,float z,float width,float depth,float height,int paint,int trim)
+        {
+            float front=z-depth*.5f,top=height-.42f;
+            float opening=width*.66f;
+            Cap(navy,0,0,z,width+.06f,.22f,depth+.05f);
+            B(paint,0,.2f,z,width,top-.2f,depth);
+            B(ink,0,top*.34f,front-.04f,opening+.14f,top*.61f,.13f);
+            B(0x0e2235,0,top*.47f,front-.12f,opening-.09f,top*.38f,.06f);
+            Cap(trim,0,top*.33f,front-.21f,opening+.34f,.17f,.57f);
+            for(int j=-2;j<=2;j++) B(steel,j*opening*.18f,top*.33f+.17f,front-.3f,.07f,.032f,.34f);
+            foreach(int side in new[]{-1,1}){
+                float x=side*(width*.5f-.12f);
+                B(trim,x,.21f,front-.04f,.16f,top-.21f,.16f);
+                B(ink,x,top*.58f,front-.15f,.24f,.36f,.12f);
+                B(0x82f480,x,top*.58f+.13f,front-.22f,.16f,.15f,.04f);
+            }
+            B(ink,0,top,z,width+.23f,.09f,depth+.26f);
+            Cap(trim,0,top+.09f,z,width+.47f,.33f,depth+.5f);
+            Cap(paint,0,height,z,width+.13f,.09f,depth+.12f);
+            int stripes=kiosk==Kiosk.Playground?7:9;
+            float step=(width+.22f)/stripes;
+            for(int i=0;i<stripes;i++){
+                int color=i%2==0?paint:snow;
+                float x=(i-(stripes-1)*.5f)*step;
+                B(color,x,top+.035f,front-.29f,step,.17f,.5f);
+                B(color,x,top-.11f,front-.53f,step*.98f,.22f,.09f);
+            }
+            ProductBoard(kiosk,trim,height+.09f,z+.09f);
         }
 
         void ProductBoard(Kiosk kiosk,int trim,float height,float z)
@@ -43,6 +71,7 @@ namespace TrashEmpire
             float w = items.Length*1.12f+.26f;
             B(navy,0,height,z,1.22f,.65f,.24f);
             int start = v.Count;
+            B(ink,0,-.79f,.04f,w+.1f,1.54f,.27f);
             B(trim,0,-.73f,0,w,1.46f,.19f);
             B(0x18324b,0,-.64f,-.105f,w-.16f,1.28f,.08f);
             for (int i=0;i<items.Length;i++)

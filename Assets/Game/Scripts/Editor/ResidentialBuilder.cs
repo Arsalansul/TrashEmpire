@@ -121,11 +121,8 @@ namespace TrashEmpire
                 else for (int i = -1; i <= 1; i++) B(blue, x + i * 1.35f, 3.58f, z, .9f, .14f, 2.2f);
             }
             Flowers(12.2f, -14.11f); Fence(16.2f, -16.36f, 16);
-            B(teal, 0, 0, -10.34f, 4.12f, 2.1f, 2.15f); Block(0, -10.34f, 4.1f, 2, 2.15f);
-            Cap(gold, 0, 2.08f, -10.34f, 4.58f, .36f, 2.63f);
-            B(dark, 0, .64f, -11.46f, 2.66f, .94f, .18f);
-            B(gold, 0, .55f, -11.64f, 3.1f, .18f, .55f);
-            ProductBoard(Kiosk.Residential,gold,2.44f,-10.34f);
+            Counter(Kiosk.Residential,-10.34f,4.12f,2.15f,2.44f,teal,gold);
+            Block(0,-10.34f,4.1f,2,2.15f);
         }
 
         void ResidentialServices()

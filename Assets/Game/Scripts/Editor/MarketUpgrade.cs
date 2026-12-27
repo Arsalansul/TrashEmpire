@@ -130,12 +130,7 @@ namespace TrashEmpire
 
         void MarketKiosk()
         {
-            B(green,0,0,2,2.9f,2.2f,1.6f);
-            B(navy,0,.8f,1.18f,2.36f,1,.1f);
-            B(ivory,0,.76f,1,2.6f,.13f,.52f);
-            B(lawn,0,2.2f,2,3.18f,.36f,1.94f);
-            Cap(leaf,0,2.52f,2,3.34f,.13f,2.04f);
-            ProductBoard(Kiosk.Market,leaf,2.65f,2);
+            Counter(Kiosk.Market,2,2.9f,1.6f,2.65f,0x228a5a,lawn);
             Block(0,2,2.9f,2.5f,1.6f);
             C(ivory,0,.035f,0,1.15f,.025f,1.15f,16);
             C(green,0,.06f,0,1.04f,.025f,1.04f,16);

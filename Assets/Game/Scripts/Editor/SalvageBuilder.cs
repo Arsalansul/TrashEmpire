@@ -113,7 +113,7 @@ namespace TrashEmpire
             Put("Hydraulic baler",-8,8,Baler);
             Put("Scrap furnace",8,8,Furnace);
             Put("Restoration garage",-9,-8,()=>Shed(teal));
-            Put("Metal exchange",11,-9,Exchange);
+            Put("Metal exchange",11,-9,()=>Exchange(false));
             Put("Recovery truck",5,-9,Recovery,false,25);
             for(int j=0;j<3;j++)
                 Put("Tire rack",-5+j*.94f,-9,Tires,false,0,"Tires "+j);
@@ -132,7 +132,7 @@ namespace TrashEmpire
             Put("Airport apron",0,0,AirApron);
             Put("Air traffic control",12,11,Tower);
             Put("Maintenance hangar",12,2,()=>Shed(azure));
-            Put("Air freight",12,-9,Exchange);
+            Put("Air freight",12,-9,()=>Exchange(true));
             city.airParts=new GameObject[6];
             for(int i=0;i<6;i++)
             {
@@ -315,15 +315,36 @@ namespace TrashEmpire
             for(int i=-6;i<=6;i++) B(0x73d6e4,i*.46f,4.42f-Mathf.Abs(i)*.167f,0,.1f,.09f,5.48f);
         }
 
-        void Exchange()
+        void Exchange(bool airport)
         {
             Block(0,0,4,3,3);
-            B(red,0,0,0,4,2.6f,3);
-            B(dark,0,.93f,-1.52f,3.4f,1.48f,.12f);
-            B(ivory,0,.81f,-1.7f,3.65f,.22f,.57f);
-            RoofFan(1,2.91f,.33f);
-            Cap(gold,0,2.56f,0,4.3f,.35f,3.3f);
-            for(int i=-4;i<=4;i++) B(i%2==0?lemon:snow,i*.43f,2.38f,-1.95f,.43f,.2f,.94f);
+            int paint=airport?azure:0xc94e27;
+            int trim=airport?snow:gold;
+            Cap(navy,0,0,0,4.08f,.32f,3.04f);
+            B(paint,0,.32f,0,4,2.26f,3);
+            B(ink,0,.93f,-1.52f,3.4f,1.48f,.12f);
+            Cap(trim,0,.81f,-1.72f,3.65f,.22f,.57f);
+            Cap(trim,0,2.56f,0,4.3f,.35f,3.3f);
+            Cap(navy,0,2.91f,0,3.91f,.12f,2.95f);
+            for(int i=-4;i<=4;i++) B(i%2==0?paint:snow,i*.45f,2.38f,-1.95f,.45f,.25f,.94f);
+            foreach(int side in new[]{-1,1}){
+                B(trim,side*1.82f,.31f,-1.54f,.18f,2.12f,.18f);
+                B(steel,side*1.68f,3.03f,0,.14f,.09f,2.59f);
+            }
+            if(airport){
+                B(snow,0,3.04f,0,.32f,.1f,2.43f);
+                foreach(int side in new[]{-1,1}){
+                    B(snow,side*.62f,3.04f,.22f,1.24f,.1f,.35f,side*23);
+                    B(snow,side*.23f,3.04f,-.91f,.58f,.1f,.2f,side*22);
+                }
+            } else {
+                for(int i=-1;i<=1;i++){
+                    float x=i*.64f;
+                    Cap(steel,x,3.04f,.11f,.58f,.32f,1.68f);
+                    B(snow,x,3.36f,.11f,.37f,.025f,1.44f);
+                }
+                for(int i=-4;i<=4;i++) Slab(gold,i*.29f,-1.05f,.14f,.4f,3.06f,-32);
+            }
         }
 
         void Recovery()

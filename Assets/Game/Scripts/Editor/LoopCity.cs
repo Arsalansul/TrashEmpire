@@ -104,6 +104,7 @@ namespace TrashEmpire
             mesh.Clear();
             if (v.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
             mesh.SetVertices(v); mesh.SetColors(colors); mesh.SetTriangles(indices, 0); mesh.RecalculateNormals();
+            if (EnvironmentLighting.AppliesTo(label)) EnvironmentLighting.Bake(mesh);
             if (!AssetDatabase.Contains(mesh)) AssetDatabase.CreateAsset(mesh, path);
             else EditorUtility.SetDirty(mesh);
             Render(group, mesh);
