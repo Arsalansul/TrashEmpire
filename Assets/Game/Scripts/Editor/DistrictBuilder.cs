@@ -146,11 +146,23 @@ public partial class DistrictBuilder {
     B(ivory,8,1.45f,-13.35f,2.52f,1.95f,.16f);
     for(int i=0;i<5;i++)B(dark,8,1.62f+i*.34f,-13.46f,2.24f,.2f,.17f);
     B(dark,8,.6f,-10,3,.63f,6.6f);Block(8,-10,3,3,7);
-    B(teal,8,1.23f,-11,3.15f,2.49f,4.66f);
-    B(ivory,8,1.24f,-7.55f,3,2.12f,2);
+    const int orange=0xed671b;
+    Cap(orange,8,1.23f,-11,3.15f,2.49f,4.66f);
+    RecycleMark(P(8,3.74f,-11),Quaternion.Euler(90,0,0),1.55f);
+    B(navy,8,1.12f,-6.46f,3.16f,.3f,.23f);
+    B(ink,8,1.44f,-6.49f,1.36f,.48f,.16f);
+    for(int j=0;j<2;j++) B(steel,8,1.51f+j*.18f,-6.39f,1.24f,.07f,.1f);
+    Cap(ivory,8,1.24f,-7.55f,3,2.12f,2);
     B(dark,8,2,-6.53f,2.72f,1.1f,.12f);
     B(gold,8,3.36f,-7.5f,.9f,.24f,.41f);
-    for(int i=-1;i<=1;i++)B(ivory,8,1.22f,-11+i*1.68f,3.23f,2.55f,.15f);
+    foreach(int s in new[]{-1,1}){
+        B(0xff9c29,8,1.25f,-11+s*2.09f,3.21f,2.51f,.16f);
+        B(0xff9630,8+s*1.5f,3.65f,-11,.14f,.15f,4.22f);
+        B(ink,8+s*1.58f,1.34f,-11,.11f,.21f,4.36f);
+        B(red,8+s*1.18f,.89f,-13.38f,.44f,.24f,.12f);
+        B(ink,8+s*1.65f,2.39f,-6.77f,.32f,.54f,.23f);
+        RecycleMark(P(8+s*1.59f,2.57f,-11),Quaternion.Euler(0,-s*90,0),1.27f);
+    }
     foreach(int side in new[]{-1,1}){
         B(dark,8+side*1.49f,2,-7.5f,.1f,1.11f,1.6f);
         B(gold,8+side,1.35f,-6.52f,.65f,.34f,.15f);

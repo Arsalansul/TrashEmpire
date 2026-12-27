@@ -112,13 +112,30 @@ namespace TrashEmpire
         void Garage()
         {
             Block(0,0,5.5f,3.5f,3.1f);
-            B(ivory,0,0,0,5.5f,3.35f,3.1f);
+            BayLights(0,2.92f,-1.72f,1.25f);
+            B(navy,0,4.05f,0,.35f,.22f,3.76f);
+            for(int i=-2;i<=2;i++)
+                foreach(int side in new[]{-1,1})
+                    B(0x469ae9,side*1.42f,3.72f,i*.75f,3.13f,.1f,.1f,0,-side*17);
+            B(0xc65c40,0,0,0,5.5f,3.13f,3.1f);
+            Face(0xc65c40,P(-2.75f,3.12f,-1.55f),P(0,3.96f,-1.55f),P(2.75f,3.12f,-1.55f));
+            foreach(int s in new[]{-1,1}){
+                for(int i=0;i<5;i++)
+                    C(i%2==0?0xd9462a:snow,1.25f+s*.64f,3.06f+i*.76f,.95f,.49f-i*.035f,.76f,.455f-i*.035f,10);
+                C(ink,1.25f+s*.64f,6.86f,.95f,.34f,.12f,.34f);
+                B(gold,s*1.87f,0,-1.72f,.2f,2.97f,.22f);
+                B(ink,s*2.31f,.32f,-1.56f,.65f,1.85f,.12f);
+                for(int j=0;j<3;j++) B(blue,s*2.31f,.44f+j*.55f,-1.64f,.51f,.44f,.09f);
+            }
+            B(gold,0,2.75f,-1.74f,3.8f,.31f,.24f);
+            for(int i=-4;i<=4;i++) B(ink,i*.4f,2.76f,-1.88f,.17f,.27f,.07f,0,-29);
+            RecycleMark(P(-1.33f,3.95f,-.38f),Quaternion.Euler(0,0,17)*Quaternion.Euler(90,0,0),1.14f);
             B(navy,0,.09f,-1.58f,3.65f,2.74f,.16f);
-            for(int i=0;i<9;i++) B(0x3184e4,0,.12f+i*.28f,-1.7f,3.25f,.247f,.12f);
+            for(int i=0;i<9;i++) B(0x4c5c73,0,.12f+i*.28f,-1.7f,3.25f,.247f,.12f);
             for(int i=0;i<4;i++) B(0x95efff,(i-1.5f)*.72f,1.86f,-1.78f,.53f,.35f,.08f);
             foreach(int s in new[]{-1,1})
             {
-                B(0x276dd2,s*1.42f,3.25f,0,3.13f,.25f,3.64f,0,-s*17);
+                B(navy,s*1.42f,3.46f,0,3.13f,.25f,3.64f,0,-s*17);
                 B(gold,s*2.24f,.04f,-1.65f,.3f,1.37f,.33f);
                 for(int k=0;k<3;k++) B(navy,s*2.24f,.23f+k*.41f,-1.65f,.34f,.18f,.34f);
                 B(navy,s*2.24f,2.33f,-1.63f,.5f,.5f,.28f);

@@ -30,7 +30,7 @@ namespace TrashEmpire
             B(navy,0,.62f,-.52f,1.65f,.64f,.09f);
             B(ivory,0,.57f,-.65f,1.87f,.11f,.38f);
             B(wood,0,1.43f,0,2.45f,.14f,1.35f);
-            B(0xff892e,0,1.57f,0,2.62f,.23f,1.53f);
+            Cap(0xff892e,0,1.57f,0,2.62f,.23f,1.53f);
             Block(0,0,2,1.6f,1);
             ProductBoard(Kiosk.Playground,0xff892e,1.8f,0);
         }

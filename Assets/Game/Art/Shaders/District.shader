@@ -16,7 +16,22 @@ Shader "TrashEmpire/Daylight" {
  n=TransformObjectToWorldNormal(n);
  // Only the warm, horizontal pavement near ground level gets tile joints.
  o.paving=(o.w.y>=0 && o.w.y<.14 && n.y>.98 && c.r>.8 && c.g>.46 && c.b>.25 && c.r>c.g*1.08 && c.g>c.b*1.1) ? 1 : 0;
- o.c=c.rgb*(0.68+0.12*n.y+0.42*saturate(dot(n,_MainLightPosition.xyz)));
+ // Orthographic camera: the view direction is constant over each flat face.
+ half3 sun=_MainLightPosition.xyz;
+ half3 view=UNITY_MATRIX_V[2].xyz;
+ half sky=saturate(n.y*.5h+.5h);
+ half diffuse=saturate(dot(n,sun)*.85h+.15h);
+ half3 fill=lerp(half3(.40,.32,.30),half3(.66,.74,.85),sky);
+ half3 direct=half3(.58,.49,.36)*diffuse;
+ half glint=saturate(dot(n,SafeNormalize(sun+view)));
+ glint*=glint;
+ glint*=glint;
+ glint*=glint;
+ // Keep the roadway matte and give the lower part of upright walls a darker base.
+ half upright=1-abs(n.y);
+ half baseShade=1-.23h*upright*saturate(1-o.w.y*.65);
+ half sheen=glint*glint*saturate(o.w.y-.18)*.075h;
+ o.c=(c.rgb*(fill+direct)+sheen)*baseShade;
  return o;
  }
  half4 frag(V i):SV_Target{

@@ -175,7 +175,9 @@ namespace TrashEmpire
                 B(dark,x*1.18f,1,.32f,.38f,1.2f,.8f);
                 B(ivory,x,2.96f,-.74f,.19f,.19f,.1f);
             }
-            B(gold,0,2.91f,0,2.32f,.34f,.67f);
+            for(int i=-2;i<=2;i++) B(navy,i*.4f,2.96f,-.35f,.17f,.23f,.06f,0,-28);
+            C(steel,0,4.04f,0,.32f,.12f,.29f,8);
+            Cap(gold,0,2.91f,0,2.32f,.34f,.67f);
             C(blue,0,2.63f,0,.43f,1.35f,.43f,12);
             C(navy,0,2.58f,0,.51f,.15f,.51f,12);
             C(navy,0,3.95f,0,.45f,.09f,.45f,12);
@@ -217,7 +219,19 @@ namespace TrashEmpire
             B(0xffbd87,0,1.52f,-.48f,.52f,.48f,.5f);
             C(gold,0,1.94f,-.48f,.44f,.22f,.32f);
             foreach(int s in new[]{-1,1})
-            foreach(int t in new[]{-1,1}) C(dark,s*.57f,.39f,t*.56f,.32f,.17f,.32f,10,true);
+            {
+                foreach(int t in new[]{-1,1}){
+                    C(dark,s*.57f-.11f,.39f,t*.56f,.33f,.22f,.33f,10,true);
+                    C(steel,s*.57f-.13f,.39f,t*.56f,.17f,.26f,.17f,10,true);
+                    B(ink,s*.48f,.87f,-.49f+t*.38f,.09f,1.48f,.1f);
+                }
+                B(ink,s*.48f,.62f,.08f,.12f,1.53f,.14f);
+                B(steel,s*.33f,.81f,.72f,.14f,.12f,1.28f);
+                B(ink,s*.12f,1.77f,-.224f,.06f,.08f,.04f);
+            }
+            Cap(gold,0,.62f,-.9f,1.14f,.5f,.41f);
+            for(int j=-1;j<=1;j++) B(ink,0,2.32f,-.48f+j*.38f,1.12f,.1f,.13f);
+            B(gold,0,1.99f,.08f,1.16f,.13f,.18f);
         }
     }
 }

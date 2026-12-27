@@ -53,6 +53,81 @@ namespace TrashEmpire
             AssetDatabase.SaveAssets();
         }
 
+        [MenuItem("Trash Empire/Refresh commercial and industrial buildings")]
+        static void RefreshBuildings()
+        {
+            if (Application.isPlaying) return;
+            var b = new DistrictBuilder { mat=AssetDatabase.LoadAssetAtPath<Material>(Dir+"Art/Materials/Daylight.mat") };
+            var c = AssetDatabase.LoadAssetAtPath<ShiftConfig>(Dir+"Configs/Shift.asset");
+            b.RebuildCounter("Truck",()=>{
+                b.Truck();
+                for(int i=0;i<b.v.Count;i++) b.v[i]-=P(8,0,-10);
+            });
+            string[] sections={"port wing","starboard wing","tail","nose","aft cabin","forward cabin"};
+            for(int i=0;i<sections.Length;i++)
+                b.Redraw("Airliner "+sections[i],()=>b.Airliner(i));
+            b.Redraw("Plant shell",b.PlantShell);
+            b.Redraw("Supermarket facade",b.SupermarketFacade);
+            b.Redraw("Corner services",b.CornerServices);
+            b.Redraw("Playground sales",b.PlaygroundKiosk);
+            b.Redraw("Market recycling",b.MarketKiosk);
+            b.Redraw("Dispatch garage",b.Garage);
+            b.Redraw("Glass sorter",()=>b.Station(c.factory,false));
+            b.Redraw("Crate molder",()=>b.Station(c.factory,true));
+            b.Redraw("Loader cart",b.Cart);
+            b.Redraw("Twin press",b.Press);
+            b.Redraw("Restoration garage",()=>b.Shed(teal));
+            b.Redraw("Maintenance hangar",()=>b.Shed(azure));
+            b.Redraw("Hydraulic baler",b.Baler);
+            b.Redraw("Scrap furnace",b.Furnace);
+            b.Redraw("Metal exchange",b.Exchange);
+            b.Redraw("Air freight",b.Exchange);
+            b.Redraw("Air traffic control",b.Tower);
+            AssetDatabase.SaveAssets();
+        }
+
+        // Shared chamfered cap. No separate renderers or materials.
+        void Cap(int paint,float x,float y,float z,float w,float h,float d)
+        {
+            float bevel=Mathf.Min(h*.42f,.13f);
+            B(paint,x,y,z,w,h-bevel,d);
+            Vector3 Rim(int i,float t)=>P(x+(i<2?-1:1)*(w*.5f-t),y+h-bevel+t,
+                z+(i==1 || i==2?1:-1)*(d*.5f-t));
+            for(int i=0;i<4;i++){
+                int j=(i+1)%4;
+                Face(paint,Rim(i,0),Rim(j,0),Rim(j,bevel),Rim(i,bevel));
+            }
+            Face(paint,Rim(0,bevel),Rim(1,bevel),Rim(2,bevel),Rim(3,bevel));
+        }
+
+        // Three arrows on a local XY plane, facing the street or the overhead camera.
+        void RecycleMark(Vector3 origin,Quaternion orientation,float size)
+        {
+            for(int i=0;i<3;i++){
+                var rot=orientation*Quaternion.Euler(0,0,-120*i);
+                Vector3 At(float x,float y)=>origin+rot*P(x*size,y*size,0);
+                Face(snow,At(-.66f,-.10f),At(-.34f,.46f),At(-.13f,.34f),At(-.45f,-.22f));
+                Face(snow,At(-.49f,.54f),At(-.04f,.75f),At(.02f,.25f));
+            }
+        }
+
+        void RoofFan(float x,float y,float z)
+        {
+            B(ink,x,y,z,1.7f,.09f,1.7f);
+            Cap(steel,x,y+.09f,z,1.54f,.39f,1.54f);
+            C(ink,x,y+.48f,z,.62f,.07f,.62f,12);
+            for(int i=0;i<3;i++) B(steel,x,y+.55f,z,.18f,.04f,1.08f,i*60);
+            C(ivory,x,y+.59f,z,.16f,.07f,.13f,8);
+        }
+
+        void BayLights(float x,float y,float z,float spacing)
+        {
+            foreach(int s in new[]{-1,1}){
+                B(ink,x+s*spacing,y,z,.54f,.32f,.32f);
+                B(0xffe891,x+s*spacing,y+.04f,z-.16f,.4f,.19f,.14f);
+            }
+        }
+
         void Redraw(string label,System.Action draw)
         {
             group = new GameObject(label);

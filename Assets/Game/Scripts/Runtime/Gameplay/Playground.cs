@@ -77,7 +77,7 @@ namespace TrashEmpire
             stock = Place(p.cardboard, p.supply + Vector3.up);
             truck = Place(p.loader, Vector3.zero);
             load = Object.Instantiate(model.Line.Recipe.product, truck);
-            load.localPosition = new Vector3(0,1,0);
+            load.localPosition = new Vector3(0,1,.67f);
             Transform[] CreateStacks(Transform prefab, int columns, float z)
             {
                 var items = new Transform[columns * p.stackHeight];

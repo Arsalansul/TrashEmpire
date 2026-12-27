@@ -43,11 +43,12 @@ namespace TrashEmpire
             B(navy,0,0,0,4,.32f,1.95f);
             B(paint,0,.32f,0,3.9f,1.48f,1.83f);
             B(dark,0,.65f,-.94f,3.25f,.84f,.1f);
-            B(gold,0,1.8f,0,4.12f,.21f,2);
+            Cap(gold,0,1.8f,0,4.12f,.21f,2);
             if (molding)
             {
                 foreach(int s in new[]{-1,1}) C(ivory,s*1.36f,2,0,.17f,1.08f,.17f);
-                B(navy,0,3,0,3.44f,.33f,1.6f);
+                for(int j=-2;j<=2;j++) B(steel,j*.48f,3.33f,0,.21f,.1f,1.24f);
+                Cap(navy,0,3,0,3.44f,.33f,1.6f);
                 C(gold,0,2.52f,0,.39f,.54f,.39f);
                 B(paint,0,2.24f,0,2,.29f,1.44f);
             }
@@ -56,6 +57,8 @@ namespace TrashEmpire
                 for(int i=-1;i<=1;i++)
                 {
                     int color = i<0 ? teal : i==0 ? blue : green;
+                    C(navy,i*1.08f,2,0,.46f,.15f,.4f,8);
+                    C(ivory,i*1.08f,2.44f,0,.35f,.11f,.35f,8);
                     C(color,i*1.08f,2,0,.32f,.81f,.34f,8);
                     C(color,i*1.08f,2.8f,0,.34f,.24f,.15f,8);
                     C(ivory,i*1.08f,3.04f,0,.15f,.28f,.15f,8);

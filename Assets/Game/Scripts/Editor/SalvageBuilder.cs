@@ -249,7 +249,8 @@ namespace TrashEmpire
                 C(steel,s,3.4f,0,.3f,1.6f,.3f);
                 C(ink,s,3.5f,0,.45f,.25f,.45f);
             }
-            B(lemon,0,2.65f,0,6.2f,.95f,4.1f);
+            foreach(int s in new[]{-1,1}) C(steel,s,5.45f,0,.33f,.12f,.29f,8);
+            Cap(lemon,0,2.65f,0,6.2f,.95f,4.1f);
             B(gold,0,5,0,3.5f,.45f,1.4f);
             B(steel,0,2.25f,0,4.1f,.37f,3.8f);
             for(int i=-4;i<=4;i++)B(ink,i*.59f,2.79f,-2.06f,.25f,.64f,.06f,0,-28);
@@ -266,7 +267,11 @@ namespace TrashEmpire
         {
             Block(0,0,6,4,4);
             B(steel,0,0,0,6,3,4);
-            B(red,0,3,0,6.2f,.3f,4.25f);
+            RoofFan(-1.65f,3.3f,.62f);
+            C(ink,1.85f,7.14f,.75f,.66f,.12f,.68f);
+            C(steel,1.85f,7.1f,.75f,.8f,.12f,.8f);
+            for(int j=0;j<5;j++) B(ink,0,2.25f+j*.14f,-2.36f,2.44f,.08f,.12f);
+            Cap(red,0,3,0,6.2f,.3f,4.25f);
             for(int i=0;i<6;i++)C(i%2==0?ivory:red,1.85f,3.3f+i*.64f,.75f,.62f,.64f,.62f);
             B(ink,0,.1f,-2.1f,3,2.6f,.4f);
             B(0xff5b0a,0,.22f,-2.32f,2.5f,2,.1f);
@@ -278,11 +283,36 @@ namespace TrashEmpire
         {
             Block(0,0,6,3,5);
             B(color,0,0,0,6,3,5);
+            if(color==azure){
+                // Arched maintenance hangar, with the yellow entrance frame from the airport.
+                for(int i=0;i<12;i++){
+                    Vector3 Arch(int j,float z)=>P(3.24f*Mathf.Cos(j*Mathf.PI/12),3+1.91f*Mathf.Sin(j*Mathf.PI/12),z);
+                    Face(i%2==0?0x506887:0x597591,Arch(i,-2.7f),Arch(i+1,-2.7f),Arch(i+1,2.7f),Arch(i,2.7f));
+                    Face(navy,P(0,3,-2.7f),Arch(i+1,-2.7f),Arch(i,-2.7f));
+                    var a=Arch(i,-2.74f);var b=Arch(i+1,-2.74f);
+                    Face(gold,a,b,b+Vector3.up*.19f,a+Vector3.up*.19f);
+                }
+                B(ink,0,.06f,-2.51f,5.7f,2.98f,.15f);
+                for(int i=-3;i<=3;i++) B(0x425875,i*.76f,.09f,-2.61f,.72f,2.84f,.12f);
+                foreach(int s in new[]{-1,1}) B(gold,s*2.86f,0,-2.64f,.19f,3.1f,.24f);
+                B(snow,0,3.49f,-2.83f,1.76f,.17f,.09f);
+                B(snow,0,3.19f,-2.83f,.18f,1.08f,.09f);
+                B(snow,0,3.22f,-2.83f,.74f,.13f,.09f);
+                return;
+            }
+            BayLights(0,2.94f,-2.65f,1.28f);
+            B(ink,0,4.35f,0,.34f,.17f,5.64f);
+            foreach(int s in new[]{-1,1}){
+                B(gold,s*2.18f,0,-2.57f,.26f,2.72f,.28f);
+                B(ivory,s*1.57f,3.52f,-2.76f,3.47f,.16f,.18f,0,-s*20);
+                for(int j=0;j<3;j++) B(ink,s*2.18f,.25f+j*.52f,-2.73f,.27f,.17f,.06f);
+            }
+            for(int i=-2;i<=2;i++) B(blue,i*.72f,1.82f,-2.59f,.62f,.51f,.08f);
             B(ink,0,.1f,-2.51f,4,2.6f,.1f);
             B(ivory,0,2.64f,-2.56f,4.3f,.2f,.21f);
             foreach(int s in new[]{-1,1})
                 B(color,s*1.57f,3.54f,0,3.47f,.32f,5.51f,0,-s*20);
-            for(int i=-6;i<=6;i++) B(0x73d6e4,i*.46f,4.25f-Mathf.Abs(i)*.17f,0,.07f,.08f,5.4f);
+            for(int i=-6;i<=6;i++) B(0x73d6e4,i*.46f,4.42f-Mathf.Abs(i)*.167f,0,.1f,.09f,5.48f);
         }
 
         void Exchange()
@@ -291,7 +321,8 @@ namespace TrashEmpire
             B(red,0,0,0,4,2.6f,3);
             B(dark,0,.93f,-1.52f,3.4f,1.48f,.12f);
             B(ivory,0,.81f,-1.7f,3.65f,.22f,.57f);
-            B(gold,0,2.56f,0,4.3f,.35f,3.3f);
+            RoofFan(1,2.91f,.33f);
+            Cap(gold,0,2.56f,0,4.3f,.35f,3.3f);
             for(int i=-4;i<=4;i++) B(i%2==0?lemon:snow,i*.43f,2.38f,-1.95f,.43f,.2f,.94f);
         }
 
@@ -343,6 +374,11 @@ namespace TrashEmpire
             C(azure,0,4.62f,0,1.47f,.43f,1.47f,8);
             C(steel,0,5,0,1.48f,.7f,2.4f,8);
             C(0x256495,0,5.7f,0,2.4f,1.6f,2.65f,8);
+            for(int i=0;i<8;i++){
+                float a=i*Mathf.PI/4;
+                B(ink,2.54f*Mathf.Sin(a),5.7f,2.54f*Mathf.Cos(a),.16f,1.6f,.25f,i*45);
+            }
+            C(ink,0,7.18f,0,2.76f,.13f,2.76f,8);
             C(snow,0,7.3f,0,2.83f,.38f,2.71f,8);
             C(dark,0,7.68f,0,.1f,1.65f,.1f);
             C(red,0,9.3f,0,.2f,.26f,.2f);
@@ -351,14 +387,14 @@ namespace TrashEmpire
 
         void Airliner(int part)
         {
-            void Barrel(float z,float end,float startRadius,float endRadius)
+            void Barrel(float z,float end,float startRadius,float endRadius,int paint=0)
             {
                 Vector3 RingPoint(int i,float at,float r) => P(r*Mathf.Cos(i*Mathf.PI/8),2+r*Mathf.Sin(i*Mathf.PI/8),at);
                 for(int i=0;i<16;i++)
                 {
                     var a=RingPoint(i,z,startRadius);var b=RingPoint(i+1,z,startRadius);
                     var d=RingPoint(i,end,endRadius);var e=RingPoint(i+1,end,endRadius);
-                    Face(i>=9&&i<=14?azure:snow,a,b,e,d);
+                    Face(paint!=0?paint:(i>=9&&i<=14?azure:snow),a,b,e,d);
                     Face(steel,P(0,2,z),b,a);
                     Face(steel,P(0,2,end),d,e);
                 }
@@ -366,22 +402,57 @@ namespace TrashEmpire
             if(part<2)
             {
                 int s=part==0?-1:1;
-                for(int j=0;j<16;j++)
-                {
-                    float x=1+j*.45f;
-                    B(j==15?azure:0xdfe9f1,s*x,1.63f+j*.025f,-.38f*x,.48f,.31f,4-j*.18f);
+                // Continuous swept wing with separate flaps and inspection panels.
+                Vector3 Edge(float t,float chord) =>
+                    P(s*(1+6.8f*t),1.92f+.41f*t,-.38f-2.58f*t+(4-2.74f*t)*chord);
+                for(int j=0;j<5;j++){
+                    float a=j*.2f,b=a+.2f;
+                    void Panel(float back,float front,int color){
+                        var p=Edge(a,back);var q=Edge(a,front);
+                        var r=Edge(b,front);var t=Edge(b,back);
+                        if(s>0) Face(color,p,q,r,t); else Face(color,t,r,q,p);
+                    }
+                    Panel(-.5f,-.29f,j%2==0?0xa0b1c3:steel);
+                    Panel(-.29f,.42f,j==4?azure:snow);
+                    Panel(.42f,.5f,steel);
+                    var u=Edge(a,.5f);var w=Edge(b,.5f);
+                    var down=Vector3.down*.22f;
+                    if(s>0) Face(steel,w,u,u+down,w+down); else Face(steel,u,w,w+down,u+down);
+                    var l=Edge(a,-.5f);var m=Edge(b,-.5f);
+                    if(s>0) Face(steel,l,m,m+down,l+down); else Face(steel,m,l,l+down,m+down);
+                    if(s>0) Face(steel,l+down,m+down,w+down,u+down);
+                    else Face(steel,l+down,u+down,w+down,m+down);
                 }
                 B(azure,s*7.8f,2,-2.96f,.24f,1.08f,1.12f);
-                B(azure,s*3.94f,.49f,-.12f,1.35f,1.3f,2.81f);
-                B(ink,s*3.94f,.63f,1.3f,1.12f,1.04f,.13f);
-                B(steel,s*3.94f,.97f,1.41f,.39f,.4f,.16f);
+                B(steel,s*3.94f,1.53f,-.88f,.37f,.61f,1.47f);
+                int engine=v.Count;
+                C(ink,0,-1.68f,0,.46f,.75f,.68f,12);
+                C(azure,0,-.94f,0,.72f,2.23f,.86f,16);
+                C(steel,0,.87f,0,.858f,.13f,.864f,16);
+                C(snow,0,1.26f,0,.87f,.21f,.85f,16);
+                C(ink,0,1.47f,0,.72f,.04f,.72f,16);
+                for(int j=0;j<5;j++) B(steel,0,1.51f,0,.1f,.04f,1.33f,j*36);
+                C(ivory,0,1.55f,0,.22f,.11f,.12f,8);
+                for(int i=engine;i<v.Count;i++)v[i]=P(s*3.94f,1.09f,.3f)+Quaternion.Euler(90,0,0)*v[i];
                 Block(s*4.5f,-1.48f,7,2.3f,3.23f);
             }
             else if(part==2)
             {
                 Barrel(-9.7f,-5,.31f,1.34f);
-                for(int i=0;i<7;i++)B(i==5?lemon:azure,0,2.3f+i*.52f,-7.65f-i*.28f,.34f,.55f,3-i*.29f);
-                foreach(int s in new[]{-1,1})B(snow,s*1.87f,2,-8,4,.23f,1.39f,s*17);
+                Vector3 Fin(float x,int k)=>k switch {
+                    0=>P(x,2.48f,-9.38f),1=>P(x,5.98f,-10.02f),
+                    2=>P(x,5.98f,-8.91f),_=>P(x,2.48f,-6.12f)};
+                for(int k=0;k<4;k++){
+                    int next=(k+1)%4;
+                    Face(azure,Fin(-.2f,k),Fin(-.2f,next),Fin(.2f,next),Fin(.2f,k));
+                }
+                Face(azure,Fin(.2f,0),Fin(.2f,1),Fin(.2f,2),Fin(.2f,3));
+                Face(azure,Fin(-.2f,3),Fin(-.2f,2),Fin(-.2f,1),Fin(-.2f,0));
+                foreach(int s in new[]{-1,1}){
+                    B(snow,s*1.87f,2,-8,4,.23f,1.39f,s*17);
+                    B(azure,s*3.54f,2.01f,-8.51f,.62f,.24f,1.42f,s*17);
+                    RecycleMark(P(s*.215f,4.21f,-8.73f),Quaternion.Euler(0,-s*90,0),.84f);
+                }
                 Block(0,-7.3f,1.84f,3,4.6f);
             }
             else if(part==3)
@@ -389,17 +460,41 @@ namespace TrashEmpire
                 Barrel(5,7,1.34f,1.18f);
                 Barrel(7,8.4f,1.18f,.75f);
                 Barrel(8.4f,9,.75f,.21f);
-                foreach(int s in new[]{-1,1})B(ink,s*.47f,2.75f,7.3f,.93f,.44f,.71f,s*24);
+                // Cockpit glass follows the tapered nose, one pane per fuselage facet.
+                Vector3 Glass(float angle,float at){
+                    float radius=Mathf.Lerp(1.18f,.75f,(at-7)/1.4f)+.018f;
+                    return P(radius*Mathf.Cos(angle),2+radius*Mathf.Sin(angle),at);
+                }
+                for(int j=1;j<7;j++){
+                    float a=j*Mathf.PI/8+.018f,b=(j+1)*Mathf.PI/8-.018f;
+                    Face(ink,Glass(a,7.04f),Glass(b,7.04f),Glass(b,7.82f),Glass(a,7.82f));
+                }
+                B(steel,0,.42f,6.1f,.14f,.63f,.17f);
+                C(ink,-.19f,.37f,6.1f,.3f,.38f,.3f,10,true);
                 Block(0,7,2.4f,3,4);
             }
             else
             {
                 float z=part==4?-5:0;
-                Barrel(z,z+5,1.34f,1.34f);
+                float opening=z+(part==4?.94f:3.15f);
+                Barrel(z,opening,1.34f,1.34f);
+                Barrel(opening+1.26f,z+5,1.34f,1.34f);
+                Barrel(opening,opening+1.26f,.95f,.95f,ink);
+                for(int i=0;i<3;i++) Barrel(opening+i*.58f,opening+i*.58f+.1f,1.35f,1.35f,steel);
+                for(int j=-3;j<=3;j++){
+                    float a=j*Mathf.PI/8;
+                    B(j==2?lemon:ink,1.3f*Mathf.Sin(a),1.96f+1.3f*Mathf.Cos(a),opening+.63f,.085f,.1f,1.31f);
+                }
                 foreach(int s in new[]{-1,1})
                 {
-                    for(int i=0;i<7;i++)B(0x234467,s*1.16f,2.4f,z+.38f+i*.7f,.27f,.43f,.37f);
-                    C(ink,s*.87f,.48f,z+2,.42f,.31f,.42f,10,true);
+                    for(int i=0;i<7;i++){
+                        float at=z+.38f+i*.7f;
+                        if(at>opening-.17f && at<opening+1.43f)continue;
+                        B(0x234467,s*1.09f,2.51f,at,.065f,.43f,.35f,0,s*34);
+                    }
+                    B(steel,s*.84f,.45f,z+2,.14f,.76f,.16f);
+                    C(ink,s*.84f-.16f,.48f,z+2,.42f,.32f,.42f,10,true);
+                    C(steel,s*.84f-.18f,.48f,z+2,.24f,.36f,.24f,10,true);
                 }
                 Block(0,z+2.5f,2.62f,3,5);
             }

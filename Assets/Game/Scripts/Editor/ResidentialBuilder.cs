@@ -104,7 +104,9 @@ namespace TrashEmpire
                 float x = 16, z = s < 0 ? -12 : -5.78f;
                 B(s < 0 ? 0xffdda2 : 0x649cd2, x, 0, z, 5.3f, 3.12f, 4.21f);
                 Block(x, z, 5.3f, 3.1f, 4.21f);
-                B(s < 0 ? red : navy, x, 3.12f, z, 5.75f, .46f, 4.65f);
+                if(s<0) RoofFan(x+1.48f,3.58f,z+.66f);
+                else BayLights(x,2.62f,z-2.26f,1.63f);
+                Cap(s < 0 ? red : navy, x, 3.12f, z, 5.75f, .46f, 4.65f);
                 B(dark, x, .13f, z - 2.12f, 4.27f, 2.3f, .18f);
                 for (int i = -4; i <= 4; i++)
                 {
@@ -120,7 +122,7 @@ namespace TrashEmpire
             }
             Flowers(12.2f, -14.11f); Fence(16.2f, -16.36f, 16);
             B(teal, 0, 0, -10.34f, 4.12f, 2.1f, 2.15f); Block(0, -10.34f, 4.1f, 2, 2.15f);
-            B(gold, 0, 2.08f, -10.34f, 4.58f, .36f, 2.63f);
+            Cap(gold, 0, 2.08f, -10.34f, 4.58f, .36f, 2.63f);
             B(dark, 0, .64f, -11.46f, 2.66f, .94f, .18f);
             B(gold, 0, .55f, -11.64f, 3.1f, .18f, .55f);
             ProductBoard(Kiosk.Residential,gold,2.44f,-10.34f);
@@ -155,20 +157,41 @@ namespace TrashEmpire
             shift.sale = SalePoint;
             shift.crusher = DropPoint; shift.gate = P(0, 0, -5);
             Bake("Build pads", PlantYard);
-            Bake("Plant shell", () =>
-            {
+            Bake("Plant shell",PlantShell);
+            shift.line = Bake("Recycling kiosk", RecyclingKiosk);
+            SpawnCrew();
+        }
+
+        void PlantShell()
+        {
                 B(teal, -15, 0, -8, 6, 4.1f, 4); Block(-15, -8, 6, 4, 4);
-                B(gold, -15, 4.06f, -8, 6.58f, .51f, 4.62f);
+                Cap(gold,-15,4.06f,-8,6.58f,.51f,4.62f);
+                Cap(teal,-15,4.57f,-8,5.97f,.15f,4.12f);
+                RecycleMark(P(-15,4.75f,-8.48f),Quaternion.Euler(90,0,0),1.78f);
                 B(dark, -15, 0, -10.03f, 3.43f, 2.54f, .28f);
                 foreach (int s in new[] { -1, 1 }) B(gold, -15 + s * 1.81f, 0, -10.18f, .24f, 2.67f, .25f);
                 for (int i = 0; i < 2; i++)
                 {
                     C(ivory, -17 + i * 1.34f, 4.55f, -7, .48f, 1.26f, .39f);
+                    C(navy,-17+i*1.34f,4.57f,-7,.62f,.22f,.54f);
+                    C(red,-17+i*1.34f,5.28f,-7,.45f,.17f,.45f);
+                    C(steel,-17+i*1.34f,5.59f,-7,.48f,.21f,.48f);
                     C(dark, -17 + i * 1.34f, 5.81f, -7, .34f, .02f, .34f);
-                    B(blue, -14 + i * 1.15f, 4.57f, -8, .85f, .13f, 2);
+                    B(navy,-13.28f+i*.72f,4.72f,-8,.65f,.14f,2);
+                    B(blue,-13.28f+i*.72f,4.86f,-8,.51f,.07f,1.82f);
                 }
-            });
-            shift.line = Bake("Recycling kiosk", RecyclingKiosk);
+                for(int j=0;j<5;j++) B(0x118779,-17.18f,4.72f,-9.5f+j*.29f,1.1f,.12f,.13f);
+                BayLights(-15,2.82f,-10.22f,1.1f);
+                Cap(ivory,-15,3.16f,-10.16f,4.28f,.38f,.62f);
+                for(int s=-1;s<=1;s+=2){
+                    B(navy,-15+s*2.46f,0,-10.04f,1,.42f,.2f);
+                    for(int j=-1;j<=1;j++) B(0x158579,-15+s*2.46f+j*.28f,.42f,-10.04f,.12f,3.55f,.16f);
+                    B(ivory,-15+s*2.87f,.35f,-10.05f,.15f,3.69f,.19f);
+                }
+        }
+
+        void SpawnCrew()
+        {
             shift.worker = Model("Collector", 0, -16).transform;
             shift.worker.position += Vector3.up * .09f;
             shift.helper = Model("Assistant", -5, -12).transform;
