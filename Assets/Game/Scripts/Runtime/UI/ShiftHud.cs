@@ -542,10 +542,10 @@ namespace TrashEmpire
                 lastAirport=salvage.AtAirport;
                 district.text=text[lastAirport?"scrap.airport":"scrap.yard"];
                 DrawProgress(Mathf.Clamp01((float)lastDone/salvage.Required));
-                task.text=text[prompt];
+                task.text=prompt is "air.offer" or "air.pay" ? text.Format(prompt,model.Config.salvage.aircraftContractReward) : text[prompt];
                 cargoHint.enabled=true;
                 bottleHint.enabled=false;
-                salvageLabel.text=salvage.Price<=0 ? text[prompt] :
+                salvageLabel.text=salvage.Price<=0 ? task.text :
                     salvage.Done<salvage.Required ? text.Format(salvage.Inside ? "east.needCars" : "east.needTrips",salvage.Required-salvage.Done) :
                     model.Cash<salvage.Price ? text.Format("east.missing",salvage.Price-model.Cash) : text.Format("scrap.buy",salvage.Price);
                 salvageLabel.color=salvage.Price>0 && !salvage.Enabled ? Color.gray : Color.white;

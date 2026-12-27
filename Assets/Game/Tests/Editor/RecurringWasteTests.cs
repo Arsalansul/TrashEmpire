@@ -420,6 +420,17 @@ namespace TrashEmpire.Tests
             session.Act();
             Assert.AreEqual(cash,model.Cash);
             Assert.AreEqual(p.aircraftReward+3*(p.tireReward+3*p.metalReward),cash);
+            session.AcknowledgeDeparture();
+            Work();
+            Assert.True(yard.State.aircraftContract);
+            Work();
+            yard.Restore(JsonUtility.FromJson<Workshop>(JsonUtility.ToJson(yard.State)));
+            for(int i=0;i<12;i++) Work();
+            Assert.False(yard.State.aircraftContract);
+            Assert.True(yard.State.airportRestored);
+            Assert.False(session.DeparturePending);
+            session.Act();
+            Assert.AreEqual(cash+p.aircraftContractReward,model.Cash);
         }
 
         [Test]

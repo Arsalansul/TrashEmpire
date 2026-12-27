@@ -51,7 +51,7 @@ namespace TrashEmpire
         }
         static readonly string[] SectionNames={"air.left","air.right","air.tail","air.nose","air.aft","air.forward"};
         int part;
-        enum Job { Wait, Enter, Fly, Remove, Tires, Crush, Melt, Sell, Plane, Hangar, Finish, Complete }
+        enum Job { Wait, Enter, Fly, Remove, Tires, Crush, Melt, Sell, Plane, Hangar, Finish, AcceptContract, PayContract }
         Job job;
         float duration;
         public bool Busy => duration>0;
@@ -153,9 +153,11 @@ namespace TrashEmpire
                 Done=0;
                 Required=city.airParts.Length;
                 for(int i=0;i<Required;i++) if((s.planeMask & (1<<i))!=0) Done++;
-                if(s.airportRestored) Set(Job.Complete,"scrap.done",plan.AirDoor);
+                if(s.airportRestored && !s.aircraftContract)
+                    Set(Job.AcceptContract,"air.offer",plan.Air(plan.hangarDoor.x,plan.hangarDoor.y));
                 else if(s.scrapStep==5) Set(Job.Hangar,"scrap.hangar",plan.Air(plan.hangarDoor.x,plan.hangarDoor.y));
                 else if(Done==Required && Freight.Pending) Set(Job.Wait,"air.wait",plan.Air(12,8));
+                else if(Done==Required && s.aircraftContract) Set(Job.PayContract,"air.pay",plan.Air(12,8));
                 else if(Done==Required) Set(Job.Finish,"scrap.finish",plan.Air(12,8));
                 else
                 {
@@ -243,6 +245,15 @@ namespace TrashEmpire
                     Freight.Enqueue(part);
                     break;
                 case Job.Hangar:if(!AtAirport)return;s.scrapStep=0;break;
+                case Job.AcceptContract:
+                    if(s.scrapStep!=0 || Freight.Pending || DeparturePending) return;
+                    s.aircraftContract=true;
+                    s.planeMask=0;
+                    break;
+                case Job.PayContract:
+                    s.aircraftContract=false;
+                    income=plan.aircraftContractReward;
+                    break;
                 case Job.Finish:
                     if(s.airportRestored || Freight.Pending) return;
                     s.airportRestored=true;

@@ -10,6 +10,7 @@ namespace TrashEmpire
         public float gateX = 30, passage = 1.6f, margin=.6f, reach=2.4f;
         [Min(1)] public int trips=3, admission=5000, flightsCost=20000, requiredCars=3;
         [Min(1)] public int tireReward=200, metalReward=600, aircraftReward=15000;
+        [Min(1)] public int aircraftContractReward=4000;
         public float spacing=7;
         [Header("Scrapyard animation")]
         [Min(.1f)] public float stripSeconds=1.15f, pressSeconds=1.65f, meltSeconds=1.9f;

@@ -96,6 +96,7 @@ namespace TrashEmpire
                 return;
             }
             beacon.Rotate(Vector3.up,plan.beaconRpm*6*dt);
+            if(yard.State.aircraftContract) DrawFreight(dt);
             if(plan.repeatFlightSeconds<=0) return;
             if(!flying){
                 idle+=dt;
