@@ -173,8 +173,7 @@ namespace TrashEmpire
                     Slab(gold,side*3,z,.13f,6,.076f);
                 }
             }
-            // The approach is part of the continuous freight road.
-            Slab(asphalt,0,-15,4,6.1f,.094f);
+            // CanalGround owns the entire approach up to the yard gate.
             for(int i=-15;i<15;i++)
             {
                 Fence(i+.5f,12,false);

@@ -143,8 +143,11 @@ public partial class DistrictBuilder {
     B(trim,x+2,6.53f,z+.8f,.56f,.03f,.57f);
  }
  void Truck(){
-    B(ivory,8,1.45f,-13.35f,2.52f,1.95f,.16f);
-    for(int i=0;i<5;i++)B(dark,8,1.62f+i*.34f,-13.46f,2.24f,.2f,.17f);
+    // Recessed shutter with separate jambs and no overlapping backing plate.
+    foreach(int side in new[]{-1,1}) B(ivory,8+side*1.19f,1.45f,-13.40f,.14f,1.95f,.21f);
+    B(ivory,8,3.23f,-13.40f,2.24f,.17f,.21f);
+    B(ink,8,1.45f,-13.36f,2.24f,1.78f,.1f);
+    for(int i=0;i<5;i++)B(dark,8,1.48f+i*.35f,-13.44f,2.21f,.30f,.1f);
     B(dark,8,.6f,-10,3,.63f,6.6f);Block(8,-10,3,3,7);
     const int orange=0xed671b;
     Cap(orange,8,1.23f,-11,3.15f,2.49f,4.66f);

@@ -7,6 +7,7 @@ namespace TrashEmpire
     {
         public int sortingPaid, workerPaid, moldPaid;
         public DeliveryState delivery = new();
+        public int sortedTransit, saleLeg;
         public int waypoint, pendingGlass;
         public int glass, sorted, transit, blocks, crates, made;
         public float sortElapsed, moldElapsed;

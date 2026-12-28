@@ -593,6 +593,35 @@ namespace TrashEmpire.Tests
         }
 
         [Test]
+        public void FullSorterDispatchesGlassAndResumesMarketTripOnce()
+        {
+            park.Capture().running=true;
+            System.Array.Fill(yard.State.cleared,true);
+            yard.State.installed=city.config.playground.seats;
+            market.Restore(new[]{int.MaxValue});
+            city.marketSale=Point(0);
+            city.marketSale.position=new Vector3(-9,0,city.config.marketTarget);
+            var p=city.config.factory;
+            var s=yard.State.factory;
+            s.sortingPaid=p.sortingCost;
+            s.workerPaid=p.workerCost;
+            s.sorted=p.SortedCapacity;
+            s.glass=p.capacity;
+            model.MarketOpen=true;
+            var factory=new FactorySession(upkeep,city,p,model,yard,park,market,new YardAudio());
+            for(int i=0;i<500 && s.saleLeg!=2;i++) factory.Tick(.25f);
+            Assert.AreEqual(2,s.saleLeg);
+            int batch=Mathf.Min(p.dispatchBatch,p.carryLimit);
+            Assert.AreEqual(batch,s.sortedTransit);
+            yard.Restore(JsonUtility.FromJson<Workshop>(JsonUtility.ToJson(yard.State)));
+            model.MarketOpen=true;
+            factory.Refresh();
+            for(int i=0;i<200 && factory.State.saleLeg!=0;i++) factory.Tick(.25f);
+            Assert.Zero(factory.State.sortedTransit);
+            Assert.AreEqual(batch*city.config.trade.sortedGlass,model.Cash);
+        }
+
+        [Test]
         public void BrokenMolderUsesRepairSiteAndTruckOverridesWalkingRoute()
         {
             park.Capture().running=true;

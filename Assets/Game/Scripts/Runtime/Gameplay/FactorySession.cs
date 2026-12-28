@@ -13,7 +13,7 @@ namespace TrashEmpire
         readonly ParkSession park;
         readonly ShiftModel model;
         readonly IGameAudio audio;
-        readonly Transform sorter, mold, worker, cargo;
+        readonly Transform sorter, mold, worker, cargo, finishedLoad;
         readonly Transform[] sorted, crates;
         readonly CrewMotion motion;
         readonly Vector3 cafe;
@@ -56,6 +56,8 @@ namespace TrashEmpire
             motion.Initialize(model.Config.motion);
             cargo = Object.Instantiate(model.Config.park.glass,motion.Load);
             cargo.localPosition = Vector3.zero;
+            finishedLoad=Object.Instantiate(p.sortedGlass,motion.Load);
+            finishedLoad.localPosition=Vector3.zero;
             var point = model.Config.park.recycling;
             cafe = new Vector3(point.x,model.Config.groundHeight,point.y) + p.cafeOffset;
             route = new Vector3[p.workerPath.Length + 2];
@@ -84,7 +86,8 @@ namespace TrashEmpire
             mold.gameObject.SetActive(Open && Molding);
             worker.gameObject.SetActive(Open && Hired);
             worker.position = State.workerPosition == Vector3.zero ? cafe : State.workerPosition;
-            cargo.gameObject.SetActive(State.transit > 0);
+            cargo.gameObject.SetActive(State.transit > 0 && State.sortedTransit==0);
+            finishedLoad.gameObject.SetActive(State.sortedTransit>0);
             // Keep the physical stack capped. The station readout shows the exact reserve.
             for (int i=0;i<p.capacity;i++)
             {
@@ -105,21 +108,68 @@ namespace TrashEmpire
             model.ParkChanged();
         }
 
+        bool DispatchReady => city.marketSale && model.MarketOpen &&
+            State.sorted>=Mathf.Clamp(p.dispatchAt,1,p.SortedCapacity);
+
+        bool Walk(Vector3 goal,float dt)
+        {
+            var delta=goal-worker.position;
+            if(delta.sqrMagnitude<.00001f) return true;
+            delta.y=0;
+            if(delta.sqrMagnitude>.00001f) worker.forward=delta;
+            worker.position=State.workerPosition=Vector3.MoveTowards(worker.position,goal,p.speed*dt);
+            return false;
+        }
+
+        // Use the existing industrial path back to the cafe, then cross both market gates.
+        void SellGlass(float dt)
+        {
+            var s=State;
+            var config=model.Config;
+            var goal=s.saleLeg switch {
+                1 or 5 => new Vector3(0,config.groundHeight,config.passageStart),
+                2 or 4 => new Vector3(0,config.groundHeight,config.passageEnd),
+                3 => city.marketSale.position,
+                _ => cafe
+            };
+            goal.y=config.groundHeight;
+            if(!Walk(goal,dt)) return;
+            if(s.saleLeg==3){
+                int price=model.Price(Cargo.SortedGlass,Kiosk.Market);
+                if(price<=0) return;
+                int count=s.sortedTransit;
+                s.sortedTransit=0;
+                s.saleLeg=4;
+                motion.Pickup();
+                model.SellAssistantBatch(count,count*price);
+                return;
+            }
+            s.saleLeg=s.saleLeg>=6 ? 0 : s.saleLeg+1;
+        }
+
         void Carry(float dt)
         {
             var s = State;
             s.waypoint = Mathf.Clamp(s.waypoint,0,route.Length-1);
-            var goal = route[s.waypoint];
-            var direction = goal - worker.position;
-            if (direction.sqrMagnitude > 0)
-            {
-                Vector3 flat = new Vector3(direction.x,0,direction.z);
-                if (flat.sqrMagnitude>.00001f) worker.forward = flat;
-                worker.position = s.workerPosition = Vector3.MoveTowards(worker.position,goal,p.speed*dt);
+            if(s.saleLeg>0){ SellGlass(dt); return; }
+            bool collect=s.sortedTransit==0 && DispatchReady && (s.transit==0 || s.glass>=p.capacity);
+            bool atSorter=s.waypoint==route.Length-1;
+            if(!Walk(collect && atSorter ? p.sortingPosition+p.output : route[s.waypoint],dt)) return;
+            if(s.sortedTransit>0){
+                if(s.waypoint>0) s.waypoint--;
+                else s.saleLeg=1;
+                return;
+            }
+            if(collect){
+                if(!atSorter){ s.waypoint++; return; }
+                s.sortedTransit=Mathf.Min(s.sorted,p.dispatchBatch,p.carryLimit);
+                s.sorted-=s.sortedTransit;
+                motion.Pickup();
+                model.ParkChanged();
                 return;
             }
             if (s.transit == 0 && s.waypoint>0) { s.waypoint--; return; }
-            if (s.transit > 0 && s.waypoint<route.Length-1) { s.waypoint++; return; }
+            if (s.transit > 0 && !atSorter) { s.waypoint++; return; }
             if (s.transit == 0)
             {
                 int free = Mathf.Clamp(p.capacity-s.glass,0,p.carryLimit);
@@ -249,7 +299,7 @@ namespace TrashEmpire
         public bool Tick(float dt)
         {
             if (!Open || !Sorting) return false;
-            if (Hired && model.Operational(4)) Carry(dt);
+            if (Hired && (model.Operational(4) || State.sortedTransit>0 || State.saleLeg>0)) Carry(dt);
             var s = State;
             if (model.Operational(4) && s.Advance(p,dt))
             {

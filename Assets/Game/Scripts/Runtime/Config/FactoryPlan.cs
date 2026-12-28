@@ -13,6 +13,7 @@ namespace TrashEmpire
         public Vector3 cafeOffset = new(0,0,-1.25f);
         [Min(1)] public int sortingCost = 1250, workerCost = 900, moldCost = 1800;
         [Min(1)] public int glassPrice = 11, cratePrice = 300, blocksPerCrate = 5;
+        [Min(1)] public int dispatchAt=15, dispatchBatch=5;
         [Min(0)] public int sortedReserve = 5;
         public int SortedCapacity => capacity + sortedReserve;
         [Min(1)] public int capacity = 10, carryLimit = 5, crateGoal = 5;

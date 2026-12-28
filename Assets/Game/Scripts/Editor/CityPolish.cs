@@ -53,16 +53,31 @@ namespace TrashEmpire
             AssetDatabase.SaveAssets();
         }
 
+        public static void RefreshTruckAndLink()
+        {
+            if(Application.isPlaying) return;
+            var b=new DistrictBuilder { mat=AssetDatabase.LoadAssetAtPath<Material>(Dir+"Art/Materials/Daylight.mat") };
+            b.Redraw("Canal",b.CanalGround);
+            b.Redraw("Salvage court",b.SalvageFloor);
+            b.RefreshTruck();
+            AssetDatabase.SaveAssets();
+        }
+
+        void RefreshTruck()
+        {
+            RebuildCounter("Truck",()=>{
+                Truck();
+                for(int i=0;i<v.Count;i++) v[i]-=P(8,0,-10);
+            });
+        }
+
         [MenuItem("Trash Empire/Refresh commercial and industrial buildings")]
         static void RefreshBuildings()
         {
             if (Application.isPlaying) return;
             var b = new DistrictBuilder { mat=AssetDatabase.LoadAssetAtPath<Material>(Dir+"Art/Materials/Daylight.mat") };
             var c = AssetDatabase.LoadAssetAtPath<ShiftConfig>(Dir+"Configs/Shift.asset");
-            b.RebuildCounter("Truck",()=>{
-                b.Truck();
-                for(int i=0;i<b.v.Count;i++) b.v[i]-=P(8,0,-10);
-            });
+            b.RefreshTruck();
             string[] sections={"port wing","starboard wing","tail","nose","aft cabin","forward cabin"};
             for(int i=0;i<sections.Length;i++)
                 b.Redraw("Airliner "+sections[i],()=>b.Airliner(i));
