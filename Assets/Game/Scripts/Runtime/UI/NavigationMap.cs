@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Events;
@@ -45,10 +46,14 @@ namespace TrashEmpire
             close();
         }
 
+        Vector2 mapCenter;
+        float units;
+        static readonly Vector3 Focus=new(12,0,15);
+
         Vector2 Project(Vector3 pos)
         {
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(overlay,camera.WorldToScreenPoint(pos),null,out var at);
-            return at;
+            var delta=pos-Focus;
+            return mapCenter+new Vector2(Vector3.Dot(delta,camera.transform.right),Vector3.Dot(delta,camera.transform.up))/units;
         }
 
         public void Draw(UnityAction projects, UnityAction<bool> showRequirements, UnityAction requests)
@@ -59,12 +64,13 @@ namespace TrashEmpire
             float width=portrait ? size.x : size.x-348*scale;
             float height=portrait ? size.y-450 : size.y;
             var center=new Vector2((width-size.x)/2,(size.y-height)/2);
-            float units=Mathf.Max(152/width,100/height);
+            mapCenter=center;
+            units=Mathf.Max(152/width,100/height);
             var canvas=overlay.GetComponentInParent<Canvas>();
             camera.transform.rotation=Quaternion.Euler(65,0,0);
             camera.orthographicSize=units*Screen.height/(2*canvas.scaleFactor);
             var offset=center+(Screen.safeArea.center-new Vector2(Screen.width,Screen.height)*.5f)/canvas.scaleFactor;
-            camera.transform.position=new Vector3(12,0,15)-camera.transform.forward*85
+            camera.transform.position=Focus-camera.transform.forward*85
                 -units*(camera.transform.right*offset.x+camera.transform.up*offset.y);
 
             var list=ui.Icon(overlay,Glyph.Plate,portrait ? 0 : width/2,portrait ? -height/2 : 0,
@@ -82,6 +88,9 @@ namespace TrashEmpire
             float rowWidth=portrait ? size.x/2-18 : 322;
             var pins=new Vector2[nav.Places.Length];
             var player=Project(nav.Player);
+            var occupied=new List<Rect>();
+            void Reserve(Vector2 point,float w,float h)=>occupied.Add(new Rect(point-new Vector2(w,h)*.5f,new Vector2(w,h)));
+            Reserve(player,34,34);
             ui.Icon(overlay,Glyph.Circle,player.x,player.y,30,30);
             ui.Icon(overlay,Glyph.Circle,player.x,player.y,21,21).color=good;
             for(int i=0;i<nav.Places.Length;i++)
@@ -106,7 +115,7 @@ namespace TrashEmpire
                 else Goods(row,p,rowWidth/2-58);
 
                 var at=Project(p.At);
-                float pin=Mathf.Min(46,width*.066f,height*.08f);
+                float pin=Mathf.Clamp(8/units,32,46);
                 var origin=at;
                 // Separate adjacent entrances while keeping the exact location visible.
                 for (int j=0;j<12;j++)
@@ -118,6 +127,7 @@ namespace TrashEmpire
                     at=origin+new Vector2(Mathf.Cos(a),Mathf.Sin(a))*pin*(1+j/6);
                 }
                 pins[i]=at;
+                Reserve(at,pin+4,pin+4);
                 if (at!=origin)
                 {
                     var line=ui.Rect(overlay,"Leader",HudFactory.Center,(at.x+origin.x)/2,(at.y+origin.y)/2,
@@ -134,6 +144,7 @@ namespace TrashEmpire
             {
                 var point=Project(nav.EastCenter(airport));
                 bool locked=!nav.EastOpen(airport);
+                Reserve(point,150*scale,(locked?72:46)*scale);
                 var button=ui.Button(overlay,HudFactory.Center,point.x,point.y,150*scale,(locked?72:46)*scale,()=>
                 {
                     if(nav.Driving)
@@ -155,17 +166,8 @@ namespace TrashEmpire
             }
             East(true);
             East(false);
-            float w=width/ResidentState.Areas;
-            for(int i=0;i<ResidentState.Areas;i++)
-            {
-                var d=city.State.districts[i];
-                bool open=i<city.Open;
-                var badge=ui.Icon(overlay,Glyph.Plate,center.x+(i-2)*w,center.y-height/2+35,w-4,64).rectTransform;
-                ui.Label(badge,text["civic.area"+i],0,12,w-10,28,18);
-                string status=!open ? "—" : (d.broken ? "! " : "")+Mathf.FloorToInt(d.anger)+"%";
-                ui.Label(badge,status,0,-13,w-10,26,19).color=!open ? Color.gray :
-                    d.broken || d.anger>=city.Plan.warning ? warning : d.anger>=city.Plan.complaints ? Color.yellow : good;
-            }
+            var mapBounds=new Rect(center-new Vector2(width,height)*.5f,new Vector2(width,height));
+            DistrictNames(mapBounds,occupied);
             float requestWidth=Mathf.Clamp(width-242,130,240);
             var board=ui.Button(overlay,Vector2.up,requestWidth/2+6,-34,requestWidth,56,requests);
             var title=ui.Label(board,text["jobs.title"],0,0,requestWidth-10,44,20);
@@ -175,6 +177,56 @@ namespace TrashEmpire
                 var cityButton=ui.Button(overlay,Vector2.up,width-118,-34,224,56,projects);
                 ui.Label(cityButton,text["city.projects"],0,0,208,48,20);
             }
+        }
+
+        void DistrictNames(Rect bounds,List<Rect> occupied)
+        {
+            // Place names along the outside edge of each district, leaving entrances visible.
+            var anchors=new[]{
+                new Vector3(0,0,-23),new Vector3(0,0,9),new Vector3(-35,0,9),
+                new Vector3(0,0,57),new Vector3(-33,0,-28)
+            };
+            float scale=Mathf.Clamp(bounds.width/880f,.78f,1);
+            for(int i=0;i<anchors.Length;i++){
+                var d=city.State.districts[i];
+                bool open=i<city.Open;
+                string name=text["civic.area"+i];
+                var label=ui.Label(overlay,name,0,0,230,30,19);
+                float nameWidth=Mathf.Clamp(label.preferredWidth+8,65,205);
+                float w=nameWidth+(open?78:22);
+                var size=new Vector2(w,42)*scale;
+                var origin=Project(anchors[i]);
+                var point=LabelPosition(origin,size,bounds,occupied);
+                occupied.Add(new Rect(point-size*.5f-Vector2.one*3,size+Vector2.one*6));
+                var badge=ui.Icon(overlay,Glyph.Plate,point.x,point.y,w,42).rectTransform;
+                badge.name="District "+i;
+                badge.localScale=Vector3.one*scale;
+                label.rectTransform.SetParent(badge,false);
+                label.rectTransform.sizeDelta=new Vector2(nameWidth,32);
+                label.rectTransform.anchoredPosition=new Vector2(open?-28:0,0);
+                if(!open) continue;
+                string status=(d.broken?"!":"")+Mathf.FloorToInt(d.anger)+"%";
+                ui.Label(badge,status,w*.5f-37,0,64,32,18).color=d.broken || d.anger>=city.Plan.warning ?
+                    warning : d.anger>=city.Plan.complaints ? Color.yellow : good;
+            }
+        }
+
+        static Vector2 LabelPosition(Vector2 origin,Vector2 size,Rect bounds,List<Rect> occupied)
+        {
+            var half=size*.5f;
+            var best=origin;
+            float score=float.MaxValue;
+            for(int y=-9;y<=9;y++)
+            for(int x=-5;x<=5;x++){
+                var point=new Vector2(Mathf.Clamp(origin.x+x*22,bounds.xMin+half.x+4,bounds.xMax-half.x-4),
+                    Mathf.Clamp(origin.y+y*18,bounds.yMin+half.y+4,bounds.yMax-half.y-66));
+                float cost=(point-origin).sqrMagnitude;
+                if(cost>=score) continue;
+                var rect=new Rect(point-half,size);
+                foreach(var other in occupied) if(rect.Overlaps(other)) cost+=100000;
+                if(cost<score){best=point;score=cost;}
+            }
+            return best;
         }
 
         void Goods(Transform row,CityNavigation.Place p,float center)

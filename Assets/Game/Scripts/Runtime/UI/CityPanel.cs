@@ -56,7 +56,7 @@ namespace TrashEmpire
             ring.raycastTarget=false;
             ring.gameObject.SetActive(false);
             button = ui.Button(play, Vector2.one,-142,-132,262,76,()=>Show(false),Glyph.Plate);
-            caption = ui.Label(button,"",0,14,202,31,20);
+            caption = ui.Label(button,"",0,14,248,31,20);
             for (int i = 0; i < levels.Length; i++)
             {
                 levels[i] = ui.Label(button,"",49*i-98,-14,52,26,15);

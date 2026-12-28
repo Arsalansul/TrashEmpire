@@ -579,6 +579,47 @@ namespace TrashEmpire.Tests
             return new CityNavigation(city,model,upkeep,yard,factory,delivery);
         }
 
+        [TestCase(1280,720)]
+        [TestCase(950,640)]
+        [TestCase(950,1500)]
+        public void MapNamesStayInsideMapAndClearPins(int width,int height)
+        {
+            model.AdvanceProduction(plan.tutorialSeconds);
+            park.Capture().running=true;
+            System.Array.Fill(yard.State.cleared,true);
+            yard.State.installed=city.config.playground.seats;
+            market.Restore(new[]{int.MaxValue});
+            yard.State.factory.sortingPaid=city.config.factory.sortingCost;
+            city.sale=new Vector3(0,0,-12.44f);
+            city.crusher=new Vector3(-12.55f,0,-15);
+            var nav=Navigation();
+            nav.Places[(int)Stop.Glass]=new CityNavigation.Place(Stop.Glass,new Vector3(-9.6f,0,34),1,-1,Kiosk.Market,Cargo.Glass);
+            city.worker.position=new Vector3(-35,0,9);
+            var cam=new GameObject("Map camera").AddComponent<Camera>();
+            cam.transform.SetParent(root.transform,false);
+            var canvas=new GameObject("Map canvas",typeof(Canvas)).GetComponent<Canvas>();
+            canvas.transform.SetParent(root.transform,false);
+            using var ui=new HudFactory(new YardAudio());
+            var panel=ui.Rect(canvas.transform,"Map",HudFactory.Center,0,0,width,height);
+            var text=new GameText(city.config,new CityStorage());
+            new NavigationMap(ui,text,nav,upkeep,cam,panel,()=>{},_=>{}).Draw(()=>{},_=>{},()=>{});
+            Rect Bounds(RectTransform r){
+                var size=Vector2.Scale(r.rect.size,r.localScale);
+                return new Rect(r.anchoredPosition-size*.5f,size);
+            }
+            for(int i=0;i<ResidentState.Areas;i++){
+                var badge=panel.Find("District "+i) as RectTransform;
+                Assert.IsNotNull(badge);
+                var r=Bounds(badge);
+                Assert.True(panel.rect.Contains(r.min) && panel.rect.Contains(r.max));
+                Assert.AreEqual(text["civic.area"+i],badge.GetComponentInChildren<UnityEngine.UI.Text>().text);
+                foreach(RectTransform other in panel){
+                    if(other==badge || other.anchorMin!=HudFactory.Center || other.name=="Leader") continue;
+                    Assert.False(r.Overlaps(Bounds(other)),i+" "+r+" overlaps "+other.name+" "+Bounds(other));
+                }
+            }
+        }
+
         [Test]
         public void MapRespectsLocksAndReturnsToAutoAtTheCounter()
         {

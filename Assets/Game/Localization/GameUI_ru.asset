@@ -300,7 +300,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 212594470547456
-    m_Localized: "\u041D\u0430 \u0437\u0430\u043F\u0430\u0434 \u043A \u043F\u043B\u043E\u0449\u0430\u0434\u043A\u0435"
+    m_Localized: "На запад к карусели"
     m_Metadata:
       m_Items: []
   - m_Id: 212594470547457
@@ -891,7 +891,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1933097815501024
-    m_Localized: "Убери коробки на площадке · {2} шт."
+    m_Localized: "Убери коробки у карусели · {2} шт."
     m_Metadata:
       m_Items: []
   - m_Id: 1933097815501025
@@ -1159,7 +1159,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1933097815734615
-    m_Localized: "Очисти площадку и построй пресс"
+    m_Localized: "Очисти детскую площадку и построй пресс"
     m_Metadata:
       m_Items: []
   - m_Id: 1933097815734616
@@ -1995,7 +1995,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1933097815405301
-    m_Localized: Убери площадку и почини карусель
+    m_Localized: Убери детскую площадку и почини карусель
     m_Metadata:
       m_Items: []
   - m_Id: 1933097815405300
@@ -2195,7 +2195,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 620736891187207
-    m_Localized: "\u041F\u043B\u043E\u0449\u0430\u0434\u043A\u0430"
+    m_Localized: "Детская площадка"
     m_Metadata:
       m_Items: []
   - m_Id: 620736891187208
