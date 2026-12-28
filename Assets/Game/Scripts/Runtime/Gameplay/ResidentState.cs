@@ -42,9 +42,14 @@ namespace TrashEmpire
 
         void ApplyRate(ResidentPlan p, float seconds, float growth, float recovery, bool activePlay)
         {
-            float rate = p.AngerRate(Count);
+            float rate = p.AngerRate(Count,activePlay);
             if (rate <= 0) {
-                anger = Mathf.Max(0,anger + rate * recovery * seconds / 60f);
+                float relief=-rate*recovery*seconds/60f;
+                if(activePlay){
+                    RecoverTo(p.warning,p.criticalRecovery,ref relief);
+                    RecoverTo(Mathf.Min(p.earlyUntil,p.warning),p.middleRecovery,ref relief);
+                }
+                anger=Mathf.Max(0,anger-relief);
                 return;
             }
             if (!activePlay) return;
@@ -53,6 +58,14 @@ namespace TrashEmpire
             Band(Mathf.Min(p.earlyUntil,p.warning),p.earlyRate,ref pressure);
             Band(p.warning,p.middleRate,ref pressure);
             Band(p.critical,p.lateRate,ref pressure);
+        }
+
+        void RecoverTo(float limit,float multiplier,ref float relief)
+        {
+            if(anger<=limit || relief<=0) return;
+            float needed=(anger-limit)/multiplier;
+            if(relief>=needed){ anger=limit; relief-=needed; }
+            else { anger-=relief*multiplier; relief=0; }
         }
 
         void Band(float limit,float multiplier,ref float pressure)

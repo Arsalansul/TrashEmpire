@@ -325,7 +325,10 @@ MonoBehaviour:
     litterSlots: 18
     litterCycle: 000000000300000002000000000000000000000000000000
     litterSeconds: 5
-    neutralAt: 20
+    partialRecoveryAt: 20
+    partialRecoveryFactor: 0.5
+    middleRecovery: 2
+    criticalRecovery: 4
     mildAt: 40
     highAt: 60
     severeAt: 80

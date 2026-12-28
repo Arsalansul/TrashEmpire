@@ -1097,6 +1097,22 @@ namespace TrashEmpire.Tests
         }
 
         [Test]
+        public void TrendChangesAsSoonAsLitterIsRemoved()
+        {
+            model.AdvanceProduction(plan.tutorialSeconds);
+            var d=model.Residents.districts[0];
+            d.anger=90;
+            d.litter=(1<<plan.litterSlots)-1;
+            Assert.AreEqual(1,upkeep.Trend(0));
+            d.Sweep(-1);
+            Assert.AreEqual(-1,upkeep.Trend(0));
+            Assert.AreEqual(90,d.anger);
+            Assert.Zero(upkeep.Trend(4));
+            d.anger=0;
+            Assert.Zero(upkeep.Trend(0));
+        }
+
+        [Test]
         public void IncidentForecastMatchesActualTargetAndPrice()
         {
             System.Array.Fill(yard.State.cleared,true);

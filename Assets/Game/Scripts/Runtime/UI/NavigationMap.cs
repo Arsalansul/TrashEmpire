@@ -205,7 +205,7 @@ namespace TrashEmpire
                 label.rectTransform.sizeDelta=new Vector2(nameWidth,32);
                 label.rectTransform.anchoredPosition=new Vector2(open?-28:0,0);
                 if(!open) continue;
-                string status=(d.broken?"!":"")+Mathf.FloorToInt(d.anger)+"%";
+                string status=(d.broken?"!":"")+CityPanel.Percent(Mathf.FloorToInt(d.anger),city.Trend(i));
                 ui.Label(badge,status,w*.5f-37,0,64,32,18).color=d.broken || d.anger>=city.Plan.warning ?
                     warning : d.anger>=city.Plan.complaints ? Color.yellow : good;
             }

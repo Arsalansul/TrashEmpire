@@ -19,16 +19,22 @@ namespace TrashEmpire
         }
         [Min(1)] public float litterSeconds = 5f;
         [Header("Active play - litter percentage thresholds")]
-        [Range(0,100)] public float neutralAt = 20, mildAt = 40, highAt = 60, severeAt = 80;
+        [UnityEngine.Serialization.FormerlySerializedAs("neutralAt")]
+        [Range(0,100)] public float partialRecoveryAt = 20;
+        [Range(0,100)] public float mildAt = 40, highAt = 60, severeAt = 80;
         [Min(0)] public float recoveryPerMinute = 3, mildPerMinute = 1, highPerMinute = 3;
 
-        public float AngerRate(int count)
+        [Range(0,1)] public float partialRecoveryFactor=.5f;
+        [Min(.01f)] public float middleRecovery=2, criticalRecovery=4;
+
+        public float AngerRate(int count,bool activePlay=true)
         {
             float percent = 100f * count / litterSlots;
             if (percent >= severeAt) return angerPerMinute;
             if (percent >= highAt) return highPerMinute;
             if (percent >= mildAt) return mildPerMinute;
-            return percent >= neutralAt ? 0 : -recoveryPerMinute;
+            if (percent < partialRecoveryAt) return -recoveryPerMinute;
+            return activePlay ? -recoveryPerMinute*partialRecoveryFactor : 0;
         }
 
         [Min(0)] public float angerPerMinute = 5;

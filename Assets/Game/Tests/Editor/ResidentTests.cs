@@ -66,15 +66,15 @@ namespace TrashEmpire.Tests
 
         [TestCase(0,-3)]
         [TestCase(15,-3)]
-        [TestCase(20,0)]
-        [TestCase(35,0)]
+        [TestCase(20,-1.5f)]
+        [TestCase(35,-1.5f)]
         [TestCase(40,1)]
         [TestCase(55,1)]
         [TestCase(60,3)]
         [TestCase(75,3)]
         [TestCase(80,5)]
         [TestCase(100,5)]
-        public void ActiveRateUsesLowerInclusiveThresholds(int percent, int expected)
+        public void ActiveRateUsesLowerInclusiveThresholds(int percent, float expected)
         {
             p.litterSlots = 20;
             int count = percent / 5;
@@ -156,6 +156,40 @@ namespace TrashEmpire.Tests
         }
 
         [Test]
+        public void RecoveryIntegratesAcrossBothThresholdsAndKeepsOfflineRate()
+        {
+            p.litterSeconds=3600;
+            var d=city.districts[0];
+            d.anger=92;
+            city.Advance(p,1,420);
+            Assert.AreEqual(47,d.anger,.001f);
+            d.anger=92;
+            city.Advance(p,1,30,recovery:1.25f);
+            Assert.AreEqual(84.5f,d.anger,.001f);
+            city.Away(p,1,60,false,recovery:1.25f);
+            Assert.AreEqual(80.75f,d.anger,.001f);
+            d.litter=3;
+            city.Away(p,1,60,false,recovery:1.25f);
+            Assert.AreEqual(80.75f,d.anger,.001f);
+        }
+
+        [Test]
+        public void FullSweepRelievesSixPointsBeforeGrowthResumes()
+        {
+            p.litterSlots=18;
+            p.litterSeconds=5;
+            var d=city.districts[0];
+            d.anger=95;
+            d.litter=(1<<18)-1;
+            d.Sweep(-1);
+            Assert.AreEqual(95,d.anger);
+            city.Advance(p,1,40);
+            Assert.AreEqual(89,d.anger,.001f);
+            city.Advance(p,1,1);
+            Assert.Greater(d.anger,89);
+        }
+
+        [Test]
         public void FullCleanupOnlyChangesRateOverTime()
         {
             var d = city.districts[2];
@@ -165,7 +199,7 @@ namespace TrashEmpire.Tests
             Assert.False(d.Sweep(-1));
             Assert.AreEqual(70, d.anger);
             city.Advance(p, 3, 30);
-            Assert.AreEqual(68.5f, d.anger);
+            Assert.AreEqual(67f, d.anger);
         }
 
         [Test]

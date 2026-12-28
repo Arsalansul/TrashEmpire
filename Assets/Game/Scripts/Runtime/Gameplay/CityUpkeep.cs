@@ -92,6 +92,16 @@ namespace TrashEmpire
         static Vector3 Ground(Vector2 p) => new(p.x, 0, p.y);
         public bool Festival => yard.State.projects.Remaining(yard.State.factory.delivery.completed)>0;
         int Amenities => (park.Running ? 1<<1 : 0) | (yard.Finished ? 1<<2 : 0) | (Festival ? 1<<3 : 0);
+        public int Trend(int area)
+        {
+            if(area<0 || area>=Open) return 0;
+            var d=State.districts[area];
+            float rate=Plan.AngerRate(d.Count);
+            if(rate<0 && d.anger>0) return -1;
+            if(rate>0 && d.anger<Plan.critical && (!Bonus(area) || Plan.amenityReduction<100)) return 1;
+            return 0;
+        }
+
         public bool Bonus(int area) => State.HasBonus(area,Amenities);
         public bool TargetsAmenity(int area) => State.TargetsAmenity(area,Amenities);
         public Vector3 AmenitySite(int area) => area==2

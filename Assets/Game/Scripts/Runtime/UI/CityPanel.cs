@@ -27,8 +27,8 @@ namespace TrashEmpire
         readonly Color concern = new Color32(255,212,75,255);
         readonly Color calm = new Color32(122,244,187,255);
         readonly Text[] levels = new Text[ResidentState.Areas];
-        readonly (int level, bool broken, bool selected)[] previous = new (int, bool, bool)[ResidentState.Areas];
-        (int area, int level, int work, string locale, int failures) last;
+        readonly (int level, bool broken, bool selected,int trend)[] previous = new (int, bool, bool,int)[ResidentState.Areas];
+        (int area, int level, int work, string locale, int failures,int trend) last;
 
         public CityPanel(HudFactory ui, Transform play, GameText text, ShiftModel model, CityUpkeep city, HudMenus menus, Camera camera)
         {
@@ -60,10 +60,17 @@ namespace TrashEmpire
             for (int i = 0; i < levels.Length; i++)
             {
                 levels[i] = ui.Label(button,"",49*i-98,-14,52,26,15);
-                previous[i] = (-2,false,false);
+                previous[i] = (-2,false,false,0);
             }
             button.gameObject.SetActive(false);
             alerts=new DistrictAlerts(ui,play,text,city,menus,model);
+        }
+
+        internal static string Percent(int level,int trend)
+        {
+            if(level<0) return "—";
+            return level+"%"+(trend<0 ? "<color=#75FF92>↓</color>" :
+                trend>0 ? "<color=#FF655B>↑</color>" : "");
         }
 
         Color Tint(float anger) => anger >= city.Plan.warning ? alert :
@@ -123,15 +130,16 @@ namespace TrashEmpire
                 int level = i < open ? Mathf.FloorToInt(d.anger) : -1;
                 bool broken = i < open && d.broken;
                 bool selected = i == area;
-                if (previous[i] != (level, broken, selected))
+                int trend=city.Trend(i);
+                if (previous[i] != (level, broken, selected,trend))
                 {
-                    previous[i] = (level, broken, selected);
+                    previous[i] = (level, broken, selected,trend);
                     var label = levels[i];
                     label.color = level < 0 ? Color.gray : broken ? alert : Tint(level);
-                    label.text = level < 0 ? "—" : (broken ? "!" : "") + level + "%";
+                    label.text = (broken ? "!" : "") + Percent(level,trend);
                     label.fontSize = label.resizeTextMaxSize = selected ? 17 : 14;
                 }
-                bool danger=i<open && !broken && d.anger>=city.Plan.warning;
+                bool danger=trend>0 && !broken && d.anger>=city.Plan.warning;
                 levels[i].transform.localScale=Vector3.one*(danger ? 1.09f+.09f*Mathf.Sin(Time.time*2*Mathf.PI/city.Plan.pulseSeconds) : 1);
                 var badge = markers[i].transform.parent;
                 if (badge.gameObject.activeSelf != broken)
@@ -164,13 +172,14 @@ namespace TrashEmpire
                 }
             }
             int local = area<0 ? -1 : previous[area].level;
-            var key = (area, local, work, text["civic.title"], failures);
+            int direction=area<0?0:previous[area].trend;
+            var key = (area, local, work, text["civic.title"], failures,direction);
             if (last == key) return;
             last = key;
             caption.color = work > 0 ? concern : failures>0 ? alert : local < 0 ? Color.gray : Tint(local);
             caption.text = work > 0 ? text.Format("civic.work",work) :
                 failures>0 ? text.Format("repair.alert",failures) : area<0 ? text["civic.title"] :
-                text["civic.area"+area] + " · " + (local < 0 ? "—" : local + "%");
+                text["civic.area"+area] + " · " + Percent(local,direction);
         }
 
         void Show(bool report)
@@ -194,7 +203,7 @@ namespace TrashEmpire
                     ui.Label(row,text["civic.lock"],60,0,470,42,19).color = Color.gray;
                     continue;
                 }
-                var status = ui.Label(row,Mathf.FloorToInt(d.anger)+"%",-147,0,80,40,23);
+                var status = ui.Label(row,Percent(Mathf.FloorToInt(d.anger),city.Trend(i)),-147,0,80,40,23);
                 status.color = Tint(d.anger);
                 string info = d.broken ? text[city.Damage(i)] :
                     text.Format("civic.trash",d.Count,p.litterSlots);
