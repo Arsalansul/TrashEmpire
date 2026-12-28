@@ -1270,6 +1270,98 @@ MonoBehaviour:
     m_Localized: "Coins and all three boosts. One purchase only."
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815734900
+    m_Localized: "Develop"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734901
+    m_Localized: "Facilities"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734902
+    m_Localized: "City projects"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734903
+    m_Localized: "Staff"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734904
+    m_Localized: "Max level"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734905
+    m_Localized: "Complete a delivery"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734906
+    m_Localized: "Unlock scrapyard"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734907
+    m_Localized: "Restore airport"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734908
+    m_Localized: "Hire the hauler"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734909
+    m_Localized: "Build this facility"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734910
+    m_Localized: "Speed +{0}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734911
+    m_Localized: "+{0} pp · ${1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734912
+    m_Localized: "+{0}% · ${1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734913
+    m_Localized: "Crusher"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734914
+    m_Localized: "Press"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734915
+    m_Localized: "Glass sorter"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734916
+    m_Localized: "Crate molder"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734917
+    m_Localized: "Fountain"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734918
+    m_Localized: "Garden"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734919
+    m_Localized: "Carousel lights"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734920
+    m_Localized: "Cleaner and glass worker"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734921
+    m_Localized: "Forklift and factory porter"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734922
+    m_Localized: "Hauler and airport tug"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815734111
     m_Localized: "Airport open! First departure"
     m_Metadata:

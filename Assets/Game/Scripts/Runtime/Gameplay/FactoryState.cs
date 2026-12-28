@@ -20,7 +20,7 @@ namespace TrashEmpire
         public float sortElapsed, moldElapsed;
         public UnityEngine.Vector3 workerPosition;
 
-        public bool Advance(FactoryPlan p, float seconds)
+        public bool Advance(FactoryPlan p, float seconds,float sortingSpeed=1,float moldingSpeed=1)
         {
             bool changed = false;
             if (pendingGlass > 0 && glass < p.capacity)
@@ -32,7 +32,7 @@ namespace TrashEmpire
             }
             if (sortingPaid >= p.sortingCost && sorted < p.SortedCapacity && glass > 0)
             {
-                sortElapsed += seconds;
+                sortElapsed += seconds*sortingSpeed;
                 while (sortElapsed >= p.sortSeconds * .999999f && sorted < p.SortedCapacity && glass > 0)
                 {
                     sortElapsed = Math.Max(0,sortElapsed - p.sortSeconds);
@@ -44,7 +44,7 @@ namespace TrashEmpire
             }
             if (moldPaid >= p.moldCost && crates + Carried(Cargo.Crate) < p.capacity && blocks >= p.blocksPerCrate)
             {
-                moldElapsed += seconds;
+                moldElapsed += seconds*moldingSpeed;
                 while (moldElapsed >= p.moldSeconds && crates + Carried(Cargo.Crate) < p.capacity && blocks >= p.blocksPerCrate)
                 {
                     moldElapsed -= p.moldSeconds;

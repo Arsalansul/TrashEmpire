@@ -267,6 +267,15 @@ MonoBehaviour:
   trackEconomy: 1
   logEconomy: 0
   journalSize: 128
+  development:
+    first: 700
+    second: 1800
+    third: 3500
+    productionPercent: 15
+    crewPercent: 10
+    fountainPoints: 5
+    gardenPoints: 3
+    lightsPoints: 5
   store:
     walkCost: 120
     plantCost: 180

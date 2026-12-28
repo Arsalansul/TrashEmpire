@@ -112,6 +112,8 @@ namespace TrashEmpire
         public void Restore(Workshop saved)
         {
             State = saved ?? new Workshop { truck = p.truckRoute[0], refill = p.refill };
+            model.Development=State.development??=new Development();
+            System.Array.Resize(ref State.development.levels,Development.Count);
             model.Boosts=State.boosts??=new BoostState();
             model.Journal=State.journal??=new EconomyJournal();
             State.rewards??=new CityRewards();
@@ -170,7 +172,7 @@ namespace TrashEmpire
                 s.waypoint++;
             }
             var target = p.truckRoute[s.waypoint];
-            s.truck = Vector3.MoveTowards(s.truck,target,p.truckSpeed*model.CrewSpeed*dt);
+            s.truck = Vector3.MoveTowards(s.truck,target,p.truckSpeed*model.Rate(Investment.Loaders)*dt);
             truck.position = s.truck;
             if (s.truck != target) { truck.LookAt(target); return; }
             if (s.waypoint == p.truckRoute.Length-1)
@@ -213,7 +215,7 @@ namespace TrashEmpire
             var s=State;
             Spin(dt);
             if (Hired && model.Operational(2)) Transport(dt);
-            if (Built && model.Operational(2) && s.Tick(p,dt*model.PlantSpeed)) model.ParkChanged();
+            if (Built && model.Operational(2) && s.Tick(p,dt*model.Rate(Investment.Press))) model.ParkChanged();
             if (Built && hydraulic) hydraulic.Draw(s,p);
             Refill(dt);
             next -= dt;

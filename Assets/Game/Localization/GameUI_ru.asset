@@ -1318,6 +1318,98 @@ MonoBehaviour:
     m_Localized: "Монеты и сразу три ускорения. Можно купить один раз."
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815734900
+    m_Localized: "Развитие"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734901
+    m_Localized: "Предприятия"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734902
+    m_Localized: "Городские проекты"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734903
+    m_Localized: "Персонал"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734904
+    m_Localized: "Максимум"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734905
+    m_Localized: "Заверши первый рейс"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734906
+    m_Localized: "Открой автосвалку"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734907
+    m_Localized: "Восстанови аэропорт"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734908
+    m_Localized: "Найми перевозчика"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734909
+    m_Localized: "Построй объект"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734910
+    m_Localized: "Скорость +{0}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734911
+    m_Localized: "+{0} п.п. · ${1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734912
+    m_Localized: "+{0}% · ${1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734913
+    m_Localized: "Дробилка"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734914
+    m_Localized: "Пресс"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734915
+    m_Localized: "Сортировка стекла"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734916
+    m_Localized: "Формовка ящиков"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734917
+    m_Localized: "Фонтан"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734918
+    m_Localized: "Сад"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734919
+    m_Localized: "Огни карусели"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734920
+    m_Localized: "Дворник и сортировщик"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734921
+    m_Localized: "Погрузчик и грузчик цеха"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734922
+    m_Localized: "Перевозчик и тягач аэропорта"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815734111
     m_Localized: "Аэропорт открыт! Первый вылет"
     m_Metadata:

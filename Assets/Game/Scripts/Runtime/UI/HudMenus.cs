@@ -311,7 +311,7 @@ namespace TrashEmpire
         {
             var p=model.Config.projects;
             int percent=id==0 ? p.recoveryBonus : id==1 ? p.deliveryBonus : p.helperBonus;
-            return text.Format("city.perk"+id,percent);
+            return text.Format("city.perk"+id,percent+model.Bonus((Investment)((int)Investment.Fountain+id)));
         }
 
         public void Projects()
@@ -499,7 +499,7 @@ namespace TrashEmpire
             Close();
         }
 
-        enum CatalogTab { Shop, Team, Orders, Equipment }
+        enum CatalogTab { Shop, Team, Orders, Equipment, Develop }
 
         void DrawEquipment(RectTransform card)
         {
@@ -552,18 +552,20 @@ namespace TrashEmpire
 
             void Tab(CatalogTab id,string key,int x)
             {
-                var button = ui.Button(card,HudFactory.Center,x,162,190,63,() =>
+                var button = ui.Button(card,HudFactory.Center,x,162,152,63,() =>
                 {
                     if (id==tab) return;
                     Close();
                     Catalog(id);
                 },id==tab ? Glyph.Blue : Glyph.Plate);
-                ui.Label(button,text[key],0,0,180,51,22).color = id==tab ? Color.white : new Color32(177,199,241,255);
+                ui.Label(button,text[key],0,0,146,51,21).color = id==tab ? Color.white : new Color32(177,199,241,255);
             }
-            Tab(CatalogTab.Shop,"shop",-294);
-            Tab(CatalogTab.Equipment,"gear.title",-98);
-            Tab(CatalogTab.Team,"team",98);
-            Tab(CatalogTab.Orders,"catalog.orders",294);
+            Tab(CatalogTab.Shop,"shop",-312);
+            Tab(CatalogTab.Equipment,"gear.title",-156);
+            Tab(CatalogTab.Team,"team",0);
+            Tab(CatalogTab.Orders,"catalog.orders",156);
+            Tab(CatalogTab.Develop,"dev.title",312);
+            if(tab==CatalogTab.Develop){ DrawDevelopment(card); return; }
             if (tab==CatalogTab.Equipment) { DrawEquipment(card); return; }
             if (tab==CatalogTab.Orders)
             {

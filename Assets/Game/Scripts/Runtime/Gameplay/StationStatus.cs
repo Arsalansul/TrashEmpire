@@ -50,7 +50,7 @@ namespace TrashEmpire
             return (full,info.take);
         }
 
-        public static StationStatus Press(Workshop state, PlaygroundPlan p, Cargo held)
+        public static StationStatus Press(Workshop state, PlaygroundPlan p, Cargo held,float speed=1)
         {
             bool block = state.job == Cargo.Block || state.remaining <= 0 &&
                 (state.flakes >= p.inputPerUnit || held != Cargo.Cardboard && state.boxes == 0 &&
@@ -59,7 +59,7 @@ namespace TrashEmpire
             int active = state.remaining > 0 ? p.inputPerUnit : 0;
             return new StationStatus(block ? Recipe.Blocks : Recipe.Paper,
                 active + (block ? state.flakes : state.boxes), p.inputPerUnit,
-                block ? state.blocks : state.bales, p.pressSeconds,
+                block ? state.blocks : state.bales, p.pressSeconds/speed,
                 active > 0 ? 1 - state.remaining / p.pressSeconds : 0);
         }
 
@@ -71,21 +71,21 @@ namespace TrashEmpire
             Vector3 feet = city.worker.position;
             bool Near(Vector3 point) => (feet-point).sqrMagnitude <= c.feedback.stationRadius*c.feedback.stationRadius;
             if (yard.Inside && yard.Built && Near(p.origin+p.press))
-                return Press(yard.State,p,model.Carries(Cargo.Cardboard) ? Cargo.Cardboard : model.Load);
+                return Press(yard.State,p,model.Carries(Cargo.Cardboard) ? Cargo.Cardboard : model.Load,model.Rate(Investment.Press));
             if (factory.Open)
             {
                 var s = factory.State;
                 if (factory.Molding && Near(f.moldingPosition))
                     return new StationStatus(Recipe.Crate,s.blocks,f.blocksPerCrate,s.crates,
-                        f.moldSeconds,s.moldElapsed/f.moldSeconds,s.crates>=f.capacity);
+                        f.moldSeconds/model.Rate(Investment.Molder),s.moldElapsed/f.moldSeconds,s.crates>=f.capacity);
                 if (factory.Sorting && Near(f.sortingPosition))
                     return new StationStatus(Recipe.Glass,s.glass,1,s.sorted,
-                        f.sortSeconds,s.sortElapsed/f.sortSeconds,s.sorted>=f.SortedCapacity);
+                        f.sortSeconds/model.Rate(Investment.Sorter),s.sortElapsed/f.sortSeconds,s.sorted>=f.SortedCapacity);
             }
             if (model.Has(Upgrade.Crusher) && (Near(city.crusher) || Near(conveyor.transform.TransformPoint(conveyor.pickup))))
             {
                 var line = model.Line;
-                return new StationStatus(Recipe.Plastic,line.Input,1,line.Output,line.Recipe.secondsPerItem,
+                return new StationStatus(Recipe.Plastic,line.Input,1,line.Output,line.Recipe.secondsPerItem/model.Rate(Investment.Crusher),
                     line.Progress,line.Output>=line.Capacity);
             }
             return default;

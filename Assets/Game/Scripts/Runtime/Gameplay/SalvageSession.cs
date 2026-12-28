@@ -117,8 +117,8 @@ namespace TrashEmpire
 
         public void Tick(float dt)
         {
-            Hauler.Tick(dt*model.CrewSpeed);
-            if(State.airportOpen && Freight.Tick(dt*model.CrewSpeed)) model.ParkChanged();
+            Hauler.Tick(dt*model.Rate(Investment.Freight));
+            if(State.airportOpen && Freight.Tick(dt*model.Rate(Investment.Freight))) model.ParkChanged();
             if(!Busy) return;
             Elapsed+=dt;
             if(Elapsed<duration) return;

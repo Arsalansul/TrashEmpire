@@ -24,7 +24,7 @@ namespace TrashEmpire
         // Follow the same gates back to the residential collection loop.
         int returnStep;
         ShiftConfig Config => model.Config;
-        float Speed => Config.assistantSpeed * model.HelperMultiplier * model.CrewSpeed;
+        float Speed => Config.assistantSpeed * model.HelperMultiplier * model.Rate(Investment.Collectors);
         readonly Vector3[] path = new Vector3[3];
         State state;
         int waypoint;

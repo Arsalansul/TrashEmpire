@@ -659,6 +659,35 @@ namespace TrashEmpire.Tests
         }
 
         [Test]
+        public void DevelopmentRequiresFacilitiesAndProgressAndPersistsBonuses()
+        {
+            var s=yard.State;
+            var plan=city.config.development;
+            var dev=s.development;
+            model.ContractIncome(plan.first*3+plan.second+plan.third);
+            Assert.False(dev.Buy(Investment.Crusher,s,model));
+            s.factory.delivery.completed=1;
+            Assert.True(dev.Buy(Investment.Crusher,s,model));
+            Assert.False(dev.Buy(Investment.Crusher,s,model));
+            Assert.False(dev.Buy(Investment.Garden,s,model));
+            s.projects.garden=city.config.projects.gardenCost;
+            int before=model.DeliveryPrice;
+            Assert.True(dev.Buy(Investment.Garden,s,model));
+            Assert.Greater(model.DeliveryPrice,before);
+            s.hired=city.config.playground.loaderCost;
+            Assert.True(dev.Buy(Investment.Loaders,s,model));
+            s.salvageOpen=true;
+            Assert.True(dev.Buy(Investment.Crusher,s,model));
+            s.airportRestored=true;
+            Assert.True(dev.Buy(Investment.Crusher,s,model));
+            Assert.Zero(model.Cash);
+            yard.Restore(JsonUtility.FromJson<Workshop>(JsonUtility.ToJson(s)));
+            Assert.AreEqual(1+3*plan.productionPercent/100f,model.Rate(Investment.Crusher),.001f);
+            Assert.Greater(model.Rate(Investment.Loaders),1);
+            Assert.AreEqual("dev.max",model.Development.Lock(Investment.Crusher,yard.State,model));
+        }
+
+        [Test]
         public void StorePanelHasSixActionsAndFitsLandscape()
         {
             var cam=root.AddComponent<Camera>();
