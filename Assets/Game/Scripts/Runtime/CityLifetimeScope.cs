@@ -46,6 +46,8 @@ namespace TrashEmpire
             builder.RegisterInstance(new CityStorage());
             builder.Register<PedestrianSystem>(Lifetime.Singleton);
             builder.Register<CityUpkeep>(Lifetime.Singleton);
+            builder.RegisterInstance<IPaymentAdapter>(PaymentBindings.Create());
+            builder.Register<Payments>(Lifetime.Singleton);
             builder.Register<ShiftSave>(Lifetime.Singleton);
             builder.RegisterInstance(gameplayCamera);
             builder.Register(_ =>

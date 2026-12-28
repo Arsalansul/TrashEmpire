@@ -659,6 +659,27 @@ namespace TrashEmpire.Tests
         }
 
         [Test]
+        public void PaymentReceiptsSurviveReloadAndUnsupportedStoresStayDisabled()
+        {
+            var inventory=new Inventory();
+            var payment=new Payments(new DisabledPayments(),yard,null);
+            payment.Buy("sku",inventory,status=>Assert.AreEqual(PurchaseResult.Unavailable,status));
+            Assert.Zero(inventory.count);
+            var receipt=new Receipt("sku","order");
+            Assert.AreEqual(PurchaseResult.Granted,payment.Apply(receipt,inventory));
+            yard.Restore(JsonUtility.FromJson<Workshop>(JsonUtility.ToJson(yard.State)));
+            Assert.AreEqual(PurchaseResult.Duplicate,payment.Apply(receipt,inventory));
+            Assert.AreEqual(PurchaseResult.Failed,payment.Apply(default,inventory));
+            Assert.AreEqual(1,inventory.count);
+        }
+
+        sealed class Inventory : IPurchaseInventory
+        {
+            public int count;
+            public bool Grant(string id){count++;return true;}
+        }
+
+        [Test]
         public void DailyRewardsKeepMissedDaysAndRejectRepeatedOrEarlierDates()
         {
             const long day=86400;
