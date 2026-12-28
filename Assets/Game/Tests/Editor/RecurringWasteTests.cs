@@ -593,6 +593,90 @@ namespace TrashEmpire.Tests
         }
 
         [Test]
+        [TestCase(Cargo.Bottle, false)]
+        [TestCase(Cargo.Bottle, true)]
+        [TestCase(Cargo.Cardboard, false)]
+        public void ProductionAssistantRespectsModeAndCapacity(Cargo kind,bool sell)
+        {
+            var c=city.config;
+            var p=c.playground;
+            park.Capture().running=true;
+            yard.State.paid=p.pressCost;
+            yard.State.hired=p.loaderCost;
+            yard.State.factory.porterHired=true;
+            yard.State.mode=sell ? PlasticMode.Sell : PlasticMode.Produce;
+            yard.Refresh();
+            int capacity=model.Line.Recipe.inputCapacity;
+            model.Line.Restore(capacity-1,0,0);
+            city.helper.position=p.origin+p.intake;
+            var driver=new AssistantDriver(city.helper,new View(),field,model,city.sale,null,yard,city.crusher);
+            int amount=Mathf.Min(2,model.HelperSlots);
+            driver.Restore(true,amount,0,kind);
+            for(int i=0;i<500 && driver.Load>0;i++) driver.Tick(.1f);
+            Assert.Zero(driver.Load);
+            Assert.AreEqual(kind==Cargo.Cardboard?amount:0,yard.State.boxes);
+            int processed=kind==Cargo.Bottle && !sell ? 1 : 0;
+            Assert.AreEqual(capacity-1+processed,model.Line.Input);
+            Assert.AreEqual(kind==Cargo.Bottle ? (amount-processed)*model.Price(kind,Kiosk.Residential) : 0,model.Cash);
+        }
+
+        [Test]
+        public void PorterResumesBlocksLoadsOnlyAcceptedOrderAndSellsBales()
+        {
+            var c=city.config;
+            var p=c.factory;
+            park.Capture().running=true;
+            System.Array.Fill(yard.State.cleared,true);
+            yard.State.installed=c.playground.seats;
+            yard.State.paid=c.playground.pressCost;
+            yard.State.factory.moldPaid=p.moldCost;
+            yard.Refresh();
+            var porter=new ProductionPorter(yard,model,root.transform);
+            Assert.False(porter.Hire());
+            model.ContractIncome(p.porterCost);
+            Assert.True(porter.Hire());
+            Assert.False(porter.Hire());
+            yard.State.blocks=c.delivery.crates*p.blocksPerCrate;
+            porter.Tick(.1f);
+            Assert.Zero(yard.State.factory.porterCount);
+            yard.State.factory.delivery.Accept(c.delivery,false);
+            for(int i=0;i<50 && yard.State.factory.porterCount==0;i++) porter.Tick(.1f);
+            Assert.Greater(yard.State.factory.Carried(Cargo.Block),0);
+            Assert.Zero(yard.State.MissingPlastic(c.playground,model));
+            yard.Restore(JsonUtility.FromJson<Workshop>(JsonUtility.ToJson(yard.State)));
+            porter.Refresh();
+            yard.State.bales=2;
+            for(int i=0;i<2000;i++){
+                porter.Tick(.1f);
+                yard.State.factory.Advance(p,.1f);
+            }
+            var s=yard.State.factory;
+            Assert.AreEqual(c.delivery.crates,s.delivery.loaded);
+            Assert.AreEqual(Trip.Loading,s.delivery.phase);
+            Assert.Zero(s.blocks+s.crates+s.porterCount+yard.State.bales+yard.State.blocks);
+            Assert.AreEqual(2*c.trade.bale,model.Cash);
+        }
+
+        [Test]
+        public void PorterReturnsExcessWhenPlayerLoadsLastCrate()
+        {
+            var c=city.config;
+            park.Capture().running=true;
+            var s=yard.State.factory;
+            s.porterHired=true;
+            s.porterCargo=Cargo.Crate;
+            s.porterCount=1;
+            s.porterPosition=c.delivery.boarding;
+            s.delivery.phase=Trip.Loading;
+            s.delivery.loaded=c.delivery.crates;
+            var porter=new ProductionPorter(yard,model,root.transform);
+            porter.Tick(.1f);
+            Assert.AreEqual(1,s.crates);
+            Assert.Zero(s.porterCount);
+            Assert.AreEqual(c.delivery.crates,s.delivery.loaded);
+        }
+
+        [Test]
         public void FullSorterDispatchesGlassAndResumesMarketTripOnce()
         {
             park.Capture().running=true;

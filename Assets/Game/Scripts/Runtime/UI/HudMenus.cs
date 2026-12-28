@@ -542,14 +542,31 @@ namespace TrashEmpire
             scroll.movementType=ScrollRect.MovementType.Clamped;
             scroll.scrollSensitivity=step;
             int count=0, first=-1;
+            if(team && yard.Active && yard.Built){
+                var row=ui.Icon(content,Glyph.Plate,0,-step*(count+.5f),770,112,HudFactory.Top).rectTransform;
+                ui.Label(row,text["porter.title"],-103,26,520,40,24).color=Gold;
+                ui.Label(row,text["porter.route"],-103,-20,520,57,18);
+                if(factory.State.porterHired){
+                    ui.Label(row,text["porter.hired"],275,0,184,64,20).color=Mint;
+                } else {
+                    if(!focus.HasValue) first=count;
+                    int cost=model.Config.factory.porterCost;
+                    var hire=ui.Button(row,HudFactory.Center,275,0,188,64,()=>{
+                        if(factory.Porter.Hire()) Close();
+                    });
+                    hire.GetComponent<Button>().interactable=model.Cash>=cost;
+                    ui.Label(hire,text.Format("hire",cost),0,0,174,55,21);
+                }
+                count++;
+            }
             if(team && yard.State.salvageOpen){
-                var row=ui.Icon(content,Glyph.Plate,0,-step*.5f,770,112,HudFactory.Top).rectTransform;
+                var row=ui.Icon(content,Glyph.Plate,0,-step*(count+.5f),770,112,HudFactory.Top).rectTransform;
                 ui.Label(row,text["haul.name"],-103,23,520,42,24).color=Gold;
                 ui.Label(row,text["haul.route"],-103,-22,520,46,18);
                 if(yard.State.haulerHired){
                     ui.Label(row,text.Format("haul.jobs",salvage.Hauler.Count),275,0,190,80,19).color=Mint;
                 } else {
-                    if(!focus.HasValue) first=0;
+                    if(!focus.HasValue && first<0) first=count;
                     int cost=model.Config.salvage.haulerCost;
                     var hire=ui.Button(row,HudFactory.Center,275,0,188,64,()=>{
                         if(salvage.Hauler.Hire()) Close();

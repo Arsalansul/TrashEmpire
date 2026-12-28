@@ -1082,6 +1082,18 @@ MonoBehaviour:
     m_Localized: "Нанят · Грузов: {0}"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815734500
+    m_Localized: "Грузчик производства"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734501
+    m_Localized: "Бригада сдаёт сырьё в переработку. Грузчик продаёт тюки, носит блоки и грузит ящики по заказу."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734502
+    m_Localized: "Нанят"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815734111
     m_Localized: "Аэропорт открыт! Первый вылет"
     m_Metadata:

@@ -15,6 +15,8 @@ namespace TrashEmpire
         readonly IAssistantView view;
         readonly BottleField field;
         readonly ShiftModel model;
+        readonly Playground production;
+        readonly Vector3 crusher;
         readonly Vector3 sale;
         readonly Transform marketSale;
         Kiosk buyer;
@@ -29,9 +31,12 @@ namespace TrashEmpire
         int length;
         float searchDelay;
         float pickupRemaining;
+        bool sellRemainder;
 
-        public AssistantDriver(Transform actor, IAssistantView view, BottleField field, ShiftModel model, Vector3 sale, Transform marketSale = null)
+        public AssistantDriver(Transform actor, IAssistantView view, BottleField field, ShiftModel model, Vector3 sale, Transform marketSale = null, Playground production=null, Vector3 crusher=default)
         {
+            this.production=production;
+            this.crusher=crusher;
             this.actor = actor;
             this.view = view;
             this.field = field;
@@ -77,6 +82,12 @@ namespace TrashEmpire
                 0,yard.origin.z);
         }
 
+        bool Process => !sellRemainder && production!=null && production.State.factory.porterHired &&
+            production.Built && model.Operational(2) &&
+            (LoadKind==Cargo.Cardboard && Config.factory.routeCardboard && buyer==Kiosk.Playground ||
+             LoadKind==Cargo.Bottle && Config.factory.routeBottles && production.Reserve &&
+             model.Operational(0) && model.Has(Upgrade.Crusher) && model.Line.CanLoad);
+
         Vector3 DropOff()
         {
             var destination = model.Buyer(LoadKind) ?? Kiosk.Residential;
@@ -85,9 +96,9 @@ namespace TrashEmpire
                 buyer = destination;
                 deliveryStep = 0;
             }
-            if (buyer == Kiosk.Residential) return sale;
+            if (buyer == Kiosk.Residential) return Process ? crusher : sale;
             if (deliveryStep < 2) return Gate(buyer,deliveryStep);
-            return buyer == Kiosk.Market ? marketSale.position : Config.playground.origin + Config.playground.sale;
+            return buyer == Kiosk.Market ? marketSale.position : Config.playground.origin + (Process ? Config.playground.intake : Config.playground.sale);
         }
 
         void ContinueTrip()
@@ -163,12 +174,22 @@ namespace TrashEmpire
             if (returning)
             {
                 if (buyer != Kiosk.Residential && deliveryStep < 2) { deliveryStep++; return; }
+                bool processing=Process;
+                if(processing && LoadKind==Cargo.Bottle){
+                    while(Load>0 && model.Line.Load()) Load--;
+                    view.SetLoad(Load, model.HelperSlots, LoadKind);
+                    if(Load>0){ sellRemainder=true; model.ParkChanged(); return; }
+                }
                 waypoint = 0;
                 returnStep = deliveryStep;
                 deliveryStep = 0;
+                sellRemainder=false;
                 int count = Load;
                 Load = 0;
-                model.SellAssistantBatch(count,count * model.Price(LoadKind,buyer));
+                if(processing){
+                    if(LoadKind==Cargo.Cardboard) production.State.boxes+=count;
+                    model.ParkChanged();
+                } else model.SellAssistantBatch(count,count * model.Price(LoadKind,buyer));
                 LoadKind = Cargo.Bottle;
                 view.SetLoad(0, model.HelperSlots);
                 state = State.Searching;

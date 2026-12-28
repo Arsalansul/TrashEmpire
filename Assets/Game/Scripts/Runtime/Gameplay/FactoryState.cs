@@ -5,6 +5,13 @@ namespace TrashEmpire
     [Serializable]
     internal sealed class FactoryState
     {
+        public bool porterHired;
+        public Cargo porterCargo;
+        public int porterCount;
+        public float porterDelay;
+        public UnityEngine.Vector3 porterPosition;
+        public int Carried(Cargo kind)=>porterCargo==kind ? porterCount : 0;
+
         public int sortingPaid, workerPaid, moldPaid;
         public DeliveryState delivery = new();
         public int sortedTransit, saleLeg;
@@ -35,10 +42,10 @@ namespace TrashEmpire
                 }
                 if (glass == 0 || sorted == p.SortedCapacity) sortElapsed = 0;
             }
-            if (moldPaid >= p.moldCost && crates < p.capacity && blocks >= p.blocksPerCrate)
+            if (moldPaid >= p.moldCost && crates + Carried(Cargo.Crate) < p.capacity && blocks >= p.blocksPerCrate)
             {
                 moldElapsed += seconds;
-                while (moldElapsed >= p.moldSeconds && crates < p.capacity && blocks >= p.blocksPerCrate)
+                while (moldElapsed >= p.moldSeconds && crates + Carried(Cargo.Crate) < p.capacity && blocks >= p.blocksPerCrate)
                 {
                     moldElapsed -= p.moldSeconds;
                     blocks -= p.blocksPerCrate;
@@ -46,7 +53,7 @@ namespace TrashEmpire
                     crates++;
                     changed = true;
                 }
-                if (blocks < p.blocksPerCrate || crates == p.capacity) moldElapsed = 0;
+                if (blocks < p.blocksPerCrate || crates + Carried(Cargo.Crate) >= p.capacity) moldElapsed = 0;
             }
             return changed;
         }

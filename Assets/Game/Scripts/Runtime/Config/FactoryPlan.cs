@@ -5,6 +5,9 @@ namespace TrashEmpire
     [CreateAssetMenu(menuName = "Trash Empire/Factory")]
     public sealed class FactoryPlan : ScriptableObject
     {
+        [Min(1)] public int porterCost=1800, porterBatch=5;
+        [Min(.1f)] public float porterSpeed=4.5f, porterHandling=.45f;
+        public bool routeBottles=true, routeCardboard=true;
         public float focusLimit = -5;
         public Transform sorter, mold, worker, crate, sortedGlass;
         public Vector3 sortingPosition = new(-26.9f,0,-15), moldingPosition = new(-34,0,-15);

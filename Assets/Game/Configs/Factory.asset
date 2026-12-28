@@ -12,6 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0d94b1481c7c3694a9cdf0c6398ed7e8, type: 3}
   m_Name: Factory
   m_EditorClassIdentifier: TrashEmpire.Game::TrashEmpire.FactoryPlan
+  porterCost: 1800
+  porterBatch: 5
+  porterSpeed: 4.5
+  porterHandling: 0.45
+  routeBottles: 1
+  routeCardboard: 1
   focusLimit: -5
   sorter: {fileID: 8745348166366671087, guid: 785a2d228ad62644088cfce25b606600, type: 3}
   mold: {fileID: 4462962132579973236, guid: 669b674c29f2f1a4783d82ca9e575000, type: 3}

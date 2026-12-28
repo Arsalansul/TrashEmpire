@@ -68,7 +68,7 @@ namespace TrashEmpire
             {
                 var partner = new CollectorView(scene.helper, scene.bottlePrefab, config.assistantCapacity, config);
                 return new AssistantDriver(scene.helper, partner, resolver.Resolve<BottleField>(),
-                    resolver.Resolve<ShiftModel>(), scene.sale, scene.marketSale);
+                    resolver.Resolve<ShiftModel>(), scene.sale, scene.marketSale, resolver.Resolve<Playground>(), scene.crusher);
             }, Lifetime.Singleton);
 
             builder.Register<GameText>(Lifetime.Singleton);

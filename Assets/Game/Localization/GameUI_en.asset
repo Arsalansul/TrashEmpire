@@ -1034,6 +1034,18 @@ MonoBehaviour:
     m_Localized: "Hired · Loads: {0}"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815734500
+    m_Localized: "Production porter"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734501
+    m_Localized: "Crew sends materials for processing. Porter sells bales, moves blocks and loads ordered crates."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734502
+    m_Localized: "Hired"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815734111
     m_Localized: "Airport open! First departure"
     m_Metadata:

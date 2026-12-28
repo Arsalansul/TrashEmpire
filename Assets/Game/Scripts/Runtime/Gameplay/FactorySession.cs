@@ -20,6 +20,7 @@ namespace TrashEmpire
         readonly Vector3[] route;
         float cooldown;
 
+        public ProductionPorter Porter { get; }
         public Transform SorterView => sorter;
         public Transform MoldView => mold;
         public Transform WorkerView => worker;
@@ -49,6 +50,7 @@ namespace TrashEmpire
             p = plan;
             var root = new GameObject("Industrial production").transform;
             root.SetParent(city.transform,false);
+            Porter=new ProductionPorter(yard,model,root);
             sorter = Object.Instantiate(p.sorter,p.sortingPosition,Quaternion.identity,root);
             mold = Object.Instantiate(p.mold,p.moldingPosition,Quaternion.identity,root);
             worker = Object.Instantiate(p.worker,root);
@@ -82,6 +84,7 @@ namespace TrashEmpire
 
         public void Refresh()
         {
+            Porter.Refresh();
             sorter.gameObject.SetActive(Open && Sorting);
             mold.gameObject.SetActive(Open && Molding);
             worker.gameObject.SetActive(Open && Hired);
@@ -298,6 +301,7 @@ namespace TrashEmpire
 
         public bool Tick(float dt)
         {
+            Porter.Tick(dt);
             if (!Open || !Sorting) return false;
             if (Hired && (model.Operational(4) || State.sortedTransit>0 || State.saleLeg>0)) Carry(dt);
             var s = State;
@@ -315,7 +319,7 @@ namespace TrashEmpire
                 s.glass++;
             }
             else if (model.Operational(4) && Molding && Near(p.moldingPosition+p.intake) && model.Carries(Cargo.Block) &&
-                s.blocks < Mathf.Max(p.capacity,p.blocksPerCrate))
+                s.blocks+s.Carried(Cargo.Block) < Mathf.Max(p.capacity,p.blocksPerCrate))
             {
                 input = Cargo.Block;
                 s.blocks++;
