@@ -60,6 +60,7 @@ namespace TrashEmpire
         public bool Unloading => Busy && job==Job.Hangar;
         public bool DeparturePending { get; private set; }
         public void AcknowledgeDeparture()=>DeparturePending=false;
+        public ScrapHauler Hauler { get; }
         public AirFreight Freight { get; }
         public bool Crushing => Busy && job==Job.Crush;
         public int Section => part;
@@ -78,6 +79,7 @@ namespace TrashEmpire
             if(bay<0 || bay>=3) return false;
             int mask=15<<(bay*4);
             if((state.salvageMask&mask)!=mask) return false;
+            if(state.metalQueue?.Contains(bay+1)==true) return false;
             return !state.pendingFrame || state.carriedSection>0 && (state.carriedSection-1)/4!=bay;
         }
 
@@ -115,6 +117,7 @@ namespace TrashEmpire
 
         public void Tick(float dt)
         {
+            Hauler.Tick(dt);
             if(State.airportOpen && Freight.Tick(dt)) model.ParkChanged();
             if(!Busy) return;
             Elapsed+=dt;
@@ -129,6 +132,7 @@ namespace TrashEmpire
             this.yard=yard;
             this.city=city;
             plan=model.Config.salvage;
+            Hauler=new ScrapHauler(yard,model);
             Freight=new AirFreight(yard,plan);
         }
 
@@ -251,7 +255,10 @@ namespace TrashEmpire
                     s.scrapStep=part%4==0?1:2;
                     break;
                 case Job.Tires:income=plan.tireReward;s.scrapStep=0;break;
-                case Job.Crush:s.scrapStep=3;break;
+                case Job.Crush:
+                    if(s.haulerHired) Hauler.Enqueue();
+                    else s.scrapStep=3;
+                    break;
                 case Job.Melt:s.scrapStep=4;break;
                 case Job.Sell:
                     income=plan.metalReward;

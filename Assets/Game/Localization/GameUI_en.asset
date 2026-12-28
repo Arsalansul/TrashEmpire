@@ -1022,6 +1022,18 @@ MonoBehaviour:
     m_Localized: "Restore ${0}"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815734400
+    m_Localized: "Scrapyard hauler"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734401
+    m_Localized: "Takes pressed scrap to the furnace and sells the ingots"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734402
+    m_Localized: "Hired · Loads: {0}"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815734111
     m_Localized: "Airport open! First departure"
     m_Metadata:

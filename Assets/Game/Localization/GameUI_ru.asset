@@ -1070,6 +1070,18 @@ MonoBehaviour:
     m_Localized: "Восстановить ${0}"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815734400
+    m_Localized: "Перевозчик автосвалки"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734401
+    m_Localized: "Забирает металл из пресса, плавит и продаёт слитки"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734402
+    m_Localized: "Нанят · Грузов: {0}"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815734111
     m_Localized: "Аэропорт открыт! Первый вылет"
     m_Metadata:

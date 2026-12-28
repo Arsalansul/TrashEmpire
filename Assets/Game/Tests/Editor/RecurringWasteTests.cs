@@ -330,6 +330,47 @@ namespace TrashEmpire.Tests
         }
 
         [Test]
+        public void ScrapHaulerQueuesFramesAndPaysOnceAcrossReload()
+        {
+            var session=PrepareScrapyard();
+            var p=city.config.salvage;
+            var route=session.Hauler;
+            Assert.False(route.Hire());
+            model.ContractIncome(p.haulerCost);
+            Assert.True(route.Hire());
+            Assert.False(route.Hire());
+            var view=new SalvageAnimation(session,city,yard,new YardAudio());
+            city.worker.position=p.Yard(-8,5);
+            for(int i=0;i<2;i++){
+                yard.State.salvageMask|=15<<(4*i);
+                yard.State.pendingFrame=true;
+                yard.State.carriedSection=4*(i+1);
+                yard.State.scrapStep=2;
+                session.Act();
+                session.Tick(p.pressSeconds);
+                view.Tick(.1f);
+                Assert.Zero(yard.State.scrapStep);
+                Assert.AreEqual(-1,session.RequestedBay);
+            }
+            Assert.AreEqual(2,route.Count);
+            session.Tick(route.Arrival+.1f-route.Time);
+            Assert.True(route.Smelting);
+            view.Tick(.1f);
+            yard.Restore(JsonUtility.FromJson<Workshop>(JsonUtility.ToJson(yard.State)));
+            Assert.True(route.Smelting);
+            session.Tick(route.Duration-route.Time+.01f);
+            Assert.AreEqual(p.metalReward,model.Cash);
+            Assert.AreEqual(0,session.RequestedBay);
+            Assert.AreEqual(1,route.Count);
+            yard.Restore(JsonUtility.FromJson<Workshop>(JsonUtility.ToJson(yard.State)));
+            session.Tick(100);
+            session.Tick(100);
+            Assert.AreEqual(2*p.metalReward,model.Cash);
+            Assert.AreEqual(2,yard.State.vehicles);
+            Assert.Zero(route.Count);
+        }
+
+        [Test]
         public void RareCarsSurviveReloadAndOnlyChargeOnce()
         {
             var session=PrepareScrapyard();

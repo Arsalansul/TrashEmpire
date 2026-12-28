@@ -542,6 +542,23 @@ namespace TrashEmpire
             scroll.movementType=ScrollRect.MovementType.Clamped;
             scroll.scrollSensitivity=step;
             int count=0, first=-1;
+            if(team && yard.State.salvageOpen){
+                var row=ui.Icon(content,Glyph.Plate,0,-step*.5f,770,112,HudFactory.Top).rectTransform;
+                ui.Label(row,text["haul.name"],-103,23,520,42,24).color=Gold;
+                ui.Label(row,text["haul.route"],-103,-22,520,46,18);
+                if(yard.State.haulerHired){
+                    ui.Label(row,text.Format("haul.jobs",salvage.Hauler.Count),275,0,190,80,19).color=Mint;
+                } else {
+                    if(!focus.HasValue) first=0;
+                    int cost=model.Config.salvage.haulerCost;
+                    var hire=ui.Button(row,HudFactory.Center,275,0,188,64,()=>{
+                        if(salvage.Hauler.Hire()) Close();
+                    });
+                    hire.GetComponent<Button>().interactable=model.Cash>=cost;
+                    ui.Label(hire,text.Format("hire",cost),0,0,174,55,21);
+                }
+                count++;
+            }
             foreach(var id in UpgradeCatalog.Products)
             {
                 var item=Offers.Get(id);

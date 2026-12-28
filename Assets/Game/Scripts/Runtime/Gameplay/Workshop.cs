@@ -11,6 +11,9 @@ namespace TrashEmpire
     {
         public PlasticMode mode;
         public ProjectProgress projects = new();
+        public bool haulerHired;
+        public float haulSeconds;
+        public System.Collections.Generic.List<int> metalQueue;
         public bool aircraftContract;
         public bool salvageOpen, airportOpen, pendingFrame, airportRestored;
         public bool salvageAnnounced, airportAnnounced;

@@ -14,6 +14,8 @@ namespace TrashEmpire
         [Min(1)] public int aircraftContractReward=4000;
         public float spacing=7;
         [Header("Scrapyard animation")]
+        [Min(1)] public int haulerCost=3500;
+        [Min(.1f)] public float haulerSpeed=7, haulerUnloadSeconds=.65f;
         [Min(.1f)] public float stripSeconds=1.15f, pressSeconds=1.65f, meltSeconds=1.9f;
         [Min(.1f)] public float ramStroke=1.24f, liftHeight=1.5f, processWidth=2.2f;
         [Min(0)] public int sparks=15, smokePuffs=6;

@@ -1019,6 +1019,18 @@ MonoBehaviour:
     m_Key: "cars.restore"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815734400
+    m_Key: "haul.name"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734401
+    m_Key: "haul.route"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734402
+    m_Key: "haul.jobs"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815734111
     m_Key: "air.departure"
     m_Metadata:

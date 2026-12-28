@@ -15,7 +15,8 @@ namespace TrashEmpire
         readonly MeshRenderer renderer;
         readonly ScrapTow tow;
         Transform[] sparks, smoke;
-        Transform removed;
+        Transform removed, tug, bale, bars;
+        bool smelting;
         bool active, impact;
         float smokeTime;
         Vector3 offset;
@@ -84,10 +85,47 @@ namespace TrashEmpire
             audio.Play(Sound.Product);
         }
 
+        void DrawHauler(float dt)
+        {
+            if(!yard.State.haulerHired || !session.Inside || session.AtAirport) return;
+            var route=session.Hauler;
+            if(!tug){
+                tug=Object.Instantiate(plan.airportTug,route.Press,Quaternion.identity,city.transform).transform;
+                bale=Load(plan.compacted);
+                bars=Load(plan.ingots);
+            }
+            var position=route.Position();
+            var delta=position-tug.position;
+            if(delta.sqrMagnitude>.00001f)
+                tug.rotation=Quaternion.RotateTowards(tug.rotation,Quaternion.LookRotation(delta),plan.towTurnSpeed*dt);
+            tug.position=position;
+            bool toFurnace=route.Loaded && route.Time<route.Arrival;
+            bool toSale=route.Loaded && route.Time>=route.Ready;
+            if(bale.gameObject.activeSelf!=toFurnace) bale.gameObject.SetActive(toFurnace);
+            if(bars.gameObject.activeSelf!=toSale) bars.gameObject.SetActive(toSale);
+            if(route.Smelting && !smelting){
+                smoke??=Pool(plan.smoke,plan.smokePuffs);
+                smokeTime=plan.smokeSeconds;
+                audio.Play(Sound.Crusher);
+            }
+            smelting=route.Smelting;
+        }
+
+        Transform Load(GameObject prefab)
+        {
+            var item=Object.Instantiate(prefab.transform,tug,false);
+            var bounds=item.GetComponent<MeshFilter>().sharedMesh.bounds;
+            float scale=plan.carryWidth/Mathf.Max(bounds.size.x,Mathf.Max(bounds.size.y,bounds.size.z));
+            item.localScale=Vector3.one*scale;
+            item.localPosition=new Vector3(0,1.17f,-.61f)-bounds.center*scale;
+            return item;
+        }
+
         public void Tick(float dt)
         {
             if(!yard.State.salvageOpen) return;
             tow.Tick(dt);
+            DrawHauler(dt);
             if(smokeTime>0) Plume(dt);
             if(!session.Busy){
                 if(active) End();
@@ -121,6 +159,10 @@ namespace TrashEmpire
             } else {
                 float feed=Ease(t,0,.28f), depart=Ease(t,.76f,1);
                 float travel=feed-depart;
+                if(session.Crushing && yard.State.haulerHired){
+                    hand=session.Hauler.Press+Vector3.up;
+                    if(t<.5f) hand=city.worker.TransformPoint(plan.carryOffset)+Vector3.up*.72f;
+                }
                 center=Vector3.Lerp(hand,station,travel)+Vector3.up*(Mathf.Sin(travel*Mathf.PI)*.65f);
                 cargo.rotation=Quaternion.Slerp(city.worker.rotation,Quaternion.identity,travel);
                 width=Mathf.Lerp(plan.carryWidth,plan.processWidth,travel);

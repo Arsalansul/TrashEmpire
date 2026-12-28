@@ -168,6 +168,9 @@ MonoBehaviour:
     aircraftContractReward: 4000
     spacing: 7
     stripSeconds: 1.15
+    haulerCost: 3500
+    haulerSpeed: 7
+    haulerUnloadSeconds: 0.65
     pressSeconds: 1.65
     meltSeconds: 1.9
     ramStroke: 1.24
