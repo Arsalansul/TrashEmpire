@@ -191,18 +191,47 @@ namespace TrashEmpire
             }
         }
 
-        public void Repair(int area)
+        public void Risk(int area)
+        {
+            if(IsOpen || upkeep.State.districts[area].broken) return;
+            var p=upkeep.Plan;
+            int target=upkeep.RiskTarget(area);
+            var card=Districts(text["decay.danger"]);
+            ui.Label(card,text["civic.area"+area]+" · "+text["risk.name"+target],0,122,766,48,29).color=Gold;
+            ui.Label(card,text.Format("risk.before",p.critical,DistrictAlerts.Loss(text,target,p)),0,57,750,80,24);
+            ui.Label(card,text.Format("risk.future",upkeep.RepairCost(area),p.collapseSeconds/60f,upkeep.RebuildCost(area)),0,-25,750,70,22).color=Gold;
+            ui.Label(card,text["risk.clean"],0,-92,764,54,21).color=Mint;
+            bool guide=!delivery.Driving && upkeep.State.districts[area].Count>0;
+            var go=ui.Button(card,HudFactory.Center,0,-168,350,68,()=>{
+                if(guide){
+                    navigation.Choose(null);
+                    upkeep.Select(-1);
+                    upkeep.TrackLitter(area);
+                }
+                Close();
+            });
+            ui.Label(go,text[guide?"yard.path":"resume"],0,0,330,54,23);
+        }
+
+        public void Repair(int area)=>Repair(area,false);
+        public void Repair(int area,bool lesson)
         {
             if (IsOpen || !upkeep.State.districts[area].broken) return;
             var district=upkeep.State.districts[area];
-            var card=Window(text[district.ruined?"decay.rebuild":"nav.repair"],Glyph.Gear);
-            ui.Label(card,text[upkeep.Damage(area)],0,58,520,36,25).color=Gold;
-            int costAfterCollapse=upkeep.RepairCost(area)*upkeep.Plan.rebuildMultiplier;
-            string site=upkeep.State.districts[area].AmenityDown ? upkeep.RepairHint(area) : "repair.site"+area;
-            ui.Label(card,text[site],0,18,530,40,21);
-            ui.Label(card,district.ruined ? text.Format("decay.help",Mathf.CeilToInt(upkeep.Duration(area)-district.rebuildWork)) :
-                text.Format("decay.fix",upkeep.Plan.repairSeconds,upkeep.CollapseIn(area)/60,upkeep.CollapseIn(area)%60,costAfterCollapse),0,-34,530,68,19).color=Mint;
-            var walk=ui.Button(card,HudFactory.Center,-132,-116,250,64,() =>
+            var card=Districts(text[lesson?"risk.lesson":district.ruined?"decay.rebuild":"nav.repair"]);
+            int id=upkeep.RiskTarget(area);
+            var p=upkeep.Plan;
+            int seconds=upkeep.CollapseIn(area);
+            string site=district.AmenityDown ? upkeep.RepairHint(area) : "repair.site"+area;
+            string damage=district.ruined?text.Format("risk.lost",text["risk.name"+id]):text[upkeep.Damage(area)];
+            ui.Label(card,text["civic.area"+area]+" · "+damage,0,126,770,44,27).color=Gold;
+            ui.Label(card,lesson?text.Format("risk.lessonWhy",p.critical):text[site],0,78,764,52,21);
+            ui.Label(card,DistrictAlerts.Loss(text,id,p),0,27,756,52,23).color=Gold;
+            string details=district.ruined ? text.Format("decay.help",Mathf.CeilToInt(upkeep.Duration(area)-district.rebuildWork)) :
+                text.Format("risk.deadline",seconds/60,seconds%60,upkeep.RebuildCost(area),p.repairSeconds,p.rebuildSeconds);
+            ui.Label(card,details,0,-42,760,84,22).color=Mint;
+            ui.Label(card,lesson?text[site]:text["risk.keep"],0,-106,762,40,18);
+            var walk=ui.Button(card,HudFactory.Center,-183,-173,340,68,() =>
             {
                 if (!delivery.Driving && upkeep.Target!=area)
                 {
@@ -213,12 +242,12 @@ namespace TrashEmpire
             });
             ui.Label(walk,text[delivery.Driving || upkeep.Work>0 && upkeep.Target==area ? "resume" : "yard.path"],0,0,232,52,21);
             int cost=upkeep.RepairCost(area);
-            var pay=ui.Button(card,HudFactory.Center,132,-116,250,64,() =>
+            var pay=ui.Button(card,HudFactory.Center,183,-173,340,68,() =>
             {
                 if (upkeep.Service(area)) Close();
             });
             pay.GetComponent<Button>().interactable=model.Cash>=cost;
-            ui.Label(pay,text.Format("repair.instant",cost),0,0,232,52,21);
+            ui.Label(pay,text.Format(district.ruined?"risk.restore":"repair.instant",cost),0,0,320,52,21);
         }
 
         public void Collection(int selected)

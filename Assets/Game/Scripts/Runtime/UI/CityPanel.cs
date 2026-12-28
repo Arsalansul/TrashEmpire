@@ -18,6 +18,9 @@ namespace TrashEmpire
         readonly Image[] zones = new Image[ResidentState.Areas];
         readonly HudProgressBar[] progress = new HudProgressBar[ResidentState.Areas];
         readonly RepairRing ring;
+        readonly DistrictAlerts alerts;
+        public bool AlertVisible=>alerts.Visible;
+        public void Dispose()=>alerts.Dispose();
         readonly int[] countdown=new int[ResidentState.Areas];
         readonly string[] damage = new string[ResidentState.Areas];
         readonly Color alert = new Color32(255,117,87,255);
@@ -60,6 +63,7 @@ namespace TrashEmpire
                 previous[i] = (-2,false,false);
             }
             button.gameObject.SetActive(false);
+            alerts=new DistrictAlerts(ui,play,text,city,menus,model);
         }
 
         Color Tint(float anger) => anger >= city.Plan.warning ? alert :
@@ -108,7 +112,9 @@ namespace TrashEmpire
             {
                 city.Report = false;
                 Show(true);
+                return;
             }
+            alerts.Tick();
             int work = city.Work > 0 ? Mathf.CeilToInt(city.Duration(city.Target) - city.Work) : 0;
             int failures=0;
             for (int i = 0; i < levels.Length; i++)
@@ -194,9 +200,14 @@ namespace TrashEmpire
                     text.Format("civic.trash",d.Count,p.litterSlots);
                 if (d.ruined) info+="\n"+text["decay.ruins"];
                 else if (d.broken) info+="\n"+text.Format("decay.clock",city.CollapseIn(i)/60,city.CollapseIn(i)%60);
-                else if (d.anger>=p.warning) info+="\n"+text["decay.danger"];
+                else if (d.anger>=p.warning) info=text.Format("risk.target",text["risk.name"+city.RiskTarget(i)])+"\n"+text["risk.more"];
                 else if (city.Bonus(i)) info+="\n"+text.Format("civic.bonus",p.amenityReduction);
-                ui.Label(row,info,-10,0,190,54,19).color = d.broken ? alert : Color.white;
+                bool danger=!d.broken && d.anger>=p.warning;
+                if(danger){
+                    var detail=ui.Button(row,HudFactory.Center,-10,0,190,50,()=>{menus.Close();menus.Risk(area);});
+                    ui.Label(detail,info,0,0,184,48,17).color=concern;
+                }
+                else ui.Label(row,info,-10,0,190,54,19).color = d.broken ? alert : Color.white;
                 if (d.broken)
                 {
                     var guide = ui.Button(row,HudFactory.Center,142,0,108,50,() =>

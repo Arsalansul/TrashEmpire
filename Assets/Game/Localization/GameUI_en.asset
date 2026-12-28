@@ -1406,6 +1406,126 @@ MonoBehaviour:
     m_Localized: "Boosters"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815735400
+    m_Localized: "Crusher"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735401
+    m_Localized: "Fountain"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735402
+    m_Localized: "Press"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735403
+    m_Localized: "Dock"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735404
+    m_Localized: "Production line"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735405
+    m_Localized: "Carousel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735406
+    m_Localized: "Festival"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735407
+    m_Localized: "No crusher means no bottle processing."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735408
+    m_Localized: "Glass stops restocking. {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735409
+    m_Localized: "No new blocks or bales. The forklift stops."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735410
+    m_Localized: "No unloading or delivery payment until the dock is repaired."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735411
+    m_Localized: "Glass sorting and crate production stop."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735412
+    m_Localized: "The carousel stops. {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735413
+    m_Localized: "The festival pauses. {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735414
+    m_Localized: "At risk · {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735415
+    m_Localized: "Ruins · {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735416
+    m_Localized: "Breaks at {0}%. Clean up ›"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735417
+    m_Localized: "Rebuild for ${0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735418
+    m_Localized: "Collapse in {1}:{2:00} · ${0} → ${3} ›"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735419
+    m_Localized: "What will I lose? ›"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735420
+    m_Localized: "At {0}% anger residents will vandalize this site. {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735421
+    m_Localized: "Repair costs ${0}. After {1:0.#} minutes of play without repairs, it collapses. Rebuilding costs ${2}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735422
+    m_Localized: "Clean this district to bring anger down."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735423
+    m_Localized: "First act of vandalism"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735424
+    m_Localized: "Residents vandalize a site at {0}% anger. Keep the district clean to prevent it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735425
+    m_Localized: "Collapse in {0}:{1:00}. Rebuilding will cost ${2}. Work for free in the circle for {3}s now or {4}s after collapse."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735426
+    m_Localized: "Upgrades are kept. The timer pauses offline."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735450
+    m_Localized: "Anger grows twice as fast at the same litter level."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735451
+    m_Localized: "The {0}% reduction in anger growth is lost."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735452
+    m_Localized: "Save the {0}"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815734111
     m_Localized: "Airport open! First departure"
     m_Metadata:
@@ -1543,7 +1663,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1933097815526003
-    m_Localized: "Instant · ${0}"
+    m_Localized: "Repair for ${0}"
     m_Metadata:
       m_Items: []
   - m_Id: 1933097815526004

@@ -99,12 +99,19 @@ namespace TrashEmpire
             : city.config.projects.gardenPosition-city.config.projects.garlandOffset;
         public Vector3 FacilitySite(int area) => sites[area];
         public Vector3 Site(int area) => State.districts[area].AmenityDown ? AmenitySite(area) : sites[area];
+        // Predict with the same target selector used by ResidentState.Advance.
+        public int RiskTarget(int area)
+        {
+            var d=State.districts[area];
+            return (d.broken ? d.AmenityDown : TargetsAmenity(area)) ? area+3 : area;
+        }
+        public int RebuildCost(int area)=>BaseCost(area)*Plan.rebuildMultiplier;
         public string Damage(int area) => State.districts[area].AmenityDown ?
             (area==2 ? "civic.rideBroken" : "civic.festivalBroken") : "civic.damage"+area;
         public string RepairHint(int area) => State.districts[area].AmenityDown ?
             (area==2 ? "civic.fixRide" : "civic.fixFestival") : "civic.fix"+area;
         public int RepairCost(int area) => BaseCost(area)*(State.districts[area].ruined ? Plan.rebuildMultiplier : 1);
-        int BaseCost(int area) => State.districts[area].AmenityDown ?
+        int BaseCost(int area) => RiskTarget(area)>=ResidentState.Areas ?
             (area==2 ? Plan.carouselCost : Plan.festivalRepairCost) : Plan.Cost(area);
 
         public void Resume(long now, BottleField field)

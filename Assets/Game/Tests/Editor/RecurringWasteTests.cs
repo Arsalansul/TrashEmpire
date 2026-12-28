@@ -1056,6 +1056,80 @@ namespace TrashEmpire.Tests
         }
 
         [Test]
+        public void IncidentForecastMatchesActualTargetAndPrice()
+        {
+            System.Array.Fill(yard.State.cleared,true);
+            yard.State.installed=city.config.playground.seats;
+            park.Capture().running=true;
+            var d=model.Residents.districts[2];
+            d.litter=(1<<plan.litterSlots)-1;
+            d.anger=plan.warning;
+            Assert.AreEqual(DistrictAlerts.Stage.Risk,DistrictAlerts.StageOf(d,plan));
+            Assert.AreEqual(5,upkeep.RiskTarget(2));
+            int price=upkeep.RebuildCost(2);
+            d.anger=plan.critical;
+            model.Residents.Advance(plan,3,.1f,amenities:1<<2);
+            Assert.AreEqual(5,upkeep.RiskTarget(2));
+            Assert.AreEqual(DistrictAlerts.Stage.Broken,DistrictAlerts.StageOf(d,plan));
+            d.brokenSeconds=plan.smokeSeconds;
+            Assert.AreEqual(DistrictAlerts.Stage.Urgent,DistrictAlerts.StageOf(d,plan));
+            d.ruined=true;
+            Assert.AreEqual(DistrictAlerts.Stage.Ruins,DistrictAlerts.StageOf(d,plan));
+            Assert.AreEqual(price,upkeep.RepairCost(2));
+            d.Repair(plan);
+            Assert.AreEqual(2,upkeep.RiskTarget(2));
+            Assert.AreEqual(DistrictAlerts.Stage.Safe,DistrictAlerts.StageOf(d,plan));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void VandalismWindowsShowImpactAndBothCosts(bool broken)
+        {
+            var cam=root.AddComponent<Camera>();
+            var rt=RenderTexture.GetTemporary(960,540,24);
+            var previous=RenderTexture.active;
+            var image=new Texture2D(960,540,TextureFormat.RGB24,false);
+            try{
+                cam.targetTexture=rt;
+                var canvas=new GameObject("Risk preview",typeof(Canvas)).GetComponent<Canvas>();
+                canvas.transform.SetParent(root.transform,false);
+                canvas.renderMode=RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera=cam;
+                canvas.planeDistance=1;
+                using var ui=new HudFactory(new YardAudio());
+                var parent=(RectTransform)canvas.transform;
+                var play=ui.Rect(parent,"Play",HudFactory.Center,0,0,100,100);
+                var text=new GameText(city.config,new CityStorage());
+                city.marketSale=Point(15);
+                city.deliveryVan=Point(20);
+                var factory=new FactorySession(upkeep,city,city.config.factory,model,yard,park,market,null);
+                var delivery=new DeliverySession(city,null,model,factory,yard,null,null,city.config.delivery);
+                var menus=new HudMenus(null,null,ui,parent,play,cam,model,null,text,yard,factory,delivery,upkeep,null,null,null);
+                var d=model.Residents.districts[1];
+                d.broken=broken;
+                d.litter=(1<<plan.litterSlots)-1;
+                d.anger=plan.warning;
+                Canvas.ForceUpdateCanvases();
+                if(broken) menus.Repair(1,true); else menus.Risk(1);
+                Canvas.ForceUpdateCanvases();
+                string content=string.Join(" ",System.Array.ConvertAll(canvas.GetComponentsInChildren<UnityEngine.UI.Text>(),t=>t.text));
+                StringAssert.Contains(DistrictAlerts.Loss(text,1,plan),content);
+                StringAssert.Contains(upkeep.RebuildCost(1).ToString(),content);
+                StringAssert.Contains(upkeep.RepairCost(1).ToString(),content);
+                cam.Render();
+                RenderTexture.active=rt;
+                image.ReadPixels(new Rect(0,0,960,540),0,0);
+                image.Apply();
+                System.IO.File.WriteAllBytes(broken?"Temp/incident.png":"Temp/risk.png",image.EncodeToPNG());
+            }finally{
+                cam.targetTexture=null;
+                RenderTexture.active=previous;
+                RenderTexture.ReleaseTemporary(rt);
+                Object.DestroyImmediate(image);
+            }
+        }
+
+        [Test]
         public void RuinsCanBeRebuiltInPartsOrPaidFor()
         {
             model.AdvanceProduction(plan.tutorialSeconds);

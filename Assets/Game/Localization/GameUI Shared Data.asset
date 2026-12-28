@@ -1403,6 +1403,126 @@ MonoBehaviour:
     m_Key: "boost.title"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815735400
+    m_Key: "risk.name0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735401
+    m_Key: "risk.name1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735402
+    m_Key: "risk.name2"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735403
+    m_Key: "risk.name3"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735404
+    m_Key: "risk.name4"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735405
+    m_Key: "risk.name5"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735406
+    m_Key: "risk.name6"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735407
+    m_Key: "risk.loss0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735408
+    m_Key: "risk.loss1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735409
+    m_Key: "risk.loss2"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735410
+    m_Key: "risk.loss3"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735411
+    m_Key: "risk.loss4"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735412
+    m_Key: "risk.loss5"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735413
+    m_Key: "risk.loss6"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735414
+    m_Key: "risk.target"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735415
+    m_Key: "risk.lost"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735416
+    m_Key: "risk.prevent"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735417
+    m_Key: "risk.restore"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735418
+    m_Key: "risk.prices"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735419
+    m_Key: "risk.more"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735420
+    m_Key: "risk.before"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735421
+    m_Key: "risk.future"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735422
+    m_Key: "risk.clean"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735423
+    m_Key: "risk.lesson"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735424
+    m_Key: "risk.lessonWhy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735425
+    m_Key: "risk.deadline"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735426
+    m_Key: "risk.keep"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735450
+    m_Key: "risk.double"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735451
+    m_Key: "risk.slow"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735452
+    m_Key: "risk.urgent"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815734111
     m_Key: "air.departure"
     m_Metadata:

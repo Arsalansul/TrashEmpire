@@ -2,7 +2,7 @@ namespace TrashEmpire
 {
     [System.Flags]
     internal enum Lessons { None = 0, Disabled = 1, Recycling = 2, Residents = 4, Freight = 8, Movement = 16, Press = 32, ReplayFreight = 64,
-        Magnet = 128, Filter = 256 }
+        Magnet = 128, Filter = 256, Vandalism = 512 }
 
     // Derive the step from live objectives. Only persist lessons that can't be inferred from inventory.
     internal sealed class ShiftTutorial
