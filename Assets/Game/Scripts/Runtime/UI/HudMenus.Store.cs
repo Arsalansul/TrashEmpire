@@ -22,9 +22,13 @@ namespace TrashEmpire
                 shadow.effectColor=new Color(0,0,.1f,.68f);
             }
             void Hit(float x,float y,float w,float h,UnityEngine.Events.UnityAction click,bool enabled){
+                if(!enabled){
+                    // The active button is painted into StorePanel. Cover it completely.
+                    ui.Icon(panel,Glyph.Plate,x-768,512-y,w+24,h+14);
+                    return;
+                }
                 var rect=ui.Button(panel,HudFactory.Center,x-768,512-y,w,h,click);
-                rect.GetComponent<Image>().color=enabled?Color.clear:new Color(.04f,.04f,.16f,.48f);
-                rect.GetComponent<Button>().interactable=enabled;
+                rect.GetComponent<Image>().color=Color.clear;
             }
             Label(text.Format("cash",model.Cash),294,52,330,88,62);
             Label(text["store.title"],768,50,590,98,80);

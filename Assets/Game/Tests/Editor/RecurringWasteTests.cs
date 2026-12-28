@@ -687,8 +687,9 @@ namespace TrashEmpire.Tests
             Assert.AreEqual("dev.max",model.Development.Lock(Investment.Crusher,yard.State,model));
         }
 
-        [Test]
-        public void StorePanelHasSixActionsAndFitsLandscape()
+        [TestCase(true)]
+        [TestCase(false)]
+        public void StorePanelActionsFitLandscape(bool paymentsEnabled)
         {
             var cam=root.AddComponent<Camera>();
             var rt=RenderTexture.GetTemporary(960,640,24);
@@ -704,20 +705,20 @@ namespace TrashEmpire.Tests
                 using var ui=new HudFactory(new YardAudio());
                 var parent=(RectTransform)canvas.transform;
                 var play=ui.Rect(parent,"Play",HudFactory.Center,0,0,100,100);
-                var store=new StoreService(model,new Payments(new EditorPayments(),yard,null));
+                var store=new StoreService(model,new Payments(paymentsEnabled?new EditorPayments():new DisabledPayments(),yard,null));
                 var text=new GameText(city.config,new CityStorage());
                 model.ContractIncome(2480);
                 Canvas.ForceUpdateCanvases();
                 new HudMenus(store,null,ui,parent,play,cam,model,null,text,yard,null,null,upkeep,null,null,null).Store();
                 Canvas.ForceUpdateCanvases();
-                Assert.AreEqual(7,canvas.GetComponentsInChildren<UnityEngine.UI.Button>().Length);
+                Assert.AreEqual(paymentsEnabled?7:4,canvas.GetComponentsInChildren<UnityEngine.UI.Button>().Length);
                 var card=parent.Find("Overlay/Store") as RectTransform;
                 Assert.LessOrEqual(card.rect.width*card.localScale.x,parent.rect.width);
                 cam.Render();
                 RenderTexture.active=rt;
                 image.ReadPixels(new Rect(0,0,960,640),0,0);
                 image.Apply();
-                System.IO.File.WriteAllBytes("Temp/store-check.png",image.EncodeToPNG());
+                System.IO.File.WriteAllBytes(paymentsEnabled?"Temp/store-check.png":"Temp/store-off.png",image.EncodeToPNG());
             } finally {
                 cam.targetTexture=null;
                 RenderTexture.active=previous;

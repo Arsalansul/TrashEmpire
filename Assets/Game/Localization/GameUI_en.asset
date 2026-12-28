@@ -1315,7 +1315,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1933097815734911
-    m_Localized: "+{0} pp · ${1}"
+    m_Localized: "Next {0}% · ${1}"
     m_Metadata:
       m_Items: []
   - m_Id: 1933097815734912

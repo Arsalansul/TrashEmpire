@@ -307,11 +307,15 @@ namespace TrashEmpire
             ui.Label(button,text[next],0,0,430,52,24);
         }
 
-        string ProjectEffect(int id)
+        int ProjectPercent(int id)
         {
             var p=model.Config.projects;
             int percent=id==0 ? p.recoveryBonus : id==1 ? p.deliveryBonus : p.helperBonus;
-            return text.Format("city.perk"+id,percent+model.Bonus((Investment)((int)Investment.Fountain+id)));
+            return percent+model.Bonus((Investment)((int)Investment.Fountain+id));
+        }
+
+        string ProjectEffect(int id){
+            return text.Format("city.perk"+id,ProjectPercent(id));
         }
 
         public void Projects()

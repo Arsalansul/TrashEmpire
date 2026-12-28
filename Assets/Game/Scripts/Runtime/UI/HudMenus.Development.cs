@@ -41,7 +41,10 @@ namespace TrashEmpire
                     Catalog(CatalogTab.Develop);
                 });
                 button.GetComponent<Button>().interactable=model.Cash>=price;
-                ui.Label(button,text.Format(category==1?"dev.points":"dev.percent",gain,price),0,0,204,56,19);
+                string offer=category==1
+                    ? text.Format("dev.points",ProjectPercent((int)id-4)+gain,price)
+                    : text.Format("dev.percent",gain,price);
+                ui.Label(button,offer,0,0,204,56,19);
             }
         }
     }
