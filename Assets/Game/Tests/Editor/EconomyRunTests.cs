@@ -41,6 +41,10 @@ namespace TrashEmpire.Tests
         int marketLoads,glassSold;
         float glassTripTime;
         float sorterBlocked;
+        bool fullRun;
+        int claims;
+        SalvageSession east;
+        ScrapTow tow;
 
         [SetUp]
         public void Setup()
@@ -63,6 +67,8 @@ namespace TrashEmpire.Tests
             navigation=new CityNavigation(city,m,upkeep,yard,factory,delivery);
             marketLoads=glassSold=0;
             glassTripTime=sorterBlocked=0;
+            fullRun=false;
+            claims=0;
             stage="start";
             helperCash=processedGlass=0;
             travel=waiting=previous=0;
@@ -80,6 +86,15 @@ namespace TrashEmpire.Tests
 
         void Step()
         {
+            if(fullRun){
+                m.Journal.Advance(Dt,m,yard,park);
+                long now=100000+(long)m.Elapsed;
+                upkeep.RefreshRequests(now);
+                for(int i=0;i<DistrictRequests.Areas;i++)
+                    if(yard.State.ClaimRequest(i,m,now)) claims++;
+                east.Tick(Dt);
+                tow.Tick(Dt);
+            }
             if(m.Elapsed>5400 || m.Elapsed-previous>1500)
                 Assert.Fail($"Stall after {stage}, t={m.Elapsed}, {At} {m.Load} x{m.Count}, cash {m.Cash}, clean {m.Cleaned}/{park.Clean}/{yard.Total-yard.State.Clean}/{market.Clean}, {yard.State.blocks} blocks, {yard.State.boxes} boxes {yard.State.bales} bales, {helperCash} helper");
             // Isolate route economics from incidents. Damage and recovery have separate tests.
@@ -404,12 +419,79 @@ namespace TrashEmpire.Tests
             }
             Mark("finish");
             Debug.Log($"ROUTES market loads={marketLoads}, sorted sold={glassSold} in {glassTripTime:F0}s, full sorter before molder={sorterBlocked:F0}s");
-            Assert.That(m.Elapsed,Is.InRange(30f*60,60f*60));
-            Assert.Positive(glassSold);
+            if(!fullRun) Assert.That(m.Elapsed,Is.InRange(30f*60,60f*60));
+            if(!fullRun) Assert.Positive(glassSold);
             Assert.Positive(helperCash);
             Assert.AreEqual(1,delivery.State.completed);
             Assert.AreEqual(m.Total,m.Cleaned);
             Assert.True(park.Running && yard.Finished && market.Clear);
+        }
+
+        [Test]
+        public void FullRunToAirport()
+        {
+            fullRun=true;
+            speed=c.moveSpeed;
+            east=new SalvageSession(m,yard,city);
+            tow=new ScrapTow(city,east);
+            helper=new AssistantDriver(city.helper,this,field,m,city.sale,city.marketSale,yard,city.crusher);
+            Quarter();
+            Assert.True(yard.State.rewards.ClaimDay(m,100000));
+            Park();
+            ClearPlayground();
+            Carousel();
+            Market();
+            Industry();
+            Contract();
+            if(m.Carries(Cargo.Bale)) CashBales();
+            if(m.AllowsPickup(Cargo.Bale)) m.TogglePickup(PickupBlock.Products);
+            Assert.True(factory.Porter.Hire());
+            while(delivery.State.completed<c.salvage.trips || m.Cash<c.salvage.admission){
+                delivery.Accept(true);
+                Walk(West);
+                while(yard.State.MissingPlastic(p,m)>m.Line.Input+m.Line.Output){
+                    Street(m.Capacity,true);
+                    Crush();
+                }
+                Walk(West);
+                Walk(new Vector3(c.industry.entranceX,0,p.origin.z-p.halfSize.y));
+                Walk(c.delivery.boarding);
+                while(!delivery.Ready) Wait(Dt);
+                delivery.Board();
+                Assert.True(delivery.Driving);
+                while(delivery.Driving){
+                    var delta=c.delivery.Point(delivery.State.waypoint)-delivery.Position;
+                    delivery.Advance(Dt,new Vector2(delta.x,delta.z).normalized);
+                    Step();
+                }
+                Mark("repeat");
+            }
+            Assert.True(east.TryUnlock(false));
+            Debug.Log($"FULLRUN yard t={m.Elapsed:F0} trips={delivery.State.completed} balance={m.Cash}");
+            Walk(c.salvage.Entry);
+            Walk(c.salvage.Yard(-7,-3));
+            Mark("yard entry");
+            while(!east.CanUnlock(true)){
+                if(!yard.State.haulerHired && m.Cash>=c.salvage.haulerCost) east.Hauler.Hire();
+                east.Guide();
+                Walk(east.Target);
+                east.Act();
+                do { Step(); } while(east.Busy);
+            }
+            Assert.True(east.TryUnlock(true));
+            Debug.Log($"FULLRUN airport t={m.Elapsed:F0} cars={yard.State.vehicles} balance={m.Cash}");
+            Walk(c.salvage.YardDoor);
+            Walk(c.salvage.AirDoor);
+            while(!yard.State.airportRestored){
+                east.Guide();
+                Walk(east.Target);
+                east.Act();
+                do { Step(); } while(east.Busy);
+            }
+            Debug.Log($"FULLRUN restored t={m.Elapsed:F0} claims={claims} balance={m.Cash}");
+            Assert.Positive(claims);
+            Assert.AreEqual(m.Cash,m.Journal.earned-m.Journal.spent);
+            Assert.LessOrEqual(m.Journal.recent.Count,c.journalSize);
         }
 
         [TestCase(1f)]

@@ -111,10 +111,12 @@ namespace TrashEmpire
             bag.Remove(kind);
             Notify();
         }
-        internal int Pay(int due)
+        internal EconomyJournal Journal { get; set; }
+        internal int Pay(int due,[System.Runtime.CompilerServices.CallerMemberName] string source="")
         {
             int amount = Math.Min(Cash, due);
             Cash -= amount;
+            if(amount>0) Journal?.Record(this,source,-amount);
             return amount;
         }
         internal void ParkChanged() => Notify();
@@ -193,6 +195,7 @@ namespace TrashEmpire
                 {
                     delivery -= Config.district.deliveryInterval;
                     Cash += Line.Recipe.unitPrice;
+                    Journal?.Record(this,"conveyor",Line.Recipe.unitPrice);
                     Sold++;
                     changed = true;
                 }
@@ -217,9 +220,10 @@ namespace TrashEmpire
             return true;
         }
 
-        internal void ContractIncome(int amount)
+        internal void ContractIncome(int amount,[System.Runtime.CompilerServices.CallerMemberName] string source="")
         {
             Cash += amount;
+            Journal?.Record(this,source,amount);
             Notify();
         }
 
@@ -227,7 +231,9 @@ namespace TrashEmpire
         {
             if (count <= 0) return;
             Sold += count;
-            Cash += revenue ?? count * Config.salePrice;
+            int income=revenue ?? count * Config.salePrice;
+            Cash += income;
+            Journal?.Record(this,"crew",income);
             Notify();
         }
 
@@ -277,7 +283,9 @@ namespace TrashEmpire
             if (!item.HasValue) return;
             Sold++;
             if (!assistant && item.Value == Cargo.Flakes) Tutorial.Complete(Lessons.Recycling);
-            Cash += assistant ? Config.salePrice : Price(item.Value,kiosk);
+            int income=assistant ? Config.salePrice : Price(item.Value,kiosk);
+            Cash += income;
+            Journal?.Record(this,assistant?"crew":kiosk.ToString(),income);
             if (!assistant) bag.Remove(item.Value);
             Notify();
         }
@@ -330,7 +338,11 @@ namespace TrashEmpire
             {
                 var quests = Config.district.quests;
                 while (Completed < quests.Length && quests[Completed].Met(this))
-                    Cash += quests[Completed++].reward;
+                {
+                    int reward=quests[Completed++].reward;
+                    Cash += reward;
+                    Journal?.Record(this,"quest",reward);
+                }
             }
             Changed?.Invoke();
         }
@@ -341,6 +353,7 @@ namespace TrashEmpire
             int contribution = Math.Min(Cash, Remaining);
             Paid += contribution;
             Cash -= contribution;
+            Journal?.Record(this,upgrade.ToString(),-contribution);
             if (Remaining == 0)
             {
                 Next++;

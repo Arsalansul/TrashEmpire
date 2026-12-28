@@ -147,6 +147,7 @@ namespace TrashEmpire
             if (!hud.IsOpen && finale.Tick(Time.deltaTime)) return false;
             if (input.PausePressed) hud.TogglePause();
             if (hud.IsOpen) { player.CancelDrag(); save.Tick(0); return false; }
+            yard.State.journal.Advance(Time.deltaTime,model,yard,park);
             upkeep.Tick(Time.deltaTime, delivery.Driving, incidentReady, field);
             float work=delivery.Driving ? 0 : upkeep.Work;
             salvage.Tick(Time.deltaTime);

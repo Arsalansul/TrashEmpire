@@ -35,7 +35,7 @@ namespace TrashEmpire
         public bool Hire()
         {
             if(!State.salvageOpen || State.haulerHired || model.Cash<plan.haulerCost) return false;
-            model.Pay(plan.haulerCost);
+            model.Pay(plan.haulerCost,"hauler");
             State.haulerHired=true;
             model.ParkChanged();
             return true;

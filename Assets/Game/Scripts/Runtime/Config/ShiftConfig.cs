@@ -12,6 +12,8 @@ namespace TrashEmpire
         public IndustryPlan industry = new();
         public SalvagePlan salvage = new();
         public ProjectPlan projects = new();
+        public bool trackEconomy=true, logEconomy;
+        [Min(1)] public int journalSize=128;
         public RewardPlan rewards=new();
         public ResidentPlan residents = new();
         public FeedbackPlan feedback = new();

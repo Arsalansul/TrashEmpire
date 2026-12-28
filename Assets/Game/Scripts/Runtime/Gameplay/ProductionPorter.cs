@@ -31,7 +31,7 @@ namespace TrashEmpire
         public bool Hire()
         {
             if(!yard.Active || !yard.Built || State.porterHired || model.Cash<plan.porterCost) return false;
-            model.Pay(plan.porterCost);
+            model.Pay(plan.porterCost,"porter");
             State.porterHired=true;
             model.ParkChanged();
             return true;

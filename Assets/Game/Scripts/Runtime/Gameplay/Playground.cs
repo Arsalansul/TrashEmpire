@@ -112,6 +112,7 @@ namespace TrashEmpire
         public void Restore(Workshop saved)
         {
             State = saved ?? new Workshop { truck = p.truckRoute[0], refill = p.refill };
+            model.Journal=State.journal??=new EconomyJournal();
             State.rewards??=new CityRewards();
             State.requests??=new DistrictRequests();
             System.Array.Resize(ref State.requests.slots,DistrictRequests.Areas);
@@ -148,7 +149,7 @@ namespace TrashEmpire
         public void Buy(bool team)
         {
             if (!CanBuy(team)) return;
-            int amount = model.Pay(Due(team));
+            int amount = model.Pay(Due(team),team?"loader":"press");
             if (team) State.hired += amount; else State.paid += amount;
             model.ParkChanged();
         }

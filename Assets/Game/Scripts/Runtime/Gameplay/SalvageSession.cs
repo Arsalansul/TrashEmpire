@@ -42,7 +42,7 @@ namespace TrashEmpire
         public bool TryUnlock(bool airport)
         {
             if (!CanUnlock(airport)) return false;
-            model.Pay(airport ? plan.flightsCost : plan.admission);
+            model.Pay(airport ? plan.flightsCost : plan.admission,airport?"airport":"scrapyard");
             if (airport) State.airportOpen=true;
             else State.salvageOpen=true;
             Refresh();
@@ -294,7 +294,7 @@ namespace TrashEmpire
             }
             Refresh();
             if (s.scrapStep==0) s.carriedSection=0;
-            if(income>0)model.ContractIncome(income);
+            if(income>0)model.ContractIncome(income,job.ToString());
             else model.ParkChanged();
         }
     }

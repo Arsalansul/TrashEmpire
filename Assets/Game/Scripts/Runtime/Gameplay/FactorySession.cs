@@ -102,7 +102,7 @@ namespace TrashEmpire
         public void Buy(bool team)
         {
             if (!Open || Locked(team) || Due(team)==0 || model.Cash==0) return;
-            int amount = model.Pay(Due(team));
+            int amount = model.Pay(Due(team),team?"sorter_worker":Sorting?"molder":"sorter");
             bool completing = amount == Due(team);
             if (team) State.workerPaid += amount;
             else if (!Sorting) State.sortingPaid += amount;

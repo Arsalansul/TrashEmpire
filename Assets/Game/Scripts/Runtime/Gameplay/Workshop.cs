@@ -9,6 +9,7 @@ namespace TrashEmpire
     [Serializable]
     internal sealed class Workshop
     {
+        public EconomyJournal journal=new();
         public CityRewards rewards=new();
         public DistrictRequests requests=new();
 

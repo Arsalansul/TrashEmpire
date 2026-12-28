@@ -264,6 +264,9 @@ MonoBehaviour:
     lights: {fileID: 4705857693957673937, guid: d946aaf1112bcfd4180e1775a2059a03, type: 3}
     sunset: {fileID: 5962666090666178650, guid: ee6e06afd2c93b743bcdbd7e2d735c87, type: 3}
     lagoon: {fileID: 4655377808445454029, guid: 37c4e5a1d82057747af557fa03a3b93e, type: 3}
+  trackEconomy: 1
+  logEconomy: 0
+  journalSize: 128
   rewards:
     day1: 25
     day2: 40
