@@ -146,7 +146,7 @@ namespace TrashEmpire
         public float JoystickRadius => model.Config.joystickRadius * canvas.scaleFactor;
 
         [VContainer.Inject]
-        public ShiftHud(SalvageSession salvage, CityNavigation navigation, ProjectOpening opening, ProjectView projects, CityUpkeep upkeep, DeliverySession delivery, FactorySession factory, MarketSession trade, Playground yard, ParkSession park, GameText text, ShiftModel model, Camera camera, CityShift scene, HudFactory ui)
+        public ShiftHud(StoreService store,SalvageSession salvage, CityNavigation navigation, ProjectOpening opening, ProjectView projects, CityUpkeep upkeep, DeliverySession delivery, FactorySession factory, MarketSession trade, Playground yard, ParkSession park, GameText text, ShiftModel model, Camera camera, CityShift scene, HudFactory ui)
         {
             this.upkeep = upkeep;
             this.projects = projects;
@@ -227,7 +227,9 @@ namespace TrashEmpire
             ui.Icon(bag, Glyph.Pack, -38, 2, 46, 46);
             load = ui.Label(bag, "", 19, 1, 76, 37, 23);
             arrow = ui.Icon(play, Glyph.Arrow, 0, 0, 45, 45, Vector2.zero).rectTransform;
-            menus = new HudMenus(navigation,ui, root, play, camera, model, joystick, text, yard, factory, delivery, upkeep, projects, opening,salvage);
+            menus = new HudMenus(store,navigation,ui, root, play, camera, model, joystick, text, yard, factory, delivery, upkeep, projects, opening,salvage);
+            var plus=ui.Button(play,Vector2.up,245,-48,58,58,menus.Store);
+            ui.Label(plus,"+",0,2,52,51,38);
             var projectButton = ui.Button(play,Vector2.up,143,-168,258,54,menus.Projects);
             rewardsButton=ui.Button(play,Vector2.up,143,-168,258,54,menus.Rewards);
             ui.Icon(rewardsButton,Glyph.Coin,-100,0,38,38);

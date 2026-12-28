@@ -58,8 +58,12 @@ namespace TrashEmpire
 
         public void Dispose()
         {
-            foreach (var icon in cargo) Object.Destroy(icon);
-            foreach (var sprite in sprites) Object.Destroy(sprite);
+            void Release(Sprite sprite){
+                if(Application.isPlaying) Object.Destroy(sprite);
+                else Object.DestroyImmediate(sprite);
+            }
+            foreach (var icon in cargo) Release(icon);
+            foreach (var sprite in sprites) Release(sprite);
         }
 
         public RectTransform Rect(Transform parent, string name, Vector2 anchor, float x, float y, float w, float h)

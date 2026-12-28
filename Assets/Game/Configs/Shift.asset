@@ -267,6 +267,20 @@ MonoBehaviour:
   trackEconomy: 1
   logEconomy: 0
   journalSize: 128
+  store:
+    walkCost: 120
+    plantCost: 180
+    crewCost: 150
+    seconds: 180
+    walk: 1.5
+    plant: 2
+    crew: 1.5
+    purse: 1000
+    safe: 5000
+    starter: 2000
+    purseId: coins_small
+    safeId: coins_large
+    starterId: starter
   rewards:
     day1: 25
     day2: 40

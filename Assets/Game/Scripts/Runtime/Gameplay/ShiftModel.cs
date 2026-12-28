@@ -111,6 +111,9 @@ namespace TrashEmpire
             bag.Remove(kind);
             Notify();
         }
+        internal BoostState Boosts=new();
+        internal float PlantSpeed=>Boosts.plant>0 ? Config.store.plant : 1;
+        internal float CrewSpeed=>Boosts.crew>0 ? Config.store.crew : 1;
         internal EconomyJournal Journal { get; set; }
         internal int Pay(int due,[System.Runtime.CompilerServices.CallerMemberName] string source="")
         {
@@ -201,7 +204,7 @@ namespace TrashEmpire
                 }
             }
             if (reserve || Line.Output == 0) delivery = 0;
-            if (Operational(0)) changed |= Line.Advance(dt);
+            if (Operational(0)) changed |= Line.Advance(dt*PlantSpeed);
             if (changed) Notify();
         }
 

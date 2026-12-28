@@ -10,6 +10,7 @@ namespace TrashEmpire
     internal sealed class Workshop
     {
         public System.Collections.Generic.List<string> purchaseTokens=new();
+        public BoostState boosts=new();
         public EconomyJournal journal=new();
         public CityRewards rewards=new();
         public DistrictRequests requests=new();

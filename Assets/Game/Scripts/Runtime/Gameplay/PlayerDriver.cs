@@ -32,7 +32,7 @@ namespace TrashEmpire
             var heading = Quaternion.Euler(0, camera.transform.eulerAngles.y, 0) * new Vector3(Stick.x, 0, Stick.y);
             if (heading.sqrMagnitude > .001f) actor.forward = heading;
             Vector3 p = actor.position;
-            Vector3 dest = p + heading * (dt * config.moveSpeed);
+            Vector3 dest = p + heading * (dt * config.moveSpeed * (yard.State.boosts.walk>0 ? config.store.walk : 1));
             var area = config.playground;
             var expansion=config.salvage;
             // Share the market road up to the pedestrian gate beyond the freight turn.

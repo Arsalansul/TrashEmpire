@@ -1234,6 +1234,90 @@ MonoBehaviour:
     m_Localized: "Новое звание"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815734800
+    m_Localized: "Лавка"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734801
+    m_Localized: "Быстрый шаг"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734802
+    m_Localized: "Турбоцех"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734803
+    m_Localized: "Бригада"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734804
+    m_Localized: "Кошелёк"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734805
+    m_Localized: "Сейф"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734806
+    m_Localized: "Стартовый набор"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734807
+    m_Localized: "×{0:0.##} · {1:0.##} мин"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734808
+    m_Localized: "${0} + 3 бустера"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734809
+    m_Localized: "+${0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734810
+    m_Localized: "Осталось {0} с"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734811
+    m_Localized: "Недоступно"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734812
+    m_Localized: "Купить · {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734813
+    m_Localized: "Покупка отменена"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734814
+    m_Localized: "Покупка не подтверждена"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734815
+    m_Localized: "Ускоряет ходьбу. Таймер идёт только во время игры."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734816
+    m_Localized: "Ускоряет дробилку, пресс, сортировку стекла и формовку ящиков."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734817
+    m_Localized: "Ускоряет перемещение помощников и перевозку грузов."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734818
+    m_Localized: "Пополнить игровой баланс монетами."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734819
+    m_Localized: "Большой запас монет для развития города."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734820
+    m_Localized: "Монеты и сразу три ускорения. Можно купить один раз."
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815734111
     m_Localized: "Аэропорт открыт! Первый вылет"
     m_Metadata:

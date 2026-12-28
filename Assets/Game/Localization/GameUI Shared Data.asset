@@ -1183,6 +1183,90 @@ MonoBehaviour:
     m_Key: "rewards.rankReady"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815734800
+    m_Key: "store.title"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734801
+    m_Key: "store.item0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734802
+    m_Key: "store.item1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734803
+    m_Key: "store.item2"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734804
+    m_Key: "store.item3"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734805
+    m_Key: "store.item4"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734806
+    m_Key: "store.item5"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734807
+    m_Key: "store.boost"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734808
+    m_Key: "store.bundle"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734809
+    m_Key: "store.amount"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734810
+    m_Key: "store.left"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734811
+    m_Key: "store.off"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734812
+    m_Key: "store.buy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734813
+    m_Key: "store.cancel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734814
+    m_Key: "store.failed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734815
+    m_Key: "store.info0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734816
+    m_Key: "store.info1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734817
+    m_Key: "store.info2"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734818
+    m_Key: "store.info3"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734819
+    m_Key: "store.info4"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734820
+    m_Key: "store.info5"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815734111
     m_Key: "air.departure"
     m_Metadata:

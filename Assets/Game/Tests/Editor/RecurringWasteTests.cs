@@ -659,6 +659,65 @@ namespace TrashEmpire.Tests
         }
 
         [Test]
+        public void StorePanelHasSixActionsAndFitsLandscape()
+        {
+            var cam=root.AddComponent<Camera>();
+            var rt=RenderTexture.GetTemporary(960,640,24);
+            var previous=RenderTexture.active;
+            var image=new Texture2D(960,640,TextureFormat.RGB24,false);
+            try{
+                cam.targetTexture=rt;
+                var canvas=new GameObject("Store preview",typeof(Canvas)).GetComponent<Canvas>();
+                canvas.transform.SetParent(root.transform,false);
+                canvas.renderMode=RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera=cam;
+                canvas.planeDistance=1;
+                using var ui=new HudFactory(new YardAudio());
+                var parent=(RectTransform)canvas.transform;
+                var play=ui.Rect(parent,"Play",HudFactory.Center,0,0,100,100);
+                var store=new StoreService(model,new Payments(new EditorPayments(),yard,null));
+                var text=new GameText(city.config,new CityStorage());
+                model.ContractIncome(2480);
+                Canvas.ForceUpdateCanvases();
+                new HudMenus(store,null,ui,parent,play,cam,model,null,text,yard,null,null,upkeep,null,null,null).Store();
+                Canvas.ForceUpdateCanvases();
+                Assert.AreEqual(7,canvas.GetComponentsInChildren<UnityEngine.UI.Button>().Length);
+                var card=parent.Find("Overlay/Store") as RectTransform;
+                Assert.LessOrEqual(card.rect.width*card.localScale.x,parent.rect.width);
+                cam.Render();
+                RenderTexture.active=rt;
+                image.ReadPixels(new Rect(0,0,960,640),0,0);
+                image.Apply();
+                System.IO.File.WriteAllBytes("Temp/store-check.png",image.EncodeToPNG());
+            } finally {
+                cam.targetTexture=null;
+                RenderTexture.active=previous;
+                RenderTexture.ReleaseTemporary(rt);
+                Object.DestroyImmediate(image);
+            }
+        }
+
+        [Test]
+        public void StoreUsesActiveTimeAndGrantsStarterOnlyOnce()
+        {
+            var store=new StoreService(model,null);
+            Assert.False(store.BuyBoost(1));
+            model.ContractIncome(store.Plan.plantCost);
+            Assert.True(store.BuyBoost(1));
+            Assert.Zero(model.Cash);
+            Assert.AreEqual(store.Plan.plant,model.PlantSpeed);
+            store.State.Tick(10);
+            Assert.True(store.Grant(store.Plan.starterId));
+            yard.Restore(JsonUtility.FromJson<Workshop>(JsonUtility.ToJson(yard.State)));
+            Assert.False(store.Grant(store.Plan.starterId));
+            Assert.AreEqual(store.Plan.starter,model.Cash);
+            Assert.AreEqual(2*store.Plan.seconds-10,store.State.plant);
+            store.State.Tick(2*store.Plan.seconds);
+            Assert.AreEqual(1,model.PlantSpeed);
+            Assert.IsNotNull(Resources.Load<Texture2D>("StorePanel"));
+        }
+
+        [Test]
         public void PaymentReceiptsSurviveReloadAndUnsupportedStoresStayDisabled()
         {
             var inventory=new Inventory();

@@ -27,8 +27,9 @@ namespace TrashEmpire
         float zoom;
         public bool IsOpen => overlay && overlay.gameObject.activeSelf;
 
-        public HudMenus(CityNavigation navigation, HudFactory ui, RectTransform root, RectTransform play, Camera camera, ShiftModel model, RectTransform joystick, GameText text, Playground yard, FactorySession factory, DeliverySession delivery, CityUpkeep upkeep, ProjectView projects, ProjectOpening opening, SalvageSession salvage)
+        public HudMenus(StoreService store,CityNavigation navigation, HudFactory ui, RectTransform root, RectTransform play, Camera camera, ShiftModel model, RectTransform joystick, GameText text, Playground yard, FactorySession factory, DeliverySession delivery, CityUpkeep upkeep, ProjectView projects, ProjectOpening opening, SalvageSession salvage)
         {
+            this.store=store;
             this.salvage=salvage;
             Offers = new UpgradeCatalog(model,yard,factory);
             this.navigation = navigation;
@@ -542,6 +543,8 @@ namespace TrashEmpire
             overlay.gameObject.AddComponent<Image>().color = new Color(.02f,.05f,.17f,.64f);
             var card = ui.Icon(overlay,Glyph.Plate,0,0,840,568).rectTransform;
             card.name = "Catalog";
+            var offers=ui.Button(card,HudFactory.Center,239,233,164,52,()=>{Close();Store();});
+            ui.Label(offers,text["store.title"],0,0,152,44,21);
             CloseButton(card);
             ui.Icon(card,Glyph.Coin,-360,233,44,44);
             ui.Label(card,text.Format("cash",model.Cash),-245,233,180,46,29);

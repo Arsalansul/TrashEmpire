@@ -43,9 +43,11 @@ namespace TrashEmpire
         float nextPickup, nextSale;
 
         [VContainer.Inject]
-        public ShiftLoop(AirportView airport, AirportOpening firstFlight, SalvageSession salvage, SalvageAnimation salvageAnimation, WorldAudio world, CityNavigation navigation, ProjectOpening opening, PedestrianSystem pedestrians, CityUpkeep upkeep, GameText text, ShiftFeedback feedback, ShiftFinale finale, DeliverySession delivery, FactorySession factory, MarketSession market, ShiftAudio audio, Playground yard, ParkSession park, ShiftSave save, DistrictView district, ConveyorView conveyor, CityShift scene, ShiftConfig config, ShiftModel model, BottleField field,
+        readonly StoreService store;
+        public ShiftLoop(StoreService store,AirportView airport, AirportOpening firstFlight, SalvageSession salvage, SalvageAnimation salvageAnimation, WorldAudio world, CityNavigation navigation, ProjectOpening opening, PedestrianSystem pedestrians, CityUpkeep upkeep, GameText text, ShiftFeedback feedback, ShiftFinale finale, DeliverySession delivery, FactorySession factory, MarketSession market, ShiftAudio audio, Playground yard, ParkSession park, ShiftSave save, DistrictView district, ConveyorView conveyor, CityShift scene, ShiftConfig config, ShiftModel model, BottleField field,
             PlayerDriver player, AssistantDriver assistant, CollectorView avatar, ShiftHud hud, IShiftInput input)
         {
+            this.store=store;
             this.airport=airport;
             this.firstFlight=firstFlight;
             this.salvage=salvage;
@@ -82,6 +84,7 @@ namespace TrashEmpire
         public void Start()
         {
             save.Start();
+            store.payments.Recover(store);
             conveyor.Initialize(model.Line, scene.bottlePrefab);
             audio.Remember();
             feedback.Remember();
@@ -147,6 +150,7 @@ namespace TrashEmpire
             if (!hud.IsOpen && finale.Tick(Time.deltaTime)) return false;
             if (input.PausePressed) hud.TogglePause();
             if (hud.IsOpen) { player.CancelDrag(); save.Tick(0); return false; }
+            model.Boosts.Tick(Time.deltaTime);
             yard.State.journal.Advance(Time.deltaTime,model,yard,park);
             upkeep.Tick(Time.deltaTime, delivery.Driving, incidentReady, field);
             float work=delivery.Driving ? 0 : upkeep.Work;

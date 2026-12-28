@@ -1186,6 +1186,90 @@ MonoBehaviour:
     m_Localized: "Rank ready"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815734800
+    m_Localized: "Store"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734801
+    m_Localized: "Quick step"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734802
+    m_Localized: "Turbo plant"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734803
+    m_Localized: "Crew"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734804
+    m_Localized: "Purse"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734805
+    m_Localized: "Safe"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734806
+    m_Localized: "Starter pack"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734807
+    m_Localized: "×{0:0.##} · {1:0.##} min"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734808
+    m_Localized: "${0} + 3 boosts"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734809
+    m_Localized: "+${0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734810
+    m_Localized: "{0}s left"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734811
+    m_Localized: "Unavailable"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734812
+    m_Localized: "Buy · {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734813
+    m_Localized: "Purchase cancelled"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734814
+    m_Localized: "Purchase not confirmed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734815
+    m_Localized: "Walk faster. The timer only runs during gameplay."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734816
+    m_Localized: "Speed up crushing, pressing, sorting and molding."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734817
+    m_Localized: "Speed up helpers and freight transport."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734818
+    m_Localized: "Add coins to your balance."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734819
+    m_Localized: "A large supply of coins for your city."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734820
+    m_Localized: "Coins and all three boosts. One purchase only."
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815734111
     m_Localized: "Airport open! First departure"
     m_Metadata:

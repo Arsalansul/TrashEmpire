@@ -120,7 +120,7 @@ namespace TrashEmpire
             if(delta.sqrMagnitude<.00001f) return true;
             delta.y=0;
             if(delta.sqrMagnitude>.00001f) worker.forward=delta;
-            worker.position=State.workerPosition=Vector3.MoveTowards(worker.position,goal,p.speed*dt);
+            worker.position=State.workerPosition=Vector3.MoveTowards(worker.position,goal,p.speed*model.CrewSpeed*dt);
             return false;
         }
 
@@ -306,7 +306,7 @@ namespace TrashEmpire
             if (Hired && (model.Operational(4) || State.sortedTransit>0 || State.saleLeg>0)) Carry(dt);
             var s = State;
             int sortedBefore=s.sorted, madeBefore=s.made;
-            if (model.Operational(4) && s.Advance(p,dt))
+            if (model.Operational(4) && s.Advance(p,dt*model.PlantSpeed))
             {
                 yard.State.requests.Record(RequestKind.Glass,s.sorted-sortedBefore);
                 yard.State.requests.Record(RequestKind.Crates,s.made-madeBefore);

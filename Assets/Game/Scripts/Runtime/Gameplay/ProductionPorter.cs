@@ -92,7 +92,7 @@ namespace TrashEmpire
             var dir=goal-actor.position;
             dir.y=0;
             if(dir.sqrMagnitude>.00001f) actor.forward=dir;
-            State.porterPosition=actor.position=Vector3.MoveTowards(actor.position,goal,plan.porterSpeed*dt);
+            State.porterPosition=actor.position=Vector3.MoveTowards(actor.position,goal,plan.porterSpeed*model.CrewSpeed*dt);
             return actor.position==target;
         }
 
