@@ -1043,6 +1043,86 @@ MonoBehaviour:
     m_Key: "porter.hired"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815734600
+    m_Key: "jobs.title"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734601
+    m_Key: "jobs.help"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734602
+    m_Key: "jobs.wait"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734603
+    m_Key: "jobs.claim"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734604
+    m_Key: "jobs.Street"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734605
+    m_Key: "jobs.Park"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734606
+    m_Key: "jobs.Blocks"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734607
+    m_Key: "jobs.Bales"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734608
+    m_Key: "jobs.Trip"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734609
+    m_Key: "jobs.Glass"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734610
+    m_Key: "jobs.Crates"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734611
+    m_Key: "jobs.Cars"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734612
+    m_Key: "jobs.Flight"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734613
+    m_Key: "jobs.lock0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734614
+    m_Key: "jobs.lock1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734615
+    m_Key: "jobs.lock2"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734616
+    m_Key: "jobs.lock3"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734617
+    m_Key: "jobs.lock4"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734618
+    m_Key: "jobs.lock5"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734619
+    m_Key: "jobs.lock6"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815734111
     m_Key: "air.departure"
     m_Metadata:

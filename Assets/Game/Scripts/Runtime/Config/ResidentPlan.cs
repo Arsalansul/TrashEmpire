@@ -6,6 +6,7 @@ namespace TrashEmpire
     [Serializable]
     public sealed class ResidentPlan
     {
+        public RequestPlan requests=new();
         [Header("District upkeep")]
         [Min(0)] public float tutorialSeconds = 600;
         [Range(1, 24)] public int litterSlots = 18;

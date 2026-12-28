@@ -112,6 +112,8 @@ namespace TrashEmpire
         public void Restore(Workshop saved)
         {
             State = saved ?? new Workshop { truck = p.truckRoute[0], refill = p.refill };
+            State.requests??=new DistrictRequests();
+            System.Array.Resize(ref State.requests.slots,DistrictRequests.Areas);
             State.projects ??= new ProjectProgress();
             model.Projects = State.projects;
             State.factory ??= new FactoryState();

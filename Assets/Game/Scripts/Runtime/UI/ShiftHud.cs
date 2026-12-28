@@ -33,6 +33,18 @@ namespace TrashEmpire
         readonly RectTransform[] contents = new RectTransform[Backpack.Kinds];
         readonly Text[] quantities = new Text[Backpack.Kinds];
         readonly Image strike;
+        readonly GameObject requestDot;
+        long lastRequestSecond;
+        public void UpdateRequests()
+        {
+            long now=CityUpkeep.Now;
+            if(now==lastRequestSecond) return;
+            lastRequestSecond=now;
+            menus.UpdateRequests(now,upkeep.RefreshRequests(now));
+            bool ready=upkeep.Requests.HasReward;
+            if(requestDot.activeSelf!=ready) requestDot.SetActive(ready);
+        }
+
         public void UpdateDistricts()
         {
             int area = delivery.Driving ? (delivery.Position.z >= model.Config.passageEnd ? 3 : 4) :
@@ -166,7 +178,12 @@ namespace TrashEmpire
             collection.gameObject.SetActive(false);
             projectTitle = ui.Label(projectButton,text["city.projects"],0,0,236,44,20);
             cityPanel = new CityPanel(ui, play, text, model, upkeep, menus, camera);
-            AddButton(Glyph.Map, Vector2.one, -152, -49, 96, 76, "", menus.Map);
+            var mapButton=AddButton(Glyph.Map, Vector2.one, -152, -49, 96, 76, "", menus.Map);
+            var dot=ui.Icon(mapButton,Glyph.Circle,-12,-12,22,22,Vector2.one);
+            dot.color=new Color32(255,199,32,255);
+            dot.raycastTarget=false;
+            requestDot=dot.gameObject;
+            requestDot.SetActive(false);
             AddButton(Glyph.Gear, Vector2.one, -56, -49, 78, 76, "", menus.Settings);
             shopButton = AddButton(Glyph.Shop, Vector2.right, -216, 72, 136, 117, text["shop"], menus.Shop);
             teamButton = AddButton(Glyph.Team, Vector2.right, -78, 72, 132, 117, text["team"], menus.Team);

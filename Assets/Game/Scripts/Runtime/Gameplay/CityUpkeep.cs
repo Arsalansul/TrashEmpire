@@ -166,6 +166,7 @@ namespace TrashEmpire
                 if (item != litter[area,j]) continue;
                 bool taken = State.districts[area].Sweep(1 << j);
                 Draw();
+                if(taken) RecordPickup(area);
                 return taken;
             }
             return false;
@@ -189,9 +190,40 @@ namespace TrashEmpire
             }
             if (area < 0 || !State.districts[area].Sweep(1 << slot)) return false;
             Draw();
+            RecordPickup(area);
             field.Release(litter[area,slot]);
             model.Add(Plan.Kind(slot));
             return true;
+        }
+
+        public DistrictRequests Requests=>yard.State.requests;
+        public static long Now=>System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        public bool RefreshRequests(long now)
+        {
+            var s=yard.State;
+            var f=s.factory;
+            bool molding=f.moldPaid>=city.config.factory.moldCost;
+            bool changed=false;
+            for(int i=0;i<DistrictRequests.Areas;i++){
+                bool unlocked=i switch {
+                    0=>park.Open && model.Cleaned>=model.Total,
+                    1=>park.Running,
+                    2=>yard.Active && yard.Built && s.Clean==yard.Total,
+                    3=>market.Open && market.Clear && molding,
+                    4=>market.Open && market.Clear && IndustryOpen,
+                    5=>s.salvageOpen,
+                    6=>s.airportRestored,
+                    _=>false
+                };
+                if(unlocked) changed|=Requests.Issue(i,Plan.requests,i==2?yard.Hired:molding,now);
+            }
+            if(changed) model.ParkChanged();
+            return changed;
+        }
+
+        void RecordPickup(int area)
+        {
+            if(area<2) Requests.Record(area==0?RequestKind.Street:RequestKind.Park);
         }
 
         public event System.Action Serviced;

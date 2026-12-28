@@ -51,7 +51,7 @@ namespace TrashEmpire
             return at;
         }
 
-        public void Draw(UnityAction projects, UnityAction<bool> showRequirements)
+        public void Draw(UnityAction projects, UnityAction<bool> showRequirements, UnityAction requests)
         {
             var size=overlay.rect.size;
             bool portrait=size.y>size.x;
@@ -166,8 +166,10 @@ namespace TrashEmpire
                 ui.Label(badge,status,0,-13,w-10,26,19).color=!open ? Color.gray :
                     d.broken || d.anger>=city.Plan.warning ? warning : d.anger>=city.Plan.complaints ? Color.yellow : good;
             }
-            var title=ui.Icon(overlay,Glyph.Plate,126,-34,240,56,Vector2.up);
-            ui.Label(title.transform,text["nav.anger"],0,0,225,44,20);
+            float requestWidth=Mathf.Clamp(width-242,130,240);
+            var board=ui.Button(overlay,Vector2.up,requestWidth/2+6,-34,requestWidth,56,requests);
+            var title=ui.Label(board,text["jobs.title"],0,0,requestWidth-10,44,20);
+            if(city.Requests.HasReward) title.color=Color.yellow;
             if (projects!=null)
             {
                 var cityButton=ui.Button(overlay,Vector2.up,width-118,-34,224,56,projects);

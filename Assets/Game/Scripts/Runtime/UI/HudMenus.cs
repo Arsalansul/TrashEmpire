@@ -20,6 +20,8 @@ namespace TrashEmpire
         readonly Camera camera;
         readonly ShiftModel model;
         RectTransform overlay;
+        readonly Text[] waits=new Text[DistrictRequests.Areas];
+        bool showingRequests;
         Vector3 position;
         Quaternion rotation;
         float zoom;
@@ -48,6 +50,7 @@ namespace TrashEmpire
         public void Close()
         {
             if (!IsOpen) return;
+            showingRequests=false;
             if (projects.Preview>=0) projects.Show(-1);
             if (camera) camera.transform.SetPositionAndRotation(position, rotation);
             if (camera) camera.orthographicSize = zoom;
@@ -134,7 +137,55 @@ namespace TrashEmpire
         {
             Open();
             var map = new NavigationMap(ui,text,navigation,upkeep,camera,overlay,Close,Repair);
-            map.Draw(delivery.State.completed>0 ? () => { Close(); Projects(); } : null,EastRequirements);
+            map.Draw(delivery.State.completed>0 ? () => { Close(); Projects(); } : null,EastRequirements,()=>{ Close(); Requests(); });
+        }
+
+        void Requests()
+        {
+            long now=CityUpkeep.Now;
+            upkeep.RefreshRequests(now);
+            var card=Districts(text["jobs.title"]);
+            showingRequests=true;
+            var back=ui.Button(card,HudFactory.Center,-244,186,130,52,()=>{Close();Map();});
+            ui.Label(back,text["nav.title"],0,0,120,44,17);
+            ui.Label(card,text["jobs.help"],0,135,790,38,18).color=Gold;
+            for(int i=0;i<DistrictRequests.Areas;i++){
+                int area=i;
+                waits[i]=null;
+                var row=ui.Icon(card,Glyph.Plate,0,88-i*50,800,49).rectTransform;
+                ui.Label(row,text[i<5?"civic.area"+i:i==5?"scrap.yard":"scrap.airport"],-295,0,194,42,19);
+                var job=upkeep.Requests.slots[i];
+                if(job==null || job.goal==0){
+                    if(job!=null && job.next>now)
+                        waits[i]=ui.Label(row,"",84,0,548,42,19);
+                    else ui.Label(row,text["jobs.lock"+i],84,0,548,42,18).color=Color.gray;
+                    continue;
+                }
+                ui.Label(row,text["jobs."+job.kind],-43,0,298,42,19);
+                ui.Label(row,job.progress+"/"+job.goal,162,0,107,42,20).color=job.Ready ? Mint : Color.white;
+                if(!job.Ready){
+                    ui.Label(row,text.Format("cash",job.reward),302,0,160,42,20).color=Gold;
+                    continue;
+                }
+                var claim=ui.Button(row,HudFactory.Center,302,0,176,46,()=>{
+                    if(!upkeep.Requests.Claim(area,model,CityUpkeep.Now)) return;
+                    Close();
+                    Requests();
+                });
+                ui.Label(claim,text.Format("jobs.claim",job.reward),0,0,166,40,18);
+            }
+            UpdateRequests(now,false);
+        }
+
+        public void UpdateRequests(long now,bool changed)
+        {
+            if(!showingRequests) return;
+            if(changed){ Close(); Requests(); return; }
+            for(int i=0;i<waits.Length;i++){
+                if(!waits[i]) continue;
+                long left=System.Math.Max(0,upkeep.Requests.slots[i].next-now);
+                waits[i].text=text.Format("jobs.wait",left/60,(left%60).ToString("00"));
+            }
         }
 
         public void Repair(int area)

@@ -1046,6 +1046,86 @@ MonoBehaviour:
     m_Localized: "Hired"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815734600
+    m_Localized: "Resident requests"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734601
+    m_Localized: "Your crew helps too. Claim the reward to start the wait for the next request."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734602
+    m_Localized: "Next request in {0}:{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734603
+    m_Localized: "Claim ${0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734604
+    m_Localized: "Pick up street litter"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734605
+    m_Localized: "Pick up park litter"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734606
+    m_Localized: "Press plastic blocks"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734607
+    m_Localized: "Press cardboard bales"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734608
+    m_Localized: "Complete deliveries"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734609
+    m_Localized: "Sort glass"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734610
+    m_Localized: "Make crates"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734611
+    m_Localized: "Dismantle cars"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734612
+    m_Localized: "Finish hangar contracts"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734613
+    m_Localized: "Open the park and clean the streets"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734614
+    m_Localized: "Start the fountain"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734615
+    m_Localized: "Clear the playground and build the press"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734616
+    m_Localized: "Build the crate molder"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734617
+    m_Localized: "Build the glass sorter"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734618
+    m_Localized: "Unlock the scrapyard"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734619
+    m_Localized: "Reopen the airport"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815734111
     m_Localized: "Airport open! First departure"
     m_Metadata:

@@ -1094,6 +1094,86 @@ MonoBehaviour:
     m_Localized: "Нанят"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815734600
+    m_Localized: "Заявки жителей"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734601
+    m_Localized: "Работайте вместе с бригадой. Заберите награду, чтобы получить следующую заявку."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734602
+    m_Localized: "Новая заявка через {0}:{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734603
+    m_Localized: "Забрать ${0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734604
+    m_Localized: "Собрать мусор на улицах"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734605
+    m_Localized: "Собрать мусор в парке"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734606
+    m_Localized: "Спрессовать блоки"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734607
+    m_Localized: "Спрессовать тюки"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734608
+    m_Localized: "Завершить рейс"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734609
+    m_Localized: "Отсортировать стекло"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734610
+    m_Localized: "Изготовить ящики"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734611
+    m_Localized: "Разобрать машины"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734612
+    m_Localized: "Выполнить заказ ангара"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734613
+    m_Localized: "Открой парк и заверши уборку квартала"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734614
+    m_Localized: "Запусти фонтан"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734615
+    m_Localized: "Очисти площадку и построй пресс"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734616
+    m_Localized: "Открой формовочный цех"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734617
+    m_Localized: "Открой сортировку стекла"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734618
+    m_Localized: "Открой автосвалку"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734619
+    m_Localized: "Восстанови аэропорт"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815734111
     m_Localized: "Аэропорт открыт! Первый вылет"
     m_Metadata:

@@ -263,7 +263,7 @@ namespace TrashEmpire
                 case Job.Sell:
                     income=plan.metalReward;
                     s.scrapStep=0;
-                    if(s.pendingFrame) s.vehicles++;
+                    if(s.pendingFrame){ s.vehicles++; s.requests.Record(RequestKind.Cars); }
                     s.pendingFrame=false;
                     break;
                 case Job.Plane:
@@ -280,6 +280,7 @@ namespace TrashEmpire
                     break;
                 case Job.PayContract:
                     s.aircraftContract=false;
+                    s.requests.Record(RequestKind.Flight);
                     income=plan.aircraftContractReward;
                     break;
                 case Job.Finish:

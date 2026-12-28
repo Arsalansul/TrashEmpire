@@ -134,6 +134,7 @@ namespace TrashEmpire
         bool AdvanceShift()
         {
             if (save.Suspended) return false;
+            hud.UpdateRequests();
             audio.UpdateMenu(hud.IsOpen);
             if (opening.Tick(Time.deltaTime,input.PausePressed))
             {
@@ -145,7 +146,7 @@ namespace TrashEmpire
             if (!hud.IsOpen && firstFlight.Tick(Time.deltaTime,input.PausePressed)) return false;
             if (!hud.IsOpen && finale.Tick(Time.deltaTime)) return false;
             if (input.PausePressed) hud.TogglePause();
-            if (hud.IsOpen) { player.CancelDrag(); return false; }
+            if (hud.IsOpen) { player.CancelDrag(); save.Tick(0); return false; }
             upkeep.Tick(Time.deltaTime, delivery.Driving, incidentReady, field);
             float work=delivery.Driving ? 0 : upkeep.Work;
             salvage.Tick(Time.deltaTime);

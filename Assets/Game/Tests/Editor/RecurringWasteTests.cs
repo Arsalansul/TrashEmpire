@@ -621,6 +621,60 @@ namespace TrashEmpire.Tests
         }
 
         [Test]
+        public void RequestsStartFromZeroAndRotateOnlyAfterClaimAndCooldown()
+        {
+            var c=city.config;
+            var p=c.residents.requests;
+            var old=yard.State;
+            old.requests=null;
+            old.bales=20;
+            yard.Restore(old);
+            var jobs=upkeep.Requests;
+            jobs.Record(RequestKind.Bales,20);
+            Assert.False(jobs.HasReward);
+            Assert.True(jobs.Issue(2,p,false,100));
+            Assert.Zero(jobs.slots[2].progress);
+            Assert.False(jobs.Claim(2,model,100));
+            yard.State.boxes=p.bales.goal*c.playground.inputPerUnit;
+            yard.State.Tick(c.playground,100);
+            Assert.True(jobs.HasReward);
+            yard.Restore(JsonUtility.FromJson<Workshop>(JsonUtility.ToJson(yard.State)));
+            Assert.True(upkeep.Requests.Claim(2,model,120));
+            Assert.AreEqual(p.bales.reward,model.Cash);
+            yard.Restore(JsonUtility.FromJson<Workshop>(JsonUtility.ToJson(yard.State)));
+            jobs=upkeep.Requests;
+            Assert.False(jobs.Claim(2,model,121));
+            Assert.False(jobs.Issue(2,p,true,119+p.cooldownSeconds));
+            Assert.True(jobs.Issue(2,p,true,120+p.cooldownSeconds));
+            Assert.AreEqual(RequestKind.Blocks,jobs.slots[2].kind);
+            Assert.Zero(jobs.slots[2].progress);
+            Assert.AreEqual(p.bales.reward,model.Cash);
+        }
+
+        [Test]
+        public void RequestsRespectDistrictGatesAndCrewPickups()
+        {
+            var jobs=upkeep.Requests;
+            upkeep.RefreshRequests(100);
+            Assert.IsNotNull(jobs.slots[0]);
+            Assert.IsNull(jobs.slots[5]);
+            Assert.IsNull(jobs.slots[6]);
+            yard.State.salvageOpen=true;
+            yard.State.airportOpen=true;
+            upkeep.RefreshRequests(101);
+            Assert.AreEqual(RequestKind.Cars,jobs.slots[5].kind);
+            Assert.IsNull(jobs.slots[6]);
+            yard.State.airportRestored=true;
+            upkeep.RefreshRequests(102);
+            Assert.AreEqual(RequestKind.Flight,jobs.slots[6].kind);
+            var item=upkeep.NearestGround(0,Vector3.zero,float.PositiveInfinity,null);
+            Assert.IsNotNull(item);
+            Assert.True(upkeep.TakeGround(0,item));
+            Assert.False(upkeep.TakeGround(0,item));
+            Assert.AreEqual(1,jobs.slots[0].progress);
+        }
+
+        [Test]
         public void PorterResumesBlocksLoadsOnlyAcceptedOrderAndSellsBales()
         {
             var c=city.config;

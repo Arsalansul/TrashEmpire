@@ -265,6 +265,17 @@ MonoBehaviour:
     sunset: {fileID: 5962666090666178650, guid: ee6e06afd2c93b743bcdbd7e2d735c87, type: 3}
     lagoon: {fileID: 4655377808445454029, guid: 37c4e5a1d82057747af557fa03a3b93e, type: 3}
   residents:
+    requests:
+      cooldownSeconds: 240
+      street: {goal: 12, reward: 40}
+      park: {goal: 10, reward: 60}
+      blocks: {goal: 4, reward: 100}
+      bales: {goal: 5, reward: 100}
+      trip: {goal: 1, reward: 200}
+      glass: {goal: 12, reward: 150}
+      crates: {goal: 3, reward: 150}
+      cars: {goal: 2, reward: 500}
+      flight: {goal: 1, reward: 800}
     tutorialSeconds: 600
     litterSlots: 18
     litterCycle: 000000000300000002000000000000000000000000000000

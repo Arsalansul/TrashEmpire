@@ -305,8 +305,11 @@ namespace TrashEmpire
             if (!Open || !Sorting) return false;
             if (Hired && (model.Operational(4) || State.sortedTransit>0 || State.saleLeg>0)) Carry(dt);
             var s = State;
+            int sortedBefore=s.sorted, madeBefore=s.made;
             if (model.Operational(4) && s.Advance(p,dt))
             {
+                yard.State.requests.Record(RequestKind.Glass,s.sorted-sortedBefore);
+                yard.State.requests.Record(RequestKind.Crates,s.made-madeBefore);
                 if (Near(p.sortingPosition+p.output) || Near(p.moldingPosition+p.output)) audio.Play(Sound.PressReady);
                 model.ParkChanged();
             }

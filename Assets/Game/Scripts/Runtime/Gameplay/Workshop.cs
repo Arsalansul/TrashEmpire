@@ -9,6 +9,7 @@ namespace TrashEmpire
     [Serializable]
     internal sealed class Workshop
     {
+        public DistrictRequests requests=new();
         public PlasticMode mode;
         public ProjectProgress projects = new();
         public bool haulerHired;
@@ -74,6 +75,7 @@ namespace TrashEmpire
                 remaining -= step;
                 if (remaining > 0) break;
                 if (job == Cargo.Block) blocks++; else bales++;
+                requests.Record(job==Cargo.Block ? RequestKind.Blocks : RequestKind.Bales);
                 job = Cargo.Bottle;
                 changed = true;
             }
