@@ -136,6 +136,7 @@ namespace TrashEmpire
 
         bool AdvanceShift()
         {
+            if (store.ads.Busy) { store.ads.Tick(); player.CancelDrag(); return false; }
             if (save.Suspended) return false;
             hud.UpdateRequests();
             audio.UpdateMenu(hud.IsOpen);

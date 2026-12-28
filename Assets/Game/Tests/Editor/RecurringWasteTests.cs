@@ -727,6 +727,40 @@ namespace TrashEmpire.Tests
         }
 
         [Test]
+        public void AdRewardRequiresConfirmedCurrentVideo()
+        {
+            park.Capture().running=true;
+            var fake=new VideoStub();
+            using var ads=new AdService(fake,model,park,null);
+            Assert.False(ads.CanWalk);
+            model.Boosts.Tick(model.Config.ads.firstSeconds);
+            Assert.True(ads.CanWalk);
+            int calls=0;
+            ads.WalkVideo(_=>calls++);
+            var old=fake.complete;
+            Assert.False(ads.CanWalk);
+            old(AdResult.Closed);
+            Assert.Zero(model.Boosts.walk);
+            Assert.False(ads.CanWalk);
+            model.Boosts.Tick(model.Config.ads.cooldownSeconds);
+            ads.WalkVideo(_=>calls++);
+            old(AdResult.Rewarded);
+            Assert.Zero(model.Boosts.walk);
+            fake.complete(AdResult.Rewarded);
+            fake.complete(AdResult.Rewarded);
+            Assert.AreEqual(2,calls);
+            Assert.AreEqual(model.Config.ads.rewardSeconds,model.Boosts.walk);
+        }
+
+        sealed class VideoStub : IAdAdapter
+        {
+            public System.Action<AdResult> complete;
+            public string Provider=>"fake";
+            public bool Ready(AdFormat format,string placement)=>true;
+            public void Show(AdFormat format,string placement,System.Action<AdResult> done)=>complete=done;
+        }
+
+        [Test]
         public void StoreUsesActiveTimeAndGrantsStarterOnlyOnce()
         {
             var store=new StoreService(model,null);

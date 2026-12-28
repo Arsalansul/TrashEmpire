@@ -40,6 +40,10 @@ namespace TrashEmpire
                 Label(desc,x,boost?407:867,457,54,39);
                 string price=boost ? text.Format("cash",p.Cost(i)) : store.payments.Price(p.Id(i));
                 bool enabled=boost ? model.Cash>=p.Cost(i) : !store.payments.Busy && !string.IsNullOrEmpty(price);
+                if(i==0 && store.ads?.CanWalk==true){
+                    if(!enabled) price=text["ads.video"];
+                    enabled=true;
+                }
                 if(boost && store.State.Left(i)>0){
                     price=text.Format("store.left",Mathf.CeilToInt(store.State.Left(i)));
                     enabled=false;
@@ -58,8 +62,9 @@ namespace TrashEmpire
             var plan=store.Plan;
             bool boost=i<3;
             string price=boost?text.Format("cash",plan.Cost(i)):store.payments.Price(plan.Id(i));
-            var info=ui.Label(panel,text["store.info"+i],0,12,520,112,23);
-            var confirm=ui.Button(panel,HudFactory.Center,0,-105,422,70,()=>{
+            bool video=i==0 && store.ads?.CanWalk==true;
+            var info=ui.Label(panel,text["store.info"+i],0,video?32:12,520,video?84:112,23);
+            var confirm=ui.Button(panel,HudFactory.Center,0,video?-54:-105,422,70,()=>{
                 if(boost){
                     store.BuyBoost(i);
                     Close();
@@ -74,6 +79,22 @@ namespace TrashEmpire
                 });
             });
             ui.Label(confirm,text.Format("store.buy",price),0,0,400,60,26);
+            if(!video) return;
+            confirm.GetComponent<Button>().interactable=model.Cash>=plan.Cost(i);
+            var watch=ui.Button(panel,HudFactory.Center,0,-131,460,64,()=>{
+                var current=overlay;
+                var block=ui.Rect(current,"Ad",HudFactory.Center,0,0,0,0);
+                block.anchorMin=Vector2.zero;
+                block.anchorMax=Vector2.one;
+                block.gameObject.AddComponent<Image>().color=new Color(0,0,0,.5f);
+                store.ads.WalkVideo(result=>{
+                    if(block) Object.Destroy(block.gameObject);
+                    if(!current || current!=overlay || !IsOpen) return;
+                    Close();
+                    Store();
+                });
+            });
+            ui.Label(watch,(store.ads.IsTest?"TEST ":"")+text.Format("ads.walk",model.Config.ads.rewardSeconds),0,0,440,56,23);
         }
     }
 }

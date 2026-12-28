@@ -267,6 +267,12 @@ MonoBehaviour:
   trackEconomy: 1
   logEconomy: 0
   journalSize: 128
+  ads:
+    firstSeconds: 300
+    cooldownSeconds: 300
+    timeoutSeconds: 120
+    rewardSeconds: 180
+    interstitials: 0
   development:
     first: 700
     second: 1800

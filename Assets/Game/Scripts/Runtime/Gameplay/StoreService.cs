@@ -19,7 +19,7 @@ namespace TrashEmpire
     [Serializable]
     internal sealed class BoostState
     {
-        public float walk, plant, crew;
+        public float walk, plant, crew, activeSeconds, adCooldown;
         public bool starter;
         public float Left(int i)=>i==0?walk:i==1?plant:crew;
         public void Add(int i,float seconds){
@@ -28,6 +28,8 @@ namespace TrashEmpire
             else crew+=seconds;
         }
         public void Tick(float dt){
+            activeSeconds+=dt;
+            adCooldown=Math.Max(0,adCooldown-dt);
             walk=Math.Max(0,walk-dt);
             plant=Math.Max(0,plant-dt);
             crew=Math.Max(0,crew-dt);
@@ -40,7 +42,10 @@ namespace TrashEmpire
         public readonly Payments payments;
         public StorePlan Plan=>model.Config.store;
         public BoostState State=>model.Boosts;
-        public StoreService(ShiftModel model,Payments payments){
+        public readonly AdService ads;
+        [VContainer.Inject]
+        public StoreService(ShiftModel model,Payments payments,AdService ads=null){
+            this.ads=ads;
             this.model=model;
             this.payments=payments;
         }
