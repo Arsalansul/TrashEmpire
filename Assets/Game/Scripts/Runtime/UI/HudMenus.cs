@@ -194,11 +194,14 @@ namespace TrashEmpire
         public void Repair(int area)
         {
             if (IsOpen || !upkeep.State.districts[area].broken) return;
-            var card=Window(text["nav.repair"],Glyph.Gear);
+            var district=upkeep.State.districts[area];
+            var card=Window(text[district.ruined?"decay.rebuild":"nav.repair"],Glyph.Gear);
             ui.Label(card,text[upkeep.Damage(area)],0,58,520,36,25).color=Gold;
+            int costAfterCollapse=upkeep.RepairCost(area)*upkeep.Plan.rebuildMultiplier;
             string site=upkeep.State.districts[area].AmenityDown ? upkeep.RepairHint(area) : "repair.site"+area;
             ui.Label(card,text[site],0,18,530,40,21);
-            ui.Label(card,text.Format("repair.help",upkeep.Plan.repairSeconds),0,-34,530,68,19).color=Mint;
+            ui.Label(card,district.ruined ? text.Format("decay.help",Mathf.CeilToInt(upkeep.Duration(area)-district.rebuildWork)) :
+                text.Format("decay.fix",upkeep.Plan.repairSeconds,upkeep.CollapseIn(area)/60,upkeep.CollapseIn(area)%60,costAfterCollapse),0,-34,530,68,19).color=Mint;
             var walk=ui.Button(card,HudFactory.Center,-132,-116,250,64,() =>
             {
                 if (!delivery.Driving && upkeep.Target!=area)

@@ -334,27 +334,36 @@ MonoBehaviour:
     highPerMinute: 3
     angerPerMinute: 5
     amenityReduction: 50
-    carouselCost: 150
-    festivalRepairCost: 200
+    earlyUntil: 50
+    earlyRate: 1.5
+    middleRate: 1
+    lateRate: 0.5
+    smokeSeconds: 600
+    collapseSeconds: 900
+    rebuildSeconds: 90
+    rebuildMultiplier: 5
+    pulseSeconds: 1.2
+    smokeCycle: 2
+    carouselCost: 600
+    festivalRepairCost: 750
     complaints: 40
-    warning: 70
+    warning: 80
     critical: 100
-    afterIncident: 50
+    afterIncident: 60
     protectionSeconds: 600
-    cityCooldown: 600
     markerHeight: 2.5
     repairSeconds: 15
     repairRadius: 2
-    crusherCost: 100
-    fountainCost: 150
-    pressCost: 150
-    dockCost: 200
-    factoryCost: 200
+    crusherCost: 300
+    fountainCost: 450
+    pressCost: 600
+    dockCost: 900
+    factoryCost: 1200
     overflowDelay: 60
     safeMinutes: 30
     angerPerHour: 5
     maxIncrease: 30
-    offlineLimit: 90
+    offlineLimit: 95
     maxHours: 8
     helperSeconds: 90
     reportSeconds: 60

@@ -8,7 +8,7 @@ namespace TrashEmpire
         {
             public WalkingRoute path;
             public Vector2[] points;
-            public float cooldown, shopping, carry;
+            public float cooldown, shopping, carry, attack;
             public Vector2 shelf;
             public Transform drink;
             public int district, next, variant;
@@ -30,12 +30,9 @@ namespace TrashEmpire
         readonly Playground yard;
         readonly MarketSession market;
         CrowdPlan Plan => config.crowd;
-        Walker culprit;
-        float attack;
-        bool requested;
+        readonly Walker[] attackers=new Walker[ResidentState.Areas];
         public int Active { get; private set; }
         public int Visible { get; private set; }
-        public int Attacking => culprit?.district ?? -1;
 
         [VContainer.Inject]
         public PedestrianSystem(BottleField field, CityShift city, Camera camera, CityUpkeep upkeep, ParkSession park,
@@ -89,10 +86,11 @@ namespace TrashEmpire
             }
         }
 
-        // Only commit damage on the last blow. Cleaning in time stops the incident.
-        public bool Ready(int area)
+        // Damage is immediate. Each district animates independently.
+        public bool BeginVandalism(int area)
         {
-            if (culprit == null)
+            Walker culprit=null;
+            if (attackers[area] == null)
             {
                 float best = float.MaxValue;
                 foreach (var w in walkers)
@@ -103,27 +101,26 @@ namespace TrashEmpire
                     best = distance;
                     culprit = w;
                 }
-                attack = 0;
+                attackers[area]=culprit;
+                if (culprit!=null) culprit.attack=0;
             }
-            if (culprit.district != area) return false;
-            requested = true;
-            return attack >= Plan.strikeSeconds;
+            return true;
         }
 
         public void Tick(float dt)
         {
-            if (!requested || attack >= Plan.strikeSeconds)
-            {
-                if (culprit != null) culprit.next = 0;
-                culprit = null;
-            }
-            requested = false;
+
             int open = market.Open ? 5 : yard.Active ? 3 : park.Open ? 2 : 1;
             bool celebrating=upkeep.Bonus(3);
             Active = Visible = 0;
             foreach (var w in walkers)
             {
                 if (w.district >= open) continue;
+                var culprit=attackers[w.district];
+                if (culprit==w && (w.attack>=Plan.strikeSeconds || !upkeep.State.districts[w.district].broken)){
+                    w.next=0;
+                    attackers[w.district]=culprit=null;
+                }
                 Active++;
                 w.clock += dt;
                 float anger = upkeep.State.districts[w.district].anger;
@@ -148,15 +145,15 @@ namespace TrashEmpire
                     period < Plan.gestureInterval*.42f;
                 if (culprit == w)
                 {
-                    bool amenity = upkeep.TargetsAmenity(w.district);
+                    bool amenity = upkeep.State.districts[w.district].AmenityDown;
                     var site = amenity ? upkeep.AmenitySite(w.district) : Vector3.zero;
                     goal = amenity ? new Vector2(site.x,site.z) : w.path.impact;
                     protest = 0;
                     w.position = Vector2.MoveTowards(w.position,goal,Plan.rushSpeed*dt);
                     if (w.position == goal)
                     {
-                        attack += dt;
-                        strike = Mathf.Abs(Mathf.Sin(Mathf.PI*Plan.strikes*Mathf.Clamp01(attack/Plan.strikeSeconds)));
+                        w.attack += dt;
+                        strike = Mathf.Abs(Mathf.Sin(Mathf.PI*Plan.strikes*Mathf.Clamp01(w.attack/Plan.strikeSeconds)));
                         if (amenity && w.district==2)
                         {
                             var toward = yard.RideView.position-site;

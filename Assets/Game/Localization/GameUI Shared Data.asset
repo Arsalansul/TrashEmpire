@@ -1367,6 +1367,38 @@ MonoBehaviour:
     m_Key: "ads.walk"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815735200
+    m_Key: "decay.ruins"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735201
+    m_Key: "decay.clock"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735202
+    m_Key: "decay.work"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735203
+    m_Key: "decay.danger"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735204
+    m_Key: "decay.tip"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735205
+    m_Key: "decay.rebuild"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735206
+    m_Key: "decay.help"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735207
+    m_Key: "decay.fix"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815734111
     m_Key: "air.departure"
     m_Metadata:

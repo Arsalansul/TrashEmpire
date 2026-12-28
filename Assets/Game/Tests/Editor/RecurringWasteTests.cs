@@ -1054,6 +1054,52 @@ namespace TrashEmpire.Tests
         }
 
         [Test]
+        public void RuinsCanBeRebuiltInPartsOrPaidFor()
+        {
+            model.AdvanceProduction(plan.tutorialSeconds);
+            park.Capture().running=true;
+            var d=model.Residents.districts[0];
+            d.broken=d.ruined=true;
+            city.worker.position=upkeep.Site(0);
+            upkeep.Tick(plan.rebuildSeconds/2,false,null,field);
+            city.worker.position+=Vector3.right*10;
+            upkeep.Tick(1,false,null,field);
+            Assert.Zero(upkeep.Work);
+            Assert.AreEqual(plan.rebuildSeconds/2,d.rebuildWork);
+            Assert.False(upkeep.Service(0));
+            city.worker.position=upkeep.Site(0);
+            upkeep.Tick(plan.rebuildSeconds/2,false,null,field);
+            Assert.False(d.broken);
+            Assert.Zero(d.rebuildWork);
+            d.broken=d.ruined=true;
+            int cost=plan.crusherCost*plan.rebuildMultiplier;
+            Assert.AreEqual(cost,upkeep.RepairCost(0));
+            model.ContractIncome(cost);
+            Assert.True(upkeep.Service(0));
+            Assert.Zero(model.Cash);
+            Assert.False(d.ruined);
+        }
+
+        [Test]
+        public void DamageViewRestoresProductionShell()
+        {
+            var factory=new FactorySession(upkeep,city,city.config.factory,model,yard,park,market,null);
+            using var view=new DamageView(city,upkeep,yard,factory);
+            var d=model.Residents.districts[2];
+            var shell=yard.PressView.GetComponentInChildren<MeshRenderer>(true);
+            d.broken=true;
+            d.brokenSeconds=plan.smokeSeconds;
+            view.Tick(1);
+            Assert.False(shell.forceRenderingOff);
+            d.ruined=true;
+            view.Tick(2);
+            Assert.True(shell.forceRenderingOff);
+            d.Repair(plan);
+            view.Tick(3);
+            Assert.False(shell.forceRenderingOff);
+        }
+
+        [Test]
         public void DriverCanRepairDockDuringUnloadingWithNoMoney()
         {
             model.AdvanceProduction(plan.tutorialSeconds);

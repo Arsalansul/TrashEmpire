@@ -18,6 +18,7 @@ namespace TrashEmpire
         readonly Image[] zones = new Image[ResidentState.Areas];
         readonly HudProgressBar[] progress = new HudProgressBar[ResidentState.Areas];
         readonly RepairRing ring;
+        readonly int[] countdown=new int[ResidentState.Areas];
         readonly string[] damage = new string[ResidentState.Areas];
         readonly Color alert = new Color32(255,117,87,255);
         readonly Color concern = new Color32(255,212,75,255);
@@ -108,7 +109,7 @@ namespace TrashEmpire
                 city.Report = false;
                 Show(true);
             }
-            int work = city.Work > 0 ? Mathf.CeilToInt(city.Plan.repairSeconds - city.Work) : 0;
+            int work = city.Work > 0 ? Mathf.CeilToInt(city.Duration(city.Target) - city.Work) : 0;
             int failures=0;
             for (int i = 0; i < levels.Length; i++)
             {
@@ -124,6 +125,8 @@ namespace TrashEmpire
                     label.text = level < 0 ? "—" : (broken ? "!" : "") + level + "%";
                     label.fontSize = label.resizeTextMaxSize = selected ? 17 : 14;
                 }
+                bool danger=i<open && !broken && d.anger>=city.Plan.warning;
+                levels[i].transform.localScale=Vector3.one*(danger ? 1.09f+.09f*Mathf.Sin(Time.time*2*Mathf.PI/city.Plan.pulseSeconds) : 1);
                 var badge = markers[i].transform.parent;
                 if (badge.gameObject.activeSelf != broken)
                 {
@@ -139,15 +142,18 @@ namespace TrashEmpire
                 failures++;
                 if (working) progress[i].Set(city.RepairProgress);
                 zones[i].color=working ? new Color(0,1,.4f,.13f) : new Color(1,.48f,.03f,.42f);
-                string keyDamage=city.Damage(i);
-                if (last.locale!=text["civic.title"] || damage[i]!=keyDamage || last.work!=work || progress[i].Track.gameObject.activeSelf!=working)
+                string keyDamage=d.ruined?"decay.ruins":city.Damage(i);
+                int left=city.CollapseIn(i);
+                if (left!=countdown[i] || last.locale!=text["civic.title"] || damage[i]!=keyDamage || last.work!=work || progress[i].Track.gameObject.activeSelf!=working)
                 {
                     progress[i].Track.gameObject.SetActive(working);
+                    countdown[i]=left;
                     damage[i]=keyDamage;
                     markers[i].text=working ? text["nav.repair"] : text[keyDamage];
                     markers[i].color=working ? Color.white : alert;
                     instructions[i].text=working ? text.Format("repair.stay",work) :
-                        text.Format("repair.zone",city.Plan.repairSeconds);
+                        d.ruined ? text.Format("decay.work",Mathf.CeilToInt(city.Duration(i)-d.rebuildWork)) :
+                        text.Format("decay.clock",left/60,left%60);
                     instructions[i].color=working ? Color.white : concern;
                 }
             }
@@ -186,7 +192,10 @@ namespace TrashEmpire
                 status.color = Tint(d.anger);
                 string info = d.broken ? text[city.Damage(i)] :
                     text.Format("civic.trash",d.Count,p.litterSlots);
-                if (city.Bonus(i)) info+="\n"+text.Format("civic.bonus",p.amenityReduction);
+                if (d.ruined) info+="\n"+text["decay.ruins"];
+                else if (d.broken) info+="\n"+text.Format("decay.clock",city.CollapseIn(i)/60,city.CollapseIn(i)%60);
+                else if (d.anger>=p.warning) info+="\n"+text["decay.danger"];
+                else if (city.Bonus(i)) info+="\n"+text.Format("civic.bonus",p.amenityReduction);
                 ui.Label(row,info,-10,0,190,54,19).color = d.broken ? alert : Color.white;
                 if (d.broken)
                 {
@@ -215,7 +224,7 @@ namespace TrashEmpire
                 action.GetComponent<Button>().interactable = model.Cash >= cost;
                 ui.Label(action,text.Format("civic.pay",cost),0,0,154,42,18);
             }
-            ui.Label(card,text.Format("civic.tip",p.repairSeconds),0,-191,750,52,19);
+            ui.Label(card,text.Format("decay.tip",p.repairSeconds,p.rebuildSeconds),0,-191,750,52,19);
         }
     }
 }

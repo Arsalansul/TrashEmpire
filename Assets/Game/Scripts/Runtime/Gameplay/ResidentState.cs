@@ -6,7 +6,8 @@ namespace TrashEmpire
     [Serializable]
     internal sealed class Neighborhood
     {
-        public bool broken;
+        public bool broken, ruined;
+        public float brokenSeconds, rebuildWork;
         // One outstanding repair per district. Old saves with broken=true keep their original target.
         public bool amenityBroken, enterpriseNext;
         public bool AmenityDown => broken && amenityBroken;
@@ -33,7 +34,8 @@ namespace TrashEmpire
 
         public void Repair(ResidentPlan p)
         {
-            broken = amenityBroken = false;
+            broken = amenityBroken = ruined = false;
+            brokenSeconds = rebuildWork = 0;
             protection = p.protectionSeconds;
             anger = Mathf.Min(anger, p.afterIncident);
         }
@@ -41,7 +43,24 @@ namespace TrashEmpire
         void ApplyRate(ResidentPlan p, float seconds, float growth, float recovery, bool activePlay)
         {
             float rate = p.AngerRate(Count);
-            anger = Mathf.Clamp(anger + rate * (rate > 0 ? (activePlay ? growth : 0f) : recovery) * seconds / 60f, 0, 100);
+            if (rate <= 0) {
+                anger = Mathf.Max(0,anger + rate * recovery * seconds / 60f);
+                return;
+            }
+            if (!activePlay) return;
+            // Consume base pressure separately in each band even on long frames.
+            float pressure = rate * growth * seconds / 60f;
+            Band(Mathf.Min(p.earlyUntil,p.warning),p.earlyRate,ref pressure);
+            Band(p.warning,p.middleRate,ref pressure);
+            Band(p.critical,p.lateRate,ref pressure);
+        }
+
+        void Band(float limit,float multiplier,ref float pressure)
+        {
+            if (anger>=limit || pressure<=0) return;
+            float needed=(limit-anger)/multiplier;
+            if (pressure>=needed) { anger=limit; pressure-=needed; }
+            else { anger+=pressure*multiplier; pressure=0; }
         }
 
         // Active play uses each fill level for its exact duration. Only offline
@@ -77,7 +96,7 @@ namespace TrashEmpire
     {
         public const int Areas = 5;
         public Neighborhood[] districts = { new(), new(), new(), new(), new() };
-        public float cooldown, helperTime;
+        public float returnGrace, helperTime;
         public long utc;
         public int patrol;
 
@@ -92,21 +111,28 @@ namespace TrashEmpire
 
         public bool Advance(ResidentPlan p, int unlocked, float dt, Func<int,bool> ready = null, int amenities = 0, float recovery = 1f)
         {
-            cooldown = Mathf.Max(0, cooldown - dt);
+            float decayTime=Mathf.Max(0,dt-returnGrace);
+            returnGrace = Mathf.Max(0, returnGrace - dt);
             bool incident = false;
             for (int i = 0; i < unlocked; i++)
             {
                 var d = districts[i];
                 d.protection = Mathf.Max(0, d.protection - dt);
                 d.Accumulate(p, dt, activePlay: true, growth: Growth(p,i,amenities), recovery: recovery);
+                if (d.broken) {
+                    if (!d.ruined && (d.brokenSeconds+=decayTime)>=p.collapseSeconds) {
+                        d.ruined=true;
+                        incident=true;
+                    }
+                    continue;
+                }
                 if (p.AngerRate(d.Count) <= 0) continue;
-                if (incident || cooldown > 0 || d.protection > 0 || d.broken || d.anger < p.critical) continue;
+                if (returnGrace > 0 || d.protection > 0 || d.anger < p.critical) continue;
                 if (ready != null && !ready(i)) continue;
                 d.anger = p.afterIncident;
                 d.amenityBroken = TargetsAmenity(i,amenities);
                 d.enterpriseNext = d.amenityBroken;
                 d.broken = incident = true;
-                cooldown = p.cityCooldown;
             }
             return incident;
         }
@@ -159,7 +185,7 @@ namespace TrashEmpire
                 if (d.anger < limit)
                     d.anger = Mathf.Min(limit, d.anger + Mathf.Min(p.maxIncrease, pressure[i]*p.angerPerHour*Growth(p,i,amenities)/3600));
             }
-            if (seconds >= p.reportSeconds) cooldown = Mathf.Max(cooldown, p.returnProtection);
+            if (seconds >= p.reportSeconds) returnGrace = Mathf.Max(returnGrace, p.returnProtection);
             return collected;
         }
     }

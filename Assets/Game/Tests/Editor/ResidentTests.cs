@@ -24,22 +24,22 @@ namespace TrashEmpire.Tests
             var d=city.districts[area];
             d.litter=city.districts[0].litter=63;
             city.Advance(p,4,60,amenities:mask);
-            Assert.AreEqual(2.5f,d.anger,.001f);
-            Assert.AreEqual(5f,city.districts[0].anger,.001f);
+            Assert.AreEqual(3.75f,d.anger,.001f);
+            Assert.AreEqual(7.5f,city.districts[0].anger,.001f);
             p.safeMinutes=0;
             city.Away(p,4,3600,false,amenities:mask);
-            Assert.AreEqual(5f,d.anger,.001f);
-            Assert.AreEqual(10f,city.districts[0].anger,.001f);
+            Assert.AreEqual(6.25f,d.anger,.001f);
+            Assert.AreEqual(12.5f,city.districts[0].anger,.001f);
             d.Sweep(-1);
             city.Advance(p,4,60,amenities:mask);
-            Assert.AreEqual(2f,d.anger,.001f);
+            Assert.AreEqual(3.25f,d.anger,.001f);
             d.litter=63;
             d.anger=100;
             Assert.True(city.Advance(p,4,p.returnProtection+1,amenities:mask));
             Assert.False(city.HasBonus(area,mask));
             d.anger=0;
             city.Advance(p,4,60,amenities:mask);
-            Assert.AreEqual(5f,d.anger,.001f);
+            Assert.AreEqual(7.5f,d.anger,.001f);
             d.Repair(p);
             Assert.True(city.HasBonus(area,mask));
         }
@@ -96,27 +96,63 @@ namespace TrashEmpire.Tests
             Assert.Zero(d.anger);
             city.Advance(p,1,50);
             // 15 seconds at +1, 20 at +3, then 15 at +5.
-            Assert.AreEqual(2.5f,d.anger,.001f);
+            Assert.AreEqual(3.75f,d.anger,.001f);
             d.Sweep(1);
-            Assert.AreEqual(2.5f,d.anger,.001f);
+            Assert.AreEqual(3.75f,d.anger,.001f);
             city.Advance(p,1,3);
-            Assert.AreEqual(2.75f,d.anger,.001f);
+            Assert.AreEqual(4.125f,d.anger,.001f);
         }
 
         [Test]
-        public void OneIncidentAndRepairsGiveProtection()
+        public void SimultaneousIncidentsAndLocalRepairProtection()
         {
             Assert.True(city.Advance(p, 4, 2000));
             var d = city.districts[0];
             Assert.True(d.broken);
-            Assert.False(city.districts[1].broken);
+            Assert.True(city.districts[1].broken);
             Assert.False(city.Advance(p, 4, 1));
             d.Repair(p);
             d.anger = p.critical;
-            city.cooldown = 0;
             Assert.False(city.Advance(p, 1, 1));
             Assert.False(d.broken);
             Assert.True(city.Advance(p, 1, p.protectionSeconds));
+        }
+
+        [Test]
+        public void LegacyBrokenFacilityStartsWithFullRepairWindow()
+        {
+            var d=JsonUtility.FromJson<Neighborhood>(@"{""broken"":true,""anger"":50}");
+            city.districts[0]=d;
+            city.Away(p,1,28800,false);
+            Assert.True(d.EnterpriseDown);
+            Assert.Zero(d.brokenSeconds);
+            Assert.False(d.ruined);
+            city.Advance(p,1,p.returnProtection+p.collapseSeconds-1);
+            Assert.False(d.ruined);
+            city.Advance(p,1,1);
+            Assert.True(d.ruined);
+        }
+
+        [Test]
+        public void PressureCrossesBandsAndRuinOnlyAdvancesDuringPlay()
+        {
+            var d=city.districts[0];
+            d.litter=63;
+            city.Advance(p,1,400+360+240);
+            Assert.AreEqual(90,d.anger,.001f);
+            Assert.True(city.Advance(p,1,241));
+            Assert.AreEqual(60,d.anger);
+            city.Advance(p,1,p.collapseSeconds-1);
+            city.Away(p,1,28800,false);
+            city=JsonUtility.FromJson<ResidentState>(JsonUtility.ToJson(city));
+            d=city.districts[0];
+            city.Advance(p,1,p.returnProtection);
+            Assert.False(d.ruined);
+            city.Advance(p,1,1);
+            Assert.True(d.ruined);
+            d.Repair(p);
+            Assert.False(d.ruined);
+            Assert.Zero(d.brokenSeconds);
         }
 
         [Test]

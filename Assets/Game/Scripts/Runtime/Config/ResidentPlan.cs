@@ -33,16 +33,22 @@ namespace TrashEmpire
 
         [Min(0)] public float angerPerMinute = 5;
         [Range(0,100)] public float amenityReduction = 50;
-        [Min(1)] public int carouselCost = 150, festivalRepairCost = 200;
-        [Range(0,100)] public float complaints = 40, warning = 70, critical = 100, afterIncident = 50;
-        [Min(0)] public float protectionSeconds = 600, cityCooldown = 600;
+        [Header("Pressure and damage")]
+        [Range(0,100)] public float earlyUntil=50;
+        [Min(.01f)] public float earlyRate=1.5f, middleRate=1, lateRate=.5f;
+        [Min(1)] public int carouselCost = 600, festivalRepairCost = 750;
+        [Min(1)] public float smokeSeconds=600, collapseSeconds=900, rebuildSeconds=90;
+        [Min(1)] public int rebuildMultiplier=5;
+        [Min(.1f)] public float pulseSeconds=1.2f, smokeCycle=2;
+        [Range(0,100)] public float complaints = 40, warning = 80, critical = 100, afterIncident = 60;
+        [Min(0)] public float protectionSeconds = 600;
         [Min(0)] public float markerHeight = 2.5f;
         [Min(1)] public float repairSeconds = 15, repairRadius = 2;
-        [Min(1)] public int crusherCost = 100, fountainCost = 150, pressCost = 150, dockCost = 200, factoryCost = 200;
+        [Min(1)] public int crusherCost = 300, fountainCost = 450, pressCost = 600, dockCost = 900, factoryCost = 1200;
         [Header("Return to city")]
         [Min(0)] public float overflowDelay = 60;
         [Min(0)] public float safeMinutes = 30, angerPerHour = 5, maxIncrease = 30;
-        [Range(0,100)] public float offlineLimit = 90;
+        [Range(0,100)] public float offlineLimit = 95;
         [Range(1,24)] public int maxHours = 8;
         [Min(1)] public float helperSeconds = 90, reportSeconds = 60;
         [Min(0)] public float returnProtection = 60;

@@ -1370,6 +1370,38 @@ MonoBehaviour:
     m_Localized: "Watch ad · speed boost for {0}s"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815735200
+    m_Localized: "Destroyed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735201
+    m_Localized: "Collapse in {0}:{1:00}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735202
+    m_Localized: "Rebuild · {0}s left"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735203
+    m_Localized: "Vandalism risk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735204
+    m_Localized: "Free in the circle · repair {0}s, rebuild {1}s. Decay pauses offline."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735205
+    m_Localized: "Rebuild"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735206
+    m_Localized: "Stay in the circle for {0}s more to rebuild for free. Progress is saved."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735207
+    m_Localized: "Stay in the circle for {0}s without leaving. Collapse in {1}:{2:00}. Rebuild for ${3} or by hand."
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815734111
     m_Localized: "Airport open! First departure"
     m_Metadata:

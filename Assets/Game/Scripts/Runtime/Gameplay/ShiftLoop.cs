@@ -43,6 +43,7 @@ namespace TrashEmpire
         float nextPickup, nextSale;
 
         [VContainer.Inject]
+        DamageView damageView;
         readonly StoreService store;
         public ShiftLoop(StoreService store,AirportView airport, AirportOpening firstFlight, SalvageSession salvage, SalvageAnimation salvageAnimation, WorldAudio world, CityNavigation navigation, ProjectOpening opening, PedestrianSystem pedestrians, CityUpkeep upkeep, GameText text, ShiftFeedback feedback, ShiftFinale finale, DeliverySession delivery, FactorySession factory, MarketSession market, ShiftAudio audio, Playground yard, ParkSession park, ShiftSave save, DistrictView district, ConveyorView conveyor, CityShift scene, ShiftConfig config, ShiftModel model, BottleField field,
             PlayerDriver player, AssistantDriver assistant, CollectorView avatar, ShiftHud hud, IShiftInput input)
@@ -56,7 +57,7 @@ namespace TrashEmpire
             this.navigation = navigation;
             this.opening = opening;
             this.pedestrians = pedestrians;
-            incidentReady = pedestrians.Ready;
+            incidentReady = pedestrians.BeginVandalism;
             this.upkeep = upkeep;
             this.text = text;
             this.feedback = feedback;
@@ -84,6 +85,7 @@ namespace TrashEmpire
         public void Start()
         {
             save.Start();
+            damageView=new DamageView(scene,upkeep,yard,factory);
             store.payments.Recover(store);
             conveyor.Initialize(model.Line, scene.bottlePrefab);
             audio.Remember();
@@ -116,6 +118,7 @@ namespace TrashEmpire
 
         public void Dispose()
         {
+            damageView?.Dispose();
             text.Changed -= feedback.Translate;
             model.Changed -= feedback.OnChanged;
             model.Changed -= audio.OnChanged;
@@ -131,6 +134,7 @@ namespace TrashEmpire
         public void Tick()
         {
             bool playing = AdvanceShift();
+            damageView.Tick(Time.time);
             world.Tick(playing);
         }
 

@@ -41,7 +41,9 @@ namespace TrashEmpire
 
         public int Target { get; private set; } = -1;
         public float Work { get; private set; }
-        public float RepairProgress => Mathf.Clamp01(Work/Plan.repairSeconds);
+        public float Duration(int area)=>area>=0 && State.districts[area].ruined ? Plan.rebuildSeconds : Plan.repairSeconds;
+        public float RepairProgress => Mathf.Clamp01(Work/Duration(Target));
+        public int CollapseIn(int area)=>Mathf.Max(0,Mathf.CeilToInt(Plan.collapseSeconds-State.districts[area].brokenSeconds));
         public int AwaySeconds { get; private set; }
         public int Earnings { get; private set; }
         public int Collected { get; private set; }
@@ -101,7 +103,8 @@ namespace TrashEmpire
             (area==2 ? "civic.rideBroken" : "civic.festivalBroken") : "civic.damage"+area;
         public string RepairHint(int area) => State.districts[area].AmenityDown ?
             (area==2 ? "civic.fixRide" : "civic.fixFestival") : "civic.fix"+area;
-        public int RepairCost(int area) => State.districts[area].AmenityDown ?
+        public int RepairCost(int area) => BaseCost(area)*(State.districts[area].ruined ? Plan.rebuildMultiplier : 1);
+        int BaseCost(int area) => State.districts[area].AmenityDown ?
             (area==2 ? Plan.carouselCost : Plan.festivalRepairCost) : Plan.Cost(area);
 
         public void Resume(long now, BottleField field)
@@ -254,7 +257,7 @@ namespace TrashEmpire
             if (!d.broken) return false;
             int cost = RepairCost(i);
             if (model.Cash < cost) return false;
-            model.Pay(cost);
+            model.Pay(cost,d.ruined?"rebuild":"repair");
             d.Repair(Plan);
             if (Target == i) Select(-1);
             Draw();
@@ -281,8 +284,8 @@ namespace TrashEmpire
                 if (d.broken && inReach)
                 {
                     if (Target != i) Select(i);
-                    Work += dt;
-                    if (Work >= Plan.repairSeconds)
+                    Work = d.ruined ? (d.rebuildWork+=dt) : Work+dt;
+                    if (Work >= Duration(i))
                     {
                         d.Repair(Plan);
                         Select(-1);

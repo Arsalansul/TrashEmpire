@@ -8,7 +8,7 @@ namespace TrashEmpire
     {
         readonly CityUpkeep upkeep;
         readonly IGameAudio audio;
-        readonly bool[] broken;
+        readonly bool[] broken, ruined;
         int orders;
         readonly ConveyorView conveyor;
         readonly DistrictView district;
@@ -46,6 +46,7 @@ namespace TrashEmpire
             this.upkeep = upkeep;
             this.audio = audio;
             broken = new bool[model.Residents.districts.Length];
+            ruined = new bool[broken.Length];
             this.conveyor = conveyor;
             this.district = district;
             this.hud = hud;
@@ -82,7 +83,10 @@ namespace TrashEmpire
         public void Remember()
         {
             orders = delivery.State.completed;
-            for (int i=0;i<broken.Length;i++) broken[i] = model.Residents.districts[i].broken;
+            for (int i=0;i<broken.Length;i++){
+                broken[i] = model.Residents.districts[i].broken;
+                ruined[i] = model.Residents.districts[i].ruined;
+            }
             last = (model.Cash,model.Count,model.Sold,model.Completed,yard.State.installed,model.Cleaned,model.Next,
                 park.Running,yard.Finished,yard.Built,yard.Hired,factory.Sorting,factory.Hired,factory.Molding,
                 park.Vacuum,market.Clear);
@@ -93,7 +97,7 @@ namespace TrashEmpire
             bool delivered = delivery.State.completed > orders;
             int incident = -1;
             for (int i=0;i<broken.Length;i++)
-                if (broken[i] != model.Residents.districts[i].broken) incident = i;
+                if (broken[i] != model.Residents.districts[i].broken || ruined[i]!=model.Residents.districts[i].ruined) incident = i;
             var old = last;
             Remember();
             if (last.cash > old.cash)
@@ -125,7 +129,7 @@ namespace TrashEmpire
             {
                 bool damaged = broken[incident];
                 audio.Play(damaged ? Sound.Damage : Sound.Repair);
-                Celebrate(damaged ? upkeep.Damage(incident) : "fx.repaired");
+                Celebrate(ruined[incident] ? "decay.ruins" : damaged ? upkeep.Damage(incident) : "fx.repaired");
                 if (damaged) message.color = new Color32(255,146,102,255);
             }
             else if (delivered)
