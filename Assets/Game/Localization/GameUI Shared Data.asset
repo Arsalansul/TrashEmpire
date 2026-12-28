@@ -1399,6 +1399,10 @@ MonoBehaviour:
     m_Key: "decay.fix"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815735300
+    m_Key: "boost.title"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815734111
     m_Key: "air.departure"
     m_Metadata:

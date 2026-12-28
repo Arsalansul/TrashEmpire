@@ -42,9 +42,9 @@ namespace TrashEmpire
         readonly IShiftInput input;
         float nextPickup, nextSale;
 
-        [VContainer.Inject]
         DamageView damageView;
         readonly StoreService store;
+        [VContainer.Inject]
         public ShiftLoop(StoreService store,AirportView airport, AirportOpening firstFlight, SalvageSession salvage, SalvageAnimation salvageAnimation, WorldAudio world, CityNavigation navigation, ProjectOpening opening, PedestrianSystem pedestrians, CityUpkeep upkeep, GameText text, ShiftFeedback feedback, ShiftFinale finale, DeliverySession delivery, FactorySession factory, MarketSession market, ShiftAudio audio, Playground yard, ParkSession park, ShiftSave save, DistrictView district, ConveyorView conveyor, CityShift scene, ShiftConfig config, ShiftModel model, BottleField field,
             PlayerDriver player, AssistantDriver assistant, CollectorView avatar, ShiftHud hud, IShiftInput input)
         {

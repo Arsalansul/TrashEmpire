@@ -23,6 +23,8 @@ namespace TrashEmpire
         readonly RecipeSigns signs;
         readonly ProjectView projects;
         readonly RectTransform pickup, toggle, filters;
+        readonly Text boosterTitle, boosterTime;
+        (int walk,int plant,int crew) lastBoost;
         readonly CityUpkeep upkeep;
         readonly Text coach;
         readonly RectTransform coachCard;
@@ -90,8 +92,28 @@ namespace TrashEmpire
             requestLabel.text=reward>0 ? text.Format("jobs.ready",reward) : text["jobs.title"];
         }
         long lastRequestSecond;
+        void UpdateBoosts()
+        {
+            var b=model.Boosts;
+            var seconds=(Mathf.CeilToInt(b.walk),Mathf.CeilToInt(b.plant),Mathf.CeilToInt(b.crew));
+            if(seconds==lastBoost) return;
+            lastBoost=seconds;
+            string timers="";
+            void Append(int value){
+                if(value<=0) return;
+                if(timers.Length>0) timers+="  ";
+                timers+=$"{value/60}:{value%60:00}";
+            }
+            Append(lastBoost.walk);
+            Append(lastBoost.plant);
+            Append(lastBoost.crew);
+            boosterTitle.rectTransform.anchoredPosition=new Vector2(13,timers.Length>0?11:0);
+            boosterTime.text=timers;
+        }
+
         public void UpdateRequests()
         {
+            UpdateBoosts();
             AnimateRequests();
             long now=CityUpkeep.Now;
             if(now==lastRequestSecond) return;
@@ -275,6 +297,21 @@ namespace TrashEmpire
             }
             strike = Bar(0,0,5,55,Color.white);
             strike.transform.localRotation = Quaternion.Euler(0,0,74);
+            var boosters=ui.Button(pickup,HudFactory.Center,-184,0,126,68,menus.Boosters);
+            boosters.name="Boosters";
+            void BoltPart(float x,float y,float w,float h,float angle)
+            {
+                var bar=ui.Rect(boosters,"Bolt",HudFactory.Center,-44+x,y,w,h).gameObject.AddComponent<Image>();
+                bar.raycastTarget=false;
+                bar.color=new Color32(255,222,45,255);
+                bar.rectTransform.localRotation=Quaternion.Euler(0,0,angle);
+            }
+            BoltPart(-3,7,8,17,-32);
+            BoltPart(0,0,17,6,0);
+            BoltPart(2,-7,6,17,-34);
+            boosterTitle=ui.Label(boosters,text["boost.title"],13,0,88,32,19);
+            boosterTime=ui.Label(boosters,"",0,-15,114,23,16);
+            boosterTime.color=new Color32(255,229,112,255);
             filters = ui.Button(pickup,HudFactory.Center,59,0,116,68,menus.PickupFilters,Glyph.Plate);
             filterLabel = ui.Label(filters,"",0,0,106,46,21);
             for (int i=0;i<contents.Length;i++)
@@ -302,6 +339,7 @@ namespace TrashEmpire
             entranceHint.text = text["yard.unlock"];
             lastFreight=-1;
             signs.Translate();
+            boosterTitle.text=text["boost.title"];
             lastReward=-1;
             projectTitle.text = text["city.projects"];
             shopButton.GetComponentInChildren<Text>(true).text = text["shop"];

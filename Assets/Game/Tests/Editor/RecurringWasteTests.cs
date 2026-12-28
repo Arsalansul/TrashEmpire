@@ -687,9 +687,10 @@ namespace TrashEmpire.Tests
             Assert.AreEqual("dev.max",model.Development.Lock(Investment.Crusher,yard.State,model));
         }
 
-        [TestCase(true)]
-        [TestCase(false)]
-        public void StorePanelActionsFitLandscape(bool paymentsEnabled)
+        [TestCase(true,false)]
+        [TestCase(false,false)]
+        [TestCase(false,true)]
+        public void StorePanelActionsFitLandscape(bool paymentsEnabled,bool boosters)
         {
             var cam=root.AddComponent<Camera>();
             var rt=RenderTexture.GetTemporary(960,640,24);
@@ -709,16 +710,17 @@ namespace TrashEmpire.Tests
                 var text=new GameText(city.config,new CityStorage());
                 model.ContractIncome(2480);
                 Canvas.ForceUpdateCanvases();
-                new HudMenus(store,null,ui,parent,play,cam,model,null,text,yard,null,null,upkeep,null,null,null).Store();
+                var menus=new HudMenus(store,null,ui,parent,play,cam,model,null,text,yard,null,null,upkeep,null,null,null);
+                if(boosters) menus.Boosters(); else menus.Store();
                 Canvas.ForceUpdateCanvases();
-                Assert.AreEqual(paymentsEnabled?7:4,canvas.GetComponentsInChildren<UnityEngine.UI.Button>().Length);
-                var card=parent.Find("Overlay/Store") as RectTransform;
+                Assert.AreEqual(boosters || paymentsEnabled?4:1,canvas.GetComponentsInChildren<UnityEngine.UI.Button>().Length);
+                var card=parent.Find(boosters?"Overlay/Boosters":"Overlay/Store") as RectTransform;
                 Assert.LessOrEqual(card.rect.width*card.localScale.x,parent.rect.width);
                 cam.Render();
                 RenderTexture.active=rt;
                 image.ReadPixels(new Rect(0,0,960,640),0,0);
                 image.Apply();
-                System.IO.File.WriteAllBytes(paymentsEnabled?"Temp/store-check.png":"Temp/store-off.png",image.EncodeToPNG());
+                System.IO.File.WriteAllBytes(boosters?"Temp/boosters.png":paymentsEnabled?"Temp/store-check.png":"Temp/store-off.png",image.EncodeToPNG());
             } finally {
                 cam.targetTexture=null;
                 RenderTexture.active=previous;

@@ -1235,7 +1235,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1933097815734800
-    m_Localized: "Лавка"
+    m_Localized: "Банк"
     m_Metadata:
       m_Items: []
   - m_Id: 1933097815734801
@@ -1448,6 +1448,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1933097815735207
     m_Localized: "Для ремонта стой в круге {0} с подряд. Через {1}:{2:00} объект разрушится. Восстановление за ${3} или вручную."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735300
+    m_Localized: "Бустеры"
     m_Metadata:
       m_Items: []
   - m_Id: 1933097815734111

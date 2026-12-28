@@ -7,16 +7,31 @@ namespace TrashEmpire
     {
         readonly StoreService store;
 
-        public void Store()
+        public void Store()=>ShowOffers(false);
+        public void Boosters()=>ShowOffers(true);
+
+        void ShowOffers(bool boosters)
         {
             Open();
             overlay.gameObject.AddComponent<Image>().color=new Color(.01f,.02f,.09f,.72f);
-            var panel=ui.Rect(overlay,"Store",HudFactory.Center,0,0,1536,1024);
-            panel.localScale=Vector3.one*Mathf.Min(.62f,overlay.rect.width/1580,overlay.rect.height/1070);
-            var art=panel.gameObject.AddComponent<RawImage>();
-            art.texture=Resources.Load<Texture2D>("StorePanel");
+            // Sample the shared header and one row from the original 1536 x 1024 artwork.
+            const int header=114, split=544;
+            int start=boosters?header:split;
+            int height=header+(boosters?split:1024)-start;
+            var panel=ui.Rect(overlay,boosters?"Boosters":"Store",HudFactory.Center,0,0,1536,height);
+            panel.localScale=Vector3.one*Mathf.Min(.62f,overlay.rect.width/1580,overlay.rect.height/(height+46));
+            var texture=Resources.Load<Texture2D>("StorePanel");
+            void Slice(int source,int dest,int h){
+                var image=ui.Rect(panel,"Art",HudFactory.Center,0,height*.5f-dest-h*.5f,1536,h).gameObject.AddComponent<RawImage>();
+                image.texture=texture;
+                image.uvRect=new Rect(0,1-(source+h)/1024f,1,h/1024f);
+                image.raycastTarget=false;
+            }
+            Slice(0,0,header);
+            Slice(start,header,height-header);
+            float Y(float y)=>height*.5f-y+(y>header?start-header:0);
             void Label(string value,float x,float y,float w,float h,int font){
-                var label=ui.Label(panel,value,x-768,512-y,w,h,font);
+                var label=ui.Label(panel,value,x-768,Y(y),w,h,font);
                 var shadow=label.gameObject.AddComponent<Shadow>();
                 shadow.effectDistance=new Vector2(0,-4);
                 shadow.effectColor=new Color(0,0,.1f,.68f);
@@ -24,17 +39,18 @@ namespace TrashEmpire
             void Hit(float x,float y,float w,float h,UnityEngine.Events.UnityAction click,bool enabled){
                 if(!enabled){
                     // The active button is painted into StorePanel. Cover it completely.
-                    ui.Icon(panel,Glyph.Plate,x-768,512-y,w+24,h+14);
+                    ui.Icon(panel,Glyph.Plate,x-768,Y(y),w+24,h+14);
                     return;
                 }
-                var rect=ui.Button(panel,HudFactory.Center,x-768,512-y,w,h,click);
+                var rect=ui.Button(panel,HudFactory.Center,x-768,Y(y),w,h,click);
                 rect.GetComponent<Image>().color=Color.clear;
             }
             Label(text.Format("cash",model.Cash),294,52,330,88,62);
-            Label(text["store.title"],768,50,590,98,80);
+            Label(text[boosters?"boost.title":"store.title"],768,50,590,98,80);
             Hit(1462,53,122,100,Close,true);
             var p=store.Plan;
-            for(int i=0;i<6;i++){
+            int first=boosters?0:3;
+            for(int i=first;i<first+3;i++){
                 int id=i;
                 bool boost=i<3;
                 float x=265+503*(i%3);
@@ -72,7 +88,7 @@ namespace TrashEmpire
                 if(boost){
                     store.BuyBoost(i);
                     Close();
-                    Store();
+                    Boosters();
                     return;
                 }
                 var current=overlay;
@@ -95,7 +111,7 @@ namespace TrashEmpire
                     if(block) Object.Destroy(block.gameObject);
                     if(!current || current!=overlay || !IsOpen) return;
                     Close();
-                    Store();
+                    Boosters();
                 });
             });
             ui.Label(watch,(store.ads.IsTest?"TEST ":"")+text.Format("ads.walk",model.Config.ads.rewardSeconds),0,0,440,56,23);

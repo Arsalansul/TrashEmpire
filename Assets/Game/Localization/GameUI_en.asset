@@ -1187,7 +1187,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1933097815734800
-    m_Localized: "Store"
+    m_Localized: "Bank"
     m_Metadata:
       m_Items: []
   - m_Id: 1933097815734801
@@ -1400,6 +1400,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1933097815735207
     m_Localized: "Stay in the circle for {0}s without leaving. Collapse in {1}:{2:00}. Rebuild for ${3} or by hand."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735300
+    m_Localized: "Boosters"
     m_Metadata:
       m_Items: []
   - m_Id: 1933097815734111
