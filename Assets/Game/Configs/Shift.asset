@@ -267,6 +267,8 @@ MonoBehaviour:
   residents:
     requests:
       cooldownSeconds: 240
+      attentionSeconds: 0.9
+      attentionScale: 0.12
       street: {goal: 12, reward: 40}
       park: {goal: 10, reward: 60}
       blocks: {goal: 4, reward: 100}

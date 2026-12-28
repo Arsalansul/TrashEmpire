@@ -140,7 +140,7 @@ namespace TrashEmpire
             map.Draw(delivery.State.completed>0 ? () => { Close(); Projects(); } : null,EastRequirements,()=>{ Close(); Requests(); });
         }
 
-        void Requests()
+        public void Requests()
         {
             long now=CityUpkeep.Now;
             upkeep.RefreshRequests(now);

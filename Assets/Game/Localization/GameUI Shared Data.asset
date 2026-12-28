@@ -1043,6 +1043,10 @@ MonoBehaviour:
     m_Key: "porter.hired"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815734620
+    m_Key: "jobs.ready"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815734600
     m_Key: "jobs.title"
     m_Metadata:

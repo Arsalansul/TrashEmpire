@@ -33,16 +33,57 @@ namespace TrashEmpire
         readonly RectTransform[] contents = new RectTransform[Backpack.Kinds];
         readonly Text[] quantities = new Text[Backpack.Kinds];
         readonly Image strike;
-        readonly GameObject requestDot;
+        readonly Text requestLabel;
+        readonly Image requestCoin;
+        readonly RectTransform requestButton;
+        int lastReward=-1, activeRequests, readyRequests;
+        float requestPulse;
+
+        void AnimateRequests()
+        {
+            if(requestPulse<=0 || !requestButton.gameObject.activeInHierarchy) return;
+            var plan=upkeep.Plan.requests;
+            requestPulse=Mathf.Max(0,requestPulse-Time.unscaledDeltaTime/Mathf.Max(.1f,plan.attentionSeconds));
+            float wave=Mathf.Sin(requestPulse*Mathf.PI*2);
+            float bounce=wave*wave*Mathf.Sqrt(requestPulse);
+            requestButton.localScale=Vector3.one*(1+plan.attentionScale*bounce);
+            requestCoin.rectTransform.localScale=Vector3.one*(1+.4f*bounce);
+            requestButton.anchoredPosition=new Vector2(-11,-207+4*bounce);
+        }
+
+        void RefreshRequestButton()
+        {
+            bool unlocked=false;
+            int reward=0, active=0, ready=0;
+            var slots=upkeep.Requests.slots;
+            for(int i=0;i<slots.Length;i++){
+                var job=slots[i];
+                if(job==null) continue;
+                unlocked|=job.goal>0 || job.next>0;
+                if(job.goal>0) active|=1<<i;
+                if(job.Ready){ ready|=1<<i; reward+=job.reward; }
+            }
+            if((active & ~activeRequests)!=0 || (ready & ~readyRequests)!=0) requestPulse=1;
+            activeRequests=active;
+            readyRequests=ready;
+            var button=requestButton.gameObject;
+            if(button.activeSelf!=unlocked) button.SetActive(unlocked);
+            if(lastReward==reward) return;
+            lastReward=reward;
+            requestCoin.gameObject.SetActive(reward>0);
+            requestLabel.rectTransform.anchoredPosition=reward>0 ? Vector2.right*21 : Vector2.zero;
+            requestLabel.color=reward>0 ? new Color32(255,224,94,255) : Color.white;
+            requestLabel.text=reward>0 ? text.Format("jobs.ready",reward) : text["jobs.title"];
+        }
         long lastRequestSecond;
         public void UpdateRequests()
         {
+            AnimateRequests();
             long now=CityUpkeep.Now;
             if(now==lastRequestSecond) return;
             lastRequestSecond=now;
             menus.UpdateRequests(now,upkeep.RefreshRequests(now));
-            bool ready=upkeep.Requests.HasReward;
-            if(requestDot.activeSelf!=ready) requestDot.SetActive(ready);
+            RefreshRequestButton();
         }
 
         public void UpdateDistricts()
@@ -178,12 +219,16 @@ namespace TrashEmpire
             collection.gameObject.SetActive(false);
             projectTitle = ui.Label(projectButton,text["city.projects"],0,0,236,44,20);
             cityPanel = new CityPanel(ui, play, text, model, upkeep, menus, camera);
-            var mapButton=AddButton(Glyph.Map, Vector2.one, -152, -49, 96, 76, "", menus.Map);
-            var dot=ui.Icon(mapButton,Glyph.Circle,-12,-12,22,22,Vector2.one);
-            dot.color=new Color32(255,199,32,255);
-            dot.raycastTarget=false;
-            requestDot=dot.gameObject;
-            requestDot.SetActive(false);
+            AddButton(Glyph.Map, Vector2.one, -152, -49, 96, 76, "", menus.Map);
+            var requests=ui.Button(play,Vector2.one,-142,-207,262,60,menus.Requests);
+            requestButton=requests;
+            requests.name="Resident requests";
+            requests.pivot=new Vector2(1,.5f);
+            requests.anchoredPosition=new Vector2(-11,-207);
+            requestCoin=ui.Icon(requests,Glyph.Coin,-102,0,40,40);
+            requestCoin.raycastTarget=false;
+            requestLabel=ui.Label(requests,"",0,0,200,48,22);
+            requests.gameObject.SetActive(false);
             AddButton(Glyph.Gear, Vector2.one, -56, -49, 78, 76, "", menus.Settings);
             shopButton = AddButton(Glyph.Shop, Vector2.right, -216, 72, 136, 117, text["shop"], menus.Shop);
             teamButton = AddButton(Glyph.Team, Vector2.right, -78, 72, 132, 117, text["team"], menus.Team);
@@ -236,6 +281,7 @@ namespace TrashEmpire
             entranceHint.text = text["yard.unlock"];
             lastFreight=-1;
             signs.Translate();
+            lastReward=-1;
             projectTitle.text = text["city.projects"];
             shopButton.GetComponentInChildren<Text>(true).text = text["shop"];
             teamButton.GetComponentInChildren<Text>(true).text = text["team"];
@@ -345,6 +391,7 @@ namespace TrashEmpire
 
         public void Refresh()
         {
+            RefreshRequestButton();
             salvage.Refresh();
             previousJob=null;
             projects.Refresh();

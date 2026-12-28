@@ -1094,6 +1094,10 @@ MonoBehaviour:
     m_Localized: "Нанят"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815734620
+    m_Localized: "Заявки · ${0}"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815734600
     m_Localized: "Заявки жителей"
     m_Metadata:
