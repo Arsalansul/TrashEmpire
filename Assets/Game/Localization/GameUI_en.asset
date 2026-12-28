@@ -974,6 +974,54 @@ MonoBehaviour:
     m_Localized: "Claim ${0}"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815734300
+    m_Localized: "Rare car"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734301
+    m_Localized: "Collection · {0}/3"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734302
+    m_Localized: "Collection"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734303
+    m_Localized: "Ruby"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734304
+    m_Localized: "Azure"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734305
+    m_Localized: "Lime"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734306
+    m_Localized: "Collected"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734307
+    m_Localized: "On site"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734308
+    m_Localized: "Missing"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734309
+    m_Localized: "Finish a car and wait for the tow truck. If it brings a rare car, approach it and choose restoration before removing the wheels."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734310
+    m_Localized: "Dismantle"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734311
+    m_Localized: "Restore ${0}"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815734111
     m_Localized: "Airport open! First departure"
     m_Metadata:

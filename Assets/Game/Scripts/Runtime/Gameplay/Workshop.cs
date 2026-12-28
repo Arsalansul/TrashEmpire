@@ -14,6 +14,8 @@ namespace TrashEmpire
         public bool aircraftContract;
         public bool salvageOpen, airportOpen, pendingFrame, airportRestored;
         public bool salvageAnnounced, airportAnnounced;
+        public int collectionMask, rareMask;
+        public int[] bayDeliveries;
         public int salvageMask, planeMask, vehicles, scrapStep;
         // Zero pending bits also describe legacy deliveries, which were immediate.
         public int airFreightMask, airFreightSection;

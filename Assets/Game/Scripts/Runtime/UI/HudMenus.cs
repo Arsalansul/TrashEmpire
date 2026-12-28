@@ -164,6 +164,47 @@ namespace TrashEmpire
             ui.Label(pay,text.Format("repair.instant",cost),0,0,232,52,21);
         }
 
+        public void Collection(int selected)
+        {
+            var card=Window(text["cars.title"],Glyph.Gear);
+            for(int i=0;i<3;i++){
+                int x=(i-1)*177;
+                bool owned=salvage.Collected(i);
+                var tile=ui.Icon(card,Glyph.Plate,x,12,172,118).rectTransform;
+                Color paint=i==0 ? new Color32(235,77,52,255) : i==1 ? new Color32(45,165,255,255) : new Color32(142,206,46,255);
+                if(!owned && !salvage.Rare(i)) paint=Color.gray;
+                void Shape(float px,float py,float w,float h,Color color){
+                    var image=ui.Icon(tile,Glyph.Plate,px,py,w,h);
+                    image.sprite=null;
+                    image.color=color;
+                }
+                Shape(-5,29,i==1?70:54,22,paint);
+                Shape(-5,28,i==1?61:46,14,new Color32(181,232,248,255));
+                Shape(-9,28,5,16,paint);
+                Shape(0,13,110,i==2?23:17,paint);
+                Shape(49,14,10,7,Color.yellow);
+                for(int side=-1;side<=1;side+=2){
+                    ui.Icon(tile,Glyph.Circle,side*34,5,23,23).color=Color.black;
+                    ui.Icon(tile,Glyph.Circle,side*34,5,11,11).color=Color.white;
+                }
+                ui.Label(tile,text["cars.model"+i],0,-20,164,24,18).color=owned?Mint:Color.white;
+                ui.Label(tile,text[owned?"cars.owned":salvage.Rare(i)?"cars.here":"cars.wait"],0,-42,164,22,15).color=owned?Mint:Gold;
+            }
+            if(selected<0){
+                ui.Label(card,text["cars.help"],0,-104,510,94,20);
+                return;
+            }
+            int cost=model.Config.salvage.restorationCost;
+            ui.Label(card,text["cars.model"+selected],0,-69,500,35,20).color=Gold;
+            var strip=ui.Button(card,HudFactory.Center,-139,-122,230,60,()=>{Close();salvage.Act();});
+            ui.Label(strip,text["cars.strip"],0,0,218,50,20);
+            var restore=ui.Button(card,HudFactory.Center,121,-122,274,60,()=>{
+                if(salvage.RestoreCar(selected)) Close();
+            });
+            restore.GetComponent<Button>().interactable=model.Cash>=cost;
+            ui.Label(restore,text.Format("cars.restore",cost),0,0,264,54,18);
+        }
+
         public void EastRequirements(bool airport)
         {
             var p=model.Config.salvage;

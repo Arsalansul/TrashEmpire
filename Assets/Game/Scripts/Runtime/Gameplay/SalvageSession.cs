@@ -81,12 +81,32 @@ namespace TrashEmpire
             return !state.pendingFrame || state.carriedSection>0 && (state.carriedSection-1)/4!=bay;
         }
 
+        public bool Collected(int bay)=>(State.collectionMask&(1<<bay))!=0;
+        public bool Rare(int bay)=>!Collected(bay) && (State.rareMask&(1<<bay))!=0;
+        public bool CanRestore=>!Busy && InReach && job==Job.Remove && part%4==0 && Rare(part/4);
+
+        public bool RestoreCar(int bay)
+        {
+            Guide();
+            if(!CanRestore || part/4!=bay || model.Cash<plan.restorationCost) return false;
+            model.Pay(plan.restorationCost);
+            State.collectionMask|=1<<bay;
+            State.rareMask&=~(1<<bay);
+            State.salvageMask|=15<<(4*bay);
+            Refresh();
+            model.ParkChanged();
+            return true;
+        }
+
         public int RequestedBay => State.salvageOpen ? NextBay(State) : -1;
         public bool Deliver(int bay)
         {
             if(!State.salvageOpen || !NeedsCar(State,bay)) return false;
             var delta=Player-plan.Yard((bay-1)*plan.spacing,0);
             if(delta.x*delta.x+delta.z*delta.z<plan.bayClearance*plan.bayClearance) return false;
+            if(State.bayDeliveries==null || State.bayDeliveries.Length!=3) State.bayDeliveries=new int[3];
+            if(!Collected(bay) && State.bayDeliveries[bay]++%Mathf.Max(1,plan.rareInterval)==0)
+                State.rareMask|=1<<bay;
             State.salvageMask&=~(15<<(bay*4));
             Refresh();
             model.ParkChanged();
@@ -191,7 +211,7 @@ namespace TrashEmpire
                 if(distance>=best) continue;
                 part=index;
                 best=distance;
-                Set(Job.Remove,"scrap.strip",point);
+                Set(Job.Remove,index%4==0 && Rare(i) ? "cars.rare" : "scrap.strip",point);
             }
             if(Hint==null) Set(Job.Wait,"scrap.tow",plan.Yard(0,plan.towLane));
         }
@@ -224,6 +244,7 @@ namespace TrashEmpire
                 case Job.Enter:TryUnlock(false);return;
                 case Job.Fly:TryUnlock(true);return;
                 case Job.Remove:
+                    s.rareMask&=~(1<<(part/4));
                     s.carriedSection=part+1;
                     s.salvageMask|=1<<part;
                     s.pendingFrame=part%4==3;

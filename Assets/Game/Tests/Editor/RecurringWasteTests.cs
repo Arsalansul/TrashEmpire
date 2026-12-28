@@ -330,6 +330,32 @@ namespace TrashEmpire.Tests
         }
 
         [Test]
+        public void RareCarsSurviveReloadAndOnlyChargeOnce()
+        {
+            var session=PrepareScrapyard();
+            var p=city.config.salvage;
+            yard.State.salvageMask=0xfff;
+            yard.Restore(JsonUtility.FromJson<Workshop>(JsonUtility.ToJson(yard.State)));
+            for(int i=0;i<3;i++){
+                city.worker.position=p.Yard(0,-8);
+                Assert.True(session.Deliver(i));
+                city.worker.position=p.Yard((i-1)*p.spacing,-2.5f);
+                session.Guide();
+                Assert.True(session.CanRestore);
+                Assert.False(session.RestoreCar(i));
+                model.ContractIncome(p.restorationCost);
+                Assert.True(session.RestoreCar(i));
+                Assert.False(session.RestoreCar(i));
+                Assert.Zero(model.Cash);
+                yard.Restore(JsonUtility.FromJson<Workshop>(JsonUtility.ToJson(yard.State)));
+                Assert.True(session.Collected(i));
+                Assert.False(session.Rare(i));
+                Assert.Zero(yard.State.vehicles);
+            }
+            Assert.AreEqual(7,yard.State.collectionMask);
+        }
+
+        [Test]
         public void TowResumesFromSoldFrameAndWaitsForClearBay()
         {
             var session=PrepareScrapyard();

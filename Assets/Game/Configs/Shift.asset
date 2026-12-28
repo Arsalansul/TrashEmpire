@@ -163,6 +163,8 @@ MonoBehaviour:
     tireReward: 200
     metalReward: 600
     aircraftReward: 15000
+    restorationCost: 2500
+    rareInterval: 3
     aircraftContractReward: 4000
     spacing: 7
     stripSeconds: 1.15

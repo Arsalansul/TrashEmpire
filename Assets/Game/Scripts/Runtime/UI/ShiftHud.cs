@@ -27,7 +27,7 @@ namespace TrashEmpire
         readonly Text coach;
         readonly RectTransform coachCard;
         string lesson;
-        readonly Text pickupState, filterLabel, projectTitle;
+        readonly Text pickupState, filterLabel, projectTitle, album;
         readonly RectTransform entranceSign;
         readonly Text entranceHint;
         readonly RectTransform[] contents = new RectTransform[Backpack.Kinds];
@@ -104,6 +104,7 @@ namespace TrashEmpire
             salvageButton=ui.Button(play,new Vector2(.5f,0),0,84,372,76,() =>
             {
                 if (salvage.Price>0 && !salvage.Enabled) menus.EastRequirements(salvage.Inside);
+                else if(salvage.CanRestore) menus.Collection(salvage.Section/4);
                 else salvage.Act();
             });
             salvageLabel=ui.Label(salvageButton,"",0,0,350,68,22);
@@ -160,6 +161,9 @@ namespace TrashEmpire
             arrow = ui.Icon(play, Glyph.Arrow, 0, 0, 45, 45, Vector2.zero).rectTransform;
             menus = new HudMenus(navigation,ui, root, play, camera, model, joystick, text, yard, factory, delivery, upkeep, projects, opening,salvage);
             var projectButton = ui.Button(play,Vector2.up,143,-168,258,54,menus.Projects);
+            var collection=ui.Button(play,Vector2.up,143,-228,258,54,()=>menus.Collection(-1));
+            album=ui.Label(collection,"",0,0,240,44,20);
+            collection.gameObject.SetActive(false);
             projectTitle = ui.Label(projectButton,text["city.projects"],0,0,236,44,20);
             cityPanel = new CityPanel(ui, play, text, model, upkeep, menus, camera);
             AddButton(Glyph.Map, Vector2.one, -152, -49, 96, 76, "", menus.Map);
@@ -327,6 +331,9 @@ namespace TrashEmpire
             salvage.Refresh();
             previousJob=null;
             projects.Refresh();
+            int owned=0;
+            for(int i=0;i<3;i++) if(salvage.Collected(i)) owned++;
+            album.text=text.Format("cars.count",owned);
             projectTitle.transform.parent.gameObject.SetActive(delivery.State.completed>0 && !delivery.Driving);
             pickup.gameObject.SetActive(!delivery.Driving);
             strike.enabled = !model.AutoPickup;
@@ -484,6 +491,8 @@ namespace TrashEmpire
             filters.localScale = Vector3.one * (needFilter || key == "coach.filter" ? 1 + pulse : 1);
             knob.anchoredPosition = stick * model.Config.stickTravel;
             salvage.Guide();
+            bool showAlbum=salvage.Inside && !salvage.AtAirport && yard.State.salvageOpen && !delivery.Driving;
+            if(album.transform.parent.gameObject.activeSelf!=showAlbum) album.transform.parent.gameObject.SetActive(showAlbum);
             var freight=salvage.Freight;
             var freightCard=freightStatus.transform.parent.gameObject;
             bool transporting=salvage.AtAirport && freight.Pending;

@@ -971,6 +971,54 @@ MonoBehaviour:
     m_Key: "air.pay"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815734300
+    m_Key: "cars.rare"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734301
+    m_Key: "cars.count"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734302
+    m_Key: "cars.title"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734303
+    m_Key: "cars.model0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734304
+    m_Key: "cars.model1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734305
+    m_Key: "cars.model2"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734306
+    m_Key: "cars.owned"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734307
+    m_Key: "cars.here"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734308
+    m_Key: "cars.wait"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734309
+    m_Key: "cars.help"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734310
+    m_Key: "cars.strip"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734311
+    m_Key: "cars.restore"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815734111
     m_Key: "air.departure"
     m_Metadata:

@@ -1022,6 +1022,54 @@ MonoBehaviour:
     m_Localized: "Получить ${0}"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815734300
+    m_Localized: "Редкая машина"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734301
+    m_Localized: "Коллекция · {0}/3"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734302
+    m_Localized: "Коллекция"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734303
+    m_Localized: "Рубин"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734304
+    m_Localized: "Лазурь"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734305
+    m_Localized: "Лайм"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734306
+    m_Localized: "В коллекции"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734307
+    m_Localized: "На посту"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734308
+    m_Localized: "Не найдена"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734309
+    m_Localized: "Разбери машину и дождись эвакуатора. Если он привезёт редкую модель, подойди к ней и выбери реставрацию до снятия колёс."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734310
+    m_Localized: "Разобрать"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734311
+    m_Localized: "Восстановить ${0}"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815734111
     m_Localized: "Аэропорт открыт! Первый вылет"
     m_Metadata:
