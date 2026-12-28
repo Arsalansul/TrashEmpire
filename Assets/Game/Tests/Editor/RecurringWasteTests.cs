@@ -429,6 +429,43 @@ namespace TrashEmpire.Tests
             Assert.AreEqual(1,yard.State.vehicles);
         }
 
+        // Straight-line movement between interaction points. No income from other districts.
+        [TestCase(false)]
+        [TestCase(true)]
+        public void AirportRunFromEmptyWallet(bool automate)
+        {
+            var session=PrepareScrapyard();
+            var tow=new ScrapTow(city,session);
+            var s=yard.State;
+            var c=city.config;
+            var p=c.salvage;
+            var jobs=s.requests;
+            city.worker.position=p.Yard(-p.spacing,-2.5f);
+            const float dt=.1f;
+            int premiums=0;
+            for(int step=0;step<18000;step++){
+                long now=(long)(step*dt);
+                jobs.Issue(5,c.residents.requests,false,now);
+                if(jobs.Claim(5,model,now)) premiums++;
+                if(automate && !s.haulerHired && model.Cash>=p.haulerCost && s.scrapStep==0)
+                    Assert.True(session.Hauler.Hire());
+                if(session.CanUnlock(true)){
+                    Debug.Log($"AIRRUN automation={automate} seconds={now} vehicles={s.vehicles} rewards={premiums} cash={model.Cash}");
+                    Assert.AreEqual(automate,s.haulerHired);
+                    Assert.True(session.TryUnlock(true));
+                    return;
+                }
+                if(!session.Busy){
+                    session.Guide();
+                    city.worker.position=Vector3.MoveTowards(city.worker.position,session.Target,c.moveSpeed*dt);
+                    if(city.worker.position==session.Target) session.Act();
+                }
+                session.Tick(dt);
+                tow.Tick(dt);
+            }
+            Assert.Fail($"Airport unreachable: {s.vehicles} vehicles, {model.Cash} cash, {session.Hint}");
+        }
+
         [Test]
         public void SalvageGatesAndSectionPaymentsSurviveReload()
         {

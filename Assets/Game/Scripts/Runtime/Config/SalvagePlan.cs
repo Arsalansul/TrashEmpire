@@ -8,14 +8,14 @@ namespace TrashEmpire
         public Vector2 salvageCenter = new(52,44), airportCenter = new(52,0);
         public Vector2 salvageHalf = new(15,12), airportHalf = new(17,17);
         public float gateX = 30, passage = 1.6f, margin=.6f, reach=2.4f;
-        [Min(1)] public int trips=3, admission=5000, flightsCost=20000, requiredCars=3;
-        [Min(1)] public int tireReward=200, metalReward=600, aircraftReward=15000;
-        [Min(1)] public int restorationCost=2500, rareInterval=3;
+        [Min(1)] public int trips=3, admission=5000, flightsCost=24000, requiredCars=3;
+        [Min(1)] public int tireReward=200, metalReward=600, aircraftReward=8000;
+        [Min(1)] public int restorationCost=3500, rareInterval=3;
         [Min(1)] public int aircraftContractReward=4000;
         public float spacing=7;
         [Header("Scrapyard animation")]
-        [Min(1)] public int haulerCost=3500;
-        [Min(.1f)] public float haulerSpeed=7, haulerUnloadSeconds=.65f;
+        [Min(1)] public int haulerCost=3000;
+        [Min(.1f)] public float haulerSpeed=10, haulerUnloadSeconds=.65f;
         [Min(.1f)] public float stripSeconds=1.15f, pressSeconds=1.65f, meltSeconds=1.9f;
         [Min(.1f)] public float ramStroke=1.24f, liftHeight=1.5f, processWidth=2.2f;
         [Min(0)] public int sparks=15, smokePuffs=6;
