@@ -76,6 +76,7 @@ namespace TrashEmpire
                 if (model.Residents.districts[3].AmenityDown && yard.projects.Remaining(completed)>0)
                     yard.projects.festivalEnd++;
                 completed++;
+                if(yard.airportRestored) yard.rewards.trips++;
                 yard.requests.Record(RequestKind.Trip);
                 model.Tutorial.Complete(Lessons.Freight);
                 if (backhaul)

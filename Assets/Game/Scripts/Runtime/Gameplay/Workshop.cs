@@ -9,7 +9,22 @@ namespace TrashEmpire
     [Serializable]
     internal sealed class Workshop
     {
+        public CityRewards rewards=new();
         public DistrictRequests requests=new();
+
+        public void FinishCar()
+        {
+            vehicles++;
+            requests.Record(RequestKind.Cars);
+            if(airportRestored) rewards.cars++;
+        }
+
+        public bool ClaimRequest(int area,ShiftModel model,long now)
+        {
+            if(!requests.Claim(area,model,now)) return false;
+            if(airportRestored) rewards.requests++;
+            return true;
+        }
         public PlasticMode mode;
         public ProjectProgress projects = new();
         public bool haulerHired;

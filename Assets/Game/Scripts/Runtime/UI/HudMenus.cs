@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace TrashEmpire
 {
-    internal sealed class HudMenus
+    internal sealed partial class HudMenus
     {
         readonly CityNavigation navigation;
         internal readonly UpgradeCatalog Offers;
@@ -50,6 +50,7 @@ namespace TrashEmpire
         public void Close()
         {
             if (!IsOpen) return;
+            rewardClock=null;
             showingRequests=false;
             if (projects.Preview>=0) projects.Show(-1);
             if (camera) camera.transform.SetPositionAndRotation(position, rotation);
@@ -168,7 +169,7 @@ namespace TrashEmpire
                     continue;
                 }
                 var claim=ui.Button(row,HudFactory.Center,302,0,176,46,()=>{
-                    if(!upkeep.Requests.Claim(area,model,CityUpkeep.Now)) return;
+                    if(!yard.State.ClaimRequest(area,model,CityUpkeep.Now)) return;
                     Close();
                     Requests();
                 });
@@ -179,6 +180,7 @@ namespace TrashEmpire
 
         public void UpdateRequests(long now,bool changed)
         {
+            if(rewardClock) UpdateRewardClock(now);
             if(!showingRequests) return;
             if(changed){ Close(); Requests(); return; }
             for(int i=0;i<waits.Length;i++){

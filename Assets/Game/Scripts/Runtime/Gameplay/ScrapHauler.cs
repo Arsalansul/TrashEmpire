@@ -58,7 +58,7 @@ namespace TrashEmpire
                 int bay=State.metalQueue[0];
                 State.metalQueue.RemoveAt(0);
                 State.haulSeconds-=Duration+Return;
-                if(bay!=0){ State.vehicles++; State.requests.Record(RequestKind.Cars); }
+                if(bay!=0) State.FinishCar();
                 model.ContractIncome(plan.metalReward);
             }
             if(Count==0 && Time>0) State.haulSeconds=0;

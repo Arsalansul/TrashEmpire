@@ -12,6 +12,7 @@ namespace TrashEmpire
         public IndustryPlan industry = new();
         public SalvagePlan salvage = new();
         public ProjectPlan projects = new();
+        public RewardPlan rewards=new();
         public ResidentPlan residents = new();
         public FeedbackPlan feedback = new();
         public FinalePlan finale = new();

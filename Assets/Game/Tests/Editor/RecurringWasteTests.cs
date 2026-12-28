@@ -535,6 +535,7 @@ namespace TrashEmpire.Tests
             Assert.False(session.DeparturePending);
             session.Act();
             Assert.AreEqual(cash+p.aircraftContractReward,model.Cash);
+            Assert.AreEqual(1,yard.State.rewards.flights);
         }
 
         [Test]
@@ -658,6 +659,61 @@ namespace TrashEmpire.Tests
         }
 
         [Test]
+        public void DailyRewardsKeepMissedDaysAndRejectRepeatedOrEarlierDates()
+        {
+            const long day=86400;
+            var p=city.config.rewards;
+            var s=yard.State;
+            s.rewards=null;
+            yard.Restore(s);
+            Assert.True(s.rewards.ClaimDay(model,day-1));
+            Assert.AreEqual(p.day1,model.Cash);
+            yard.Restore(JsonUtility.FromJson<Workshop>(JsonUtility.ToJson(s)));
+            var progress=yard.State.rewards;
+            Assert.False(progress.ClaimDay(model,day-1));
+            Assert.True(progress.ClaimDay(model,day));
+            Assert.False(progress.ClaimDay(model,day-2));
+            Assert.True(progress.ClaimDay(model,day*10));
+            Assert.AreEqual(p.day1+p.day2+p.day3,model.Cash);
+            for(int i=3;i<CityRewards.Days;i++) Assert.True(progress.ClaimDay(model,(i+8)*day));
+            Assert.Zero(progress.day);
+            Assert.False(progress.ClaimDay(model,progress.nextDay-1));
+            Assert.True(progress.ClaimDay(model,progress.nextDay));
+            Assert.AreEqual(1,progress.day);
+            model.Restore(new ShiftSnapshot {street=new bool[40],next=Upgrade.Park});
+            Assert.False(progress.ClaimDay(model,progress.nextDay));
+        }
+
+        [Test]
+        public void RanksRequireRestorationAndCarryOverExtraWork()
+        {
+            var s=yard.State;
+            s.FinishCar();
+            Assert.Zero(s.rewards.cars);
+            s.airportRestored=true;
+            int expected=0;
+            s.FinishCar();
+            for(int i=0;i<4;i++){
+                var terms=city.config.rewards.Terms(i);
+                var r=s.rewards;
+                for(int j=0;j<terms.cars;j++) s.FinishCar();
+                r.trips+=terms.trips;
+                r.flights+=terms.flights;
+                Assert.False(r.ClaimRank(model,true));
+                r.requests+=terms.requests;
+                Assert.False(r.ClaimRank(model,false));
+                Assert.True(r.ClaimRank(model,true));
+                expected+=terms.payout;
+                Assert.AreEqual(expected,model.Cash);
+                yard.Restore(JsonUtility.FromJson<Workshop>(JsonUtility.ToJson(s)));
+                s=yard.State;
+                Assert.AreEqual(1,s.rewards.cars);
+                Assert.AreEqual(i+1,s.rewards.rank);
+                Assert.False(s.rewards.ClaimRank(model,true));
+            }
+        }
+
+        [Test]
         public void RequestsStartFromZeroAndRotateOnlyAfterClaimAndCooldown()
         {
             var c=city.config;
@@ -676,11 +732,13 @@ namespace TrashEmpire.Tests
             yard.State.Tick(c.playground,100);
             Assert.True(jobs.HasReward);
             yard.Restore(JsonUtility.FromJson<Workshop>(JsonUtility.ToJson(yard.State)));
-            Assert.True(upkeep.Requests.Claim(2,model,120));
+            yard.State.airportRestored=true;
+            Assert.True(yard.State.ClaimRequest(2,model,120));
             Assert.AreEqual(p.bales.reward,model.Cash);
             yard.Restore(JsonUtility.FromJson<Workshop>(JsonUtility.ToJson(yard.State)));
             jobs=upkeep.Requests;
-            Assert.False(jobs.Claim(2,model,121));
+            Assert.False(yard.State.ClaimRequest(2,model,121));
+            Assert.AreEqual(1,yard.State.rewards.requests);
             Assert.False(jobs.Issue(2,p,true,119+p.cooldownSeconds));
             Assert.True(jobs.Issue(2,p,true,120+p.cooldownSeconds));
             Assert.AreEqual(RequestKind.Blocks,jobs.slots[2].kind);

@@ -264,6 +264,17 @@ MonoBehaviour:
     lights: {fileID: 4705857693957673937, guid: d946aaf1112bcfd4180e1775a2059a03, type: 3}
     sunset: {fileID: 5962666090666178650, guid: ee6e06afd2c93b743bcdbd7e2d735c87, type: 3}
     lagoon: {fileID: 4655377808445454029, guid: 37c4e5a1d82057747af557fa03a3b93e, type: 3}
+  rewards:
+    day1: 25
+    day2: 40
+    day3: 50
+    day4: 75
+    day5: 100
+    day6: 150
+    day7: 250
+    bronze: {trips: 1, cars: 3, flights: 1, requests: 5, payout: 500}
+    silver: {trips: 2, cars: 5, flights: 2, requests: 10, payout: 1000}
+    gold: {trips: 3, cars: 8, flights: 3, requests: 15, payout: 1500}
   residents:
     requests:
       cooldownSeconds: 240

@@ -1130,6 +1130,62 @@ MonoBehaviour:
     m_Localized: "Reopen the airport"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815734700
+    m_Localized: "Rewards"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734701
+    m_Localized: "Day {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734702
+    m_Localized: "Claimed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734703
+    m_Localized: "Missed days keep your progress. The cycle repeats after day seven."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734704
+    m_Localized: "Daily reward"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734705
+    m_Localized: "Next reward in {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734706
+    m_Localized: "Reopen the airport to unlock city ranks and earn bonuses for work across the city."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734707
+    m_Localized: "Bronze"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734708
+    m_Localized: "Silver"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734709
+    m_Localized: "Gold"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734710
+    m_Localized: "Goal {0} · {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734711
+    m_Localized: "Claim request rewards"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734712
+    m_Localized: "Claim rank and ${0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734713
+    m_Localized: "Rank ready"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815734111
     m_Localized: "Airport open! First departure"
     m_Metadata:

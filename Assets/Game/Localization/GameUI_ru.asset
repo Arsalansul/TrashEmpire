@@ -1178,6 +1178,62 @@ MonoBehaviour:
     m_Localized: "Восстанови аэропорт"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815734700
+    m_Localized: "Награды"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734701
+    m_Localized: "День {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734702
+    m_Localized: "Получено"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734703
+    m_Localized: "Пропуск дня не сбрасывает прогресс. После седьмого дня цикл повторяется."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734704
+    m_Localized: "Награда дня"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734705
+    m_Localized: "Следующая через {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734706
+    m_Localized: "Восстанови аэропорт, чтобы открыть городские звания и получать премии за работу во всех районах."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734707
+    m_Localized: "Бронза"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734708
+    m_Localized: "Серебро"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734709
+    m_Localized: "Золото"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734710
+    m_Localized: "Цель №{0} · {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734711
+    m_Localized: "Забрать награды за заявки"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734712
+    m_Localized: "Получить звание и ${0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815734713
+    m_Localized: "Новое звание"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815734111
     m_Localized: "Аэропорт открыт! Первый вылет"
     m_Metadata:

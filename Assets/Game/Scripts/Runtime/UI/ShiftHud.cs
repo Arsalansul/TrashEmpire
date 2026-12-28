@@ -33,7 +33,21 @@ namespace TrashEmpire
         readonly RectTransform[] contents = new RectTransform[Backpack.Kinds];
         readonly Text[] quantities = new Text[Backpack.Kinds];
         readonly Image strike;
-        readonly Text requestLabel;
+        readonly Text requestLabel, rewardLabel;
+        readonly RectTransform rewardsButton;
+
+        void UpdateRewards(long now)
+        {
+            bool show=park.Open && !delivery.Driving;
+            if(rewardsButton.gameObject.activeSelf!=show) rewardsButton.gameObject.SetActive(show);
+            if(!show) return;
+            var state=yard.State.rewards;
+            bool rank=yard.State.airportRestored && state.Ready(model.Config.rewards.Terms(state.rank));
+            bool daily=state.DailyReady(model,now);
+            rewardLabel.text=text[rank?"rewards.rankReady":daily?"rewards.today":"rewards.title"];
+            rewardLabel.color=rank || daily ? new Color32(255,225,95,255) : Color.white;
+            rewardsButton.anchoredPosition=new Vector2(143,delivery.State.completed>0?-228:-168);
+        }
         readonly Image requestCoin;
         readonly RectTransform requestButton;
         int lastReward=-1, activeRequests, readyRequests;
@@ -82,6 +96,7 @@ namespace TrashEmpire
             long now=CityUpkeep.Now;
             if(now==lastRequestSecond) return;
             lastRequestSecond=now;
+            UpdateRewards(now);
             menus.UpdateRequests(now,upkeep.RefreshRequests(now));
             RefreshRequestButton();
         }
@@ -214,7 +229,11 @@ namespace TrashEmpire
             arrow = ui.Icon(play, Glyph.Arrow, 0, 0, 45, 45, Vector2.zero).rectTransform;
             menus = new HudMenus(navigation,ui, root, play, camera, model, joystick, text, yard, factory, delivery, upkeep, projects, opening,salvage);
             var projectButton = ui.Button(play,Vector2.up,143,-168,258,54,menus.Projects);
-            var collection=ui.Button(play,Vector2.up,143,-228,258,54,()=>menus.Collection(-1));
+            rewardsButton=ui.Button(play,Vector2.up,143,-168,258,54,menus.Rewards);
+            ui.Icon(rewardsButton,Glyph.Coin,-100,0,38,38);
+            rewardLabel=ui.Label(rewardsButton,"",20,0,202,46,20);
+            rewardsButton.gameObject.SetActive(false);
+            var collection=ui.Button(play,Vector2.up,143,-288,258,54,()=>menus.Collection(-1));
             album=ui.Label(collection,"",0,0,240,44,20);
             collection.gameObject.SetActive(false);
             projectTitle = ui.Label(projectButton,text["city.projects"],0,0,236,44,20);
@@ -392,6 +411,7 @@ namespace TrashEmpire
         public void Refresh()
         {
             RefreshRequestButton();
+            UpdateRewards(CityUpkeep.Now);
             salvage.Refresh();
             previousJob=null;
             projects.Refresh();
