@@ -765,8 +765,9 @@ namespace TrashEmpire.Tests
         [TestCase("rewards",true)]
         [TestCase("settings",true)]
         [TestCase("requests",false)]
+        [TestCase("rewards",false)]
         [TestCase("settings",false)]
-        public void VideoOffersRespectProviderAvailability(string menu,bool available)
+        public void EditorShowsDoubleEvenWithoutVideoButRequiresProviderForRemoval(string menu,bool available)
         {
             var previous=model.Config.ads.interstitials;
             try{
@@ -791,7 +792,7 @@ namespace TrashEmpire.Tests
                     else menus.Rewards();
                     var labels=parent.GetComponentsInChildren<UnityEngine.UI.Text>();
                     int offers=System.Array.FindAll(labels,l=>l.text.Contains("×2") || l.text==text["ads.remove"]).Length;
-                    Assert.AreEqual(!available?0:menu=="requests"?7:menu=="settings"?1:2,offers);
+                    Assert.AreEqual(menu=="requests"?7:menu=="settings"?(available?1:0):2,offers);
                 });
             }finally{model.Config.ads.interstitials=previous;}
         }
@@ -861,6 +862,22 @@ namespace TrashEmpire.Tests
             public bool SupportsInterstitials=>true;
             public bool Ready(AdFormat format,string placement)=>true;
             public void Show(AdFormat format,string placement,System.Action<AdResult> done)=>complete=done;
+        }
+
+        [Test]
+        public void EditorDoubleSkipsSdkAndTimersButConsumesRewardOnlyOnce()
+        {
+            using var ads=new AdService(new DisabledAds("None"),model,park,null);
+            var s=yard.State;
+            s.requests.Issue(6,plan.requests,false,0);
+            s.requests.Record(RequestKind.Flight);
+            bool Claim()=>s.ClaimRequest(6,model,100);
+            int payout=s.requests.slots[6].reward;
+            Assert.False(ads.CanDouble(ClaimVideo.Request));
+            Assert.True(ads.PreviewDouble(ClaimVideo.Request,payout,Claim));
+            Assert.False(ads.PreviewDouble(ClaimVideo.Request,payout,Claim));
+            Assert.AreEqual(2*payout,model.Cash);
+            Assert.False(ads.Busy);
         }
 
         [Test]

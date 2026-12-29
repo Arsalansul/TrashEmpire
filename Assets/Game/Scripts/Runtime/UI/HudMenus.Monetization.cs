@@ -6,7 +6,14 @@ namespace TrashEmpire
 {
     internal sealed partial class HudMenus
     {
-        bool OffersDouble(ClaimVideo kind)=>store?.ads?.CanDouble(kind)==true;
+        public bool OffersDouble(ClaimVideo kind)
+        {
+#if UNITY_EDITOR
+            return store?.ads!=null;
+#else
+            return store?.ads?.CanDouble(kind)==true;
+#endif
+        }
 
         void RewardButtons(RectTransform parent,ClaimVideo kind,int amount,Func<bool> claim,
             Action refresh,float x,float y,float width,float height,string key="jobs.claim")
@@ -34,6 +41,9 @@ namespace TrashEmpire
             int font=height<50?17:20;
             Text caption=null;
             var watch=ui.Button(parent,HudFactory.Center,left+extra*.5f,y,extra,height,()=>{
+#if UNITY_EDITOR
+                if(store.ads.PreviewDouble(kind,amount,claim)) finish();
+#else
                 var current=overlay;
                 var blocker=ui.Rect(current,"Reward video",HudFactory.Center,0,0,0,0);
                 blocker.anchorMin=Vector2.zero;
@@ -47,8 +57,15 @@ namespace TrashEmpire
                     caption.text=text["ads.skip"];
                     caption.transform.parent.GetComponent<Button>().interactable=false;
                 });
+#endif
             },Glyph.Plate);
-            caption=ui.Label(watch,(store.ads.IsTest?"TEST ":"")+text.Format(kind==ClaimVideo.Backhaul?"ads.backhaul":"ads.double",amount*2,amount),
+#if UNITY_EDITOR
+            string label=kind==ClaimVideo.Backhaul ? "TEST "+text.Format("ads.backhaul",amount*2,amount) :
+                "TEST ×2 · "+text.Format("cash",amount*2);
+#else
+            string label=text.Format(kind==ClaimVideo.Backhaul?"ads.backhaul":"ads.double",amount*2,amount);
+#endif
+            caption=ui.Label(watch,label,
                 0,0,extra-8,height-4,font);
             caption.color=Gold;
         }

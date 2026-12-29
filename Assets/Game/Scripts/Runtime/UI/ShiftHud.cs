@@ -194,7 +194,7 @@ namespace TrashEmpire
             salvageButton=ui.Button(play,new Vector2(.5f,0),0,84,372,76,() =>
             {
                 if (salvage.Price>0 && !salvage.Enabled) menus.EastRequirements(salvage.Inside);
-                else if(salvage.Enabled && salvage.Hint=="air.pay" && store.ads.CanDouble(ClaimVideo.Airport)) menus.FlightReward();
+                else if(salvage.Enabled && salvage.Hint=="air.pay" && menus.OffersDouble(ClaimVideo.Airport)) menus.FlightReward();
                 else if(salvage.CanRestore) menus.Collection(salvage.Section/4);
                 else salvage.Act();
             });

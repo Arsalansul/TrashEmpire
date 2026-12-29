@@ -104,14 +104,26 @@ namespace TrashEmpire
         {
             if(amount<=0 || !CanDouble(kind)){ done(AdResult.Unavailable); return; }
             string placement=Placement(kind);
-            Start(AdFormat.Rewarded,placement,done,()=>{
-                // Each claim consumes its own entitlement before paying the matching bonus.
-                if(!claim()) return false;
-                model.ContractIncome(amount,placement);
-                State.claimCooldown=Plan.claimCooldownSeconds;
-                return true;
-            });
+            Start(AdFormat.Rewarded,placement,done,()=>GrantDouble(placement,amount,claim));
         }
+
+        bool GrantDouble(string placement,int amount,Func<bool> claim)
+        {
+            // Each claim consumes its own entitlement before paying the matching bonus.
+            if(!claim()) return false;
+            model.ContractIncome(amount,placement);
+            State.claimCooldown=Plan.claimCooldownSeconds;
+            return true;
+        }
+
+#if UNITY_EDITOR
+        public bool PreviewDouble(ClaimVideo kind,int amount,Func<bool> claim)
+        {
+            if(disposed || Busy || amount<=0 || !GrantDouble(Placement(kind),amount,claim)) return false;
+            save?.Flush();
+            return true;
+        }
+#endif
 
         public bool CanWalk=>State.walk<=0 && Ready(AdFormat.Rewarded,Walk);
         public void WalkVideo(Action<AdResult> done){
