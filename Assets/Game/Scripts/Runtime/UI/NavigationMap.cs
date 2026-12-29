@@ -15,8 +15,8 @@ namespace TrashEmpire
         readonly RectTransform overlay;
         readonly UnityAction close;
         readonly UnityAction<int> repair;
-        readonly Color warning=new Color32(255,104,85,255);
-        readonly Color good=new Color32(146,252,161,255);
+        readonly Color warning=HudFactory.Brick;
+        readonly Color good=HudFactory.Pine;
         Text notice;
 
         public NavigationMap(HudFactory ui,GameText text,CityNavigation nav,CityUpkeep city,
@@ -35,7 +35,7 @@ namespace TrashEmpire
         void Choose(CityNavigation.Place p)
         {
             string reason=nav.Driving ? "nav.driving" : p==null ? null : nav.Locked(p);
-            if (reason!=null) { notice.text=text[reason]; notice.color=Color.yellow; return; }
+            if (reason!=null) { notice.text=text[reason]; notice.color=HudFactory.Ochre; return; }
             if (p!=null && nav.Broken(p))
             {
                 close();
@@ -73,12 +73,13 @@ namespace TrashEmpire
             camera.transform.position=Focus-camera.transform.forward*85
                 -units*(camera.transform.right*offset.x+camera.transform.up*offset.y);
 
-            var list=ui.Icon(overlay,Glyph.Plate,portrait ? 0 : width/2,portrait ? -height/2 : 0,
+            var list=ui.Icon(overlay,Glyph.Ice,portrait ? 0 : width/2,portrait ? -height/2 : 0,
                 portrait ? size.x : 348,portrait ? 450 : 690).rectTransform;
             list.localScale=Vector3.one*scale;
             float top=list.rect.height/2;
-            ui.Label(list,text["nav.title"],-23,top-33,250,45,28);
-            var exit=ui.Button(list,Vector2.one,-39,-34,54,50,close);
+            ui.Icon(list,Glyph.Navy,0,top-33,list.rect.width,66);
+            ui.Label(list,text["nav.title"],-23,top-33,250,45,28).color=Color.white;
+            var exit=ui.Button(list,Vector2.one,-39,-34,54,50,close,Glyph.Coral);
             ui.Icon(exit,Glyph.Close,0,0,28,28);
             notice=ui.Label(list,nav.Driving ? text["nav.driving"] :
                 nav.Selected==null ? text["nav.choose"] : text[nav.Selected.Name],0,-top+94,list.rect.width-30,54,19);
@@ -99,12 +100,12 @@ namespace TrashEmpire
                 if (p.Id==Stop.Festival && !city.Festival) continue;
                 bool locked=nav.Locked(p)!=null;
                 bool broken=nav.Broken(p);
-                var tint=broken ? warning : locked ? Color.gray : nav.Selected==p ? good : Color.white;
+                var tint=broken ? warning : locked ? Color.gray : nav.Selected==p ? good : HudFactory.Ink;
                 float x=portrait ? (i%2==0 ? -1 : 1)*size.x/4 : 0;
                 float step=portrait || !city.Festival ? 45 : 41;
                 float y=top-88-(portrait ? i/2 : i)*step;
                 var row=ui.Button(list,HudFactory.Center,x,y,rowWidth,step-1,()=>Choose(p),
-                    nav.Selected==p ? Glyph.Blue : Glyph.Plate);
+                    nav.Selected==p ? Glyph.Work : Glyph.Plate);
                 string mark=(i+1).ToString();
                 ui.Label(row,mark,-rowWidth/2+24,0,36,38,20).color=tint;
                 ui.Label(row,(broken ? "! " : "")+text[p.Name],-32,0,rowWidth-161,39,19).color=tint;
@@ -136,8 +137,8 @@ namespace TrashEmpire
                     line.gameObject.AddComponent<Image>().raycastTarget=false;
                 }
                 var button=ui.Button(overlay,HudFactory.Center,at.x,at.y,pin,pin,()=>Choose(p),
-                    locked || broken ? Glyph.Plate : Glyph.Blue);
-                ui.Label(button,mark,0,0,pin-3,pin-3,21).color=tint;
+                    locked || broken ? Glyph.Plate : Glyph.Navy);
+                ui.Label(button,mark,0,0,pin-3,pin-3,21).color=locked || broken ? tint : Color.white;
             }
 
             void East(bool airport)
@@ -162,19 +163,19 @@ namespace TrashEmpire
                     close();
                 },locked ? Glyph.Plate : Glyph.Blue);
                 ui.Label(button,text[airport?"scrap.airport":"scrap.yard"],0,locked?13*scale:0,140*scale,34*scale,18);
-                if(locked) ui.Label(button,text["east.how"],0,-14*scale,140*scale,28*scale,16).color=Color.yellow;
+                if(locked) ui.Label(button,text["east.how"],0,-14*scale,140*scale,28*scale,16).color=HudFactory.Ochre;
             }
             East(true);
             East(false);
             var mapBounds=new Rect(center-new Vector2(width,height)*.5f,new Vector2(width,height));
             DistrictNames(mapBounds,occupied);
             float requestWidth=Mathf.Clamp(width-242,130,240);
-            var board=ui.Button(overlay,Vector2.up,requestWidth/2+6,-34,requestWidth,56,requests);
+            var board=ui.Button(overlay,Vector2.up,requestWidth/2+6,-34,requestWidth,56,requests,Glyph.Work);
             var title=ui.Label(board,text["jobs.title"],0,0,requestWidth-10,44,20);
-            if(city.Requests.HasReward) title.color=Color.yellow;
+            if(city.Requests.HasReward) title.color=HudFactory.Ochre;
             if (projects!=null)
             {
-                var cityButton=ui.Button(overlay,Vector2.up,width-118,-34,224,56,projects);
+                var cityButton=ui.Button(overlay,Vector2.up,width-118,-34,224,56,projects,Glyph.Work);
                 ui.Label(cityButton,text["city.projects"],0,0,208,48,20);
             }
         }
@@ -202,12 +203,14 @@ namespace TrashEmpire
                 badge.name="District "+i;
                 badge.localScale=Vector3.one*scale;
                 label.rectTransform.SetParent(badge,false);
+                label.color=HudFactory.Ink;
+                if(label.TryGetComponent<Outline>(out var outline)) outline.enabled=false;
                 label.rectTransform.sizeDelta=new Vector2(nameWidth,32);
                 label.rectTransform.anchoredPosition=new Vector2(open?-28:0,0);
                 if(!open) continue;
                 string status=(d.broken?"!":"")+CityPanel.Percent(Mathf.FloorToInt(d.anger),city.Trend(i));
                 ui.Label(badge,status,w*.5f-37,0,64,32,18).color=d.broken || d.anger>=city.Plan.warning ?
-                    warning : d.anger>=city.Plan.complaints ? Color.yellow : good;
+                    warning : d.anger>=city.Plan.complaints ? HudFactory.Ochre : good;
             }
         }
 

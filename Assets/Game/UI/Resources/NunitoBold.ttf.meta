@@ -1,0 +1,22 @@
+fileFormatVersion: 2
+guid: d5f8b7a38f3a467fbeb1290cc817914b
+TrueTypeFontImporter:
+  externalObjects: {}
+  serializedVersion: 4
+  fontSize: 16
+  forceTextureCase: -2
+  characterSpacing: 0
+  characterPadding: 1
+  includeFontData: 1
+  fontNames:
+  - Nunito Bold
+  fallbackFontReferences:
+  - {fileID: 12800000, guid: 65324d1cfa2dab64e89850a0a946973f, type: 3}
+  customCharacters: 
+  fontRenderingMode: 0
+  ascentCalculationMode: 1
+  useLegacyBoundsCalculation: 0
+  shouldRoundAdvanceValue: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

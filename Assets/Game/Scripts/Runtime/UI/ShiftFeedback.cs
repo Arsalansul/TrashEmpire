@@ -60,11 +60,11 @@ namespace TrashEmpire
             this.text = text;
             plan = model.Config.feedback;
             readout = new ProductionReadout(ui,hud.Play,text,yard,model);
-            tradeInfo = ui.Icon(hud.Play,Glyph.Plate,0,74,423,98,new Vector2(.5f,0)).rectTransform;
+            tradeInfo = ui.Icon(hud.Play,Glyph.Plate,0,152,423,98,new Vector2(.5f,0)).rectTransform;
             kioskLabel = ui.Label(tradeInfo,"",0,19,401,38,21);
-            kioskLabel.color = new Color32(184,255,133,255);
+            kioskLabel.color = HudFactory.Pine;
             dockLabel = ui.Label(tradeInfo,"",0,-19,401,38,20);
-            dockLabel.color = new Color32(255,218,99,255);
+            dockLabel.color = HudFactory.Ochre;
             tradeInfo.gameObject.SetActive(false);
             amount = ui.Label(hud.Money,"",0,0,105,44,22);
             coin = ui.Icon(hud.Play,Glyph.Coin,0,0,34,34).rectTransform;
@@ -74,7 +74,7 @@ namespace TrashEmpire
             pickup.color = new Color32(188,255,110,255);
             notice = ui.Icon(hud.Play,Glyph.Plate,146,-185,266,72,Vector2.up).rectTransform;
             message = ui.Label(notice,"",0,0,248,62,21);
-            message.color = new Color32(193,255,124,255);
+            message.color = HudFactory.Pine;
             fade = notice.gameObject.AddComponent<CanvasGroup>();
             fade.alpha = 0;
             fade.blocksRaycasts = false;
@@ -130,12 +130,12 @@ namespace TrashEmpire
                 bool damaged = broken[incident];
                 audio.Play(damaged ? Sound.Damage : Sound.Repair);
                 Celebrate(ruined[incident] ? "decay.ruins" : damaged ? upkeep.Damage(incident) : "fx.repaired");
-                if (damaged) message.color = new Color32(255,146,102,255);
+                if (damaged) message.color = HudFactory.Brick;
             }
             else if (delivered)
             {
                 Celebrate("fx.delivered");
-                message.color = amount.color;
+                message.color = HudFactory.Ochre;
             }
             else if (last.next!=old.next)
             {
@@ -165,7 +165,7 @@ namespace TrashEmpire
         void Celebrate(string key, Transform view = null)
         {
             noticeTime = plan.noticeSeconds;
-            message.color = new Color32(193,255,124,255);
+            message.color = HudFactory.Pine;
             message.text = text[key];
             if (!view) return;
             if (building) building.localScale = scale;

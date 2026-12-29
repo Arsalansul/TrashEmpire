@@ -17,20 +17,22 @@ namespace TrashEmpire
         readonly RectTransform root, play, joystick, knob, bag, arrow;
         readonly Text wallet, district, progress, task, load, quest;
         readonly Image bottleHint, cargoHint;
-        readonly HudProgressBar bar;
+        readonly RectTransform inventory;
         readonly HudMenus menus;
         public AdBreak TakeBreak()=>menus.TakeBreak();
         readonly CityPanel cityPanel;
         readonly RecipeSigns signs;
         readonly ProjectView projects;
         readonly RectTransform pickup, toggle, filters;
-        readonly Text boosterTitle, boosterTime;
+        readonly Text boosterTime;
         (int walk,int plant,int crew) lastBoost;
         readonly CityUpkeep upkeep;
         readonly Text coach;
         readonly RectTransform coachCard;
         string lesson;
-        readonly Text pickupState, filterLabel, projectTitle, album;
+        readonly Text album;
+        readonly RectTransform projectButton;
+        readonly Image filterMark;
         readonly RectTransform entranceSign;
         readonly Text entranceHint;
         readonly RectTransform[] contents = new RectTransform[Backpack.Kinds];
@@ -47,15 +49,16 @@ namespace TrashEmpire
             var state=yard.State.rewards;
             bool rank=yard.State.airportRestored && state.Ready(model.Config.rewards.Terms(state.rank));
             bool daily=state.DailyReady(model,now);
-            rewardLabel.text=text[rank?"rewards.rankReady":daily?"rewards.today":"rewards.title"];
-            rewardLabel.color=rank || daily ? new Color32(255,225,95,255) : Color.white;
-            rewardsButton.anchoredPosition=new Vector2(143,delivery.State.completed>0?-228:-168);
+            rewardLabel.text=rank || daily ? "!" : "";
+            rewardLabel.color=rank || daily ? HudFactory.Ochre : HudFactory.Ink;
+            rewardsButton.anchoredPosition=new Vector2(54,projectButton.gameObject.activeSelf?-210:-124);
         }
         readonly Image requestCoin;
         readonly RectTransform requestButton;
         int lastReward=-1, activeRequests, readyRequests;
         float requestPulse;
 
+        float RequestY=>-124-(projectButton.gameObject.activeSelf?86:0)-(rewardsButton.gameObject.activeSelf?86:0);
         void AnimateRequests()
         {
             if(requestPulse<=0 || !requestButton.gameObject.activeInHierarchy) return;
@@ -65,7 +68,7 @@ namespace TrashEmpire
             float bounce=wave*wave*Mathf.Sqrt(requestPulse);
             requestButton.localScale=Vector3.one*(1+plan.attentionScale*bounce);
             requestCoin.rectTransform.localScale=Vector3.one*(1+.4f*bounce);
-            requestButton.anchoredPosition=new Vector2(-11,-207+4*bounce);
+            requestButton.anchoredPosition=new Vector2(54,RequestY+4*bounce);
         }
 
         void RefreshRequestButton()
@@ -85,12 +88,13 @@ namespace TrashEmpire
             readyRequests=ready;
             var button=requestButton.gameObject;
             if(button.activeSelf!=unlocked) button.SetActive(unlocked);
+            if(requestPulse<=0) requestButton.anchoredPosition=new Vector2(54,RequestY);
             if(lastReward==reward) return;
             lastReward=reward;
-            requestCoin.gameObject.SetActive(reward>0);
-            requestLabel.rectTransform.anchoredPosition=reward>0 ? Vector2.right*21 : Vector2.zero;
-            requestLabel.color=reward>0 ? new Color32(255,224,94,255) : Color.white;
-            requestLabel.text=reward>0 ? text.Format("jobs.ready",reward) : text["jobs.title"];
+            requestCoin.gameObject.SetActive(true);
+            requestLabel.transform.parent.gameObject.SetActive(reward>0);
+            requestLabel.color=HudFactory.Ink;
+            requestLabel.text=text.Format("cash",reward);
         }
         long lastRequestSecond;
         void UpdateBoosts()
@@ -108,7 +112,7 @@ namespace TrashEmpire
             Append(lastBoost.walk);
             Append(lastBoost.plant);
             Append(lastBoost.crew);
-            boosterTitle.rectTransform.anchoredPosition=new Vector2(13,timers.Length>0?11:0);
+
             boosterTime.text=timers;
         }
 
@@ -201,7 +205,7 @@ namespace TrashEmpire
             Resize();
 
             this.salvage=salvage;
-            salvageButton=ui.Button(play,new Vector2(.5f,0),0,84,372,76,() =>
+            salvageButton=ui.Button(play,new Vector2(.5f,0),0,147,372,76,() =>
             {
                 if (salvage.Price>0 && !salvage.Enabled) menus.EastRequirements(salvage.Inside);
                 else if(salvage.CanRestore) menus.Collection(salvage.Section/4);
@@ -212,38 +216,40 @@ namespace TrashEmpire
             salvageProgress.Track.gameObject.SetActive(false);
             salvageButton.gameObject.SetActive(false);
             freightStatus=ui.Label(ui.Icon(play,Glyph.Plate,0,-183,340,54,HudFactory.Top).transform,"",0,0,320,44,20);
-            freightStatus.color=new Color32(255,222,112,255);
+            freightStatus.color=HudFactory.Ochre;
             freightStatus.transform.parent.gameObject.SetActive(false);
             entranceSign = ui.Icon(play,Glyph.Plate,0,0,246,70,Vector2.zero).rectTransform;
             entranceHint = ui.Label(entranceSign,text["yard.unlock"],0,0,226,60,21);
-            entranceHint.color = new Color32(255,220,110,255);
+            entranceHint.color = HudFactory.Ochre;
             entranceSign.gameObject.SetActive(false);
             signs = new RecipeSigns(ui,play,text,navigation,model.Config,delivery,OpenOrder);
-            var money = ui.Icon(play, Glyph.Plate, 118, -48, 188, 63, Vector2.up).transform;
-            ui.Icon(money, Glyph.Coin, -71, 0, 72, 72);
-            wallet = ui.Label(money, "", 24, 1, 132, 52, 34);
-
-            var mission = ui.Button(play, Vector2.up, 143, -111, 258, 52, OpenObjective, Glyph.Plate);
-            quest = ui.Label(mission.transform, "", 0, 0, 238, 41, 20);
-
-            var status = ui.Icon(play, Glyph.Plate, 0, -49, 375, 86, HudFactory.Top).transform;
-            ui.Icon(status, Glyph.Trees, -151, 1, 74, 72);
-            district = ui.Label(status, text["district"], 26, 17, 295, 38, 29);
-            bar = new HudProgressBar(ui,status,24,-17);
-            progress = ui.Label(bar.Track, "", 0, 1, 268, 32, 21);
-            progress.horizontalOverflow = HorizontalWrapMode.Overflow;
-            var objective = ui.Icon(play, Glyph.Plate, 0, -121, 340, 54, HudFactory.Top).transform;
-            orderButton = ui.Button(objective,HudFactory.Center,0,0,340,54,OpenOrder);
+            var money=ui.Icon(play,Glyph.Navy,137,-43,256,64,Vector2.up).rectTransform;
+            money.name="Balance";
+            money.GetComponent<Image>().color=HudFactory.Glass;
+            ui.Icon(money,Glyph.Coin,-94,0,50,50);
+            wallet=ui.Label(money,"",-4,1,132,54,34);
+            var mission=ui.Button(play,HudFactory.Top,0,-37,438,53,OpenObjective,Glyph.Paper);
+            ui.Sticker(mission,Glyph.DumpTruck,-194,2,55);
+            ui.Label(mission,"·",-10,1,19,42,28);
+            quest=ui.Label(mission,"",-90,1,146,48,23);
+            quest.resizeTextMinSize=13;
+            var objective=ui.Rect(mission,"Objective",HudFactory.Center,100,0,233,49);
+            orderButton=ui.Button(objective,HudFactory.Center,0,0,233,49,OpenOrder,Glyph.Work);
             orderButton.name="ObjectiveOrder";
             orderButton.gameObject.SetActive(false);
-            bottleHint = ui.Icon(objective, Glyph.Bottle, -139, 1, 41, 46);
-            cargoHint = ui.Icon(objective, Glyph.Pack, -139, 1, 41, 46);
-            cargoHint.enabled = false;
-            task = ui.Label(objective, "", 20, 1, 284, 46, 22);
+            bottleHint=ui.Icon(objective,Glyph.Bottle,-96,1,26,28);
+            cargoHint=ui.Icon(objective,Glyph.Pack,-96,1,26,28);
+            cargoHint.enabled=false;
+            task=ui.Label(objective,"",14,1,197,48,22);
+            task.resizeTextMinSize=14;
+            var status=ui.Icon(play,Glyph.Navy,-116,-112,213,40,Vector2.one).rectTransform;
+            status.GetComponent<Image>().color=HudFactory.Glass;
+            district=ui.Label(status,"",-29,0,141,39,19);
+            progress=ui.Label(status,"",71,0,60,37,19);
 
             coachCard = ui.Icon(play, Glyph.Plate, 0, -180, 340, 62, HudFactory.Top).rectTransform;
             coach = ui.Label(coachCard, "", 0, 0, 318, 54, 19);
-            coach.color = new Color32(255, 226, 113, 255);
+            coach.color = HudFactory.Ochre;
             coachCard.gameObject.SetActive(false);
             joystick = ui.Icon(play, Glyph.Circle, 97, 96, 154, 154, Vector2.zero).rectTransform;
             joystick.GetComponent<Image>().color = new Color(1, 1, 1, .66f);
@@ -255,92 +261,84 @@ namespace TrashEmpire
                 ui.Icon(joystick, Glyph.Tip, offset.x, offset.y, 24, 24).transform.localRotation = rotation;
             }
             knob = ui.Icon(joystick, Glyph.Stick, 0, 0, 70, 70).rectTransform;
-            bag = ui.Icon(play, Glyph.Plate, 0, 0, 124, 46, Vector2.zero).rectTransform;
-            ui.Icon(bag, Glyph.Pack, -38, 2, 46, 46);
+            bag = ui.Icon(play, Glyph.Navy, 0, 0, 124, 46, Vector2.zero).rectTransform;
+            bag.GetComponent<Image>().color=HudFactory.Glass;
+            ui.Icon(bag,Glyph.Pack,-38,2,35,35);
             load = ui.Label(bag, "", 19, 1, 76, 37, 23);
+
             arrow = ui.Icon(play, Glyph.Arrow, 0, 0, 45, 45, Vector2.zero).rectTransform;
             menus = new HudMenus(store,navigation,ui, root, play, camera, model, joystick, text, yard, factory, delivery, upkeep, projects, opening,salvage);
-            var plus=ui.Button(play,Vector2.up,245,-48,58,58,menus.Store);
-            ui.Label(plus,"+",0,2,52,51,38);
-            var projectButton = ui.Button(play,Vector2.up,143,-168,258,54,menus.Projects);
-            rewardsButton=ui.Button(play,Vector2.up,143,-168,258,54,menus.Rewards);
-            ui.Icon(rewardsButton,Glyph.Coin,-100,0,38,38);
-            rewardLabel=ui.Label(rewardsButton,"",20,0,202,46,20);
+            AddButton(Glyph.Plus,Vector2.up,231,-43,57,57,"",menus.Store);
+            projectButton=AddButton(Glyph.Helmet,Vector2.up,54,-124,76,75,"",menus.Projects);
+            rewardsButton=AddButton(Glyph.Gift,Vector2.up,54,-210,76,75,"",menus.Rewards);
+            rewardLabel=ui.Label(rewardsButton,"",24,20,32,38,28);
+            HudFactory.Floating(rewardLabel);
             rewardsButton.gameObject.SetActive(false);
-            var collection=ui.Button(play,Vector2.up,143,-288,258,54,()=>menus.Collection(-1));
-            album=ui.Label(collection,"",0,0,240,44,20);
+            var collection=AddButton(Glyph.Truck,Vector2.up,54,-389,80,78,"",()=>menus.Collection(-1));
+            album=ui.Label(collection,"",0,-31,100,32,17);
+            HudFactory.Floating(album);
             collection.gameObject.SetActive(false);
-            projectTitle = ui.Label(projectButton,text["city.projects"],0,0,236,44,20);
-            cityPanel = new CityPanel(ui, play, text, model, upkeep, menus, camera);
-            AddButton(Glyph.Map, Vector2.one, -152, -49, 96, 76, "", menus.Map);
-            var requests=ui.Button(play,Vector2.one,-142,-207,262,60,menus.Requests);
-            requestButton=requests;
-            requests.name="Resident requests";
-            requests.pivot=new Vector2(1,.5f);
-            requests.anchoredPosition=new Vector2(-11,-207);
-            requestCoin=ui.Icon(requests,Glyph.Coin,-102,0,40,40);
-            requestCoin.raycastTarget=false;
-            requestLabel=ui.Label(requests,"",0,0,200,48,22);
-            requests.gameObject.SetActive(false);
-            AddButton(Glyph.Gear, Vector2.one, -56, -49, 78, 76, "", menus.Settings);
-            shopButton = AddButton(Glyph.Shop, Vector2.right, -216, 72, 136, 117, text["shop"], menus.Shop);
-            teamButton = AddButton(Glyph.Team, Vector2.right, -78, 72, 132, 117, text["team"], menus.Team);
-            pickup = ui.Rect(play, "Pickup", Vector2.right, -129, 169, 234, 68);
-            toggle = ui.Button(pickup, HudFactory.Center, -61, 0, 112, 68,
-                () => model.TogglePickup(PickupBlock.Paused), sound: Sound.Toggle);
-            pickupState = ui.Label(toggle, "", 20, 0, 62, 48, 18);
-            var magnet = ui.Rect(toggle, "Magnet", HudFactory.Center, -30, 0, 42, 42);
-            magnet.localRotation = Quaternion.Euler(0,0,-32);
-            var red = new Color32(255,82,68,255);
-            Image Bar(int x, int y, int w, int h, Color color)
-            {
-                var image = ui.Rect(magnet,"Bar",HudFactory.Center,x,y,w,h).gameObject.AddComponent<Image>();
-                image.color = color;
-                image.raycastTarget = false;
-                return image;
+            cityPanel=new CityPanel(ui,play,text,model,upkeep,menus,camera);
+            AddButton(Glyph.Map,Vector2.one,-142,-44,76,76,"",menus.Map);
+            requestButton=ui.Button(play,Vector2.up,54,-284,78,78,menus.Requests,Glyph.Navy);
+            requestButton.name="Resident requests";
+            requestButton.GetComponent<Image>().color=HudFactory.Glass;
+            requestCoin=ui.Icon(requestButton,Glyph.Checklist,0,3,56,56);
+            var amount=ui.Icon(requestButton,Glyph.Paper,0,-23,76,29);
+            requestLabel=ui.Label(amount.transform,"",0,0,70,28,20);
+            requestButton.gameObject.SetActive(false);
+            AddButton(Glyph.Gear, Vector2.one, -56, -44, 78, 76, "", menus.Settings);
+            shopButton = AddButton(Glyph.Shop, Vector2.right, -185, 65, 120, 110, text["shop"], menus.Shop);
+            teamButton = AddButton(Glyph.Team, Vector2.right, -64, 65, 116, 110, text["team"], menus.Team);
+            pickup=ui.Icon(play,Glyph.Navy,-364,47,204,66,Vector2.right).rectTransform;
+            pickup.GetComponent<Image>().color=HudFactory.Glass;
+            RectTransform Tool(float x,Glyph icon,UnityEngine.Events.UnityAction click){
+                var hit=ui.Button(pickup,HudFactory.Center,x,0,64,64,click,Glyph.Paper,Sound.Toggle);
+                hit.GetComponent<Image>().color=Color.clear;
+                ui.Icon(hit,icon,0,0,45,45);
+                return hit;
             }
-            Bar(0,-14,36,10,red);
-            foreach (int x in new[] {-13,13})
-            {
-                Bar(x,0,10,21,red);
-                Bar(x,15,10,9,Color.white);
-            }
-            strike = Bar(0,0,5,55,Color.white);
-            strike.transform.localRotation = Quaternion.Euler(0,0,74);
-            var boosters=ui.Button(pickup,HudFactory.Center,-184,0,126,68,menus.Boosters);
+            toggle=Tool(-68,Glyph.Magnet,()=>model.TogglePickup(PickupBlock.Paused));
+            strike=ui.Icon(toggle,Glyph.Coral,0,0,7,56);
+            strike.transform.localRotation=Quaternion.Euler(0,0,45);
+            var boosters=Tool(0,Glyph.Bolt,menus.Boosters);
             boosters.name="Boosters";
-            void BoltPart(float x,float y,float w,float h,float angle)
-            {
-                var bar=ui.Rect(boosters,"Bolt",HudFactory.Center,-44+x,y,w,h).gameObject.AddComponent<Image>();
-                bar.raycastTarget=false;
-                bar.color=new Color32(255,222,45,255);
-                bar.rectTransform.localRotation=Quaternion.Euler(0,0,angle);
-            }
-            BoltPart(-3,7,8,17,-32);
-            BoltPart(0,0,17,6,0);
-            BoltPart(2,-7,6,17,-34);
-            boosterTitle=ui.Label(boosters,text["boost.title"],13,0,88,32,19);
-            boosterTime=ui.Label(boosters,"",0,-15,114,23,16);
-            boosterTime.color=new Color32(255,229,112,255);
-            filters = ui.Button(pickup,HudFactory.Center,59,0,116,68,menus.PickupFilters,Glyph.Plate);
-            filterLabel = ui.Label(filters,"",0,0,106,46,21);
+            boosterTime=ui.Label(boosters,"",0,40,165,24,16);
+            HudFactory.Floating(boosterTime);
+            filters=Tool(68,Glyph.Filter,menus.PickupFilters);
+            filterMark=ui.Icon(filters,Glyph.Coral,20,20,16,16);
+            inventory=ui.Icon(pickup,Glyph.Navy,-114,0,218,47).rectTransform;
+            inventory.GetComponent<Image>().color=HudFactory.Glass;
+            inventory.pivot=new Vector2(1,0);
+            inventory.anchoredPosition=new Vector2(-114,0);
             for (int i=0;i<contents.Length;i++)
             {
-                var entry = contents[i] = ui.Icon(pickup,Glyph.Plate,0,0,70,42).rectTransform;
+                var entry = contents[i] = ui.Rect(inventory,"Cargo",Vector2.right,0,0,70,42);
                 ui.Item(entry,(Cargo)i,-15,0,32);
-                quantities[i] = ui.Label(entry,"",15,0,32,34,18);
+                quantities[i] = ui.Label(entry,"",15,0,32,34,21);
                 entry.gameObject.SetActive(false);
             }
+            FitHud();
             text.Changed += Translate;
         }
 
         RectTransform AddButton(Glyph icon, Vector2 anchor, int x, int y, int w, int h, string title, UnityEngine.Events.UnityAction action)
         {
             bool large = title.Length > 0;
-            var button = ui.Button(play, anchor, x, y, w, h, action, large ? Glyph.Blue : Glyph.Plate);
-            ui.Icon(button, icon, 0, large ? 16 : 1, large ? 78 : 56, large ? 72 : 56);
-            if (large) ui.Label(button, title, 0, -30, 130, 38, 23);
+            var button=ui.Button(play,anchor,x,y,w,h,action,Glyph.Navy);
+            button.GetComponent<Image>().color=icon==Glyph.Plus?Color.clear:HudFactory.Glass;
+            float size=large?66:Mathf.Min(w,h)*.74f;
+            ui.Icon(button,icon,0,large?15:0,size,size);
+            if(large) ui.Label(button,title,0,-32,112,36,22);
             return button;
+        }
+
+        void FitHud()
+        {
+            float width=Screen.safeArea.width/canvas.scaleFactor;
+            float shift=Mathf.Max(0,492-width/2);
+            quest.transform.parent.GetComponent<RectTransform>().anchoredPosition=new Vector2(shift,-37);
+            pickup.localScale=Vector3.one*Mathf.Clamp((width-230f)/745f,.9f,1f);
         }
 
         void Translate()
@@ -349,9 +347,9 @@ namespace TrashEmpire
             entranceHint.text = text["yard.unlock"];
             lastFreight=-1;
             signs.Translate();
-            boosterTitle.text=text["boost.title"];
+
             lastReward=-1;
-            projectTitle.text = text["city.projects"];
+
             shopButton.GetComponentInChildren<Text>(true).text = text["shop"];
             teamButton.GetComponentInChildren<Text>(true).text = text["team"];
             Refresh();
@@ -365,6 +363,7 @@ namespace TrashEmpire
             canvas.scaleFactor = Mathf.Min(area.width / 950f, Mathf.Max(area.width / 1280f, area.height / 720f));
             root.anchorMin = new Vector2(area.xMin / screenWidth, area.yMin / screenHeight);
             root.anchorMax = new Vector2(area.xMax / screenWidth, area.yMax / screenHeight);
+            if(quest) FitHud();
         }
 
         RectTransform finale;
@@ -394,10 +393,11 @@ namespace TrashEmpire
             var shade = finale.gameObject.AddComponent<Image>();
             shade.color = new Color(.02f,.05f,.14f,.42f);
             var card = ui.Icon(finale,Glyph.Plate,0,0,620,440).transform;
-            ui.Icon(card,Glyph.Trees,0,217,106,102);
-            ui.Label(card,text["end.title"],0,129,565,69,40);
+            ui.Frame((RectTransform)card,129,82);
+            ui.Icon(card,Glyph.Checklist,0,218,95,95);
+            ui.Label(card,text["end.title"],0,129,410,65,36).color=Color.white;
             var line = ui.Label(card,text.Format("end.cleaned",cleaned),0,66,570,47,28);
-            line.color = new Color32(174,247,94,255);
+            line.color = HudFactory.Pine;
             ui.Label(card,text.Format("end.goods",factory.State.made,delivery.State.completed),0,13,562,48,25);
             string time = model.FullTimer ? text.Format("end.time",(int)model.Elapsed/60,(int)model.Elapsed%60)
                 : text["end.legacy"];
@@ -469,13 +469,10 @@ namespace TrashEmpire
             int owned=0;
             for(int i=0;i<3;i++) if(salvage.Collected(i)) owned++;
             album.text=text.Format("cars.count",owned);
-            projectTitle.transform.parent.gameObject.SetActive(delivery.State.completed>0 && !delivery.Driving);
+            projectButton.gameObject.SetActive(delivery.State.completed>0 && !delivery.Driving);
             pickup.gameObject.SetActive(!delivery.Driving);
             strike.enabled = !model.AutoPickup;
-            pickupState.text = text[model.AutoPickup ? "pickup.on" : "pickup.off"];
-            filterLabel.text = text["pickup.custom"];
-            filterLabel.color = (model.Blocked & PickupBlock.Materials) != 0
-                ? new Color32(255,215,93,255) : Color.white;
+            filterMark.enabled=(model.Blocked & PickupBlock.Materials)!=0;
             int index = 0;
             for (int i=0;i<contents.Length;i++)
             {
@@ -484,23 +481,26 @@ namespace TrashEmpire
                 var item = contents[i];
                 if (show != item.gameObject.activeSelf) item.gameObject.SetActive(show);
                 if (!show) continue;
-                item.anchoredPosition = new Vector2(82-78*(index%3),62+46*(index/3));
+                item.anchoredPosition = new Vector2(-37-72*(index%3),24+44*(index/3));
                 quantities[i].text = count.ToString();
                 index++;
             }
-            pickupState.color = model.AutoPickup ? Color.white : new Color32(255,210,107,255);
+
+            inventory.gameObject.SetActive(index>0);
+            inventory.sizeDelta=new Vector2(72*Mathf.Min(3,index)+8,48+44*Mathf.Max(0,(index-1)/3));
+            inventory.anchoredPosition=new Vector2(-114,-24);
             shopButton.gameObject.SetActive(!delivery.Driving);
             teamButton.gameObject.SetActive(!delivery.Driving);
             CheckPurchase();
             wallet.text = text.Format("cash", model.Cash);
             load.text = text.Format("load", model.VisibleLoad, model.Slots);
-            load.color = model.VisibleLoad >= model.Slots ? new Color32(255, 222, 68, 255) : Color.white;
+            load.color = model.VisibleLoad >= model.Slots ? new Color32(255,218,93,255) : Color.white;
             RefreshDistrict();
             var quests = model.Config.district.quests;
             if (delivery.State.phase == Trip.Returning)
                 quest.text = text.Format("trip.paid",delivery.Value);
             else if (delivery.Driving || delivery.Loading)
-                quest.text = text.Format("order.loaded",delivery.State.loaded,delivery.Required);
+                quest.text = (text.Russian?"Кузов ":"Load ")+delivery.State.loaded+"/"+delivery.Required;
             else if (ShowEastGoal && salvage.CanUnlock(yard.State.salvageOpen))
                 quest.text=text[yard.State.salvageOpen ? "east.readyAir" : "east.readyYard"];
             else if (ShowEastGoal)
@@ -550,12 +550,13 @@ namespace TrashEmpire
 
         void RefreshDistrict()
         {
+            district.transform.parent.gameObject.SetActive(!delivery.Loading);
             if (delivery.Driving || delivery.Loading)
             {
                 district.text = text[delivery.Driving ? delivery.Hint :
                     delivery.Ready ? "freight.full" : "freight.title"];
                 DrawProgress(delivery.Progress);
-                if (delivery.Loading) progress.text = text.Format("freight.loaded",delivery.State.loaded,delivery.Required);
+
                 return;
             }
             if (factory.Open && !market && !yard.Inside)
@@ -572,7 +573,7 @@ namespace TrashEmpire
 
         void DrawProgress(float fraction)
         {
-            bar.Set(fraction);
+
             progress.text = text.Format("percent", Mathf.FloorToInt(fraction * 100));
         }
 
@@ -584,6 +585,7 @@ namespace TrashEmpire
             bag.gameObject.SetActive(!delivery.Driving && (model.Count > 0 || !park.Open && goal is not (Destination.Wait or Destination.Pickup)));
             task.text = delivery.Driving ? text[delivery.State.phase == Trip.Unloading ? delivery.Hint : "trip.controls"] :
                 market && !trade.Open ? text["task.return"] :
+                hint=="trip.board" ? (text.Russian?"К машине <color=#00AC82>→</color>":"To truck <color=#00AC82>→</color>") :
                 hint == "works.insert" || hint == "works.wait" ? text.Format(hint, factory.State.blocks, model.Config.factory.blocksPerCrate) :
                 hint == "works.pick" ? text.Format(hint, factory.State.sorted) :
                 hint != null ? text[hint] :
@@ -674,8 +676,8 @@ namespace TrashEmpire
             hint = prompt;
             bool offer = delivery.CanOrder && (hint is "trip.accept" or "trade.accept");
             if (orderButton.gameObject.activeSelf != offer) orderButton.gameObject.SetActive(offer);
-            cargoHint.enabled = prompt != null && (prompt.StartsWith("nav.", System.StringComparison.Ordinal) || prompt.StartsWith("yard.", System.StringComparison.Ordinal) || prompt.StartsWith("trade.", System.StringComparison.Ordinal) || prompt.StartsWith("works.", System.StringComparison.Ordinal) || prompt.StartsWith("trip.", System.StringComparison.Ordinal)) && prompt != "yard.plastic";
-            bottleHint.enabled = !cargoHint.enabled;
+            cargoHint.enabled = prompt != "trip.board" && prompt != null && (prompt.StartsWith("nav.", System.StringComparison.Ordinal) || prompt.StartsWith("yard.", System.StringComparison.Ordinal) || prompt.StartsWith("trade.", System.StringComparison.Ordinal) || prompt.StartsWith("works.", System.StringComparison.Ordinal) || prompt.StartsWith("trip.", System.StringComparison.Ordinal)) && prompt != "yard.plastic";
+            bottleHint.enabled = !cargoHint.enabled && prompt!="trip.board";
             if (newHint || changed || goal != lastGoal || park.Running && inside != park.Inside) ShowTask(goal);
 
             if(active && (previousJob!=prompt || changed || newHint || lastDone!=salvage.Done ||
@@ -712,7 +714,7 @@ namespace TrashEmpire
             float head = bag.gameObject.activeSelf ? bag.anchoredPosition.y - feet.y + bag.rect.height / 2 : model.Config.bagOffset;
             var player = Rect.MinMaxRect(origin.x-radius-10,origin.y-12,origin.x+radius+10,origin.y+head+10);
             PlayerBounds = player;
-            float top = bounds.yMax - (cityPanel.AlertVisible ? 270 : key == null ? 158 : 215);
+            float top = bounds.yMax - (cityPanel.AlertVisible ? 125 : key == null ? 80 : 215);
             signs.Track(camera,play,delivery.Driving,player,top);
             cityPanel.Track(player,bounds,top,origin);
             string gateKey = yard.GateHint(out var gatePoint);

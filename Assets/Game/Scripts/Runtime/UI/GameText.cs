@@ -28,6 +28,8 @@ namespace TrashEmpire
             _ => "en"
         };
 
+        public bool Russian => table == config.russian;
+
         public string this[string key] => table.GetEntry(key)?.Value ?? key;
 
         public string Format(string key, params object[] values) =>

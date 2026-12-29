@@ -87,14 +87,17 @@ namespace TrashEmpire
             overlay.anchorMax = Vector2.one;
         }
 
-        internal RectTransform Districts(string title)
+        internal RectTransform Districts(string title,bool work=true,Glyph icon=Glyph.Gift,bool spacious=false)
         {
             Open();
             overlay.gameObject.AddComponent<Image>().color = new Color(.02f, .05f, .17f, .65f);
-            var card = ui.Icon(overlay, Glyph.Plate, 0, 0, 842, 486).rectTransform;
-            ui.Icon(card, Glyph.Trees, -363, 187, 65, 65);
-            ui.Label(card, title, 0, 187, 625, 54, 34);
-            CloseButton(card);
+            float height=spacious?610:486;
+            float y=height/2-39;
+            var card = ui.Icon(overlay,Glyph.Plate,0,0,842,height).rectTransform;
+            ui.Frame(card,spacious?232:y,spacious?158:88);
+            if(!spacious) ui.Icon(card,work?Glyph.Helmet:icon,-351,y,72,72);
+            ui.Label(card,title,0,y+3,670,64,42).color=Color.white;
+            CloseButton(card,39);
             return card;
         }
 
@@ -104,15 +107,16 @@ namespace TrashEmpire
             var shade = overlay.gameObject.AddComponent<Image>();
             shade.color = new Color(.02f, .05f, .17f, .58f);
             var card = ui.Icon(overlay, Glyph.Plate, 0, 0, 580, 370).rectTransform;
-            ui.Icon(card, icon, -199, 116, 87, 87);
-            ui.Label(card, title, 0, 116, 310, 66, 39);
-            if(closable) CloseButton(card);
+            ui.Frame(card,143,88);
+            ui.Icon(card, icon, -225, 143, 70, 70);
+            ui.Label(card, title, 0, 143, 335, 66, 37).color=Color.white;
+            if(closable) CloseButton(card,42);
             return card;
         }
 
-        void CloseButton(RectTransform panel)
+        void CloseButton(RectTransform panel,float offset=50)
         {
-            var close = ui.Button(panel, Vector2.one, -53, -50, 69, 65, Close);
+            var close = ui.Button(panel, Vector2.one, -53, -offset, 69,65,Close,Glyph.Coral);
             ui.Icon(close, Glyph.Close, 0, 0, 38, 38);
         }
 
@@ -128,7 +132,7 @@ namespace TrashEmpire
                 {
                     bool on = i == 0 ? model.AutoPickup : (model.Blocked & options[i]) == 0;
                     states[i].text = text[on ? "pickup.on" : "pickup.off"];
-                    states[i].color = on ? new Color32(122,244,187,255) : new Color32(255,183,140,255);
+                    states[i].color = on ? Mint : HudFactory.Brick;
                 }
             }
             for (int i = 0; i < options.Length; i++)
@@ -138,7 +142,7 @@ namespace TrashEmpire
                 {
                     model.TogglePickup(option);
                     Draw();
-                },i == 0 ? Glyph.Blue : Glyph.Plate, Sound.Toggle);
+                },i == 0 ? Glyph.Work : Glyph.Plate, Sound.Toggle);
                 ui.Label(row,text[keys[i]],-72,0,312,46,23);
                 states[i] = ui.Label(row,"",155,0,145,46,23);
             }
@@ -158,13 +162,13 @@ namespace TrashEmpire
             upkeep.RefreshRequests(now);
             var card=Districts(text["jobs.title"]);
             showingRequests=true;
-            var back=ui.Button(card,HudFactory.Center,-244,186,130,52,()=>{Close();Map();});
+            var back=ui.Button(card,HudFactory.Center,-253,204,123,48,()=>{Close();Map();});
             ui.Label(back,text["nav.title"],0,0,120,44,17);
-            ui.Label(card,text["jobs.help"],0,135,790,38,18).color=Gold;
+            ui.Label(card,text["jobs.help"],0,130,790,35,17).color=Gold;
             for(int i=0;i<DistrictRequests.Areas;i++){
                 int area=i;
                 waits[i]=null;
-                var row=ui.Icon(card,Glyph.Plate,0,88-i*50,800,49).rectTransform;
+                var row=ui.Icon(card,Glyph.Paper,0,87-i*48,795,48).rectTransform;
                 var job=upkeep.Requests.slots[i];
                 bool video=job?.Ready==true && OffersDouble(ClaimVideo.Request);
                 ui.Label(row,text[i<5?"civic.area"+i:i==5?"scrap.yard":"scrap.airport"],video?-309:-295,0,video?165:194,42,19);
@@ -175,7 +179,7 @@ namespace TrashEmpire
                     continue;
                 }
                 ui.Label(row,text["jobs."+job.kind],video?-107:-43,0,video?228:298,42,19);
-                ui.Label(row,job.progress+"/"+job.goal,video?50:162,0,video?80:107,42,20).color=job.Ready ? Mint : Color.white;
+                ui.Label(row,job.progress+"/"+job.goal,video?50:162,0,video?80:107,42,20).color=job.Ready ? Mint : HudFactory.Ink;
                 if(!job.Ready){
                     ui.Label(row,text.Format("cash",job.reward),302,0,160,42,20).color=Gold;
                     continue;
@@ -280,7 +284,7 @@ namespace TrashEmpire
                     ui.Icon(tile,Glyph.Circle,side*34,5,23,23).color=Color.black;
                     ui.Icon(tile,Glyph.Circle,side*34,5,11,11).color=Color.white;
                 }
-                ui.Label(tile,text["cars.model"+i],0,-20,164,24,18).color=owned?Mint:Color.white;
+                ui.Label(tile,text["cars.model"+i],0,-20,164,24,18).color=owned?Mint:HudFactory.Ink;
                 ui.Label(tile,text[owned?"cars.owned":salvage.Rare(i)?"cars.here":"cars.wait"],0,-42,164,22,15).color=owned?Mint:Gold;
             }
             if(selected<0){
@@ -363,32 +367,41 @@ namespace TrashEmpire
             var p = model.Config.projects;
             var state = yard.State.projects;
             int trips = delivery.State.completed;
-            ui.Label(card,text.Format("city.balance",model.Cash),-207,139,338,37,21);
-            ui.Label(card,text["city.permanent"],142,139,442,37,18).color=Mint;
+            ui.Label(card,text.Format("city.balance",model.Cash),-225,129,308,33,19);
+            ui.Label(card,text["city.permanent"],160,129,456,33,17).color=Mint;
             int completed=state.Completed(p);
-            for (int i=0;i<ProjectProgress.Total;i++)
+            int left=state.Remaining(trips);
+            bool active=state.Complete(p) && left>0;
+            for(int i=0;i<ProjectProgress.Total;i++)
             {
-                int id = i;
-                var row = ui.Button(card,HudFactory.Center,0,87-i*61,752,59,()=>{ Close(); Preview(id); });
-                ui.Label(row,text["city.site"+i],-126,12,470,27,21);
-                ui.Label(row,ProjectEffect(i),-126,-12,470,24,17).color=Mint;
-                ui.Label(row,state.Built(p,i) ? text["city.done"] :
-                    text.Format("city.paid",state.Paid(i),p.Cost(i)),238,0,242,46,21);
+                int id=i;
+                var row=ui.Button(card,HudFactory.Center,0,active?68-i*80:78-i*66,786,active?79:65,()=>{ Close(); Preview(id); },Glyph.Paper);
+                ui.Icon(row,(Glyph)((int)Glyph.Fountain+i),-338,1,active?76:63,active?76:63);
+                ui.Label(row,text["city.site"+i],-63,14,460,31,25).alignment=TextAnchor.MiddleLeft;
+                var effect=ui.Label(row,ProjectEffect(i),-63,-13,460,27,18);
+                effect.alignment=TextAnchor.MiddleLeft;
+                bool done=state.Built(p,i);
+                var badge=ui.Icon(row,done?Glyph.Stamp:Glyph.Work,275,1,201,45).rectTransform;
+                if(done) badge.localRotation=Quaternion.Euler(0,0,4);
+                ui.Label(badge,done ? "✓ "+text["city.done"] :
+                    text.Format("city.paid",state.Paid(i),p.Cost(i)),0,0,187,40,22).color=done?Mint:HudFactory.Ink;
             }
-            int left = state.Remaining(trips);
             bool paused=model.Residents.districts[3].AmenityDown;
             string info = paused ? text.Format("civic.paused",left) :
                 !state.Complete(p) ? text.Format("city.goal",completed,ProjectProgress.Total) : left>0 ? text.Format("city.left",left) :
                 text.Format("city.festival",p.festivalCost,p.festivalTrips);
-            ui.Label(card,info,0,-87,760,33,21).color=Gold;
-            ui.Label(card,text.Format("city.benefit",model.Config.residents.amenityReduction),0,-120,770,32,19).color=paused ? Color.gray : Mint;
+            int eventY=active?-176:-127;
+            ui.Icon(card,Glyph.Stamp,0,eventY,786,active?88:80);
+            ui.Icon(card,Glyph.Party,-346,eventY,65,65);
+            ui.Label(card,info,26,eventY+16,680,33,21);
+            ui.Label(card,text.Format("city.benefit",model.Config.residents.amenityReduction),26,eventY-17,686,32,18).color=paused ? Color.gray : Mint;
             if (!state.Complete(p))
-                ui.Label(card,text.Format("city.terms",p.festivalCost,p.festivalTrips),0,-169,740,52,20);
+                ui.Label(card,text.Format("city.terms",p.festivalCost,p.festivalTrips),0,-194,740,49,18);
             if (!state.Complete(p) || left>0) return;
             for (int i=0;i<2;i++)
             {
                 bool blue = i==1;
-                var button = ui.Button(card,HudFactory.Center,blue ? 181 : -181,-171,340,60,() =>
+                var button = ui.Button(card,HudFactory.Center,blue ? 181 : -181,-197,340,56,() =>
                 {
                     if (state.Celebrate(model,trips,blue)) { Close(); play.gameObject.SetActive(false); opening.Begin(3); }
                 });
@@ -408,9 +421,10 @@ namespace TrashEmpire
             camera.transform.position = projects.Location(id)-camera.transform.right*p.previewSize*.61f
                 +Vector3.up-camera.transform.forward*38;
             var card = ui.Icon(overlay,Glyph.Plate,218,0,405,404,new Vector2(0,.5f)).rectTransform;
-            ui.Label(card,text["city.site"+id],0,151,370,50,26);
-            ui.Label(card,ProjectEffect(id),0,108,370,39,20).color=Mint;
-            ui.Label(card,text.Format("city.effect"+id,p.rideMultiplier),0,65,374,48,17);
+            ui.Frame(card,164,80);
+            ui.Label(card,text["city.site"+id],0,164,350,50,26).color=Color.white;
+            ui.Label(card,ProjectEffect(id),0,104,370,39,20).color=Mint;
+            ui.Label(card,text.Format("city.effect"+id,p.rideMultiplier),0,62,374,46,17);
             var paid = ui.Label(card,"",0,15,370,38,20);
             var back = ui.Button(card,HudFactory.Center,0,-141,354,60,()=>{ Close(); Projects(); });
             ui.Label(back,text["city.projects"],0,0,330,50,22);
@@ -505,7 +519,7 @@ namespace TrashEmpire
         public void CarouselObjective()
         {
             var p = model.Config.playground;
-            var card = Window(text["yard.carousel"],Glyph.Gear);
+            var card = Window(text["yard.carousel"],Glyph.Carousel);
             if(yard.CleanupNeeded){
                 ui.Item(card,Cargo.Cardboard,-153,54,44);
                 ui.Label(card,text.Format("yard.boxesLeft",yard.BoxesLeft),28,54,302,46,25).color=Mint;
@@ -565,7 +579,7 @@ namespace TrashEmpire
                 int level=model.Level(gear);
                 var tier=ShiftModel.Tier(model.Config,level+1);
                 int y=78-95*(int)gear;
-                var row=ui.Icon(card,Glyph.Plate,0,y,770,90).rectTransform;
+                var row=ui.Icon(card,Glyph.Paper,0,y,770,90).rectTransform;
                 string value=gear switch
                 {
                     Gear.Pack => $"{model.Slots} → {tier?.slots ?? model.Slots}",
@@ -600,22 +614,24 @@ namespace TrashEmpire
             overlay.gameObject.AddComponent<Image>().color = new Color(.02f,.05f,.17f,.64f);
             var card = ui.Icon(overlay,Glyph.Plate,0,0,840,568).rectTransform;
             card.name = "Catalog";
-            var offers=ui.Button(card,HudFactory.Center,239,233,164,52,()=>{Close();Store();});
-            ui.Label(offers,text["store.title"],0,0,152,44,21);
-            CloseButton(card);
-            ui.Icon(card,Glyph.Coin,-360,233,44,44);
-            ui.Label(card,text.Format("cash",model.Cash),-245,233,180,46,29);
-            ui.Label(card,text["catalog.title"],0,233,300,46,32);
+            ui.Frame(card,249,80);
+            ui.Icon(card,tab==CatalogTab.Team?Glyph.Team:Glyph.Market,-358,255,86,86);
+            ui.Label(card,text["catalog.title"],-105,251,407,66,39).color=Color.white;
+            var offers=ui.Button(card,HudFactory.Center,222,249,211,59,()=>{Close();Store();},Glyph.Plate);
+            ui.Icon(offers,Glyph.Coin,-74,1,53,53);
+            ui.Label(offers,text.Format("cash",model.Cash),9,2,119,46,26);
+            ui.Label(offers,"+",83,2,35,45,34).color=Mint;
+            CloseButton(card,35);
 
             void Tab(CatalogTab id,string key,int x)
             {
-                var button = ui.Button(card,HudFactory.Center,x,162,152,63,() =>
+                var button = ui.Button(card,HudFactory.Center,x,158,150,55,() =>
                 {
                     if (id==tab) return;
                     Close();
                     Catalog(id);
-                },id==tab ? Glyph.Blue : Glyph.Plate);
-                ui.Label(button,text[key],0,0,146,51,21).color = id==tab ? Color.white : new Color32(177,199,241,255);
+                },id==tab ? Glyph.Work : Glyph.Paper);
+                ui.Label(button,text[key],0,0,146,51,22).color = id==tab ? HudFactory.Ink : HudFactory.Pine;
             }
             Tab(CatalogTab.Shop,"shop",-312);
             Tab(CatalogTab.Equipment,"gear.title",-156);
@@ -626,7 +642,9 @@ namespace TrashEmpire
             if (tab==CatalogTab.Equipment) { DrawEquipment(card); return; }
             if (tab==CatalogTab.Orders)
             {
-                var body = ui.Rect(card,"Orders",HudFactory.Center,0,-43,760,360);
+                var body = ui.Rect(card,"Orders",HudFactory.Center,0,-64,760,360);
+                ui.Icon(body,Glyph.Work,0,0,790,402);
+                ui.Icon(body,Glyph.Paper,0,0,774,388);
                 if (delivery.Available) DrawOrder(body);
                 else
                 {
@@ -639,8 +657,8 @@ namespace TrashEmpire
             DrawProducts(card,tab==CatalogTab.Team,focus);
         }
 
-        static readonly Color Gold = new Color32(255,217,93,255);
-        static readonly Color Mint = new Color32(138,250,164,255);
+        static readonly Color Gold = HudFactory.Ochre;
+        static readonly Color Mint = HudFactory.Pine;
 
         void DrawProducts(RectTransform card,bool team,Product? focus)
         {
@@ -658,9 +676,10 @@ namespace TrashEmpire
             scroll.scrollSensitivity=step;
             int count=0, first=-1;
             if(team && yard.Active && yard.Built){
-                var row=ui.Icon(content,Glyph.Plate,0,-step*(count+.5f),770,112,HudFactory.Top).rectTransform;
-                ui.Label(row,text["porter.title"],-103,26,520,40,24).color=Gold;
-                ui.Label(row,text["porter.route"],-103,-20,520,57,18);
+                var row=ui.Icon(content,Glyph.Paper,0,-step*(count+.5f),770,112,HudFactory.Top).rectTransform;
+                ui.Icon(row,Glyph.Porter,-326,0,90,90);
+                ui.Label(row,text["porter.title"],-48,26,430,40,24).color=Gold;
+                ui.Label(row,text["porter.route"],-48,-20,430,57,18);
                 if(factory.State.porterHired){
                     ui.Label(row,text["porter.hired"],275,0,184,64,20).color=Mint;
                 } else {
@@ -675,9 +694,10 @@ namespace TrashEmpire
                 count++;
             }
             if(team && yard.State.salvageOpen){
-                var row=ui.Icon(content,Glyph.Plate,0,-step*(count+.5f),770,112,HudFactory.Top).rectTransform;
-                ui.Label(row,text["haul.name"],-103,23,520,42,24).color=Gold;
-                ui.Label(row,text["haul.route"],-103,-22,520,46,18);
+                var row=ui.Icon(content,Glyph.Paper,0,-step*(count+.5f),770,112,HudFactory.Top).rectTransform;
+                ui.Icon(row,Glyph.Forklift,-326,0,90,90);
+                ui.Label(row,text["haul.name"],-48,23,430,42,24).color=Gold;
+                ui.Label(row,text["haul.route"],-48,-22,430,46,18);
                 if(yard.State.haulerHired){
                     ui.Label(row,text.Format("haul.jobs",salvage.Hauler.Count),275,0,190,80,19).color=Mint;
                 } else {
@@ -696,8 +716,8 @@ namespace TrashEmpire
                 var item=Offers.Get(id);
                 if (item.Team!=team) continue;
                 if (focus.HasValue ? focus.Value==id : !item.Owned && first<0) first=count;
-                var row=ui.Icon(content,Glyph.Plate,0,-step*(count+.5f),770,112,HudFactory.Top);
-                row.color=item.Open ? Color.white : new Color32(185,199,221,255);
+                var row=ui.Icon(content,Glyph.Paper,0,-step*(count+.5f),770,112,HudFactory.Top);
+                row.color=item.Owned || item.Open ? Color.white : new Color32(228,231,238,255);
                 DrawProduct(row.rectTransform,item);
                 count++;
             }
@@ -706,9 +726,9 @@ namespace TrashEmpire
             if (pages<=0) return;
             content.anchoredPosition=new Vector2(0,step*Mathf.Clamp(first<0 ? pages : first,0,pages));
             var track=ui.Rect(card,"Scroll",HudFactory.Center,399,-58,6,336);
-            track.gameObject.AddComponent<Image>().color=new Color32(12,25,62,255);
+            track.gameObject.AddComponent<Image>().color=new Color32(223,198,159,255);
             var thumb=ui.Rect(track,"Position",HudFactory.Center,0,0,6,336f*3/count);
-            thumb.gameObject.AddComponent<Image>().color=Gold;
+            thumb.gameObject.AddComponent<Image>().color=new Color32(9,176,169,255);
             void UpdateThumb() => thumb.anchoredPosition=Vector2.up*(.5f-content.anchoredPosition.y/(pages*step))*(336-thumb.rect.height);
             scroll.onValueChanged.AddListener(_=>UpdateThumb());
             UpdateThumb();
@@ -720,20 +740,31 @@ namespace TrashEmpire
             var district=id<=Product.Conveyor ? "district" : id==Product.Park ? "park.name" :
                 id<=Product.Loader ? "yard.name" : "works.name";
             string title=id==Product.Pack ? text.Format("backpack",model.Config.backpackCapacity) : text["catalog."+id];
-            ui.Label(row,text[district],-258,35,232,25,16).color=new Color32(156,210,255,255);
-            ui.Label(row,title,-258,0,232,45,22);
-            ui.Label(row,text.Format("cash",item.Cost),-258,-33,228,28,20).color=Gold;
-            ui.Label(row,text["catalog.info"+id],15,21,304,54,19);
-            string status=item.Owned ? "catalog.owned" : item.Requirement ??
-                (item.Paid>0 ? "catalog.balance" : item.CanPay(model.Cash) ? "available" : "catalog.short");
-            ui.Label(row,text.Format(status,item.Paid>0 ? item.Paid : item.Due-model.Cash,item.Due,
-                model.Config.playground.pileSize),15,-26,314,44,18).color=item.Owned || item.Open && item.CanPay(model.Cash) ? Mint : Gold;
-
+            var icon=id switch {
+                Product.Pack=>Glyph.Pack, Product.Crusher=>Glyph.Crusher, Product.Assistant=>Glyph.Assistant,
+                Product.Conveyor=>Glyph.Conveyor, Product.Park=>Glyph.Trees, Product.Press=>Glyph.Press,
+                Product.Loader=>Glyph.Loader, Product.Sorter=>Glyph.Sorter, Product.Worker=>Glyph.Worker,
+                _=>Glyph.Mold
+            };
+            ui.Icon(row,icon,-314,2,102,102);
+            void Line(string value,float y,float h,int size,Color color){
+                var line=ui.Label(row,value,-37,y,410,h,size);
+                line.alignment=TextAnchor.MiddleLeft;
+                line.color=color;
+            }
+            Line(title,30,40,28,HudFactory.Ink);
+            Line(text["catalog.info"+id],-5,44,19,HudFactory.Ink);
+            Line(text[district]+"  ·  "+text.Format("cash",item.Cost),-35,27,17,Gold);
             if (item.Owned)
             {
-                ui.Label(row,"✓",275,0,170,56,36).color=Mint;
+                var stamp=ui.Icon(row,Glyph.Stamp,273,0,187,56);
+                ui.Label(stamp.transform,"✓ "+text["catalog.owned"],0,1,177,49,23).color=Mint;
                 return;
             }
+            string status=item.Requirement ??
+                (item.Paid>0 ? "catalog.balance" : item.CanPay(model.Cash) ? "available" : "catalog.short");
+            ui.Label(row,text.Format(status,item.Paid>0 ? item.Paid : item.Due-model.Cash,item.Due,
+                model.Config.playground.pileSize),275,32,197,40,16).color=item.Open && item.CanPay(model.Cash) ? Mint : Gold;
             Product? prerequisite=item.Requirement switch
             {
                 "task.assistant"=>Product.Assistant, "catalog.worker"=>Product.Worker,
@@ -744,10 +775,10 @@ namespace TrashEmpire
             bool gate=id==Product.Park && item.Open;
             if (!link && !gate && !item.CanPay(model.Cash))
             {
-                ui.Label(row,text[item.Open ? "catalog.save" : "catalog.locked"],275,0,176,65,19).color=new Color32(193,208,233,255);
+                ui.Label(row,text[item.Open ? "catalog.save" : "catalog.locked"],275,-19,176,58,19).color=HudFactory.Ink;
                 return;
             }
-            var action=ui.Button(row,HudFactory.Center,275,0,185,64,() =>
+            var action=ui.Button(row,HudFactory.Center,275,-19,185,57,() =>
             {
                 Close();
                 if (link) Catalog(item.Team ? CatalogTab.Shop : CatalogTab.Team,prerequisite);
@@ -782,7 +813,7 @@ namespace TrashEmpire
                 });
                 ui.Label(guide,text["freight.guide"],0,0,440,52,23);
                 int payout = delivery.Value + (delivery.State.backhaul ? delivery.Bonus : 0);
-                ui.Label(card,text.Format("order.total",payout),0,-80,508,44,22).color = new Color32(255,218,99,255);
+                ui.Label(card,text.Format("order.total",payout),0,-80,508,44,22).color = Gold;
                 return;
             }
             ui.Label(card,text.Format("trip.offer",delivery.Required,delivery.Value),0,106,530,50,29);

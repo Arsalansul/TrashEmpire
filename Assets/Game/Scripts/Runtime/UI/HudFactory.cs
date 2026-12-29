@@ -4,7 +4,11 @@ using UnityEngine.Events;
 
 namespace TrashEmpire
 {
-    internal enum Glyph { Plate, Blue, Circle, Coin, Trees, Bottle, Pack, Map, Gear, Shop, Team, Stick, Arrow, Tip, Green, Close }
+    internal enum Glyph { Plate, Blue, Circle, Coin, Trees, Bottle, Pack, Map, Gear, Shop, Team, Stick, Arrow, Tip, Green, Close, Paper, Work, Coral, Aqua, Stamp, Ticket, Fountain, Market, Carousel, Party, Helmet, Checklist, Truck, Gift,
+        Crusher, Conveyor, Press, Sorter, Assistant, Loader, Worker, Porter,
+        Speed, Factory, Power, Mold, Wallet, Vault, Bundle, Forklift,
+        Block, Park, Playground, Supermarket, Industry, Warning, Wrench, Alarm,
+        Clock, Recycle, Coins, DumpTruck, Magnet, Bolt, Filter, Plus, Navy, Ice, MintLine }
 
     internal sealed class HudProgressBar
     {
@@ -31,12 +35,14 @@ namespace TrashEmpire
         }
     }
 
-    internal sealed class HudFactory : System.IDisposable
+    internal sealed partial class HudFactory : System.IDisposable
     {
         readonly IGameAudio audio;
         readonly Sprite[] cargo = new Sprite[8];
-        readonly Sprite[] sprites = new Sprite[16];
-        readonly Font font = Resources.Load<Font>("DejaVuSans");
+        readonly Sprite[] sprites = new Sprite[System.Enum.GetValues(typeof(Glyph)).Length];
+        readonly Font font = Resources.Load<Font>("NunitoBold");
+        readonly Font display = Resources.Load<Font>("NunitoBlack");
+
         public static readonly Vector2 Center = new(.5f, .5f);
         public static readonly Vector2 Top = new(.5f, 1);
 
@@ -48,12 +54,13 @@ namespace TrashEmpire
             for (int i=0;i<cargo.Length;i++)
                 cargo[i] = Sprite.Create(goods,new Rect(i*64,0,64,64),Center);
             var atlas = Resources.Load<Texture2D>("CityHud");
-            for (int i = 0; i < sprites.Length; i++)
+            for (int i = 0; i < 16; i++)
             {
                 var rect = new Rect(i % 4 * 128, (3 - i / 4) * 128, 128, 128);
                 float edge = i == 0 ? 48 : i == 1 ? 40 : i == 14 ? 62 : 0;
                 sprites[i] = Sprite.Create(atlas, rect, Center, 100, 0, SpriteMeshType.FullRect, Vector4.one * edge);
             }
+            BuildSkin();
         }
 
         public void Dispose()
@@ -62,8 +69,12 @@ namespace TrashEmpire
                 if(Application.isPlaying) Object.Destroy(sprite);
                 else Object.DestroyImmediate(sprite);
             }
+            if(stickerMaterial){
+                if(Application.isPlaying) Object.Destroy(stickerMaterial); else Object.DestroyImmediate(stickerMaterial);
+            }
             foreach (var icon in cargo) Release(icon);
             foreach (var sprite in sprites) Release(sprite);
+            if(Application.isPlaying) Object.Destroy(skin); else Object.DestroyImmediate(skin);
         }
 
         public RectTransform Rect(Transform parent, string name, Vector2 anchor, float x, float y, float w, float h)
@@ -89,10 +100,10 @@ namespace TrashEmpire
             var image = rect.gameObject.AddComponent<Image>();
             image.sprite = sprites[(int)glyph];
             image.raycastTarget = false;
-            if (glyph is Glyph.Plate or Glyph.Blue)
+            if (IsSurface(glyph))
             {
                 image.type = Image.Type.Sliced;
-                image.pixelsPerUnitMultiplier = 2.25f;
+                image.pixelsPerUnitMultiplier = Mathf.Max(1.12f,60f/Mathf.Min(w,h));
             }
             return image;
         }
@@ -101,8 +112,9 @@ namespace TrashEmpire
         {
             var rect = Rect(parent, "Label", Center, x, y, w, h);
             var text = rect.gameObject.AddComponent<Text>();
-            text.font = font;
-            text.fontStyle = FontStyle.Bold;
+            text.font = size>=20 ? display : font;
+            text.fontStyle = FontStyle.Normal;
+            text.color = Ink;
             text.fontSize = size;
             text.resizeTextForBestFit = true;
             text.resizeTextMaxSize = size;
@@ -111,8 +123,15 @@ namespace TrashEmpire
             text.alignment = TextAnchor.MiddleCenter;
             text.raycastTarget = false;
             text.text = value;
+            for(var node=parent;node;node=node.parent)
+                if(node.TryGetComponent<Image>(out var surface) && IsLight(surface.sprite)){
+                    if(surface.sprite==sprites[(int)Glyph.Navy] || surface.sprite==sprites[(int)Glyph.Aqua] || surface.sprite==sprites[(int)Glyph.Coral])
+                        text.color=Color.white;
+                    return text;
+                }
+            text.color = Color.white;
             var outline = rect.gameObject.AddComponent<Outline>();
-            outline.effectDistance = new Vector2(1.4f, -1.8f);
+            outline.effectDistance = new Vector2(.8f, -1f);
             outline.effectColor = new Color32(5, 15, 49, 215);
             return text;
         }
@@ -121,7 +140,12 @@ namespace TrashEmpire
         {
             var image = Icon(parent, background, x, y, w, h, anchor);
             image.raycastTarget = true;
-            var button = image.gameObject.AddComponent<Button>();
+            if(background==Glyph.Blue) image.sprite=sprites[(int)Glyph.Aqua];
+            var button=image.gameObject.AddComponent<Button>();
+            var colors=button.colors;
+            colors.pressedColor=new Color32(198,218,231,255);
+            colors.fadeDuration=.07f;
+            button.colors=colors;
             button.targetGraphic = image;
             button.navigation = new Navigation { mode = Navigation.Mode.None };
             button.onClick.AddListener(() => audio.Play(sound));

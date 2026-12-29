@@ -11,7 +11,7 @@ namespace TrashEmpire
         readonly GameText text;
         readonly ShiftModel model;
         readonly RectTransform card;
-        readonly Text title, effect, action;
+        readonly Text title, action;
         readonly (Stage stage,int target)[] shown=new (Stage,int)[ResidentState.Areas];
         int current=-1, lastSecond=-1;
         float left;
@@ -23,12 +23,11 @@ namespace TrashEmpire
             this.menus=menus;
             this.text=text;
             this.model=model;
-            card=ui.Button(play,HudFactory.Top,0,-209,386,112,Inspect,Glyph.Plate);
-            title=ui.Label(card,"",0,35,370,30,21);
-            title.color=new Color32(255,154,83,255);
-            effect=ui.Label(card,"",0,0,366,43,18);
-            action=ui.Label(card,"",0,-36,368,27,18);
-            action.color=new Color32(255,222,99,255);
+            card=ui.Button(play,HudFactory.Top,0,-94,455,48,Inspect,Glyph.Paper);
+            ui.Icon(card,Glyph.Warning,-199,1,36,36);
+            title=ui.Label(card,"",-19,1,315,41,20);
+            action=ui.Label(card,"",172,1,94,39,22);
+            action.color=HudFactory.Brick;
             card.gameObject.SetActive(false);
             text.Changed+=Translate;
         }
@@ -104,12 +103,9 @@ namespace TrashEmpire
             string name=text["risk.name"+id];
             title.text=text["civic.area"+current]+" · "+(state==Stage.Urgent ? text.Format("risk.urgent",name) : state==Stage.Risk ? text.Format("risk.target",name) :
                 state==Stage.Ruins ? text.Format("risk.lost",name) : text[city.Damage(current)]);
-            effect.text=Loss(text,id,p);
-            action.text=state switch {
-                Stage.Risk=>text.Format("risk.prevent",p.critical),
-                Stage.Ruins=>text.Format("risk.restore",city.RebuildCost(current)),
-                _=>text.Format("risk.prices",city.RepairCost(current),seconds/60,seconds%60,city.RebuildCost(current))
-            };
+            action.text=state is Stage.Broken or Stage.Urgent ? $"{seconds/60}:{seconds%60:00}" :
+                state==Stage.Ruins ? text.Format("cash",city.RebuildCost(current)) :
+                Mathf.FloorToInt(city.State.districts[current].anger)+"%";
         }
     }
 }

@@ -15,50 +15,27 @@ namespace TrashEmpire
             Open();
             if(!boosters && store.payments.LoadingCatalog) refreshCatalog=Store;
             overlay.gameObject.AddComponent<Image>().color=new Color(.01f,.02f,.09f,.72f);
-            // Sample the shared header and one row from the original 1536 x 1024 artwork.
-            const int header=114, split=544;
-            int start=boosters?header:split;
-            int height=header+(boosters?split:1024)-start;
-            var panel=ui.Rect(overlay,boosters?"Boosters":"Store",HudFactory.Center,0,0,1536,height);
-            panel.localScale=Vector3.one*Mathf.Min(.62f,overlay.rect.width/1580,overlay.rect.height/(height+46));
-            var texture=Resources.Load<Texture2D>("StorePanel");
-            void Slice(int source,int dest,int h){
-                var image=ui.Rect(panel,"Art",HudFactory.Center,0,height*.5f-dest-h*.5f,1536,h).gameObject.AddComponent<RawImage>();
-                image.texture=texture;
-                image.uvRect=new Rect(0,1-(source+h)/1024f,1,h/1024f);
-                image.raycastTarget=false;
-            }
-            Slice(0,0,header);
-            Slice(start,header,height-header);
-            float Y(float y)=>height*.5f-y+(y>header?start-header:0);
-            void Label(string value,float x,float y,float w,float h,int font){
-                var label=ui.Label(panel,value,x-768,Y(y),w,h,font);
-                var shadow=label.gameObject.AddComponent<Shadow>();
-                shadow.effectDistance=new Vector2(0,-4);
-                shadow.effectColor=new Color(0,0,.1f,.68f);
-            }
-            void Hit(float x,float y,float w,float h,UnityEngine.Events.UnityAction click,bool enabled){
-                if(!enabled){
-                    // The active button is painted into StorePanel. Cover it completely.
-                    ui.Icon(panel,Glyph.Plate,x-768,Y(y),w+24,h+14);
-                    return;
-                }
-                var rect=ui.Button(panel,HudFactory.Center,x-768,Y(y),w,h,click);
-                rect.GetComponent<Image>().color=Color.clear;
-            }
-            Label(text.Format("cash",model.Cash),294,52,330,88,62);
-            Label(text[boosters?"boost.title":"store.title"],768,50,590,98,80);
-            Hit(1462,53,122,100,Close,true);
+            var panel=ui.Icon(overlay,Glyph.Plate,0,0,930,450).rectTransform;
+            panel.name=boosters?"Boosters":"Store";
+            ui.Frame(panel,174,84);
+            ui.Icon(panel,Glyph.Plate,-318,174,226,59);
+            ui.Icon(panel,Glyph.Coin,-399,174,51,51);
+            ui.Label(panel,text.Format("cash",model.Cash),-292,174,158,50,25);
+            ui.Label(panel,text[boosters?"boost.title":"store.title"],0,174,444,64,34).color=Color.white;
+            CloseButton(panel);
+            var products=new[]{Glyph.Speed,Glyph.Factory,Glyph.Power,Glyph.Wallet,Glyph.Vault,Glyph.Bundle};
             var p=store.Plan;
             int first=boosters?0:3;
             for(int i=first;i<first+3;i++){
                 int id=i;
                 bool boost=i<3;
-                float x=265+503*(i%3);
-                Label(text["store.item"+i],x,boost?154:582,465,68,i==5?43:52);
+                float x=302*(i%3-1);
+                var card=ui.Icon(panel,Glyph.Paper,x,-40,294,318).rectTransform;
+                ui.Icon(card,products[i],0,35,152,152);
+                ui.Label(card,text["store.item"+i],0,130,274,48,25);
                 string desc=boost ? text.Format("store.boost",p.Factor(i),p.seconds/60f) :
                     text.Format(i==5?"store.bundle":"store.amount",p.Coins(i));
-                Label(desc,x,boost?407:867,457,54,39);
+                ui.Label(card,desc,0,-60,270,44,21);
                 string price=boost ? text.Format("cash",p.Cost(i)) : store.payments.Price(p.Id(i));
                 bool enabled=boost ? model.Cash>=p.Cost(i) : !store.payments.Busy && !string.IsNullOrEmpty(price);
                 if(i==0 && store.ads?.CanWalk==true){
@@ -70,9 +47,9 @@ namespace TrashEmpire
                     enabled=false;
                 }
                 if(i==5 && store.State.starter){price=text["rewards.taken"];enabled=false;}
-                int y=boost?477:942;
-                Hit(x,y,397,86,()=>ConfirmItem(id),enabled);
-                Label(price??text["store.off"],x,y,363,72,47);
+                var buy=enabled ? ui.Button(card,HudFactory.Center,0,-115,256,60,()=>ConfirmItem(id))
+                    : ui.Icon(card,Glyph.Plate,0,-115,256,60).rectTransform;
+                ui.Label(buy,price??text["store.off"],0,0,240,55,23);
             }
         }
 

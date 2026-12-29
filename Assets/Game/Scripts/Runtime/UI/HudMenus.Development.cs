@@ -23,7 +23,7 @@ namespace TrashEmpire
             for(int i=0;i<(category==0?4:3);i++){
                 var id=(Investment)(start+i);
                 int level=state.Level(id);
-                var row=ui.Icon(card,Glyph.Plate,0,18-79*i,778,76).rectTransform;
+                var row=ui.Icon(card,Glyph.Paper,0,18-79*i,778,76).rectTransform;
                 ui.Label(row,text["dev."+id],-149,15,451,36,21);
                 int gain=plan.Gain(id);
                 string effect=category==1 ? ProjectEffect((int)id-4) : text.Format("dev.speed",level*gain);

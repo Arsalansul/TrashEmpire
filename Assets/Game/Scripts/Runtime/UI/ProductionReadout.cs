@@ -24,7 +24,7 @@ namespace TrashEmpire
             this.text = text;
             this.yard = yard;
             this.model = model;
-            card = ui.Icon(parent,Glyph.Plate,0,80,392,112,new Vector2(.5f,0)).rectTransform;
+            card = ui.Icon(parent,Glyph.Plate,0,157,392,112,new Vector2(.5f,0)).rectTransform;
             recipe = ui.Label(card,"",0,29,365,32,22);
             quantity = ui.Label(card,"",0,-2,359,28,19);
             bar = new HudProgressBar(ui,card,0,-33);
@@ -84,7 +84,7 @@ namespace TrashEmpire
                 bool selected = (int)state.mode == i;
                 labels[i].text = text[keys[i]];
                 buttons[i].color = !yard.CanRoute ? Color.gray : selected ? Color.white : new Color(.45f,.52f,.64f);
-                labels[i].color = selected ? new Color32(255,234,115,255) : Color.white;
+                labels[i].color = selected ? HudFactory.Ink : Color.white;
                 buttons[i].GetComponent<Button>().interactable = yard.CanRoute;
             }
             routing.text = !yard.CanRoute ? text["route.locked"] :
@@ -118,7 +118,7 @@ namespace TrashEmpire
                 if (changed || s.Input!=last.Input || s.Output!=last.Output)
                 {
                     quantity.text = warning.action!=null ? text[warning.action] : text.Format("recipe.stock",s.Input,s.Output);
-                    quantity.color = warning.action!=null ? new Color32(255,208,65,255) : new Color32(167,238,255,255);
+                    quantity.color = warning.action!=null ? HudFactory.Brick : HudFactory.Pine;
                 }
                 lastAction = warning.action;
                 bar.Set(s.Progress);

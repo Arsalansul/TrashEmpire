@@ -42,7 +42,7 @@ namespace TrashEmpire
             status.rectTransform.sizeDelta=new Vector2(left>0 ? 135 : 176,32);
             status.text=left>0 ? text.Format("yard.blocksLeft",left) :
                 boxes>0 ? text.Format("yard.boxesLeft",boxes) : text["yard.running"];
-            status.color=left>0 || boxes>0 ? new Color32(255,218,99,255) : new Color32(140,255,142,255);
+            status.color=left>0 || boxes>0 ? HudFactory.Ochre : HudFactory.Pine;
         }
     }
 
@@ -61,8 +61,6 @@ namespace TrashEmpire
         readonly Text driveLabel, orderLabel;
         readonly int depot;
         readonly RectTransform marker;
-        readonly Vector2[] screen;
-        readonly bool[] visible;
 
         public RecipeSigns(HudFactory ui,Transform play,GameText text,CityNavigation nav,ShiftConfig config,DeliverySession delivery,UnityEngine.Events.UnityAction openOrder)
         {
@@ -72,8 +70,6 @@ namespace TrashEmpire
             this.config=config;
             signs=new RectTransform[nav.Places.Length];
             labels=new Text[signs.Length];
-            visible=new bool[signs.Length];
-            screen=new Vector2[signs.Length];
             marker=ui.Icon(play,Glyph.Circle,0,0,76,49).rectTransform;
             marker.GetComponent<Image>().color=new Color32(70,255,133,75);
             marker.gameObject.SetActive(false);
@@ -188,46 +184,26 @@ namespace TrashEmpire
                 best=distance;
             }
             var bounds=play.rect;
-            for(int i=0;i<signs.Length;i++)
-            {
-                var p=nav.Places[i];
-                visible[i]=!driving && nav.Locked(p)==null && (!nav.Broken(p) || p.Id==Stop.Molder);
-                if (!visible[i]) continue;
-                RectTransformUtility.ScreenPointToLocalPointInRectangle(play,
-                    camera.WorldToScreenPoint(p.At+Vector3.up*config.recipeHeight),null,out var at);
-                if (p.Id == Stop.Fountain && nav.DancingFountain)
-                    at.x += (at.x > bounds.xMax - signs[i].rect.width - 50 ? -1 : 1) * (signs[i].rect.width/2 + 50);
-                if (i==nearest)
-                {
-                    float half=signs[i].rect.height/2;
-                    at.x=Mathf.Clamp(at.x,bounds.xMin+96,bounds.xMax-96);
-                    at.y=Mathf.Clamp(at.y,bounds.yMin+half+12,top-half);
-                }
-                else visible[i]=at.y>bounds.yMin+156 && at.y<bounds.yMax-215 &&
-                    Mathf.Abs(at.x)<bounds.width/2-85;
-                if (visible[i])
-                    at = AvoidPlayer(at, signs[i].rect.size * (i == nearest ? 1 : .72f), player, bounds, top);
-                screen[i]=at;
-            }
             bool highlight=false;
             for(int i=0;i<signs.Length;i++)
             {
                 var sign=signs[i];
                 var p=nav.Places[i];
-                bool focus=i==nearest;
-                if (visible[i] && !focus)
-                {
-                    for(int j=0;j<signs.Length;j++)
-                    {
-                        if (!visible[j] || j!=nearest && j>=i) continue;
-                        var delta=screen[i]-screen[j];
-                        if (Mathf.Abs(delta.x)<164 && Mathf.Abs(delta.y)<95) { visible[i]=false; break; }
-                    }
-                }
-                if (sign.gameObject.activeSelf!=visible[i]) sign.gameObject.SetActive(visible[i]);
-                if (!visible[i]) continue;
-                sign.anchoredPosition=screen[i];
-                sign.localScale=Vector3.one*(focus ? 1 : .72f);
+                // Only the nearby interaction needs a floating card. Keep the route marker
+                // and the depot controls available while a delivery is in progress.
+                bool visible=i==nearest && !driving && nav.Locked(p)==null &&
+                    (!nav.Broken(p) || p.Id==Stop.Molder) &&
+                    (focusDepot || nav.Action(p)!=null || p.Id==Stop.Carousel || nav.Selected==p);
+                if(sign.gameObject.activeSelf!=visible) sign.gameObject.SetActive(visible);
+                if(!visible) continue;
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(play,
+                    camera.WorldToScreenPoint(p.At+Vector3.up*config.recipeHeight),null,out var at);
+                if(p.Id==Stop.Fountain && nav.DancingFountain)
+                    at.x+=(at.x>bounds.xMax-sign.rect.width-50?-1:1)*(sign.rect.width/2+50);
+                float half=sign.rect.height/2;
+                at.x=Mathf.Clamp(at.x,bounds.xMin+96,bounds.xMax-96);
+                at.y=Mathf.Clamp(at.y,bounds.yMin+half+100,top-half);
+                sign.anchoredPosition=AvoidPlayer(at,sign.rect.size,player,bounds,top);
                 string action=nav.Action(p);
                 string key=i==depot && delivery.Loading && delivery.Ready ? p.Name : action ?? p.Name;
                 if(p.Id==Stop.Carousel)
@@ -235,11 +211,11 @@ namespace TrashEmpire
                 else if (shown[i]!=key)
                 {
                     labels[i].text=text[key];
-                    labels[i].color=nav.Broken(p) ? new Color32(255,103,85,255) :
-                        action!=null ? new Color32(140,255,142,255) : Color.white;
+                    labels[i].color=nav.Broken(p) ? HudFactory.Brick :
+                        action!=null ? HudFactory.Pine : HudFactory.Ink;
                     shown[i]=key;
                 }
-                if (focus && action!=null && !nav.Broken(p))
+                if (action!=null && !nav.Broken(p))
                 {
                     RectTransformUtility.ScreenPointToLocalPointInRectangle(play,
                         camera.WorldToScreenPoint(nav.Interaction(p)),null,out var point);

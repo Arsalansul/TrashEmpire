@@ -24,7 +24,7 @@ namespace TrashEmpire
             var state=yard.State.rewards;
             string earned=state.rank==0 ? text["rewards.title"] :
                 text["rewards.title"]+" · "+text[state.rank==1?"rewards.bronze":state.rank==2?"rewards.silver":"rewards.gold"]+" "+state.rank;
-            var card=Districts(earned);
+            var card=Districts(earned,false);
             var p=model.Config.rewards;
             long now=CityUpkeep.Now;
             bool ready=state.DailyReady(model,now);
