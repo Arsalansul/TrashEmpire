@@ -43,7 +43,7 @@
 
 Кнопка itch.io в Tools → Trash Empire → Build Web задаёт ITCH, PAY_NONE и ADS_NONE. Перед сборкой удаляются конфликтующие символы адаптеров и тестовой рекламы. После перекомпиляции окно проверяет весь набор. Кнопка Yandex Games задаёт YANDEX, PAY_YANDEX и ADS_YANDEX. Для архива Яндекса WebSaveSync подключает /sdk.js в head перед загрузчиком Unity. Бустеры за игровую валюту работают на обеих площадках.
 
-CityLifetimeScope.RegisterPlatform связывает IPaymentAdapter, IAdAdapter и IGamePlatform с одной сессией SDK. WebGL-плагин Assets/Game/Plugins/WebGL/YandexGames.jslib запускает YaGames.init(). После загрузки сохранения игра сообщает LoadingAPI.ready(). При game_api_pause приостанавливаются игра и звук. В Editor вызовов к Яндексу нет.
+CityLifetimeScope.RegisterPlatform связывает IPaymentAdapter, IAdAdapter и IGamePlatform с одной сессией SDK. WebSaveSync добавляет в index.html вызов YaGames.init() параллельно с загрузкой Unity. Плагин Assets/Game/Plugins/WebGL/YandexGames.jslib использует ту же сессию. При первом запуске GameText выбирает перевод по environment.i18n.lang до создания HUD. Для ru, be, kk, uk и uz используется русский, для остальных языков английский. При отсутствии данных SDK остаётся русский. Вручную выбранный язык имеет приоритет до следующего изменения. После загрузки сохранения игра сообщает LoadingAPI.ready(). При game_api_pause приостанавливаются игра и звук. В Editor вызовов к Яндексу нет.
 
 ### Настройка в Консоли Яндекс Игр
 

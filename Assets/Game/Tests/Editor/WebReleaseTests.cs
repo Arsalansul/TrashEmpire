@@ -84,6 +84,21 @@ namespace TrashEmpire.Tests
         }
 
         [Test]
+        public void ExplicitLanguageOverridesSdkAndAutoSelectionIsNotSaved()
+        {
+            var config=UnityEditor.AssetDatabase.LoadAssetAtPath<ShiftConfig>("Assets/Game/Configs/Shift.asset");
+            var storage=new CityStorage(mount);
+            GameText Launch(string lang)=>new GameText(config,storage,new YandexSdk(false,null,null,lang));
+            const string ru="Настройки", en="Settings";
+            foreach(var lang in new[]{"en","tr","de"}) Assert.AreEqual(en,Launch(lang)["settings"]);
+            foreach(var lang in new[]{"ru","be","kk","uk","uz",null}) Assert.AreEqual(ru,Launch(lang)["settings"]);
+            Assert.IsNull(storage.Read(CityStorage.Language,s=>!string.IsNullOrEmpty(s)));
+            Launch("ru").Toggle();
+            Assert.AreEqual(en,Launch("ru")["settings"]);
+            Assert.AreEqual(en,new GameText(config,storage,new LocalPlatform())["settings"]);
+        }
+
+        [Test]
         public void StoreSwitchPreservesOtherSymbolsAndIncrementsVersion()
         {
             var symbols = StoreBuildWindow.SelectSymbols(new[] { "ITCH", "GAME" }, StoreBuildWindow.Store.Yandex);
@@ -115,7 +130,9 @@ namespace TrashEmpire.Tests
             CollectionAssert.AreEqual(new[] { "GAME", "YANDEX", "PAY_YANDEX", "ADS_YANDEX" },preset);
             Assert.True(StoreBuildWindow.MatchesStore(preset, StoreBuildWindow.Store.Yandex));
             Assert.False(StoreBuildWindow.MatchesStore(current, StoreBuildWindow.Store.Yandex));
-            string html=WebSaveSync.EnableYandex("<head></head>");
+            string html=WebSaveSync.EnableYandex("<head></head><script>script.onload = () => {createUnityInstance();}</script>");
+            StringAssert.Contains("sdk.environment.i18n.lang",html);
+            Assert.That(html.IndexOf("await Promise.race",StringComparison.Ordinal),Is.InRange(0,html.IndexOf("createUnityInstance",StringComparison.Ordinal)));
             StringAssert.Contains("src=\"/sdk.js\"",html);
             Assert.AreEqual(html,WebSaveSync.EnableYandex(html));
         }

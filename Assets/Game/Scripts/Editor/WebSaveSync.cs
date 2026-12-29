@@ -25,9 +25,21 @@ namespace TrashEmpire.Editor
         internal static string EnableYandex(string html)
         {
             const string sdk = "<script src=\"/sdk.js\"></script>";
-            if (html.Contains(sdk)) return html;
-            if (!html.Contains("</head>")) throw new BuildFailedException("Web template has no head for Yandex SDK.");
-            return html.Replace("</head>", sdk + "\n  </head>");
+            const string loader = "script.onload = () => {";
+            const string bootstrap = @"<script>
+    window.trashEmpireInit = Promise.resolve().then(() => YaGames.init()).then(sdk => {
+      if (sdk.environment && sdk.environment.i18n) window.trashEmpireLanguage = sdk.environment.i18n.lang;
+      return sdk;
+    }).catch(() => null);
+  </script>";
+            if (html.Contains(bootstrap)) return html;
+            if (!html.Contains("</head>") || !html.Contains(loader))
+                throw new BuildFailedException("Web template is missing the Yandex startup hook.");
+            if (!html.Contains(sdk)) html=html.Replace("</head>", sdk + "\n  </head>");
+            // Initialize in parallel with the loader. Keep offline launches playable if the SDK stalls.
+            return html.Replace(sdk, sdk + "\n  " + bootstrap)
+                .Replace(loader, @"script.onload = async () => {
+        await Promise.race([window.trashEmpireInit, new Promise(resolve => setTimeout(resolve, 5000))]);");
         }
 
         internal static string EnableSync(string html)

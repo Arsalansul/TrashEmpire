@@ -12,15 +12,18 @@ namespace TrashEmpire
         internal const string Progress = "TrashEmpire.City.v1";
         internal const string Language = "TrashEmpire.Language";
         readonly string mount, root;
+        readonly bool usePlayerPrefs;
 
         public CityStorage()
         {
+            usePlayerPrefs=true;
 #if UNITY_WEBGL && !UNITY_EDITOR
             mount = "/idbfs";
             root = Path.Combine(mount, "arsalansul-trash-empire");
 #endif
         }
 
+        // A separate mount must not read or overwrite the editor's own profile.
         internal CityStorage(string mount)
         {
             this.mount = mount;
@@ -31,7 +34,7 @@ namespace TrashEmpire
 
         public string Read(string key, Func<string, bool> valid)
         {
-            string local = PlayerPrefs.GetString(key, "");
+            string local = usePlayerPrefs ? PlayerPrefs.GetString(key, "") : "";
             if (root == null) return valid(local) ? local : null;
 
             string path = PathFor(key);
@@ -112,6 +115,7 @@ namespace TrashEmpire
                 }
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException or NotSupportedException)
                 {
+                    if(!usePlayerPrefs) throw;
                     Debug.LogWarning("Web save failed, using PlayerPrefs. " + e.Message);
                 }
             }

@@ -14,12 +14,19 @@ namespace TrashEmpire
         public event Action Changed;
 
         [VContainer.Inject]
-        public GameText(ShiftConfig config, CityStorage storage)
+        public GameText(ShiftConfig config, CityStorage storage, IGamePlatform platform=null)
         {
             this.config = config;
             this.storage = storage;
-            Select(storage.Read(CityStorage.Language, value => value is "en" or "ru") == "en" ? config.english : config.russian);
+            var saved=storage.Read(CityStorage.Language, value => value is "en" or "ru");
+            Select((saved ?? DefaultLanguage(platform?.Language))=="en" ? config.english : config.russian);
         }
+
+        // Only an explicit choice is persisted, so a new portal locale takes effect on reload.
+        static string DefaultLanguage(string language) => language switch {
+            null or "" or "ru" or "be" or "kk" or "uk" or "uz" => "ru",
+            _ => "en"
+        };
 
         public string this[string key] => table.GetEntry(key)?.Value ?? key;
 

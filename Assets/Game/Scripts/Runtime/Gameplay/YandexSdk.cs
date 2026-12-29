@@ -7,12 +7,14 @@ namespace TrashEmpire
 {
     internal interface IGamePlatform
     {
+        string Language { get; }
         bool Paused { get; }
         void Poll();
     }
 
     internal sealed class LocalPlatform : IGamePlatform
     {
+        public string Language => null;
         public bool Paused => false;
         public void Poll() { }
     }
@@ -29,6 +31,7 @@ namespace TrashEmpire
 #pragma warning restore CS0649
         }
 
+        public string Language { get; }
         public bool Paused { get; private set; }
         public bool Initialized { get; private set; }
         public bool Recovering { get; private set; }
@@ -38,14 +41,16 @@ namespace TrashEmpire
         readonly Func<string> next;
         int sequence;
 
-        internal YandexSdk(bool payments,Action<string,string,int> send,Func<string> next)
+        internal YandexSdk(bool payments,Action<string,string,int> send,Func<string> next,string language=null)
         {
+            Language=language;
             Recovering=payments;
             this.send=send;
             this.next=next;
         }
 
 #if UNITY_WEBGL && !UNITY_EDITOR && (YANDEX || PAY_YANDEX || ADS_YANDEX)
+        [DllImport("__Internal")] static extern string TE_YandexLanguage();
         [DllImport("__Internal")] static extern void TE_YandexInit(int payments);
         [DllImport("__Internal")] static extern string TE_YandexNext();
         [DllImport("__Internal")] static extern void TE_YandexCall(string command,string argument,int request);
@@ -53,7 +58,7 @@ namespace TrashEmpire
         public static YandexSdk Start(bool payments)
         {
             TE_YandexInit(payments ? 1 : 0);
-            return new YandexSdk(payments,TE_YandexCall,TE_YandexNext);
+            return new YandexSdk(payments,TE_YandexCall,TE_YandexNext,TE_YandexLanguage());
         }
 #endif
 

@@ -1,4 +1,10 @@
 mergeInto(LibraryManager.library, {
+  TE_YandexLanguage__deps: ['$stringToNewUTF8'],
+  TE_YandexLanguage: function () {
+    var language = window.trashEmpireLanguage;
+    return language ? stringToNewUTF8(language) : 0;
+  },
+
   TE_YandexInit: function (paymentsEnabled) {
     var existing = Module['trashYandex'];
     if (existing && existing.sdk) {
@@ -15,8 +21,9 @@ mergeInto(LibraryManager.library, {
       emit(type, {product: purchase.productID, token: purchase.purchaseToken, request: request});
     };
     Promise.resolve().then(function () {
-      return window.YaGames.init();
+      return window.trashEmpireInit;
     }).then(function (sdk) {
+      if (!sdk) throw new Error('Yandex SDK unavailable');
       state.sdk = sdk;
       sdk.on('game_api_pause', function () { emit('pause'); });
       sdk.on('game_api_resume', function () { emit('resume'); });
