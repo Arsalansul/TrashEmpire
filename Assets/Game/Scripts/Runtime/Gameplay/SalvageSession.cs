@@ -51,7 +51,7 @@ namespace TrashEmpire
         }
         static readonly string[] SectionNames={"air.left","air.right","air.tail","air.nose","air.aft","air.forward"};
         int part;
-        enum Job { Wait, Enter, Fly, Remove, Tires, Crush, Melt, Sell, Plane, Hangar, Finish, AcceptContract, PayContract }
+        enum Job { Wait, Enter, Fly, Remove, Tires, Crush, Melt, Sell, Plane, Hangar, Finish, AcceptContract }
         Job job;
         float duration;
         public bool Busy => duration>0;
@@ -180,8 +180,7 @@ namespace TrashEmpire
                 if(s.airportRestored && !s.aircraftContract)
                     Set(Job.AcceptContract,"air.offer",plan.Air(plan.hangarDoor.x,plan.hangarDoor.y));
                 else if(s.scrapStep==5) Set(Job.Hangar,"scrap.hangar",plan.Air(plan.hangarDoor.x,plan.hangarDoor.y));
-                else if(Done==Required && Freight.Pending) Set(Job.Wait,"air.wait",plan.Air(12,8));
-                else if(Done==Required && s.aircraftContract) Set(Job.PayContract,"air.pay",plan.Air(12,8));
+                else if(Done==Required && (Freight.Pending || s.aircraftContract)) Set(Job.Wait,"air.wait",plan.Air(12,8));
                 else if(Done==Required) Set(Job.Finish,"scrap.finish",plan.Air(12,8));
                 else
                 {
@@ -222,18 +221,36 @@ namespace TrashEmpire
 
         public int FlightReward=>!State.aircraftContract ? plan.aircraftContractReward :
             State.agreedFlightReward>0 ? State.agreedFlightReward : plan.legacyContractReward;
+        public bool FlightReady => State.aircraftContract && !Busy && State.scrapStep!=5 &&
+            !Freight.Pending && city.airParts.Length>0 && State.planeMask==(1<<city.airParts.Length)-1;
+        public int FrameReward => State.unclaimedFrame;
+        public bool RewardPending => FrameReward>0 || FlightReady;
+
         public bool ClaimFlight()
         {
-            Guide();
-            if(!Enabled || job!=Job.PayContract) return false;
-            Complete();
+            if(!FlightReady) return false;
+            int amount=FlightReward;
+            State.agreedFlightReward=0;
+            State.aircraftContract=false;
+            State.rewards.flights++;
+            State.requests.Record(RequestKind.Flight);
+            model.ContractIncome(amount,"PayContract");
+            return true;
+        }
+
+        public bool ClaimFrame()
+        {
+            int amount=FrameReward;
+            if(amount<=0) return false;
+            State.unclaimedFrame=0;
+            model.ContractIncome(amount,"Sell");
             return true;
         }
 
         public void Act()
         {
             Guide();
-            if(!Enabled) return;
+            if(!Enabled || RewardPending) return;
             duration=job switch {
                 Job.Remove=>plan.stripSeconds, Job.Crush=>plan.pressSeconds,
                 Job.Melt=>plan.meltSeconds, Job.Plane=>plan.dismantleSeconds, Job.Hangar=>plan.handoverSeconds, _=>0
@@ -271,9 +288,11 @@ namespace TrashEmpire
                     break;
                 case Job.Melt:s.scrapStep=4;break;
                 case Job.Sell:
-                    income=plan.metalReward;
+                    if(s.pendingFrame){
+                        s.unclaimedFrame=plan.frameReward;
+                        s.FinishCar();
+                    }else income=plan.metalReward;
                     s.scrapStep=0;
-                    if(s.pendingFrame) s.FinishCar();
                     s.pendingFrame=false;
                     break;
                 case Job.Plane:
@@ -288,13 +307,6 @@ namespace TrashEmpire
                     s.agreedFlightReward=plan.aircraftContractReward;
                     s.aircraftContract=true;
                     s.planeMask=0;
-                    break;
-                case Job.PayContract:
-                    income=FlightReward;
-                    s.agreedFlightReward=0;
-                    s.aircraftContract=false;
-                    s.rewards.flights++;
-                    s.requests.Record(RequestKind.Flight);
                     break;
                 case Job.Finish:
                     if(s.airportRestored || Freight.Pending) return;

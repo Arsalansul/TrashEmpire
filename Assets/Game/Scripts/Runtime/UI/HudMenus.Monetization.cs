@@ -79,11 +79,14 @@ namespace TrashEmpire
                 ()=>trip.ClaimBackhaul(number,model),null,0,-100,528,72);
         }
 
-        public void FlightReward()
+        public void SalvageReward()
         {
-            var card=Window(text["scrap.airport"],Glyph.Coin);
-            ui.Label(card,text["ads.contract"],0,15,504,92,24);
-            RewardButtons(card,ClaimVideo.Airport,salvage.FlightReward,salvage.ClaimFlight,null,0,-100,528,72);
+            bool frame=salvage.FrameReward>0;
+            int amount=frame ? salvage.FrameReward : salvage.FlightReward;
+            var card=Window(text[frame ? "scrap.yard" : "scrap.airport"],Glyph.Coin,false);
+            ui.Label(card,text.Format(frame ? "ads.frame" : "ads.contract",amount),0,15,510,98,25).color=Gold;
+            RewardButtons(card,frame ? ClaimVideo.Frame : ClaimVideo.Airport,amount,
+                frame ? salvage.ClaimFrame : salvage.ClaimFlight,null,0,-100,528,72);
         }
 
         bool RemovalOption(RectTransform card)

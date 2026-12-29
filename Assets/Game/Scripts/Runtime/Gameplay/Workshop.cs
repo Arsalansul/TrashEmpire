@@ -35,7 +35,7 @@ namespace TrashEmpire
         public float haulSeconds;
         public System.Collections.Generic.List<int> metalQueue;
         public bool aircraftContract;
-        public int agreedFlightReward;
+        public int agreedFlightReward, unclaimedFrame;
         public bool salvageOpen, airportOpen, pendingFrame, airportRestored;
         public bool salvageAnnounced, airportAnnounced;
         public int collectionMask, rareMask;

@@ -1019,7 +1019,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1933097815734221
-    m_Localized: "Получить ${0}"
+    m_Localized: "Машина разобрана!\nЗа раму · ${0}"
     m_Metadata:
       m_Items: []
   - m_Id: 1933097815734300
@@ -1583,7 +1583,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1933097815735602
-    m_Localized: "Контракт выполнен! Забери оплату или удвой её за просмотр рекламы."
+    m_Localized: "Контракт выполнен!\nОплата ангара · ${0}"
     m_Metadata:
       m_Items: []
   - m_Id: 1933097815735603

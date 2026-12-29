@@ -359,13 +359,15 @@ namespace TrashEmpire.Tests
             yard.Restore(JsonUtility.FromJson<Workshop>(JsonUtility.ToJson(yard.State)));
             Assert.True(route.Smelting);
             session.Tick(route.Duration-route.Time+.01f);
-            Assert.AreEqual(p.metalReward,model.Cash);
+            Assert.AreEqual(p.frameReward,model.Cash);
+            Assert.False(session.RewardPending);
             Assert.AreEqual(0,session.RequestedBay);
             Assert.AreEqual(1,route.Count);
             yard.Restore(JsonUtility.FromJson<Workshop>(JsonUtility.ToJson(yard.State)));
             session.Tick(100);
             session.Tick(100);
-            Assert.AreEqual(2*p.metalReward,model.Cash);
+            Assert.AreEqual(2*p.frameReward,model.Cash);
+            Assert.False(session.RewardPending);
             Assert.AreEqual(2,yard.State.vehicles);
             Assert.Zero(route.Count);
         }
@@ -414,6 +416,12 @@ namespace TrashEmpire.Tests
             yard.Restore(JsonUtility.FromJson<Workshop>(JsonUtility.ToJson(s)));
             session.Refresh();
             Assert.AreEqual(2,session.RequestedBay);
+            Assert.Zero(model.Cash);
+            Assert.True(session.RewardPending);
+            using var ads=new AdService(new DisabledAds("None"),model,park,null);
+            Assert.True(ads.PreviewDouble(ClaimVideo.Frame,session.FrameReward,session.ClaimFrame));
+            Assert.False(session.ClaimFrame());
+            Assert.AreEqual(2*p.frameReward,model.Cash);
             var tow=new ScrapTow(city,session);
             var home=city.salvageTow.position;
             city.worker.position=p.Yard(p.spacing,0);
@@ -459,6 +467,7 @@ namespace TrashEmpire.Tests
                     session.Guide();
                     city.worker.position=Vector3.MoveTowards(city.worker.position,session.Target,c.moveSpeed*dt);
                     if(city.worker.position==session.Target) session.Act();
+                    if(session.FrameReward>0) Assert.True(session.ClaimFrame());
                 }
                 session.Tick(dt);
                 tow.Tick(dt);
@@ -492,6 +501,7 @@ namespace TrashEmpire.Tests
                 city.worker.position=session.Target;
                 session.Act();
                 session.Tick(10);
+                if(session.FrameReward>0) Assert.True(session.ClaimFrame());
             }
             city.worker.position=p.Yard(7,-3);
             Work();
@@ -524,7 +534,7 @@ namespace TrashEmpire.Tests
             int cash=model.Cash;
             session.Act();
             Assert.AreEqual(cash,model.Cash);
-            Assert.AreEqual(p.aircraftReward+3*(p.tireReward+3*p.metalReward),cash);
+            Assert.AreEqual(p.aircraftReward+3*(p.tireReward+2*p.metalReward+p.frameReward),cash);
             session.AcknowledgeDeparture();
             Work();
             Assert.True(yard.State.aircraftContract);
@@ -532,9 +542,11 @@ namespace TrashEmpire.Tests
             yard.Restore(JsonUtility.FromJson<Workshop>(JsonUtility.ToJson(yard.State)));
             Assert.AreEqual(p.aircraftContractReward,session.FlightReward);
             for(int i=0;i<11;i++) Work();
+            Assert.True(session.FlightReady);
+            Assert.AreEqual(cash,model.Cash);
+            yard.Restore(JsonUtility.FromJson<Workshop>(JsonUtility.ToJson(yard.State)));
+            Assert.True(session.RewardPending);
             if(rewarded){
-                session.Guide();
-                city.worker.position=session.Target;
                 park.Capture().running=true;
                 model.Boosts.Tick(model.Config.ads.firstSeconds);
                 var fake=new VideoStub();
@@ -543,7 +555,7 @@ namespace TrashEmpire.Tests
                 fake.complete(AdResult.Rewarded);
                 fake.complete(AdResult.Rewarded);
                 Assert.False(session.ClaimFlight());
-            }else Work();
+            }else Assert.True(session.ClaimFlight());
             Assert.False(yard.State.aircraftContract);
             Assert.True(yard.State.airportRestored);
             Assert.False(session.DeparturePending);
@@ -805,6 +817,41 @@ namespace TrashEmpire.Tests
                     }
                 });
             }finally{model.Config.ads.interstitials=previous;}
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void FrameAndFlightWaitForClaim(bool frame)
+        {
+            var session=PrepareScrapyard();
+            var s=yard.State;
+            city.airParts=new GameObject[6];
+            s.aircraftContract=true;
+            s.planeMask=63;
+            s.agreedFlightReward=3100;
+            s.scrapStep=5;
+            Assert.False(session.ClaimFlight());
+            s.scrapStep=0;
+            s.airFreightMask=1;
+            Assert.False(session.ClaimFlight());
+            s.airFreightMask=0;
+            Assert.True(session.FlightReady);
+            using var ads=new AdService(new DisabledAds("None"),model,park,null);
+            var store=new StoreService(model,new Payments(new DisabledPayments(),yard,null),ads);
+            var text=new GameText(city.config,new CityStorage());
+            if(frame) s.unclaimedFrame=city.config.salvage.frameReward;
+            RenderMenu(frame?"frame-payment":"hangar-payment",(ui,parent,play,cam)=>{
+                var menus=new HudMenus(store,null,ui,parent,play,cam,model,play,text,yard,null,null,upkeep,null,null,session);
+                menus.SalvageReward();
+                var labels=parent.GetComponentsInChildren<UnityEngine.UI.Text>();
+                string caption=frame ? text.Format("ads.frame",s.unclaimedFrame) : text.Format("ads.contract",3100);
+                Assert.True(System.Array.Exists(labels,l=>l.text==caption));
+            });
+            int expected=3100+s.unclaimedFrame;
+            if(frame) Assert.True(session.ClaimFrame());
+            Assert.True(session.ClaimFlight());
+            Assert.AreEqual(expected,model.Cash);
+            Assert.False(session.RewardPending);
         }
 
         [Test]

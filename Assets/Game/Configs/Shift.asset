@@ -162,10 +162,11 @@ MonoBehaviour:
     requiredCars: 3
     tireReward: 200
     metalReward: 600
+    frameReward: 450
     aircraftReward: 8000
     restorationCost: 3500
     rareInterval: 3
-    aircraftContractReward: 3000
+    aircraftContractReward: 2400
     legacyContractReward: 4000
     spacing: 7
     stripSeconds: 1.15

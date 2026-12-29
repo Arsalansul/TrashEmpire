@@ -9,9 +9,9 @@ namespace TrashEmpire
         public Vector2 salvageHalf = new(15,12), airportHalf = new(17,17);
         public float gateX = 30, passage = 1.6f, margin=.6f, reach=2.4f;
         [Min(1)] public int trips=3, admission=5000, flightsCost=24000, requiredCars=3;
-        [Min(1)] public int tireReward=200, metalReward=600, aircraftReward=8000;
+        [Min(1)] public int tireReward=200, metalReward=600, frameReward=450, aircraftReward=8000;
         [Min(1)] public int restorationCost=3500, rareInterval=3;
-        [Min(1)] public int aircraftContractReward=3000, legacyContractReward=4000;
+        [Min(1)] public int aircraftContractReward=2400, legacyContractReward=4000;
         public float spacing=7;
         [Header("Scrapyard animation")]
         [Min(1)] public int haulerCost=3000;

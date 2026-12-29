@@ -478,6 +478,7 @@ namespace TrashEmpire.Tests
                 east.Guide();
                 Walk(east.Target);
                 east.Act();
+                if(east.FrameReward>0) Assert.True(east.ClaimFrame());
                 do { Step(); } while(east.Busy);
             }
             Assert.True(east.TryUnlock(true));

@@ -13,7 +13,7 @@ namespace TrashEmpire
         public bool interstitials;
     }
 
-    internal enum ClaimVideo { Daily, Rank, Request, Airport, Backhaul }
+    internal enum ClaimVideo { Daily, Rank, Request, Airport, Backhaul, Frame }
     internal enum AdFormat { Rewarded, Interstitial }
     internal enum AdResult { Rewarded, Closed, Failed, Unavailable, Timeout }
 
@@ -92,7 +92,7 @@ namespace TrashEmpire
         static string Placement(ClaimVideo kind)=>kind switch {
             ClaimVideo.Daily=>"double_daily", ClaimVideo.Rank=>"double_rank",
             ClaimVideo.Request=>"double_request", ClaimVideo.Airport=>"double_airport",
-            ClaimVideo.Backhaul=>"double_backhaul",
+            ClaimVideo.Backhaul=>"double_backhaul", ClaimVideo.Frame=>"double_frame",
             _=>throw new ArgumentOutOfRangeException(nameof(kind))
         };
 
