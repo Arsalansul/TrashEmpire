@@ -11,22 +11,28 @@ namespace TrashEmpire
         readonly CityUpkeep city;
         readonly HudMenus menus;
         readonly RectTransform button;
-        readonly Text caption;
+        readonly Text caption, threats, breakdowns;
+        readonly Image dot;
+        readonly int[] order=new int[ResidentState.Areas];
         readonly Camera camera;
         readonly Text[] markers = new Text[ResidentState.Areas];
         readonly Text[] instructions = new Text[ResidentState.Areas];
         readonly Image[] zones = new Image[ResidentState.Areas];
-        readonly HudProgressBar[] progress = new HudProgressBar[ResidentState.Areas];
-        readonly RepairRing ring;
+        readonly RepairIndicator repair;
         readonly DistrictAlerts alerts;
         public bool AlertVisible=>alerts.Visible;
-        public void Dispose()=>alerts.Dispose();
+        public void Dispose()
+        {
+            city.RepairFinished-=repair.Complete;
+            repair.Dispose();
+            alerts.Dispose();
+        }
         readonly int[] countdown=new int[ResidentState.Areas];
         readonly string[] damage = new string[ResidentState.Areas];
         readonly Color alert = HudFactory.Brick;
         readonly Color concern = HudFactory.Ochre;
         readonly Color calm = HudFactory.Pine;
-        (int area, int level, int work, string locale, int failures,int trend) last;
+        (int area, int level, string locale, int failures,int trend,int risks,int clock,bool broken) last;
 
         public CityPanel(HudFactory ui, Transform play, GameText text, ShiftModel model, CityUpkeep city, HudMenus menus, Camera camera)
         {
@@ -44,18 +50,20 @@ namespace TrashEmpire
                 zones[i].gameObject.SetActive(false);
                 var badge=ui.Button(play,HudFactory.Center,0,0,232,74,()=>menus.Repair(index),Glyph.Plate);
                 markers[i] = ui.Label(badge,"",0,15,218,27,18);
-                progress[i]=new HudProgressBar(ui,badge,0,-14,202);
-                progress[i].Track.gameObject.SetActive(false);
                 instructions[i]=ui.Label(badge,"",0,-14,198,25,16);
                 markers[i].color = alert;
                 badge.gameObject.SetActive(false);
             }
-            ring=ui.Rect(play,"Repair progress",HudFactory.Center,0,0,116,80).gameObject.AddComponent<RepairRing>();
-            ring.raycastTarget=false;
-            ring.gameObject.SetActive(false);
+            repair=new RepairIndicator(ui,play,text);
+            city.RepairFinished+=repair.Complete;
             button = ui.Button(play,Vector2.one,-116,-155,213,40,()=>Show(false),Glyph.Navy);
             button.GetComponent<Image>().color=HudFactory.Glass;
-            caption = ui.Label(button,"",0,0,200,36,19);
+            dot=ui.Icon(button,Glyph.Circle,-110,0,13,13);
+            caption=ui.Label(button,"",10,0,218,32,19);
+            threats=ui.Label(button,"",0,0,240,29,18);
+            breakdowns=ui.Label(button,"",0,0,240,29,18);
+            threats.color=new Color32(255,215,95,255);
+            breakdowns.color=new Color32(255,143,126,255);
 
             button.gameObject.SetActive(false);
             alerts=new DistrictAlerts(ui,play,text,city,menus,model);
@@ -69,19 +77,14 @@ namespace TrashEmpire
         }
 
 
-        public void Track(Rect player, Rect bounds, float top, Vector2 feet)
+        public void Track(Rect player, Rect bounds, float top, Vector2 feet,bool driving,Vector3 world)
         {
-            bool repairing=city.Work>0 && city.Target>=0;
-            if (ring.gameObject.activeSelf!=repairing) ring.gameObject.SetActive(repairing);
-            if (repairing)
-            {
-                ring.rectTransform.anchoredPosition=feet;
-                ring.SetProgress(city.RepairProgress);
-            }
+            repair.Place(camera,world);
+            repair.Track(city,bounds,top,feet,driving);
             for (int i = 0; i < markers.Length; i++)
             {
                 var badge = (RectTransform)markers[i].transform.parent;
-                if (!badge.gameObject.activeSelf) continue;
+                if (!zones[i].gameObject.activeSelf) continue;
                 var site=city.Site(i);
                 var center=camera.WorldToScreenPoint(site);
                 var zone=zones[i].rectTransform;
@@ -89,18 +92,15 @@ namespace TrashEmpire
                 float diameter=2*city.Plan.repairRadius/zones[i].canvas.scaleFactor;
                 zone.sizeDelta=diameter*new Vector2((camera.WorldToScreenPoint(site+camera.transform.right)-center).magnitude,
                     Mathf.Abs(camera.WorldToScreenPoint(site+Vector3.forward).y-center.y));
-                if (repairing && city.Target==i)
-                {
-                    var half=badge.rect.size*.5f;
-                    float gap=Mathf.Max(65,player.width*.5f+8);
-                    float side=feet.x+gap+badge.rect.width<bounds.xMax ? 1 : -1;
-                    badge.anchoredPosition=new Vector2(feet.x+side*(gap+half.x),
-                        Mathf.Clamp(feet.y+half.y,bounds.yMin+half.y,top-half.y));
-                    continue;
-                }
+                if(!badge.gameObject.activeSelf) continue;
                 badge.position = camera.WorldToScreenPoint(site + Vector3.up * city.Plan.markerHeight);
                 var at=badge.anchoredPosition;
                 var extent=badge.rect.size*.5f;
+                // Reserve the upper-right HUD column for the map and district summary.
+                float summaryBottom=bounds.yMax+button.anchoredPosition.y-button.rect.height*.5f;
+                if(at.x-extent.x<bounds.xMax && at.y+extent.y>summaryBottom)
+                    at.x=Mathf.Min(at.x,bounds.xMax+button.anchoredPosition.x-button.rect.width*.5f-extent.x-6);
+                badge.anchoredPosition=at;
                 bool clipped=at.x-extent.x<bounds.xMin || at.x+extent.x>bounds.xMax ||
                     at.y-extent.y<bounds.yMin+115 || at.y+extent.y>top;
                 bool overStick=at.x-extent.x<bounds.xMin+190 && at.y-extent.y<bounds.yMin+190;
@@ -124,51 +124,92 @@ namespace TrashEmpire
                 return;
             }
             alerts.Tick();
-            int work = city.Work > 0 ? Mathf.CeilToInt(city.Duration(city.Target) - city.Work) : 0;
-            int failures=0;
+            var summary=Summary(city);
             for (int i=0;i<markers.Length;i++)
             {
                 var d=city.State.districts[i];
                 bool broken=i<open && d.broken;
                 var badge = markers[i].transform.parent;
-                if (badge.gameObject.activeSelf != broken)
-                {
-                    badge.gameObject.SetActive(broken);
-                    zones[i].gameObject.SetActive(broken);
-                }
-                if (!broken)
-                {
+                bool working=city.Target==i && city.Work>0;
+                bool visible=broken && !working;
+                if(badge.gameObject.activeSelf!=visible) badge.gameObject.SetActive(visible);
+                if(zones[i].gameObject.activeSelf!=broken) zones[i].gameObject.SetActive(broken);
+                if(!broken){
                     damage[i]=null;
                     continue;
                 }
-                bool working=city.Target==i && work>0;
-                failures++;
-                if (working) progress[i].Set(city.RepairProgress);
-                zones[i].color=working ? new Color(0,1,.4f,.13f) : new Color(1,.48f,.03f,.42f);
+                zones[i].color=working ? new Color(0,1,.85f,.16f) : new Color(1,.48f,.03f,.42f);
+                if(working) continue;
+
                 string keyDamage=d.ruined?"decay.ruins":city.Damage(i);
-                int left=city.CollapseIn(i);
-                if (left!=countdown[i] || last.locale!=text["civic.title"] || damage[i]!=keyDamage || last.work!=work || progress[i].Track.gameObject.activeSelf!=working)
-                {
-                    progress[i].Track.gameObject.SetActive(working);
+                int left=d.ruined?Mathf.CeilToInt(city.Duration(i)-d.rebuildWork):city.CollapseIn(i);
+                if(left!=countdown[i] || last.locale!=text["civic.title"] || damage[i]!=keyDamage){
                     countdown[i]=left;
                     damage[i]=keyDamage;
-                    markers[i].text=working ? text["nav.repair"] : text[keyDamage];
-                    markers[i].color=working ? HudFactory.Ink : alert;
-                    instructions[i].text=working ? text.Format("repair.stay",work) :
-                        d.ruined ? text.Format("decay.work",Mathf.CeilToInt(city.Duration(i)-d.rebuildWork)) :
+                    markers[i].text=text[keyDamage];
+                    instructions[i].text=d.ruined ? text.Format("decay.work",left) :
                         text.Format("decay.clock",left/60,left%60);
-                    instructions[i].color=working ? HudFactory.Ink : concern;
+                    instructions[i].color=concern;
                 }
             }
             int local=area<0 || area>=open ? -1 : Mathf.FloorToInt(city.State.districts[area].anger);
             int direction=area<0?0:city.Trend(area);
-            var key = (area, local, work, text["civic.title"], failures,direction);
-            if (last == key) return;
-            last = key;
-            caption.color = failures>0 ? new Color32(255,191,125,255) : Color.white;
-            caption.text = work > 0 ? text.Format("civic.work",work) :
-                failures>0 ? text.Format("repair.alert",failures) : area<0 ? text["civic.title"] :
-                text["civic.area"+area] + " · " + Percent(local,direction);
+            bool brokenHere=local>=0 && city.State.districts[area].broken;
+            var key=(area,local,text["civic.title"],summary.failures,direction,summary.risks,summary.clock,brokenHere);
+            if(last==key) return;
+            last=key;
+            DrawSummary(local<0 ? text["civic.title"] : text["civic.area"+area]+" · "+Percent(local,direction),
+                brokenHere ? breakdowns.color : local>=city.Plan.warning ? threats.color :
+                local<0 ? Color.white : new Color32(99,248,159,255),summary.risks,summary.failures,summary.clock);
+        }
+
+        internal static (int risks,int failures,int clock) Summary(CityUpkeep city)
+        {
+            int risks=0,failures=0,clock=-1;
+            for(int i=0;i<city.Open;i++){
+                if(city.Target==i && city.Work>0) continue;
+                var d=city.State.districts[i];
+                if(!d.broken){
+                    if(d.anger>=city.Plan.warning && city.Trend(i)>0) risks++;
+                    continue;
+                }
+                failures++;
+                if(d.ruined) continue;
+                int left=city.CollapseIn(i);
+                if(clock<0 || left<clock) clock=left;
+            }
+            return (risks,failures,clock);
+        }
+
+        void DrawSummary(string title,Color color,int risks,int failures,int clock)
+        {
+            int extra=(risks>0?1:0)+(failures>0?1:0);
+            float y=extra*14;
+            button.sizeDelta=new Vector2(252,40+2*y);
+            button.anchoredPosition=new Vector2(-136,-155-y);
+            dot.color=color;
+            dot.rectTransform.anchoredPosition=new Vector2(-110,y);
+            caption.rectTransform.anchoredPosition=new Vector2(10,y);
+            caption.color=Color.white;
+            caption.text=title;
+            threats.gameObject.SetActive(risks>0);
+            breakdowns.gameObject.SetActive(failures>0);
+            if(risks>0){
+                threats.rectTransform.anchoredPosition=new Vector2(0,y-28);
+                threats.text=(text.Russian?"Под угрозой · ":"At risk · ")+risks;
+            }
+            if(failures>0){
+                breakdowns.rectTransform.anchoredPosition=new Vector2(0,-y);
+                breakdowns.text=text.Format("repair.alert",failures)+(clock<0?"":$" · {clock/60:00}:{clock%60:00}");
+            }
+        }
+
+        internal static (int group,float priority,int index) Priority(CityUpkeep city,int i)
+        {
+            if(i>=city.Open) return (4,0,i);
+            var d=city.State.districts[i];
+            if(d.broken) return d.ruined ? (1,0,i) : (0,city.CollapseIn(i),i);
+            return (d.anger>=city.Plan.warning && city.Trend(i)>0 ? 2 : 3,-d.anger,i);
         }
 
         void Show(bool report)
@@ -190,11 +231,14 @@ namespace TrashEmpire
                 Stat(258,Glyph.Coins,"+"+text.Format("cash",city.Earnings));
             }
             else ui.Label(summary,text.Format("civic.help",p.critical,model.Cash),0,-3,776,46,21);
-            for (int i = 0; i < ResidentState.Areas; i++)
+            for(int i=0;i<order.Length;i++) order[i]=i;
+            if(!report) System.Array.Sort(order,(a,b)=>Priority(city,a).CompareTo(Priority(city,b)));
+            for(int slot=0;slot<order.Length;slot++)
             {
+                int i=order[slot];
                 int area=i;
                 var d=city.State.districts[i];
-                var row=ui.Icon(card,Glyph.Paper,0,111-i*80,820,78).rectTransform;
+                var row=ui.Icon(card,Glyph.Paper,0,111-slot*80,820,78).rectTransform;
                 ui.Icon(row,(Glyph)((int)Glyph.Block+i),-353,3,91,76);
                 var name=ui.Label(row,text["civic.area"+i],-221,0,166,62,22);
                 name.alignment=TextAnchor.MiddleLeft;

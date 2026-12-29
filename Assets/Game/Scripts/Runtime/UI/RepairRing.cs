@@ -4,13 +4,35 @@ using UnityEngine.UI;
 namespace TrashEmpire
 {
     // Transparent center keeps the worker and the ground visible under the HUD.
+    [RequireComponent(typeof(CanvasRenderer))]
     internal sealed class RepairRing : MaskableGraphic
     {
+        internal static readonly Color32 Mint=new(52,255,222,255);
+        internal static readonly Color32 Amber=new(255,182,46,255);
+        Color32 tint;
         float fraction;
 
-        public void SetProgress(float value)
+        Transform owner;
+        Canvas surface;
+
+        internal void Bind(Transform root,Canvas ground)
         {
-            if (fraction==value) return;
+            owner=root;
+            surface=ground;
+        }
+
+        void LateUpdate()
+        {
+            if(!surface) return;
+            if(!owner) Destroy(surface.gameObject);
+            else surface.enabled=owner.gameObject.activeInHierarchy;
+        }
+
+        public void SetProgress(float value,bool edge,bool done)
+        {
+            Color32 next=done ? new Color32(72,255,117,255) : edge ? Amber : Mint;
+            if(fraction==value && tint.Equals(next)) return;
+            tint=next;
             fraction=value;
             SetVerticesDirty();
         }
@@ -20,7 +42,7 @@ namespace TrashEmpire
             mesh.Clear();
             var radius=rectTransform.rect.size*.5f;
             Arc(mesh,radius,1,.72f,new Color32(13,28,58,225));
-            Arc(mesh,radius*.955f,fraction,.8f,new Color32(94,255,135,255));
+            Arc(mesh,radius*.955f,fraction,.8f,tint);
         }
 
         static void Arc(VertexHelper mesh,Vector2 radius,float amount,float inner,Color32 tint)

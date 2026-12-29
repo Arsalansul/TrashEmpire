@@ -247,6 +247,15 @@ namespace TrashEmpire
         }
 
         public event System.Action Serviced;
+        public event System.Action RepairFinished;
+        public float RepairDistance {
+            get {
+                if(Target<0) return float.PositiveInfinity;
+                var pos=city.worker.position;
+                pos.y=0;
+                return Vector3.Distance(pos,Site(Target));
+            }
+        }
 
         public int CleanupArea { get; private set; } = -1;
         public void TrackLitter(int area) => CleanupArea = area;
@@ -306,6 +315,7 @@ namespace TrashEmpire
                     {
                         d.Repair(Plan);
                         Select(-1);
+                        RepairFinished?.Invoke();
                         changed = true;
                     }
                 }

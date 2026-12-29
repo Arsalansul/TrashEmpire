@@ -67,7 +67,7 @@ namespace TrashEmpire
             Stage priority=Stage.Safe;
             for(int i=0;i<city.Open;i++){
                 var d=city.State.districts[i];
-                var stage=StageOf(d,p);
+                var stage=city.Work>0 && city.Target==i ? Stage.Safe : StageOf(d,p);
                 var target=city.RiskTarget(i);
                 if(i==current && (stage,target)!=shown[i]) left=0;
                 if(stage==Stage.Safe){shown[i]=default;continue;}

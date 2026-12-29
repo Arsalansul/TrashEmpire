@@ -694,7 +694,8 @@ namespace TrashEmpire
                 cargoHint.enabled=true;
             }
             Vector2 Local(Vector3 world) => ((Vector2)camera.WorldToScreenPoint(world) - Screen.safeArea.min) / canvas.scaleFactor;
-            Vector2 feet = Local(delivery.Driving ? delivery.Position : actor.position);
+            var worldFeet=delivery.Driving ? delivery.Position : actor.position;
+            Vector2 feet = Local(worldFeet);
             bag.anchoredPosition = feet + Vector2.up * (model.Config.bagOffset + Mathf.Max(0, model.VisibleLoad - model.Config.visibleStackBase) * model.Config.bagRisePerItem);
             var bounds = play.rect;
             var origin = feet + bounds.min;
@@ -704,7 +705,7 @@ namespace TrashEmpire
             PlayerBounds = player;
             float top = bounds.yMax - (cityPanel.AlertVisible ? 125 : key == null ? 80 : 215);
             signs.Track(camera,play,delivery.Driving,player,top);
-            cityPanel.Track(player,bounds,top,origin);
+            cityPanel.Track(player,bounds,top,origin,delivery.Driving,worldFeet);
             string gateKey = yard.GateHint(out var gatePoint);
             bool showEntrance = !delivery.Driving && gateKey != null;
             if (entranceSign.gameObject.activeSelf != showEntrance) entranceSign.gameObject.SetActive(showEntrance);
@@ -719,7 +720,7 @@ namespace TrashEmpire
                 entranceSign.anchoredPosition = RecipeSigns.AvoidPlayer(point + bounds.min,
                     entranceSign.rect.size, player, bounds, top) - bounds.min;
             }
-            if (offer || delivery.CanBoard && hint == "trip.board")
+            if (upkeep.Work>0 || offer || delivery.CanBoard && hint == "trip.board")
             {
                 arrow.gameObject.SetActive(false);
                 return;
