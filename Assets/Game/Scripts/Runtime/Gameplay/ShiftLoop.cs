@@ -430,7 +430,10 @@ namespace TrashEmpire
                     hint = "civic.fix0";
                 }
             }
-            if (!delivery.Driving && upkeep.Target<0) upkeep.GuideLitter(ref target,ref hint);
+            if (!delivery.Driving && upkeep.Target<0){
+                if(!market.Open) yard.GuideCleanup(ref target,ref hint);
+                upkeep.GuideLitter(ref target,ref hint);
+            }
             navigation.Guide(ref target,ref hint);
             if (park.Inside && (target.z < -config.park.halfSize.y ||
                 target.x < -config.park.halfSize.x && target.z <= config.park.halfSize.y))
@@ -440,7 +443,7 @@ namespace TrashEmpire
                 hint == null && goal == Destination.Pickup;
             if (output && !model.AllowsPickup(Cargo.Flakes))
                 hint = model.AutoPickup ? "pickup.needProducts" : "pickup.resume";
-            else if (model.Count == 0)
+            else if (model.Count == 0 || hint=="yard.collect")
             {
                 Cargo? required = hint switch
                 {

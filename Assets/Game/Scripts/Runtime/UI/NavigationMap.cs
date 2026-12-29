@@ -231,7 +231,13 @@ namespace TrashEmpire
 
         void Goods(Transform row,CityNavigation.Place p,float center)
         {
-            if (p.Counter==null && p.Goods.Length==2)
+            if (p.Id==Stop.Carousel){
+                if(nav.SeatsLeft>0) ui.Item(row,Cargo.Block,center-32,0,31);
+                var count=ui.Label(row,$"{nav.InstalledSeats}/{nav.InstalledSeats+nav.SeatsLeft}",
+                    center+(nav.SeatsLeft>0 ? 14 : 0),0,60,33,20);
+                if(nav.SeatsLeft==0) count.color=good;
+            }
+            else if (p.Counter==null && p.Goods.Length==2)
             {
                 ui.Item(row,p.Goods[0],center-32,0,31);
                 ui.Label(row,"→",center,0,29,34,21);

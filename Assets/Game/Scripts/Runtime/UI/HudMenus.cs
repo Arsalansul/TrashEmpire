@@ -495,6 +495,17 @@ namespace TrashEmpire
         {
             var p = model.Config.playground;
             var card = Window(text["yard.carousel"],Glyph.Gear);
+            if(yard.CleanupNeeded){
+                ui.Item(card,Cargo.Cardboard,-153,54,44);
+                ui.Label(card,text.Format("yard.boxesLeft",yard.BoxesLeft),28,54,302,46,25).color=Mint;
+                ui.Label(card,text["yard.startRide"],0,-20,532,102,21);
+                var path=ui.Button(card,HudFactory.Center,0,-111,454,63,()=>{
+                    navigation.Choose(null);
+                    Close();
+                });
+                ui.Label(path,text["yard.path"],0,0,430,49,25);
+                return;
+            }
             ui.Item(card,Cargo.Bottle,-185,54,44);
             ui.Label(card,$"×{p.inputPerUnit} →",-120,54,82,40,25);
             ui.Item(card,Cargo.Flakes,-52,54,44);

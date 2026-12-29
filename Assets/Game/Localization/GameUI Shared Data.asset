@@ -299,6 +299,22 @@ MonoBehaviour:
     m_Key: yard.repair
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815743010
+    m_Key: "yard.blocksLeft"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815743011
+    m_Key: "yard.boxesLeft"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815743012
+    m_Key: "yard.running"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815743013
+    m_Key: "yard.startRide"
+    m_Metadata:
+      m_Items: []
   - m_Id: 212594470547461
     m_Key: yard.clean
     m_Metadata:

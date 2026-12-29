@@ -106,11 +106,41 @@ namespace TrashEmpire.Tests
             yard.GuideRepair(Vector3.zero,null,ref target,ref hint);
             Assert.AreEqual("yard.fit",hint);
             Assert.AreEqual(p.origin+p.repair,target);
-            Visit(p.repair,5);
+            Visit(p.repair,2);
+            Assert.AreEqual(2,yard.State.installed);
+            yard.Restore(JsonUtility.FromJson<Workshop>(JsonUtility.ToJson(yard.State)));
+            Assert.AreEqual(p.seats-2,yard.SeatsLeft);
+            m.Add(Cargo.Block);
+            Visit(p.repair,p.seats);
+            Assert.AreEqual(1,m.Amount(Cargo.Block));
+            Assert.Zero(yard.SeatsLeft);
             yard.Restore(JsonUtility.FromJson<Workshop>(JsonUtility.ToJson(yard.State)));
             Assert.IsTrue(yard.Finished);
             for (int i=1;i<=3;i++) Assert.Greater(yard.Gates.Arm(i).forward.y,.99f);
             Assert.AreEqual(0,GroundBoxes());
+
+            // itch.io report: 79/80 boxes, all seats, five spare blocks and one box.
+            for(int i=1;i<5;i++) m.Add(Cargo.Block);
+            m.Add(Cargo.Cardboard);
+            for(int i=0;i<p.litter.Length;i++){
+                yard.State.cleared[i]=false;
+                yard.Refresh();
+                Visit(p.repair,1);
+                if(yard.Finished){ m.Remove(Cargo.Cardboard); continue; }
+                Assert.True(yard.CleanupNeeded);
+                Assert.AreEqual(1,yard.BoxesLeft);
+                Assert.AreEqual("yard.clean",yard.Goal);
+                target=p.origin+p.sale;
+                hint="trade.toYard";
+                yard.GuideCleanup(ref target,ref hint);
+                Assert.AreEqual("yard.collect",hint);
+                var point=p.litter[i];
+                Assert.AreEqual(p.origin+new Vector3(point.x,p.floor,point.y),target);
+                Visit(new Vector3(point.x,c.groundHeight,point.y),1);
+                Assert.True(yard.Finished,$"Unreachable box {i}");
+                Assert.AreEqual(5,m.Amount(Cargo.Block));
+                m.Remove(Cargo.Cardboard);
+            }
         }
     }
 }

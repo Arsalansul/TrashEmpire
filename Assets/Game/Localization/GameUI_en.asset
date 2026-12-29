@@ -302,6 +302,22 @@ MonoBehaviour:
     m_Localized: "Seats \xB7 {0}/{1}"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815743010
+    m_Localized: "Blocks left · {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815743011
+    m_Localized: "Clear boxes · {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815743012
+    m_Localized: "Running"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815743013
+    m_Localized: "All seats installed! Pick up the remaining boxes on the playground to start the carousel. No more red blocks needed."
+    m_Metadata:
+      m_Items: []
   - m_Id: 212594470547461
     m_Localized: Clear cardboard
     m_Metadata:

@@ -431,7 +431,7 @@ namespace TrashEmpire
             if (delivery.Driving) return;
             if (ShowEastGoal && !salvage.AtAirport) menus.EastRequirements(yard.State.salvageOpen);
             else if (salvage.Inside) menus.Map();
-            else if (yard.Repairing && !trade.Open) menus.CarouselObjective();
+            else if ((yard.Repairing || yard.CleanupNeeded) && !trade.Open) menus.CarouselObjective();
             else if (delivery.Available) menus.Order();
             else if (factory.Open && factory.Sorting && !factory.Hired ||
                 yard.Active && !factory.Open && yard.Built && !yard.Hired ||
@@ -517,7 +517,8 @@ namespace TrashEmpire
             else if (trade.Open)
                 quest.text = trade.Clear ? text["trade.done"] : text.Format("trade.goal", trade.Clean, trade.Total);
             else if (yard.Active)
-                quest.text = text.Format(yard.Goal, yard.State.installed, model.Config.playground.seats);
+                quest.text = yard.CleanupNeeded ? text.Format("yard.boxesLeft",yard.BoxesLeft) :
+                    text.Format(yard.Goal, yard.State.installed, model.Config.playground.seats);
             else if (park.Open)
                 quest.text = park.Running ? text["park.ready"] : park.Clean == park.Total ? text[park.Objective] : text.Format(park.Objective, park.Done, park.Goal);
             else if (model.Completed == quests.Length)
@@ -751,7 +752,8 @@ namespace TrashEmpire
             }
             if (market && !trade.Open) target = new Vector3(0, 0, model.Config.passageStart);
             var delta = Local(target) - feet;
-            bool show = delta.magnitude > (guidingRoute ? arrow.rect.width*.5f : model.Config.arrowThreshold);
+            bool pinpoint=guidingRoute || hint=="yard.collect" || hint=="yard.fit";
+            bool show = delta.magnitude > (pinpoint ? arrow.rect.width*.5f : model.Config.arrowThreshold);
             if (arrow.gameObject.activeSelf != show) arrow.gameObject.SetActive(show);
             if (!show) return;
             var feedback = model.Config.feedback;

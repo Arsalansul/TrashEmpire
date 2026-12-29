@@ -880,6 +880,25 @@ namespace TrashEmpire.Tests
             Assert.AreEqual(cash+2*amount,model.Cash);
         }
 
+        [Test]
+        public void CarouselSignShowsEachRemainingRequirement()
+        {
+            var text=new GameText(city.config,new CityStorage());
+            RenderMenu("carousel-status",(ui,parent,play,cam)=>{
+                for(int i=0;i<3;i++){
+                    var panel=ui.Icon(parent,Glyph.Plate,(i-1)*220,0,186,110).rectTransform;
+                    var sign=new CarouselSign(ui,panel,text);
+                    sign.Draw(2,5,0);
+                    if(i>0) sign.Draw(5,5,i==1?3:0);
+                    var labels=panel.GetComponentsInChildren<UnityEngine.UI.Text>();
+                    string status=i==0 ? text.Format("yard.blocksLeft",3) :
+                        i==1 ? text.Format("yard.boxesLeft",3) : text["yard.running"];
+                    Assert.True(System.Array.Exists(labels,l=>l.text==status));
+                    Assert.True(System.Array.Exists(labels,l=>l.text==text.Format("yard.repair",i==0?2:5,5)));
+                }
+            });
+        }
+
         void RenderMenu(string name,System.Action<HudFactory,RectTransform,RectTransform,Camera> draw)
         {
             var cam=root.AddComponent<Camera>();

@@ -320,6 +320,22 @@ MonoBehaviour:
     m_Localized: "\u0421\u0438\u0434\u0435\u043D\u044C\u044F \xB7 {0}/{1}"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815743010
+    m_Localized: "Ещё блоков · {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815743011
+    m_Localized: "Убери коробки · {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815743012
+    m_Localized: "Работает"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815743013
+    m_Localized: "Все кресла на месте! Чтобы запустить карусель, собери оставшиеся коробки на площадке. Красные блоки больше не нужны."
+    m_Metadata:
+      m_Items: []
   - m_Id: 212594470547461
     m_Localized: "\u0421\u043E\u0431\u0440\u0430\u0442\u044C \u0432\u0435\u0441\u044C
       \u043A\u0430\u0440\u0442\u043E\u043D"

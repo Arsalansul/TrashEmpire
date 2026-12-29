@@ -18,6 +18,28 @@ namespace TrashEmpire.Tests
         public void TearDown() => Directory.Delete(mount, true);
 
         [Test]
+        public void WebSavePreservesPartlyInstalledCarouselAndMixedBag()
+        {
+            var bag=new Backpack();
+            bag.Add(Cargo.Cardboard);
+            for(int i=0;i<3;i++) bag.Add(Cargo.Block);
+            var state=new ShiftSnapshot {
+                workshop=new Workshop { installed=2,cleared=new[]{true,false} },
+                count=bag.Count,contents=bag.Capture(),cargo=bag.Primary
+            };
+            var storage=new CityStorage(mount);
+            storage.Write(CityStorage.Progress,UnityEngine.JsonUtility.ToJson(state));
+            var json=new CityStorage(mount).Read(CityStorage.Progress,s=>!string.IsNullOrEmpty(s));
+            var loaded=UnityEngine.JsonUtility.FromJson<ShiftSnapshot>(json);
+            var restored=new Backpack();
+            restored.Restore(loaded);
+            Assert.AreEqual(2,loaded.workshop.installed);
+            Assert.AreEqual(1,loaded.workshop.Clean);
+            Assert.AreEqual(3,restored[Cargo.Block]);
+            Assert.AreEqual(1,restored[Cargo.Cardboard]);
+        }
+
+        [Test]
         public void ImportsBothWebPrefsFromOldUrlAndKeepsOriginal()
         {
             var old = Directory.CreateDirectory(Path.Combine(mount, Guid.NewGuid().ToString("N")));

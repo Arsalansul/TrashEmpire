@@ -3,6 +3,49 @@ using UnityEngine.UI;
 
 namespace TrashEmpire
 {
+    internal sealed class CarouselSign
+    {
+        readonly HudProgressBar bar;
+        readonly Text title, progress, status;
+        readonly Image block;
+        readonly GameText text;
+        int lastSeats=-1, lastBoxes=-1;
+
+        public CarouselSign(HudFactory ui,RectTransform panel,GameText text)
+        {
+            this.text=text;
+            panel.sizeDelta=new Vector2(186,110);
+            title=ui.Label(panel,"",0,34,172,31,21);
+            bar=new HudProgressBar(ui,panel,0,1,158);
+            progress=ui.Label(panel,"",0,1,156,28,18);
+            block=ui.Item(panel,Cargo.Block,-63,-32,29);
+            status=ui.Label(panel,"",0,-32,176,32,18);
+            Translate();
+        }
+
+        public void Translate()
+        {
+            title.text=text["yard.carousel"];
+            lastSeats=-1;
+        }
+
+        public void Draw(int installed,int total,int boxes)
+        {
+            if(lastSeats==installed && lastBoxes==boxes) return;
+            lastSeats=installed;
+            lastBoxes=boxes;
+            int left=total-installed;
+            bar.Set((float)installed/total);
+            progress.text=text.Format("yard.repair",installed,total);
+            block.gameObject.SetActive(left>0);
+            status.rectTransform.anchoredPosition=new Vector2(left>0 ? 18 : 0,-32);
+            status.rectTransform.sizeDelta=new Vector2(left>0 ? 135 : 176,32);
+            status.text=left>0 ? text.Format("yard.blocksLeft",left) :
+                boxes>0 ? text.Format("yard.boxesLeft",boxes) : text["yard.running"];
+            status.color=left>0 || boxes>0 ? new Color32(255,218,99,255) : new Color32(140,255,142,255);
+        }
+    }
+
     internal sealed class RecipeSigns
     {
         readonly CityNavigation nav;
@@ -12,6 +55,7 @@ namespace TrashEmpire
         readonly Text[] labels;
         readonly string[] shown;
         readonly Text automatic;
+        readonly CarouselSign carousel;
         readonly DeliverySession delivery;
         readonly RectTransform driveButton, orderButton, crate;
         readonly Text driveLabel, orderLabel;
@@ -39,6 +83,11 @@ namespace TrashEmpire
                 var p=nav.Places[i];
                 bool press=p.Id==Stop.Press;
                 var panel=signs[i]=ui.Icon(play,Glyph.Plate,0,0,186,press ? 116 : 81).rectTransform;
+                if(p.Id==Stop.Carousel){
+                    carousel=new CarouselSign(ui,panel,text);
+                    panel.gameObject.SetActive(false);
+                    continue;
+                }
                 labels[i]=ui.Label(panel,"",0,press ? -36 : -19,172,32,19);
                 float y=press ? 34 : 15;
                 if (p.Counter.HasValue)
@@ -89,6 +138,7 @@ namespace TrashEmpire
 
         public void Translate()
         {
+            carousel.Translate();
             System.Array.Clear(shown,0,shown.Length);
             driveLabel.text=text["trip.start"];
             orderLabel.text=text["trip.accept"];
@@ -180,7 +230,9 @@ namespace TrashEmpire
                 sign.localScale=Vector3.one*(focus ? 1 : .72f);
                 string action=nav.Action(p);
                 string key=i==depot && delivery.Loading && delivery.Ready ? p.Name : action ?? p.Name;
-                if (shown[i]!=key)
+                if(p.Id==Stop.Carousel)
+                    carousel.Draw(nav.InstalledSeats,config.playground.seats,nav.SeatsLeft==0 ? nav.BoxesLeft : 0);
+                else if (shown[i]!=key)
                 {
                     labels[i].text=text[key];
                     labels[i].color=nav.Broken(p) ? new Color32(255,103,85,255) :
