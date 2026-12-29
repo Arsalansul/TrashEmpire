@@ -807,6 +807,32 @@ namespace TrashEmpire.Tests
             }finally{model.Config.ads.interstitials=previous;}
         }
 
+        [Test]
+        public void BackhaulOffersBothAmountsAndPaysOnlyOnce()
+        {
+            using var ads=new AdService(new DisabledAds("None"),model,park,null);
+            var store=new StoreService(model,new Payments(new DisabledPayments(),yard,null),ads);
+            var text=new GameText(city.config,new CityStorage());
+            city.deliveryVan=Point(20);
+            var factory=new FactorySession(upkeep,city,city.config.factory,model,yard,park,market,null);
+            var delivery=new DeliverySession(city,null,model,factory,yard,null,null,city.config.delivery);
+            var trip=delivery.State;
+            int amount=trip.unclaimedBackhaul=city.config.delivery.bonus;
+            trip.completed=1;
+            RenderMenu("backhaul",(ui,parent,play,cam)=>{
+                var menus=new HudMenus(store,null,ui,parent,play,cam,model,play,text,yard,factory,delivery,upkeep,null,null,null);
+                menus.BackhaulReward();
+                var labels=parent.GetComponentsInChildren<UnityEngine.UI.Text>();
+                Assert.True(System.Array.Exists(labels,l=>l.text==text.Format("jobs.claim",amount)));
+                Assert.True(System.Array.Exists(labels,l=>l.text=="TEST ×2 · "+text.Format("cash",2*amount)));
+            });
+            int cash=model.Cash;
+            bool Claim()=>trip.ClaimBackhaul(1,model);
+            Assert.True(ads.PreviewDouble(ClaimVideo.Backhaul,amount,Claim));
+            Assert.False(ads.PreviewDouble(ClaimVideo.Backhaul,amount,Claim));
+            Assert.AreEqual(cash+2*amount,model.Cash);
+        }
+
         void RenderMenu(string name,System.Action<HudFactory,RectTransform,RectTransform,Camera> draw)
         {
             var cam=root.AddComponent<Camera>();

@@ -60,14 +60,23 @@ namespace TrashEmpire
 #endif
             },Glyph.Plate);
 #if UNITY_EDITOR
-            string label=kind==ClaimVideo.Backhaul ? "TEST "+text.Format("ads.backhaul",amount*2,amount) :
-                "TEST ×2 · "+text.Format("cash",amount*2);
+            string label="TEST ×2 · "+text.Format("cash",amount*2);
 #else
-            string label=text.Format(kind==ClaimVideo.Backhaul?"ads.backhaul":"ads.double",amount*2,amount);
+            string label=text.Format("ads.double",amount*2,amount);
 #endif
             caption=ui.Label(watch,label,
                 0,0,extra-8,height-4,font);
             caption.color=Gold;
+        }
+
+        public void BackhaulReward()
+        {
+            var trip=delivery.State;
+            int number=trip.completed;
+            var card=Window(text["catalog.orders"],Glyph.Coin,false);
+            ui.Label(card,text.Format("ads.backhaul",trip.unclaimedBackhaul),0,15,510,98,25).color=Gold;
+            RewardButtons(card,ClaimVideo.Backhaul,trip.unclaimedBackhaul,
+                ()=>trip.ClaimBackhaul(number,model),null,0,-100,528,72);
         }
 
         public void FlightReward()

@@ -173,11 +173,15 @@ namespace TrashEmpire.Tests
             TripState.waypoint = 0;
             TripState.position = plan.Point(0);
             TripState.Arrive(plan,yard,model);
+            Assert.Zero(model.Cash);
+            var saved=JsonUtility.FromJson<DeliveryState>(JsonUtility.ToJson(TripState));
+            saved.Accept(plan,true);
+            Assert.AreEqual(Trip.Available,saved.phase);
+            Assert.AreEqual(plan.repeatBonus,saved.unclaimedBackhaul);
+            Assert.False(saved.ClaimBackhaul(saved.completed-1,model));
+            Assert.True(saved.ClaimBackhaul(saved.completed,model));
+            Assert.False(saved.ClaimBackhaul(saved.completed,model));
             Assert.AreEqual(plan.repeatBonus,model.Cash);
-            Assert.AreEqual(plan.repeatBonus,TripState.pendingBackhaul);
-            Assert.False(TripState.ConsumeBackhaul(TripState.completed-1));
-            Assert.True(TripState.ConsumeBackhaul(TripState.completed));
-            Assert.False(TripState.ConsumeBackhaul(TripState.completed));
             Assert.AreEqual(plan.glass,yard.factory.pendingGlass);
         }
 
@@ -204,6 +208,7 @@ namespace TrashEmpire.Tests
                 TripState.Unload(plan,model,10);
                 ReachDock(Trip.Returning);
                 TripState.Arrive(plan,yard,model);
+                Assert.AreEqual(run==0,TripState.ClaimBackhaul(TripState.completed,model));
                 Assert.AreEqual(run==0 ? 1800 : 3300,model.Cash);
                 Assert.AreEqual(5,yard.boxes);
                 Assert.AreEqual(5,yard.factory.pendingGlass);

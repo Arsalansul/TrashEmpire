@@ -417,6 +417,7 @@ namespace TrashEmpire.Tests
                 delivery.Advance(Dt,new Vector2(delta.x,delta.z).normalized);
                 Step();
             }
+            Assert.True(delivery.State.ClaimBackhaul(delivery.State.completed,m));
             Mark("finish");
             Debug.Log($"ROUTES market loads={marketLoads}, sorted sold={glassSold} in {glassTripTime:F0}s, full sorter before molder={sorterBlocked:F0}s");
             if(!fullRun) Assert.That(m.Elapsed,Is.InRange(30f*60,60f*60));
@@ -464,6 +465,7 @@ namespace TrashEmpire.Tests
                     delivery.Advance(Dt,new Vector2(delta.x,delta.z).normalized);
                     Step();
                 }
+                Assert.True(delivery.State.ClaimBackhaul(delivery.State.completed,m));
                 Mark("repeat");
             }
             Assert.True(east.TryUnlock(false));

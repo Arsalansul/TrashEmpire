@@ -88,7 +88,7 @@ namespace TrashEmpire
             return card;
         }
 
-        RectTransform Window(string title, Glyph icon)
+        RectTransform Window(string title, Glyph icon, bool closable=true)
         {
             Open();
             var shade = overlay.gameObject.AddComponent<Image>();
@@ -96,7 +96,7 @@ namespace TrashEmpire
             var card = ui.Icon(overlay, Glyph.Plate, 0, 0, 580, 370).rectTransform;
             ui.Icon(card, icon, -199, 116, 87, 87);
             ui.Label(card, title, 0, 116, 310, 66, 39);
-            CloseButton(card);
+            if(closable) CloseButton(card);
             return card;
         }
 
@@ -768,11 +768,6 @@ namespace TrashEmpire
             {
                 var direct = ui.Button(card,HudFactory.Center,0,-122,490,63,()=>Accept(false));
                 ui.Label(direct,text.Format("order.direct",delivery.Value),0,0,470,58,25);
-                var trip=delivery.State;
-                int number=trip.completed;
-                if(trip.pendingBackhaul>0 && OffersDouble(ClaimVideo.Backhaul))
-                    VideoButton(card,ClaimVideo.Backhaul,trip.pendingBackhaul,()=>trip.ConsumeBackhaul(number),
-                        ()=>{ Close(); Order(); },-335,-192,670,56);
             }
         }
     }

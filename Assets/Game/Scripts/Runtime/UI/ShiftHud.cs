@@ -128,6 +128,10 @@ namespace TrashEmpire
             int area = delivery.Driving ? (delivery.Position.z >= model.Config.passageEnd ? 3 : 4) :
                 salvage.Inside ? -1 : yard.InIndustry ? 4 :
                 trade.Inside ? 3 : yard.Inside ? 2 : park.Inside ? 1 : 0;
+            if(!menus.IsOpen && delivery.State.unclaimedBackhaul>0){
+                menus.BackhaulReward();
+                return;
+            }
             cityPanel.Tick(area);
             if (!menus.IsOpen && upkeep.Work<=0 && salvage.TryAnnounce(out bool airport))
             {
@@ -406,6 +410,7 @@ namespace TrashEmpire
 
         public void TogglePause()
         {
+            if(delivery.State.unclaimedBackhaul>0) return;
             if (IsOpen) menus.Close(); else menus.Settings();
         }
 

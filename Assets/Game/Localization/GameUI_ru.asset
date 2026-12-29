@@ -1599,7 +1599,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1933097815735610
-    m_Localized: "Видео ×2 · Премия за обратный груз ${1} → ${0}"
+    m_Localized: "Рейс завершён!\nПремия за обратный груз · ${0}"
     m_Metadata:
       m_Items: []
   - m_Id: 1933097815734111
