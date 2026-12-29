@@ -563,6 +563,7 @@ namespace TrashEmpire
                 var buy=ui.Button(row,HudFactory.Center,233,0,240,64,() =>
                 {
                     if (!Offers.PurchaseGear(gear)) return;
+                    menuBreak=AdBreak.Shop;
                     Close();
                     Catalog(CatalogTab.Equipment);
                 });
@@ -644,7 +645,7 @@ namespace TrashEmpire
                     if(!focus.HasValue) first=count;
                     int cost=model.Config.factory.porterCost;
                     var hire=ui.Button(row,HudFactory.Center,275,0,188,64,()=>{
-                        if(factory.Porter.Hire()) Close();
+                        if(factory.Porter.Hire()){ menuBreak=AdBreak.Shop; Close(); }
                     });
                     hire.GetComponent<Button>().interactable=model.Cash>=cost;
                     ui.Label(hire,text.Format("hire",cost),0,0,174,55,21);
@@ -661,7 +662,7 @@ namespace TrashEmpire
                     if(!focus.HasValue && first<0) first=count;
                     int cost=model.Config.salvage.haulerCost;
                     var hire=ui.Button(row,HudFactory.Center,275,0,188,64,()=>{
-                        if(salvage.Hauler.Hire()) Close();
+                        if(salvage.Hauler.Hire()){ menuBreak=AdBreak.Shop; Close(); }
                     });
                     hire.GetComponent<Button>().interactable=model.Cash>=cost;
                     ui.Label(hire,text.Format("hire",cost),0,0,174,55,21);
@@ -729,7 +730,11 @@ namespace TrashEmpire
                 Close();
                 if (link) Catalog(item.Team ? CatalogTab.Shop : CatalogTab.Team,prerequisite);
                 else if (gate) navigation.GuideToPark();
-                else Offers.Purchase(id);
+                else {
+                    int before=model.Cash;
+                    Offers.Purchase(id);
+                    if(model.Cash<before) menuBreak=AdBreak.Shop;
+                }
             });
             string key=link ? item.Team ? "catalog.toShop" : "catalog.toTeam" : gate ? "catalog.gate" :
                 item.Due>model.Cash || item.Paid>0 ? "invest" : item.Team ? "hire" : "buy";

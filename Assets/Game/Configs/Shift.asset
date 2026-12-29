@@ -275,7 +275,18 @@ MonoBehaviour:
     timeoutSeconds: 120
     rewardSeconds: 180
     claimCooldownSeconds: 0
-    interstitials: 0
+    interstitials: 1
+    breaks:
+      firstSeconds: 240
+      intervalSeconds: 120
+      afterVideoSeconds: 180
+      afterPurchaseSeconds: 300
+      delivery: 1
+      airport: 1
+      frame: 1
+      district: 1
+      project: 1
+      shop: 1
   development:
     first: 700
     second: 1800

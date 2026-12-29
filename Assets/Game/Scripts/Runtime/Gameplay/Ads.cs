@@ -10,7 +10,8 @@ namespace TrashEmpire
         [Min(1)] public float timeoutSeconds=120;
         [Min(1)] public int rewardSeconds=180;
         [Min(0)] public float claimCooldownSeconds=0;
-        public bool interstitials;
+        public bool interstitials=true;
+        public InterstitialPlan breaks=new();
     }
 
     internal enum ClaimVideo { Daily, Rank, Request, Airport, Backhaul, Frame }
@@ -120,6 +121,7 @@ namespace TrashEmpire
         public bool PreviewDouble(ClaimVideo kind,int amount,Func<bool> claim)
         {
             if(disposed || Busy || amount<=0 || !GrantDouble(Placement(kind),amount,claim)) return false;
+            State.Protect(Plan.breaks.afterVideoSeconds);
             save?.Flush();
             return true;
         }
@@ -131,7 +133,8 @@ namespace TrashEmpire
             Start(AdFormat.Rewarded,Walk,done,()=>{ State.Add(0,Plan.rewardSeconds); return true; });
         }
         public void Interstitial(string placement,Action<AdResult> done){
-            if(!InterstitialsEnabled || !Ready(AdFormat.Interstitial,placement)){done(AdResult.Unavailable);return;}
+            if(!InterstitialsEnabled || disposed || Busy || !park.Running || State.activeSeconds<Plan.breaks.firstSeconds ||
+                State.interstitialCooldown>0 || !adapter.Ready(AdFormat.Interstitial,placement)){done(AdResult.Unavailable);return;}
             Start(AdFormat.Interstitial,placement,done);
         }
 
@@ -147,7 +150,10 @@ namespace TrashEmpire
                 Release();
                 if(result==AdResult.Rewarded && format!=AdFormat.Rewarded) result=AdResult.Closed;
                 if(result==AdResult.Closed || result==AdResult.Rewarded){
-                    State.adCooldown=Plan.cooldownSeconds;
+                    if(format==AdFormat.Rewarded){
+                        State.adCooldown=Plan.cooldownSeconds;
+                        State.Protect(Plan.breaks.afterVideoSeconds);
+                    }else State.Protect(Plan.breaks.intervalSeconds);
                     if(result==AdResult.Rewarded && !grant()) result=AdResult.Failed;
                     model.ParkChanged();
                     save?.Flush();

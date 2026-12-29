@@ -37,6 +37,7 @@ namespace TrashEmpire
                 int price=plan.Cost(level);
                 var button=ui.Button(row,HudFactory.Center,266,0,218,64,()=>{
                     if(!state.Buy(id,yard.State,model)) return;
+                    menuBreak=AdBreak.Shop;
                     Close();
                     Catalog(CatalogTab.Develop);
                 });

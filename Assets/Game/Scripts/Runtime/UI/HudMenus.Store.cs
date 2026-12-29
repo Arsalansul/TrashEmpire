@@ -86,7 +86,7 @@ namespace TrashEmpire
             var info=ui.Label(panel,text["store.info"+i],0,video?32:12,520,video?84:112,23);
             var confirm=ui.Button(panel,HudFactory.Center,0,video?-54:-105,422,70,()=>{
                 if(boost){
-                    store.BuyBoost(i);
+                    if(store.BuyBoost(i)) menuBreak=AdBreak.Shop;
                     Close();
                     Boosters();
                     return;

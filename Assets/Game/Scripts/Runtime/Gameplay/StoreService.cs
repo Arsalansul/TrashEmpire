@@ -22,7 +22,8 @@ namespace TrashEmpire
     {
         public float walk, plant, crew, activeSeconds, adCooldown;
         public bool starter, noInterstitials;
-        public float claimCooldown;
+        public float claimCooldown, interstitialCooldown;
+        public void Protect(float seconds)=>interstitialCooldown=Math.Max(interstitialCooldown,seconds);
         public float Left(int i)=>i==0?walk:i==1?plant:crew;
         public void Add(int i,float seconds){
             if(i==0) walk+=seconds;
@@ -31,6 +32,7 @@ namespace TrashEmpire
         }
         public void Tick(float dt){
             activeSeconds+=dt;
+            interstitialCooldown=Math.Max(0,interstitialCooldown-dt);
             claimCooldown=Math.Max(0,claimCooldown-dt);
             adCooldown=Math.Max(0,adCooldown-dt);
             walk=Math.Max(0,walk-dt);
@@ -63,6 +65,7 @@ namespace TrashEmpire
             if(string.IsNullOrWhiteSpace(id)) return false;
             if(id==Plan.removeAdsId){
                 State.noInterstitials=true;
+                State.Protect(model.Config.ads.breaks.afterPurchaseSeconds);
                 model.ParkChanged();
                 return true;
             }
@@ -73,6 +76,7 @@ namespace TrashEmpire
                     State.starter=true;
                     for(int k=0;k<3;k++) State.Add(k,Plan.seconds);
                 }
+                State.Protect(model.Config.ads.breaks.afterPurchaseSeconds);
                 model.ContractIncome(Plan.Coins(i),id);
                 return true;
             }

@@ -49,6 +49,7 @@ namespace TrashEmpire
             builder.RegisterInstance<IPaymentAdapter>(PaymentBindings.Create());
             builder.RegisterInstance<IAdAdapter>(AdBindings.Create());
             builder.Register<AdService>(Lifetime.Singleton);
+            builder.Register<InterstitialPolicy>(Lifetime.Singleton);
             builder.Register<StoreService>(Lifetime.Singleton);
             builder.Register<Payments>(Lifetime.Singleton);
             builder.Register<ShiftSave>(Lifetime.Singleton);

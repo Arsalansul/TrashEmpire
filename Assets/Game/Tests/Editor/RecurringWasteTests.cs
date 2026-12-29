@@ -943,8 +943,88 @@ namespace TrashEmpire.Tests
             public System.Action<AdResult> complete;
             public string Provider=>"fake";
             public bool SupportsInterstitials=>true;
-            public bool Ready(AdFormat format,string placement)=>true;
-            public void Show(AdFormat format,string placement,System.Action<AdResult> done)=>complete=done;
+            public bool ready=true;
+            public string last;
+            public bool Ready(AdFormat format,string placement)=>ready;
+            public void Show(AdFormat format,string placement,System.Action<AdResult> done){
+                last=placement;
+                complete=done;
+            }
+        }
+
+        [Test]
+        public void DisabledBreakFlagsSuppressEachPlacement()
+        {
+            var fake=new VideoStub();
+            using var ads=new AdService(fake,model,park,null);
+            var store=new StoreService(model,new Payments(new DisabledPayments(),yard,null),ads);
+            var config=model.Config.ads;
+            var previous=config.breaks;
+            try{
+                config.breaks=new InterstitialPlan {
+                    delivery=false, airport=false, frame=false, district=false, project=false, shop=false
+                };
+                var policy=new InterstitialPolicy(store,model.Config);
+                park.Capture().running=true;
+                store.State.Tick(config.breaks.firstSeconds);
+                foreach(AdBreak point in System.Enum.GetValues(typeof(AdBreak))) policy.AtBreak(point);
+                Assert.IsNull(fake.last);
+                config.breaks.shop=true;
+                policy.AtBreak(AdBreak.Shop);
+                Assert.AreEqual("after_shop",fake.last);
+                fake.complete(AdResult.Closed);
+            }finally{config.breaks=previous;}
+        }
+
+        [Test]
+        public void InterstitialBreaksRespectTimingAndNeverQueueOrFollowDeclinedVideo()
+        {
+            var fake=new VideoStub();
+            using var ads=new AdService(fake,model,park,null);
+            var store=new StoreService(model,new Payments(new DisabledPayments(),yard,null),ads);
+            var policy=new InterstitialPolicy(store,model.Config);
+            var p=model.Config.ads.breaks;
+            var state=model.Boosts;
+            park.Capture().running=true;
+            policy.AtBreak(AdBreak.Project);
+            Assert.False(ads.Busy);
+            state.Tick(p.firstSeconds);
+            fake.ready=false;
+            policy.AtBreak(AdBreak.District);
+            fake.ready=true;
+            state.Tick(1);
+            Assert.IsNull(fake.last);
+            foreach(var kind in new[]{ClaimVideo.Backhaul,ClaimVideo.Airport,ClaimVideo.Frame})
+                Assert.AreEqual(AdBreak.None,InterstitialPolicy.AfterClaim(kind,true));
+            Assert.AreEqual(AdBreak.None,InterstitialPolicy.AfterClaim(ClaimVideo.Daily,false));
+            policy.AtBreak(InterstitialPolicy.AfterClaim(ClaimVideo.Frame,false));
+            Assert.AreEqual("after_frame",fake.last);
+            fake.complete(AdResult.Closed);
+            state.Tick(p.intervalSeconds-1);
+            policy.AtBreak(AdBreak.Shop);
+            Assert.False(ads.Busy);
+            state.Tick(1);
+            policy.AtBreak(AdBreak.Project);
+            Assert.AreEqual("after_project",fake.last);
+            fake.complete(AdResult.Closed);
+            Assert.True(ads.CanDouble(ClaimVideo.Daily));
+            ads.Double(ClaimVideo.Daily,1,()=>true,_=>{});
+            fake.complete(AdResult.Rewarded);
+            Assert.AreEqual(p.afterVideoSeconds,state.interstitialCooldown);
+            Assert.True(store.Grant(store.Plan.purseId));
+            Assert.AreEqual(p.afterPurchaseSeconds,JsonUtility.FromJson<BoostState>(JsonUtility.ToJson(state)).interstitialCooldown);
+            state.Tick(p.afterPurchaseSeconds-1);
+            policy.AtBreak(AdBreak.Airport);
+            Assert.False(ads.Busy);
+            state.Tick(1);
+            policy.AtBreak(AdBreak.Delivery);
+            Assert.AreEqual("after_delivery",fake.last);
+            fake.complete(AdResult.Unavailable);
+            Assert.Zero(state.interstitialCooldown);
+            Assert.True(store.Grant(store.Plan.removeAdsId));
+            state.Tick(p.afterPurchaseSeconds);
+            policy.AtBreak(AdBreak.District);
+            Assert.False(ads.Busy);
         }
 
         [Test]

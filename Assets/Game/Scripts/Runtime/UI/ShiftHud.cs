@@ -19,6 +19,7 @@ namespace TrashEmpire
         readonly Image bottleHint, cargoHint;
         readonly HudProgressBar bar;
         readonly HudMenus menus;
+        public AdBreak TakeBreak()=>menus.TakeBreak();
         readonly CityPanel cityPanel;
         readonly RecipeSigns signs;
         readonly ProjectView projects;

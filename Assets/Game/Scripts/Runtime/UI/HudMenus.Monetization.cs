@@ -6,6 +6,14 @@ namespace TrashEmpire
 {
     internal sealed partial class HudMenus
     {
+        AdBreak menuBreak;
+        public AdBreak TakeBreak()
+        {
+            var point=menuBreak;
+            menuBreak=AdBreak.None;
+            return point;
+        }
+
         public bool OffersDouble(ClaimVideo kind)
         {
 #if UNITY_EDITOR
@@ -27,6 +35,8 @@ namespace TrashEmpire
             }
             var take=ui.Button(parent,HudFactory.Center,left+normal*.5f,y,normal,height,()=>{
                 if(store?.ads?.Busy==true || !claim()) return;
+                // Never follow a declined or skipped rewarded offer with a forced video.
+                menuBreak=InterstitialPolicy.AfterClaim(kind,video);
                 Finish();
             });
             int font=height<50?17:20;

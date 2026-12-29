@@ -44,10 +44,24 @@ namespace TrashEmpire
 
         DamageView damageView;
         readonly StoreService store;
+        readonly InterstitialPolicy interstitials;
+        int openDistricts;
+        bool districtOpened;
+        int Districts => (market.Open ? (market.Clear ? 2 : 1) : 0) +
+            (yard.State.salvageOpen ? 1 : 0) + (yard.State.airportOpen ? 1 : 0);
+
+        void TryBreak(AdBreak point)
+        {
+            if(point==AdBreak.None || !store.ads.InterstitialsEnabled || hud.IsOpen || delivery.Driving || upkeep.Work>0 ||
+                salvage.Busy || salvage.RewardPending || delivery.State.unclaimedBackhaul>0 ||
+                input.InputDirection(hud.JoystickCenter,hud.JoystickRadius)!=Vector2.zero) return;
+            interstitials.AtBreak(point);
+        }
         [VContainer.Inject]
-        public ShiftLoop(StoreService store,AirportView airport, AirportOpening firstFlight, SalvageSession salvage, SalvageAnimation salvageAnimation, WorldAudio world, CityNavigation navigation, ProjectOpening opening, PedestrianSystem pedestrians, CityUpkeep upkeep, GameText text, ShiftFeedback feedback, ShiftFinale finale, DeliverySession delivery, FactorySession factory, MarketSession market, ShiftAudio audio, Playground yard, ParkSession park, ShiftSave save, DistrictView district, ConveyorView conveyor, CityShift scene, ShiftConfig config, ShiftModel model, BottleField field,
+        public ShiftLoop(InterstitialPolicy interstitials,StoreService store,AirportView airport, AirportOpening firstFlight, SalvageSession salvage, SalvageAnimation salvageAnimation, WorldAudio world, CityNavigation navigation, ProjectOpening opening, PedestrianSystem pedestrians, CityUpkeep upkeep, GameText text, ShiftFeedback feedback, ShiftFinale finale, DeliverySession delivery, FactorySession factory, MarketSession market, ShiftAudio audio, Playground yard, ParkSession park, ShiftSave save, DistrictView district, ConveyorView conveyor, CityShift scene, ShiftConfig config, ShiftModel model, BottleField field,
             PlayerDriver player, AssistantDriver assistant, CollectorView avatar, ShiftHud hud, IShiftInput input)
         {
+            this.interstitials=interstitials;
             this.store=store;
             this.airport=airport;
             this.firstFlight=firstFlight;
@@ -93,12 +107,16 @@ namespace TrashEmpire
             text.Changed += feedback.Translate;
             model.Changed += feedback.OnChanged;
             model.Changed += audio.OnChanged;
+            openDistricts=Districts;
             model.Changed += Refresh;
             Refresh();
         }
 
         void Refresh()
         {
+            int current=Districts;
+            districtOpened|=current>openDistricts;
+            openDistricts=current;
             district.Refresh(model);
             park.Refresh();
             yard.Refresh();
@@ -148,6 +166,7 @@ namespace TrashEmpire
             {
                 player.CancelDrag();
                 hud.Play.gameObject.SetActive(!opening.Playing);
+                if(!opening.Playing && !input.PausePressed) TryBreak(AdBreak.Project);
                 save.Tick(Time.deltaTime);
                 return false;
             }
@@ -155,6 +174,13 @@ namespace TrashEmpire
             if (!hud.IsOpen && finale.Tick(Time.deltaTime)) return false;
             if (input.PausePressed) hud.TogglePause();
             if (hud.IsOpen) { player.CancelDrag(); save.Tick(0); return false; }
+            var point=hud.TakeBreak();
+            if(districtOpened){
+                districtOpened=false;
+                point=AdBreak.District;
+            }
+            TryBreak(point);
+            if(store.ads.Busy) return false;
             model.Boosts.Tick(Time.deltaTime);
             yard.State.journal.Advance(Time.deltaTime,model,yard,park);
             upkeep.Tick(Time.deltaTime, delivery.Driving, incidentReady, field);
@@ -180,8 +206,9 @@ namespace TrashEmpire
                 if (scene.helper.gameObject.activeSelf) assistant.Tick(Time.deltaTime);
                 audio.UpdateMusic();
                 hud.Track(delivery.Stick,next,Destination.Wait,delivery.Hint);
+                if(!delivery.Driving && !delivery.State.backhaul) TryBreak(AdBreak.Delivery);
                 save.Tick(Time.deltaTime);
-                return true;
+                return !store.ads.Busy;
             }
             if(salvage.Busy) player.CancelDrag();
             else player.Tick(Time.deltaTime, hud.JoystickCenter, hud.JoystickRadius);
