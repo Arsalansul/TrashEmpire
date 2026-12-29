@@ -84,7 +84,7 @@ namespace TrashEmpire
                 bool selected = (int)state.mode == i;
                 labels[i].text = text[keys[i]];
                 buttons[i].color = !yard.CanRoute ? Color.gray : selected ? Color.white : new Color(.45f,.52f,.64f);
-                labels[i].color = selected ? HudFactory.Ink : Color.white;
+                labels[i].color = Color.white;
                 buttons[i].GetComponent<Button>().interactable = yard.CanRoute;
             }
             routing.text = !yard.CanRoute ? text["route.locked"] :
@@ -100,7 +100,7 @@ namespace TrashEmpire
             DrawRouting(s.Kind == Recipe.Plastic && model.Has(Upgrade.Conveyor));
             if (visible)
             {
-                PlacePanel(card,player,80);
+                PlacePanel(card,player,164);
                 var warning = s.Warning(model);
                 bool changed = s.Kind != last.Kind || warning.action != lastAction;
                 if (changed)

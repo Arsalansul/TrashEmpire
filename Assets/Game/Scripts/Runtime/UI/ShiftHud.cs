@@ -38,7 +38,8 @@ namespace TrashEmpire
         readonly RectTransform[] contents = new RectTransform[Backpack.Kinds];
         readonly Text[] quantities = new Text[Backpack.Kinds];
         readonly Image strike;
-        readonly Text requestLabel, rewardLabel;
+        readonly Text requestLabel;
+        readonly HudIconMotion rewardMotion, requestMotion, shopMotion, teamMotion;
         readonly RectTransform rewardsButton;
 
         void UpdateRewards(long now)
@@ -49,11 +50,9 @@ namespace TrashEmpire
             var state=yard.State.rewards;
             bool rank=yard.State.airportRestored && state.Ready(model.Config.rewards.Terms(state.rank));
             bool daily=state.DailyReady(model,now);
-            rewardLabel.text=rank || daily ? "!" : "";
-            rewardLabel.color=rank || daily ? HudFactory.Ochre : HudFactory.Ink;
+            rewardMotion.SetReady(ui,rank || daily);
             rewardsButton.anchoredPosition=new Vector2(54,projectButton.gameObject.activeSelf?-210:-124);
         }
-        readonly Image requestCoin;
         readonly RectTransform requestButton;
         int lastReward=-1, activeRequests, readyRequests;
         float requestPulse;
@@ -67,7 +66,7 @@ namespace TrashEmpire
             float wave=Mathf.Sin(requestPulse*Mathf.PI*2);
             float bounce=wave*wave*Mathf.Sqrt(requestPulse);
             requestButton.localScale=Vector3.one*(1+plan.attentionScale*bounce);
-            requestCoin.rectTransform.localScale=Vector3.one*(1+.4f*bounce);
+
             requestButton.anchoredPosition=new Vector2(54,RequestY+4*bounce);
         }
 
@@ -89,9 +88,9 @@ namespace TrashEmpire
             var button=requestButton.gameObject;
             if(button.activeSelf!=unlocked) button.SetActive(unlocked);
             if(requestPulse<=0) requestButton.anchoredPosition=new Vector2(54,RequestY);
+            requestMotion.SetReady(ui,ready!=0);
             if(lastReward==reward) return;
             lastReward=reward;
-            requestCoin.gameObject.SetActive(true);
             requestLabel.transform.parent.gameObject.SetActive(reward>0);
             requestLabel.color=HudFactory.Ink;
             requestLabel.text=text.Format("cash",reward);
@@ -271,8 +270,7 @@ namespace TrashEmpire
             AddButton(Glyph.Plus,Vector2.up,231,-43,57,57,"",menus.Store);
             projectButton=AddButton(Glyph.Helmet,Vector2.up,54,-124,76,75,"",menus.Projects);
             rewardsButton=AddButton(Glyph.Gift,Vector2.up,54,-210,76,75,"",menus.Rewards);
-            rewardLabel=ui.Label(rewardsButton,"",24,20,32,38,28);
-            HudFactory.Floating(rewardLabel);
+            rewardMotion=rewardsButton.GetComponent<HudIconMotion>();
             rewardsButton.gameObject.SetActive(false);
             var collection=AddButton(Glyph.Truck,Vector2.up,54,-389,80,78,"",()=>menus.Collection(-1));
             album=ui.Label(collection,"",0,-31,100,32,17);
@@ -283,19 +281,21 @@ namespace TrashEmpire
             requestButton=ui.Button(play,Vector2.up,54,-284,78,78,menus.Requests,Glyph.Navy);
             requestButton.name="Resident requests";
             requestButton.GetComponent<Image>().color=HudFactory.Glass;
-            requestCoin=ui.Icon(requestButton,Glyph.Checklist,0,3,56,56);
+            requestMotion=HudIconMotion.Attach(ui.Icon(requestButton,Glyph.Checklist,0,3,56,56));
             var amount=ui.Icon(requestButton,Glyph.Paper,0,-23,76,29);
             requestLabel=ui.Label(amount.transform,"",0,0,70,28,20);
             requestButton.gameObject.SetActive(false);
             AddButton(Glyph.Gear, Vector2.one, -56, -44, 78, 76, "", menus.Settings);
             shopButton = AddButton(Glyph.Shop, Vector2.right, -185, 65, 120, 110, text["shop"], menus.Shop);
             teamButton = AddButton(Glyph.Team, Vector2.right, -64, 65, 116, 110, text["team"], menus.Team);
+            shopMotion=shopButton.GetComponent<HudIconMotion>();
+            teamMotion=teamButton.GetComponent<HudIconMotion>();
             pickup=ui.Icon(play,Glyph.Navy,-364,47,204,66,Vector2.right).rectTransform;
             pickup.GetComponent<Image>().color=HudFactory.Glass;
             RectTransform Tool(float x,Glyph icon,UnityEngine.Events.UnityAction click){
                 var hit=ui.Button(pickup,HudFactory.Center,x,0,64,64,click,Glyph.Paper,Sound.Toggle);
                 hit.GetComponent<Image>().color=Color.clear;
-                ui.Icon(hit,icon,0,0,45,45);
+                HudIconMotion.Attach(ui.Icon(hit,icon,0,0,45,45));
                 return hit;
             }
             toggle=Tool(-68,Glyph.Magnet,()=>model.TogglePickup(PickupBlock.Paused));
@@ -328,7 +328,7 @@ namespace TrashEmpire
             var button=ui.Button(play,anchor,x,y,w,h,action,Glyph.Navy);
             button.GetComponent<Image>().color=icon==Glyph.Plus?Color.clear:HudFactory.Glass;
             float size=large?66:Mathf.Min(w,h)*.74f;
-            ui.Icon(button,icon,0,large?15:0,size,size);
+            HudIconMotion.Attach(ui.Icon(button,icon,0,large?15:0,size,size));
             if(large) ui.Label(button,title,0,-32,112,36,22);
             return button;
         }
@@ -441,22 +441,12 @@ namespace TrashEmpire
             else menus.Shop();
         }
 
-        Product? announced;
-        float highlightTime;
-        bool highlightTeam;
-
         void CheckPurchase()
         {
-            var next = menus.Offers.Next();
-            if (!next.HasValue || !next.Value.Open || model.Cash < next.Value.Due)
-            {
-                highlightTime = 0;
-                return;
-            }
-            if (announced == next.Value.Id) return;
-            announced = next.Value.Id;
-            highlightTeam = next.Value.Team;
-            highlightTime = model.Config.feedback.purchaseHintSeconds;
+            var next=menus.Offers.Next();
+            bool ready=next.HasValue && next.Value.Open && model.Cash>=next.Value.Due;
+            shopMotion.SetReady(ui,ready && !next.Value.Team);
+            teamMotion.SetReady(ui,ready && next.Value.Team);
         }
 
         public void Refresh()
@@ -622,9 +612,7 @@ namespace TrashEmpire
             bool resume = model.Tutorial.Enabled && prompt == "pickup.resume";
             bool needFilter = model.Tutorial.Enabled && prompt is "pickup.needProducts" or "pickup.needPlastic" or "pickup.needBox" or "pickup.needGlass";
             float pulse = fx.pulse * Mathf.Abs(Mathf.Sin(Time.time * fx.arrowFrequency));
-            highlightTime = Mathf.Max(0,highlightTime-Time.deltaTime);
-            shopButton.localScale = Vector3.one * (buying || highlightTime>0 && !highlightTeam ? 1 + pulse : 1);
-            teamButton.localScale = Vector3.one * (highlightTime>0 && highlightTeam ? 1 + pulse : 1);
+            shopButton.localScale=Vector3.one*(buying?1+pulse:1);
             toggle.localScale = Vector3.one * (resume || key == "coach.magnet" ? 1 + pulse : 1);
             filters.localScale = Vector3.one * (needFilter || key == "coach.filter" ? 1 + pulse : 1);
             knob.anchoredPosition = stick * model.Config.stickTravel;

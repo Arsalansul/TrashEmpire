@@ -243,7 +243,7 @@ namespace TrashEmpire
                 if (buildTime<=0) { building.localScale = scale; building = null; }
             }
             MarketInfo();
-            ProductionReadout.PlacePanel(tradeInfo,hud.PlayerBounds,74);
+            ProductionReadout.PlacePanel(tradeInfo,hud.PlayerBounds,157);
             readout.Draw(delivery.Driving ? default : StationStatus.Nearby(city,model,yard,factory,conveyor),hud.PlayerBounds);
         }
     }

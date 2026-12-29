@@ -257,6 +257,25 @@ namespace TrashEmpire.Tests
             Assert.True(yard.State.salvageOpen);
         }
 
+        [Test]
+        public void ReadyMarkerIsReusableAndDoesNotBlockIconClicks()
+        {
+            using var ui=new HudFactory(new YardAudio());
+            var button=ui.Button(root.transform,HudFactory.Center,0,0,76,76,()=>{},Glyph.Navy);
+            var icon=ui.Icon(button,Glyph.Gift,0,0,52,52);
+            var motion=HudIconMotion.Attach(icon);
+            Assert.IsFalse(motion.Ready);
+            motion.SetReady(ui,true);
+            var dot=button.Find("Action ready");
+            Assert.IsTrue(dot.gameObject.activeSelf);
+            Assert.IsFalse(dot.GetComponentsInChildren<UnityEngine.UI.Graphic>().Any(g=>g.raycastTarget));
+            motion.SetReady(ui,false);
+            Assert.IsFalse(dot.gameObject.activeSelf);
+            motion.SetReady(ui,true);
+            Assert.AreSame(dot,button.Find("Action ready"));
+            Assert.AreEqual(2,button.childCount);
+        }
+
         sealed class YardAudio : IGameAudio
         {
             public void SetMusic(MusicZone zone) {}
