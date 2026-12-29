@@ -80,10 +80,20 @@ namespace TrashEmpire
         bool RemovalOption(RectTransform card)
         {
             if(store?.ads==null) return false;
+            void Removed() => ui.Label(card,text["ads.removed"],-110,-206,300,60,19).color=Mint;
             if(store.State.noInterstitials){
-                ui.Label(card,text["ads.removed"],-110,-206,300,60,19).color=Mint;
+                Removed();
                 return true;
             }
+#if UNITY_EDITOR
+            RectTransform preview=null;
+            preview=ui.Button(card,HudFactory.Center,-110,-206,308,63,()=>{
+                if(store.State.noInterstitials || !store.Grant(store.Plan.removeAdsId)) return;
+                preview.gameObject.SetActive(false);
+                Removed();
+            });
+            ui.Label(preview,"TEST · "+text["ads.remove"],0,0,290,54,19);
+#else
             if(!store.ads.InterstitialsEnabled) return false;
             string id=store.Plan.removeAdsId;
             string price=store.payments.Price(id);
@@ -104,6 +114,7 @@ namespace TrashEmpire
                 ui.Label(buy,text.Format("store.buy",price),0,0,412,64,25);
             });
             ui.Label(option,text["ads.remove"],0,0,290,50,22);
+#endif
             return true;
         }
     }

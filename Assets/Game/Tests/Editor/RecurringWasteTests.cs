@@ -767,11 +767,11 @@ namespace TrashEmpire.Tests
         [TestCase("requests",false)]
         [TestCase("rewards",false)]
         [TestCase("settings",false)]
-        public void EditorShowsDoubleEvenWithoutVideoButRequiresProviderForRemoval(string menu,bool available)
+        public void EditorShowsDoubleAndAdRemovalWithoutProviders(string menu,bool available)
         {
             var previous=model.Config.ads.interstitials;
             try{
-                model.Config.ads.interstitials=true;
+                model.Config.ads.interstitials=available;
                 park.Capture().running=true;
                 model.Boosts.Tick(model.Config.ads.firstSeconds);
                 var s=yard.State;
@@ -783,7 +783,7 @@ namespace TrashEmpire.Tests
                     job.progress=job.goal;
                 }
                 using var ads=new AdService(available?new VideoStub():new DisabledAds("None"),model,park,null);
-                var store=new StoreService(model,new Payments(new EditorPayments(),yard,null),ads);
+                var store=new StoreService(model,new Payments(available?new EditorPayments():new DisabledPayments(),yard,null),ads);
                 var text=new GameText(city.config,new CityStorage());
                 RenderMenu(menu+(available?"-ads":"-none"),(ui,parent,play,cam)=>{
                     var menus=new HudMenus(store,null,ui,parent,play,cam,model,play,text,yard,null,null,upkeep,null,null,null);
@@ -791,8 +791,18 @@ namespace TrashEmpire.Tests
                     else if(menu=="settings") menus.Settings();
                     else menus.Rewards();
                     var labels=parent.GetComponentsInChildren<UnityEngine.UI.Text>();
-                    int offers=System.Array.FindAll(labels,l=>l.text.Contains("×2") || l.text==text["ads.remove"]).Length;
-                    Assert.AreEqual(menu=="requests"?7:menu=="settings"?(available?1:0):2,offers);
+                    int offers=System.Array.FindAll(labels,l=>l.text.Contains("×2") || l.text=="TEST · "+text["ads.remove"]).Length;
+                    Assert.AreEqual(menu=="requests"?7:menu=="settings"?1:2,offers);
+                    if(menu=="settings" && !available){
+                        var cash=model.Cash;
+                        var remove=System.Array.Find(labels,l=>l.text=="TEST · "+text["ads.remove"]);
+                        remove.GetComponentInParent<UnityEngine.UI.Button>().onClick.Invoke();
+                        Assert.True(store.State.noInterstitials);
+                        Assert.AreEqual(cash,model.Cash);
+                        Assert.True(menus.OffersDouble(ClaimVideo.Daily));
+                        Assert.False(remove.gameObject.activeInHierarchy);
+                        Assert.True(System.Array.Exists(parent.GetComponentsInChildren<UnityEngine.UI.Text>(),l=>l.text==text["ads.removed"]));
+                    }
                 });
             }finally{model.Config.ads.interstitials=previous;}
         }
