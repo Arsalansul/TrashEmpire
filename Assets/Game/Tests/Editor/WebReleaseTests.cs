@@ -72,6 +72,27 @@ namespace TrashEmpire.Tests
         }
 
         [Test]
+        public void ItchPresetDisablesPaymentsAndAdsAndClearsStaleProviders()
+        {
+            var current = new[] { "GAME", "YANDEX", "PAY_YANDEX", "ADS_YANDEX", "ADS_TEST", "ADS_ITCH", "PAY_ITCH" };
+            var itch = StoreBuildWindow.SelectSymbols(current, StoreBuildWindow.Store.Itch);
+            CollectionAssert.AreEqual(new[] { "GAME", "ITCH", "PAY_NONE", "ADS_NONE" }, itch);
+            Assert.True(StoreBuildWindow.MatchesStore(itch, StoreBuildWindow.Store.Itch));
+            Assert.False(StoreBuildWindow.MatchesStore(new[] { "ITCH", "PAY_NONE" }, StoreBuildWindow.Store.Itch));
+            Assert.False(StoreBuildWindow.MatchesStore(new[] { "ITCH", "PAY_NONE", "ADS_NONE", "ADS_TEST" }, StoreBuildWindow.Store.Itch));
+            CollectionAssert.AreEqual(itch, StoreBuildWindow.SelectSymbols(itch, StoreBuildWindow.Store.Itch));
+            CollectionAssert.AreEqual(new[] { "GAME", "YANDEX" },
+                StoreBuildWindow.SelectSymbols(itch, StoreBuildWindow.Store.Yandex));
+        }
+
+        [Test]
+        public void YandexKeepsIndependentProviderSettings()
+        {
+            var current = new[] { "GAME", "PAY_YANDEX", "ADS_NONE", "YANDEX" };
+            CollectionAssert.AreEqual(current, StoreBuildWindow.SelectSymbols(current, StoreBuildWindow.Store.Yandex));
+        }
+
+        [Test]
         public void WebArchiveHasIndexAndAddressablesAtRoot()
         {
             var root = Directory.CreateDirectory(Path.Combine(mount, "release")).FullName;

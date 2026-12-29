@@ -26,7 +26,7 @@ namespace TrashEmpire.Editor
         static void Open()
         {
             var window = GetWindow<StoreBuildWindow>("Trash Empire");
-            window.minSize = new Vector2(330, 180);
+            window.minSize = new Vector2(410, 180);
         }
 
         internal static string NextVersion(string current, Increment change)
@@ -45,8 +45,23 @@ namespace TrashEmpire.Editor
             }
         }
 
-        internal static string[] SelectSymbols(string[] current, Store store) =>
-            current.Where(s => !Symbols.Contains(s)).Append(Symbols[(int)store]).ToArray();
+        static readonly string[] ItchDefines = { "ITCH", "PAY_NONE", "ADS_NONE" };
+        static readonly string[] Providers = { "PAY_YANDEX", "PAY_ITCH", "ADS_YANDEX", "ADS_ITCH", "ADS_TEST" };
+
+        internal static string[] SelectSymbols(string[] current, Store store)
+        {
+            var other = current.Where(s => !Symbols.Contains(s));
+            if (store == Store.Itch)
+                return other.Except(Providers).Except(ItchDefines).Concat(ItchDefines).ToArray();
+
+            // Clear only the overrides installed by the itch preset when leaving it.
+            if (current.Contains("ITCH"))
+                other = other.Except(ItchDefines);
+            return other.Append(Symbols[(int)store]).ToArray();
+        }
+
+        internal static bool MatchesStore(string[] current, Store store) =>
+            current.OrderBy(s => s).SequenceEqual(SelectSymbols(current, store).OrderBy(s => s));
 
         static string Output(Store store, string version) =>
             $"Builds/trash-empire-{version}-web-{store.ToString().ToLowerInvariant()}-release";
@@ -81,7 +96,8 @@ namespace TrashEmpire.Editor
                 foreach (Store store in Enum.GetValues(typeof(Store)))
                 {
                     string label = store == Store.Itch ? "itch.io" : "Yandex Games";
-                    if (!GUILayout.Button($"Build {label} + ZIP  ({Symbols[(int)store]})")) continue;
+                    string defines = store == Store.Itch ? string.Join(", ", ItchDefines) : Symbols[(int)store];
+                    if (!GUILayout.Button($"Build {label} + ZIP  ({defines})")) continue;
                     increment = Increment.Patch;
                     Queue(store, version);
                     GUIUtility.ExitGUI();
@@ -126,7 +142,7 @@ namespace TrashEmpire.Editor
             if (EditorApplication.isPlayingOrWillChangePlaymode || EditorUtility.scriptCompilationFailed ||
                 EditorUserBuildSettings.activeBuildTarget != BuildTarget.WebGL ||
                 PlayerSettings.bundleVersion != fields[1] ||
-                !current.Where(Symbols.Contains).SequenceEqual(new[] { Symbols[(int)store] }))
+                !MatchesStore(current, store))
                 throw new BuildFailedException("Web build cancelled because the project settings changed or compilation failed.");
             Build(store, fields[2]);
         }
