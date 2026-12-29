@@ -220,6 +220,16 @@ namespace TrashEmpire
             if(Hint==null) Set(Job.Wait,"scrap.tow",plan.Yard(0,plan.towLane));
         }
 
+        public int FlightReward=>!State.aircraftContract ? plan.aircraftContractReward :
+            State.agreedFlightReward>0 ? State.agreedFlightReward : plan.legacyContractReward;
+        public bool ClaimFlight()
+        {
+            Guide();
+            if(!Enabled || job!=Job.PayContract) return false;
+            Complete();
+            return true;
+        }
+
         public void Act()
         {
             Guide();
@@ -275,14 +285,16 @@ namespace TrashEmpire
                 case Job.Hangar:if(!AtAirport)return;s.scrapStep=0;break;
                 case Job.AcceptContract:
                     if(s.scrapStep!=0 || Freight.Pending || DeparturePending) return;
+                    s.agreedFlightReward=plan.aircraftContractReward;
                     s.aircraftContract=true;
                     s.planeMask=0;
                     break;
                 case Job.PayContract:
+                    income=FlightReward;
+                    s.agreedFlightReward=0;
                     s.aircraftContract=false;
                     s.rewards.flights++;
                     s.requests.Record(RequestKind.Flight);
-                    income=plan.aircraftContractReward;
                     break;
                 case Job.Finish:
                     if(s.airportRestored || Freight.Pending) return;

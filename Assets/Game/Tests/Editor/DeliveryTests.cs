@@ -174,6 +174,10 @@ namespace TrashEmpire.Tests
             TripState.position = plan.Point(0);
             TripState.Arrive(plan,yard,model);
             Assert.AreEqual(plan.repeatBonus,model.Cash);
+            Assert.AreEqual(plan.repeatBonus,TripState.pendingBackhaul);
+            Assert.False(TripState.ConsumeBackhaul(TripState.completed-1));
+            Assert.True(TripState.ConsumeBackhaul(TripState.completed));
+            Assert.False(TripState.ConsumeBackhaul(TripState.completed));
             Assert.AreEqual(plan.glass,yard.factory.pendingGlass);
         }
 

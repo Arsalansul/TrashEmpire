@@ -1,0 +1,93 @@
+using System;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace TrashEmpire
+{
+    internal sealed partial class HudMenus
+    {
+        bool OffersDouble(ClaimVideo kind)=>store?.ads?.CanDouble(kind)==true;
+
+        void RewardButtons(RectTransform parent,ClaimVideo kind,int amount,Func<bool> claim,
+            Action refresh,float x,float y,float width,float height,string key="jobs.claim")
+        {
+            bool video=OffersDouble(kind);
+            float normal=video ? width*.45f : width;
+            float left=x-width*.5f;
+            void Finish(){
+                Close();
+                refresh?.Invoke();
+            }
+            var take=ui.Button(parent,HudFactory.Center,left+normal*.5f,y,normal,height,()=>{
+                if(store?.ads?.Busy==true || !claim()) return;
+                Finish();
+            });
+            int font=height<50?17:20;
+            ui.Label(take,text.Format(key,amount),0,0,normal-9,height-4,font);
+
+            if(video) VideoButton(parent,kind,amount,claim,Finish,left+normal+6,y,width-normal-6,height);
+        }
+
+        void VideoButton(RectTransform parent,ClaimVideo kind,int amount,Func<bool> claim,Action finish,
+            float left,float y,float extra,float height)
+        {
+            int font=height<50?17:20;
+            Text caption=null;
+            var watch=ui.Button(parent,HudFactory.Center,left+extra*.5f,y,extra,height,()=>{
+                var current=overlay;
+                var blocker=ui.Rect(current,"Reward video",HudFactory.Center,0,0,0,0);
+                blocker.anchorMin=Vector2.zero;
+                blocker.anchorMax=Vector2.one;
+                blocker.gameObject.AddComponent<Image>().color=new Color(0,0,0,.65f);
+                store.ads.Double(kind,amount,claim,result=>{
+                    if(blocker) UnityEngine.Object.Destroy(blocker.gameObject);
+                    if(!current || current!=overlay || !IsOpen) return;
+                    if(result==AdResult.Rewarded){ finish(); return; }
+                    // The original claim remains available even if the SDK fails or the video is skipped.
+                    caption.text=text["ads.skip"];
+                    caption.transform.parent.GetComponent<Button>().interactable=false;
+                });
+            },Glyph.Plate);
+            caption=ui.Label(watch,(store.ads.IsTest?"TEST ":"")+text.Format(kind==ClaimVideo.Backhaul?"ads.backhaul":"ads.double",amount*2,amount),
+                0,0,extra-8,height-4,font);
+            caption.color=Gold;
+        }
+
+        public void FlightReward()
+        {
+            var card=Window(text["scrap.airport"],Glyph.Coin);
+            ui.Label(card,text["ads.contract"],0,15,504,92,24);
+            RewardButtons(card,ClaimVideo.Airport,salvage.FlightReward,salvage.ClaimFlight,null,0,-100,528,72);
+        }
+
+        bool RemovalOption(RectTransform card)
+        {
+            if(store?.ads==null) return false;
+            if(store.State.noInterstitials){
+                ui.Label(card,text["ads.removed"],-110,-206,300,60,19).color=Mint;
+                return true;
+            }
+            if(!store.ads.InterstitialsEnabled) return false;
+            string id=store.Plan.removeAdsId;
+            string price=store.payments.Price(id);
+            if(string.IsNullOrEmpty(price)) return false;
+            var option=ui.Button(card,HudFactory.Center,-110,-206,308,63,()=>{
+                Close();
+                var panel=Window(text["ads.remove"],Glyph.Gear);
+                var description=ui.Label(panel,text["ads.terms"],0,12,520,110,22);
+                var buy=ui.Button(panel,HudFactory.Center,0,-105,438,70,()=>{
+                    if(store.payments.Busy || store.State.noInterstitials) return;
+                    var current=overlay;
+                    store.payments.Buy(id,store,result=>{
+                        if(!current || current!=overlay || !IsOpen) return;
+                        if(store.State.noInterstitials){Close(); Settings();}
+                        else description.text=text[result==PurchaseResult.Cancelled?"store.cancel":"store.failed"];
+                    });
+                });
+                ui.Label(buy,text.Format("store.buy",price),0,0,412,64,25);
+            });
+            ui.Label(option,text["ads.remove"],0,0,290,50,22);
+            return true;
+        }
+    }
+}

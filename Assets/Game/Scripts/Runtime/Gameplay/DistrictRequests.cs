@@ -18,8 +18,8 @@ namespace TrashEmpire
         [Min(1)] public int cooldownSeconds=240;
         [Min(.1f)] public float attentionSeconds=.9f;
         [Range(0,.2f)] public float attentionScale=.12f;
-        public RequestTerms street=new(12,40), park=new(10,60), blocks=new(4,100), bales=new(5,100),
-            trip=new(1,200), glass=new(12,150), crates=new(3,150), cars=new(2,350), flight=new(1,500);
+        public RequestTerms street=new(12,40), park=new(10,60), blocks=new(4,80), bales=new(5,80),
+            trip=new(1,160), glass=new(12,120), crates=new(3,120), cars=new(2,280), flight=new(1,400);
 
         internal RequestTerms Terms(RequestKind kind)=>kind switch {
             RequestKind.Street=>street, RequestKind.Park=>park, RequestKind.Blocks=>blocks,

@@ -1526,6 +1526,34 @@ MonoBehaviour:
     m_Localized: "Save the {0}"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815735600
+    m_Localized: "Ad ×2 · ${0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735601
+    m_Localized: "No bonus"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735602
+    m_Localized: "Contract complete! Collect your pay or double it by watching an ad."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735603
+    m_Localized: "Remove ads"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735604
+    m_Localized: "Interstitial ads disabled"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735605
+    m_Localized: "One purchase permanently removes interstitial ads. Rewarded videos remain optional."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735610
+    m_Localized: "Ad ×2 · Backhaul bonus ${1} → ${0}"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815734111
     m_Localized: "Airport open! First departure"
     m_Metadata:

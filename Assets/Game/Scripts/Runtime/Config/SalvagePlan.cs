@@ -11,7 +11,7 @@ namespace TrashEmpire
         [Min(1)] public int trips=3, admission=5000, flightsCost=24000, requiredCars=3;
         [Min(1)] public int tireReward=200, metalReward=600, aircraftReward=8000;
         [Min(1)] public int restorationCost=3500, rareInterval=3;
-        [Min(1)] public int aircraftContractReward=4000;
+        [Min(1)] public int aircraftContractReward=3000, legacyContractReward=4000;
         public float spacing=7;
         [Header("Scrapyard animation")]
         [Min(1)] public int haulerCost=3000;

@@ -1574,6 +1574,34 @@ MonoBehaviour:
     m_Localized: "Спаси объект · {0}"
     m_Metadata:
       m_Items: []
+  - m_Id: 1933097815735600
+    m_Localized: "Видео ×2 · ${0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735601
+    m_Localized: "Без бонуса"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735602
+    m_Localized: "Контракт выполнен! Забери оплату или удвой её за просмотр рекламы."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735603
+    m_Localized: "Отключить рекламу"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735604
+    m_Localized: "Межстраничная реклама отключена"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735605
+    m_Localized: "Разовая покупка навсегда отключает рекламу между игровыми событиями. Видео за награды останутся по желанию."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1933097815735610
+    m_Localized: "Видео ×2 · Премия за обратный груз ${1} → ${0}"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1933097815734111
     m_Localized: "Аэропорт открыт! Первый вылет"
     m_Metadata:

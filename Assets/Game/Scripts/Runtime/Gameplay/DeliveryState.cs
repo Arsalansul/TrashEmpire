@@ -12,6 +12,14 @@ namespace TrashEmpire
         public int loaded, completed, waypoint;
         public bool backhaul, offered;
         public int agreedBonus;
+        public int pendingBackhaul;
+
+        public bool ConsumeBackhaul(int trip)
+        {
+            if(phase!=Trip.Available || trip!=completed || pendingBackhaul<=0) return false;
+            pendingBackhaul=0;
+            return true;
+        }
 
         // Loading saves predating repeat rewards keep their original payout.
         public int Bonus(DeliveryPlan p) => phase == Trip.Available
@@ -25,6 +33,7 @@ namespace TrashEmpire
         public void Accept(DeliveryPlan p, bool collect)
         {
             if (phase != Trip.Available) return;
+            pendingBackhaul = 0;
             agreedBonus = Bonus(p);
             backhaul = completed == 0 || collect;
             position = p.Point(0);
@@ -83,6 +92,7 @@ namespace TrashEmpire
                 {
                     yard.boxes += p.cardboard;
                     yard.factory.pendingGlass += p.glass;
+                    pendingBackhaul=arrivalBonus;
                     model.ContractIncome(arrivalBonus);
                 }
                 else model.ParkChanged();

@@ -9,9 +9,11 @@ namespace TrashEmpire
         [Min(0)] public float firstSeconds=300, cooldownSeconds=300;
         [Min(1)] public float timeoutSeconds=120;
         [Min(1)] public int rewardSeconds=180;
+        [Min(0)] public float claimCooldownSeconds=0;
         public bool interstitials;
     }
 
+    internal enum ClaimVideo { Daily, Rank, Request, Airport, Backhaul }
     internal enum AdFormat { Rewarded, Interstitial }
     internal enum AdResult { Rewarded, Closed, Failed, Unavailable, Timeout }
 
@@ -19,6 +21,7 @@ namespace TrashEmpire
     internal interface IAdAdapter
     {
         string Provider { get; }
+        bool SupportsInterstitials { get; }
         bool Ready(AdFormat format,string placement);
         void Show(AdFormat format,string placement,Action<AdResult> finished);
     }
@@ -44,6 +47,7 @@ namespace TrashEmpire
     internal sealed class DisabledAds : IAdAdapter
     {
         public string Provider { get; }
+        public bool SupportsInterstitials=>false;
         public DisabledAds(string name)=>Provider=name;
         public bool Ready(AdFormat format,string placement)=>false;
         public void Show(AdFormat format,string placement,Action<AdResult> finished)=>finished(AdResult.Unavailable);
@@ -53,6 +57,7 @@ namespace TrashEmpire
     internal sealed class EditorAds : IAdAdapter
     {
         public string Provider=>"TEST";
+        public bool SupportsInterstitials=>true;
         public bool Ready(AdFormat format,string placement)=>true;
         public void Show(AdFormat format,string placement,Action<AdResult> finished)=>
             finished(format==AdFormat.Rewarded?AdResult.Rewarded:AdResult.Closed);
@@ -83,17 +88,42 @@ namespace TrashEmpire
 
         bool Ready(AdFormat format,string placement)=>!disposed && !Busy && park.Running &&
             State.activeSeconds>=Plan.firstSeconds && State.adCooldown<=0 && adapter.Ready(format,placement);
+        public bool InterstitialsEnabled=>Plan.interstitials && adapter.SupportsInterstitials && !State.noInterstitials;
+        static string Placement(ClaimVideo kind)=>kind switch {
+            ClaimVideo.Daily=>"double_daily", ClaimVideo.Rank=>"double_rank",
+            ClaimVideo.Request=>"double_request", ClaimVideo.Airport=>"double_airport",
+            ClaimVideo.Backhaul=>"double_backhaul",
+            _=>throw new ArgumentOutOfRangeException(nameof(kind))
+        };
+
+        public bool CanDouble(ClaimVideo kind)=>!disposed && !Busy && park.Running &&
+            State.activeSeconds>=Plan.firstSeconds && State.claimCooldown<=0 &&
+            adapter.Ready(AdFormat.Rewarded,Placement(kind));
+
+        public void Double(ClaimVideo kind,int amount,Func<bool> claim,Action<AdResult> done)
+        {
+            if(amount<=0 || !CanDouble(kind)){ done(AdResult.Unavailable); return; }
+            string placement=Placement(kind);
+            Start(AdFormat.Rewarded,placement,done,()=>{
+                // Each claim consumes its own entitlement before paying the matching bonus.
+                if(!claim()) return false;
+                model.ContractIncome(amount,placement);
+                State.claimCooldown=Plan.claimCooldownSeconds;
+                return true;
+            });
+        }
+
         public bool CanWalk=>State.walk<=0 && Ready(AdFormat.Rewarded,Walk);
         public void WalkVideo(Action<AdResult> done){
             if(!CanWalk){done(AdResult.Unavailable);return;}
-            Start(AdFormat.Rewarded,Walk,done);
+            Start(AdFormat.Rewarded,Walk,done,()=>{ State.Add(0,Plan.rewardSeconds); return true; });
         }
         public void Interstitial(string placement,Action<AdResult> done){
-            if(!Plan.interstitials || !Ready(AdFormat.Interstitial,placement)){done(AdResult.Unavailable);return;}
+            if(!InterstitialsEnabled || !Ready(AdFormat.Interstitial,placement)){done(AdResult.Unavailable);return;}
             Start(AdFormat.Interstitial,placement,done);
         }
 
-        void Start(AdFormat format,string placement,Action<AdResult> done){
+        void Start(AdFormat format,string placement,Action<AdResult> done,Func<bool> grant=null){
             int current=++ticket;
             save?.Flush();
             Busy=true;
@@ -106,7 +136,7 @@ namespace TrashEmpire
                 if(result==AdResult.Rewarded && format!=AdFormat.Rewarded) result=AdResult.Closed;
                 if(result==AdResult.Closed || result==AdResult.Rewarded){
                     State.adCooldown=Plan.cooldownSeconds;
-                    if(result==AdResult.Rewarded) State.Add(0,Plan.rewardSeconds);
+                    if(result==AdResult.Rewarded && !grant()) result=AdResult.Failed;
                     model.ParkChanged();
                     save?.Flush();
                 }

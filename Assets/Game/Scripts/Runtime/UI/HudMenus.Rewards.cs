@@ -37,14 +37,11 @@ namespace TrashEmpire
                 ui.Label(tile.transform,claimed?text["rewards.taken"]:text.Format("cash",p.Daily(i)),0,-31,100,29,18)
                     .color=claimed ? Mint : Gold;
             }
-            ui.Label(card,text["rewards.keep"],-148,7,462,50,18);
+            bool video=ready && OffersDouble(ClaimVideo.Daily);
+            ui.Label(card,text["rewards.keep"],video?-237:-148,7,video?300:462,50,18);
             if(ready){
-                var claim=ui.Button(card,HudFactory.Center,235,6,282,54,()=>{
-                    if(!state.ClaimDay(model,CityUpkeep.Now)) return;
-                    Close();
-                    Rewards();
-                });
-                ui.Label(claim,text.Format("jobs.claim",p.Daily(today)),0,0,272,48,21);
+                RewardButtons(card,ClaimVideo.Daily,p.Daily(today),
+                    ()=>state.ClaimDay(model,CityUpkeep.Now),Rewards,video?150:235,6,video?464:282,54);
             } else {
                 rewardClock=ui.Label(card,"",235,6,298,48,18);
                 rewardClock.color=Gold;
@@ -67,13 +64,13 @@ namespace TrashEmpire
             Goal(1,"jobs.Cars",state.cars,t.cars);
             Goal(2,"jobs.Flight",state.flights,t.flights);
             Goal(3,"rewards.requests",state.requests,t.requests);
-            var rank=ui.Button(card,HudFactory.Center,0,-193,464,56,()=>{
-                if(!state.ClaimRank(model,yard.State.airportRestored)) return;
-                Close();
-                Rewards();
-            });
-            rank.GetComponent<Button>().interactable=state.Ready(t);
-            ui.Label(rank,text.Format("rewards.promote",t.payout),0,0,444,48,21);
+            if(state.Ready(t))
+                RewardButtons(card,ClaimVideo.Rank,t.payout,()=>state.ClaimRank(model,yard.State.airportRestored),
+                    Rewards,0,-193,712,56,"rewards.promote");
+            else {
+                var rank=ui.Icon(card,Glyph.Plate,0,-193,464,56);
+                ui.Label(rank.transform,text.Format("rewards.promote",t.payout),0,0,444,48,21).color=Color.gray;
+            }
         }
     }
 }

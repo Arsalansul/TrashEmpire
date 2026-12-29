@@ -9,6 +9,7 @@ namespace TrashEmpire
         [Min(1)] public int walkCost=120, plantCost=180, crewCost=150, seconds=180;
         [Min(1)] public float walk=1.5f, plant=2, crew=1.5f;
         [Min(1)] public int purse=1000, safe=5000, starter=2000;
+        public string removeAdsId="remove_interstitials";
         public string purseId="coins_small", safeId="coins_large", starterId="starter";
         public string Id(int i)=>i==3?purseId:i==4?safeId:starterId;
         public int Cost(int i)=>i==0?walkCost:i==1?plantCost:crewCost;
@@ -20,7 +21,8 @@ namespace TrashEmpire
     internal sealed class BoostState
     {
         public float walk, plant, crew, activeSeconds, adCooldown;
-        public bool starter;
+        public bool starter, noInterstitials;
+        public float claimCooldown;
         public float Left(int i)=>i==0?walk:i==1?plant:crew;
         public void Add(int i,float seconds){
             if(i==0) walk+=seconds;
@@ -29,6 +31,7 @@ namespace TrashEmpire
         }
         public void Tick(float dt){
             activeSeconds+=dt;
+            claimCooldown=Math.Max(0,claimCooldown-dt);
             adCooldown=Math.Max(0,adCooldown-dt);
             walk=Math.Max(0,walk-dt);
             plant=Math.Max(0,plant-dt);
@@ -58,6 +61,11 @@ namespace TrashEmpire
         }
         public bool Grant(string id){
             if(string.IsNullOrWhiteSpace(id)) return false;
+            if(id==Plan.removeAdsId){
+                State.noInterstitials=true;
+                model.ParkChanged();
+                return true;
+            }
             for(int i=3;i<=5;i++){
                 if(Plan.Id(i)!=id) continue;
                 if(i==5){

@@ -466,8 +466,9 @@ namespace TrashEmpire.Tests
             Assert.Fail($"Airport unreachable: {s.vehicles} vehicles, {model.Cash} cash, {session.Hint}");
         }
 
-        [Test]
-        public void SalvageGatesAndSectionPaymentsSurviveReload()
+        [TestCase(false)]
+        [TestCase(true)]
+        public void SalvageGatesAndSectionPaymentsSurviveReload(bool rewarded)
         {
             var p=city.config.salvage;
             city.salvageGate=Point(p.gateX).gameObject;
@@ -529,12 +530,25 @@ namespace TrashEmpire.Tests
             Assert.True(yard.State.aircraftContract);
             Work();
             yard.Restore(JsonUtility.FromJson<Workshop>(JsonUtility.ToJson(yard.State)));
-            for(int i=0;i<12;i++) Work();
+            Assert.AreEqual(p.aircraftContractReward,session.FlightReward);
+            for(int i=0;i<11;i++) Work();
+            if(rewarded){
+                session.Guide();
+                city.worker.position=session.Target;
+                park.Capture().running=true;
+                model.Boosts.Tick(model.Config.ads.firstSeconds);
+                var fake=new VideoStub();
+                using var ads=new AdService(fake,model,park,null);
+                ads.Double(ClaimVideo.Airport,session.FlightReward,session.ClaimFlight,_=>{});
+                fake.complete(AdResult.Rewarded);
+                fake.complete(AdResult.Rewarded);
+                Assert.False(session.ClaimFlight());
+            }else Work();
             Assert.False(yard.State.aircraftContract);
             Assert.True(yard.State.airportRestored);
             Assert.False(session.DeparturePending);
             session.Act();
-            Assert.AreEqual(cash+p.aircraftContractReward,model.Cash);
+            Assert.AreEqual(cash+(rewarded?2:1)*p.aircraftContractReward,model.Cash);
             Assert.AreEqual(1,yard.State.rewards.flights);
         }
 
@@ -733,6 +747,57 @@ namespace TrashEmpire.Tests
         [TestCase(false,true)]
         public void StorePanelActionsFitLandscape(bool paymentsEnabled,bool boosters)
         {
+            string name=boosters?"boosters":paymentsEnabled?"store-check":"store-off";
+            RenderMenu(name,(ui,parent,play,cam)=>{
+                var store=new StoreService(model,new Payments(paymentsEnabled?new EditorPayments():new DisabledPayments(),yard,null));
+                var text=new GameText(city.config,new CityStorage());
+                model.ContractIncome(2480);
+                var menus=new HudMenus(store,null,ui,parent,play,cam,model,null,text,yard,null,null,upkeep,null,null,null);
+                if(boosters) menus.Boosters(); else menus.Store();
+                Canvas.ForceUpdateCanvases();
+                Assert.AreEqual(boosters || paymentsEnabled?4:1,parent.GetComponentsInChildren<UnityEngine.UI.Button>().Length);
+                var card=parent.Find(boosters?"Overlay/Boosters":"Overlay/Store") as RectTransform;
+                Assert.LessOrEqual(card.rect.width*card.localScale.x,parent.rect.width);
+            });
+        }
+
+        [TestCase("requests",true)]
+        [TestCase("rewards",true)]
+        [TestCase("settings",true)]
+        [TestCase("requests",false)]
+        [TestCase("settings",false)]
+        public void VideoOffersRespectProviderAvailability(string menu,bool available)
+        {
+            var previous=model.Config.ads.interstitials;
+            try{
+                model.Config.ads.interstitials=true;
+                park.Capture().running=true;
+                model.Boosts.Tick(model.Config.ads.firstSeconds);
+                var s=yard.State;
+                s.airportRestored=true;
+                s.rewards.cars=s.rewards.requests=s.rewards.flights=s.rewards.trips=20;
+                for(int i=0;i<DistrictRequests.Areas;i++){
+                    s.requests.Issue(i,plan.requests,false,0);
+                    var job=s.requests.slots[i];
+                    job.progress=job.goal;
+                }
+                using var ads=new AdService(available?new VideoStub():new DisabledAds("None"),model,park,null);
+                var store=new StoreService(model,new Payments(new EditorPayments(),yard,null),ads);
+                var text=new GameText(city.config,new CityStorage());
+                RenderMenu(menu+(available?"-ads":"-none"),(ui,parent,play,cam)=>{
+                    var menus=new HudMenus(store,null,ui,parent,play,cam,model,play,text,yard,null,null,upkeep,null,null,null);
+                    if(menu=="requests") menus.Requests();
+                    else if(menu=="settings") menus.Settings();
+                    else menus.Rewards();
+                    var labels=parent.GetComponentsInChildren<UnityEngine.UI.Text>();
+                    int offers=System.Array.FindAll(labels,l=>l.text.Contains("×2") || l.text==text["ads.remove"]).Length;
+                    Assert.AreEqual(!available?0:menu=="requests"?7:menu=="settings"?1:2,offers);
+                });
+            }finally{model.Config.ads.interstitials=previous;}
+        }
+
+        void RenderMenu(string name,System.Action<HudFactory,RectTransform,RectTransform,Camera> draw)
+        {
             var cam=root.AddComponent<Camera>();
             var rt=RenderTexture.GetTemporary(960,640,24);
             var previous=RenderTexture.active;
@@ -747,21 +812,14 @@ namespace TrashEmpire.Tests
                 using var ui=new HudFactory(new YardAudio());
                 var parent=(RectTransform)canvas.transform;
                 var play=ui.Rect(parent,"Play",HudFactory.Center,0,0,100,100);
-                var store=new StoreService(model,new Payments(paymentsEnabled?new EditorPayments():new DisabledPayments(),yard,null));
-                var text=new GameText(city.config,new CityStorage());
-                model.ContractIncome(2480);
                 Canvas.ForceUpdateCanvases();
-                var menus=new HudMenus(store,null,ui,parent,play,cam,model,null,text,yard,null,null,upkeep,null,null,null);
-                if(boosters) menus.Boosters(); else menus.Store();
+                draw(ui,parent,play,cam);
                 Canvas.ForceUpdateCanvases();
-                Assert.AreEqual(boosters || paymentsEnabled?4:1,canvas.GetComponentsInChildren<UnityEngine.UI.Button>().Length);
-                var card=parent.Find(boosters?"Overlay/Boosters":"Overlay/Store") as RectTransform;
-                Assert.LessOrEqual(card.rect.width*card.localScale.x,parent.rect.width);
                 cam.Render();
                 RenderTexture.active=rt;
                 image.ReadPixels(new Rect(0,0,960,640),0,0);
                 image.Apply();
-                System.IO.File.WriteAllBytes(boosters?"Temp/boosters.png":paymentsEnabled?"Temp/store-check.png":"Temp/store-off.png",image.EncodeToPNG());
+                System.IO.File.WriteAllBytes("Temp/"+name+".png",image.EncodeToPNG());
             } finally {
                 cam.targetTexture=null;
                 RenderTexture.active=previous;
@@ -800,8 +858,68 @@ namespace TrashEmpire.Tests
         {
             public System.Action<AdResult> complete;
             public string Provider=>"fake";
+            public bool SupportsInterstitials=>true;
             public bool Ready(AdFormat format,string placement)=>true;
             public void Show(AdFormat format,string placement,System.Action<AdResult> done)=>complete=done;
+        }
+
+        [Test]
+        public void ClaimVideoOnlyDoublesConfirmedUnclaimedRewards()
+        {
+            park.Capture().running=true;
+            model.Boosts.Tick(model.Config.ads.firstSeconds);
+            var fake=new VideoStub();
+            using var ads=new AdService(fake,model,park,null);
+            var s=yard.State;
+            var p=model.Config.rewards;
+            bool Daily()=>s.rewards.ClaimDay(model,100000);
+            ads.Double(ClaimVideo.Daily,p.day1,Daily,_=>{});
+            fake.complete(AdResult.Closed);
+            Assert.Zero(model.Cash);
+            Assert.True(s.rewards.DailyReady(model,100000));
+            ads.Double(ClaimVideo.Daily,p.day1,Daily,_=>{});
+            fake.complete(AdResult.Rewarded);
+            fake.complete(AdResult.Rewarded);
+            Assert.AreEqual(2*p.day1,model.Cash);
+            Assert.Zero(model.Boosts.walk);
+            Assert.False(Daily());
+            model.Boosts.Tick(model.Config.ads.claimCooldownSeconds);
+            ads.Double(ClaimVideo.Daily,p.day1,Daily,_=>{});
+            fake.complete(AdResult.Rewarded);
+            Assert.AreEqual(2*p.day1,model.Cash);
+            s.airportRestored=true;
+            s.requests.Issue(6,plan.requests,false,0);
+            s.requests.Record(RequestKind.Flight);
+            ads.Double(ClaimVideo.Request,plan.requests.flight.reward,()=>s.ClaimRequest(6,model,10),_=>{});
+            fake.complete(AdResult.Rewarded);
+            Assert.AreEqual(1,s.rewards.requests);
+            Assert.AreEqual(2*(p.day1+plan.requests.flight.reward),model.Cash);
+            Assert.False(s.ClaimRequest(6,model,11));
+        }
+
+        [Test]
+        public void RemovalPersistsAndStillAllowsVoluntaryVideo()
+        {
+            park.Capture().running=true;
+            var fake=new VideoStub();
+            var previous=model.Config.ads.interstitials;
+            using var ads=new AdService(fake,model,park,null);
+            try{
+                model.Config.ads.interstitials=true;
+                var payments=new Payments(new EditorPayments(),yard,null);
+                var store=new StoreService(model,payments,ads);
+                model.Boosts.Tick(model.Config.ads.firstSeconds);
+                Assert.True(ads.InterstitialsEnabled);
+                payments.Buy(store.Plan.removeAdsId,store,result=>Assert.AreEqual(PurchaseResult.Granted,result));
+                yard.Restore(JsonUtility.FromJson<Workshop>(JsonUtility.ToJson(yard.State)));
+                Assert.True(store.State.noInterstitials);
+                Assert.False(ads.InterstitialsEnabled);
+                ads.Interstitial("test",r=>Assert.AreEqual(AdResult.Unavailable,r));
+                Assert.IsNull(fake.complete);
+                Assert.True(ads.CanDouble(ClaimVideo.Daily));
+                Assert.True(ads.CanWalk);
+                Assert.Zero(model.Cash);
+            }finally{model.Config.ads.interstitials=previous;}
         }
 
         [Test]

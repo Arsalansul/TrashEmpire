@@ -194,6 +194,7 @@ namespace TrashEmpire
             salvageButton=ui.Button(play,new Vector2(.5f,0),0,84,372,76,() =>
             {
                 if (salvage.Price>0 && !salvage.Enabled) menus.EastRequirements(salvage.Inside);
+                else if(salvage.Enabled && salvage.Hint=="air.pay" && store.ads.CanDouble(ClaimVideo.Airport)) menus.FlightReward();
                 else if(salvage.CanRestore) menus.Collection(salvage.Section/4);
                 else salvage.Act();
             });
@@ -675,7 +676,7 @@ namespace TrashEmpire
                 lastAirport=salvage.AtAirport;
                 district.text=text[lastAirport?"scrap.airport":"scrap.yard"];
                 DrawProgress(Mathf.Clamp01((float)lastDone/salvage.Required));
-                task.text=prompt is "air.offer" or "air.pay" ? text.Format(prompt,model.Config.salvage.aircraftContractReward) : text[prompt];
+                task.text=prompt is "air.offer" or "air.pay" ? text.Format(prompt,salvage.FlightReward) : text[prompt];
                 cargoHint.enabled=true;
                 bottleHint.enabled=false;
                 salvageLabel.text=salvage.Price<=0 ? task.text :

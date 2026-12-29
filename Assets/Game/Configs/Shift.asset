@@ -165,7 +165,8 @@ MonoBehaviour:
     aircraftReward: 8000
     restorationCost: 3500
     rareInterval: 3
-    aircraftContractReward: 4000
+    aircraftContractReward: 3000
+    legacyContractReward: 4000
     spacing: 7
     stripSeconds: 1.15
     haulerCost: 3000
@@ -272,6 +273,7 @@ MonoBehaviour:
     cooldownSeconds: 300
     timeoutSeconds: 120
     rewardSeconds: 180
+    claimCooldownSeconds: 0
     interstitials: 0
   development:
     first: 700
@@ -296,6 +298,7 @@ MonoBehaviour:
     purseId: coins_small
     safeId: coins_large
     starterId: starter
+    removeAdsId: remove_interstitials
   rewards:
     day1: 25
     day2: 40
@@ -314,13 +317,13 @@ MonoBehaviour:
       attentionScale: 0.12
       street: {goal: 12, reward: 40}
       park: {goal: 10, reward: 60}
-      blocks: {goal: 4, reward: 100}
-      bales: {goal: 5, reward: 100}
-      trip: {goal: 1, reward: 200}
-      glass: {goal: 12, reward: 150}
-      crates: {goal: 3, reward: 150}
-      cars: {goal: 2, reward: 350}
-      flight: {goal: 1, reward: 500}
+      blocks: {goal: 4, reward: 80}
+      bales: {goal: 5, reward: 80}
+      trip: {goal: 1, reward: 160}
+      glass: {goal: 12, reward: 120}
+      crates: {goal: 3, reward: 120}
+      cars: {goal: 2, reward: 280}
+      flight: {goal: 1, reward: 400}
     tutorialSeconds: 600
     litterSlots: 18
     litterCycle: 000000000300000002000000000000000000000000000000

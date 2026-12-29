@@ -16,7 +16,9 @@ namespace TrashEmpire
         string Provider { get; }
         string Price(string product);
         void Buy(string product,Action<PurchaseResult,Receipt> complete);
+        // Include owned permanent items at launch, even after a local save reset.
         void Recover(Action<Receipt> outstanding);
+        // Only consume consumable SKUs. Permanent entitlements stay owned on the platform.
         void Acknowledge(Receipt receipt);
     }
 

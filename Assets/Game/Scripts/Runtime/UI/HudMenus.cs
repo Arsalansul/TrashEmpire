@@ -155,26 +155,23 @@ namespace TrashEmpire
                 int area=i;
                 waits[i]=null;
                 var row=ui.Icon(card,Glyph.Plate,0,88-i*50,800,49).rectTransform;
-                ui.Label(row,text[i<5?"civic.area"+i:i==5?"scrap.yard":"scrap.airport"],-295,0,194,42,19);
                 var job=upkeep.Requests.slots[i];
+                bool video=job?.Ready==true && OffersDouble(ClaimVideo.Request);
+                ui.Label(row,text[i<5?"civic.area"+i:i==5?"scrap.yard":"scrap.airport"],video?-309:-295,0,video?165:194,42,19);
                 if(job==null || job.goal==0){
                     if(job!=null && job.next>now)
                         waits[i]=ui.Label(row,"",84,0,548,42,19);
                     else ui.Label(row,text["jobs.lock"+i],84,0,548,42,18).color=Color.gray;
                     continue;
                 }
-                ui.Label(row,text["jobs."+job.kind],-43,0,298,42,19);
-                ui.Label(row,job.progress+"/"+job.goal,162,0,107,42,20).color=job.Ready ? Mint : Color.white;
+                ui.Label(row,text["jobs."+job.kind],video?-107:-43,0,video?228:298,42,19);
+                ui.Label(row,job.progress+"/"+job.goal,video?50:162,0,video?80:107,42,20).color=job.Ready ? Mint : Color.white;
                 if(!job.Ready){
                     ui.Label(row,text.Format("cash",job.reward),302,0,160,42,20).color=Gold;
                     continue;
                 }
-                var claim=ui.Button(row,HudFactory.Center,302,0,176,46,()=>{
-                    if(!yard.State.ClaimRequest(area,model,CityUpkeep.Now)) return;
-                    Close();
-                    Requests();
-                });
-                ui.Label(claim,text.Format("jobs.claim",job.reward),0,0,166,40,18);
+                RewardButtons(row,ClaimVideo.Request,job.reward,
+                    ()=>yard.State.ClaimRequest(area,model,CityUpkeep.Now),Requests,video?242:302,0,video?296:176,46);
             }
             UpdateRequests(now,false);
         }
@@ -432,12 +429,12 @@ namespace TrashEmpire
         void VolumeRow(RectTransform card, string key, float y, float gain, System.Action<float> apply)
         {
             ui.Label(card,text[key],-172,y,138,44,24);
-            var percent = ui.Label(card,"",201,y,82,44,23);
-            var row = ui.Rect(card,key,HudFactory.Center,40,y,272,58);
+            var percent = ui.Label(card,"",215,y,88,44,23);
+            var row = ui.Rect(card,key,HudFactory.Center,30,y,254,58);
             row.gameObject.AddComponent<Image>().color = Color.clear;
-            ui.Rect(row,"Track",HudFactory.Center,0,0,248,10).gameObject.AddComponent<Image>().color =
+            ui.Rect(row,"Track",HudFactory.Center,0,0,224,10).gameObject.AddComponent<Image>().color =
                 new Color32(10,20,51,255);
-            var rail = ui.Rect(row,"Rail",HudFactory.Center,0,0,248,10);
+            var rail = ui.Rect(row,"Rail",HudFactory.Center,0,0,224,10);
             var fill = ui.Rect(rail,"Fill",HudFactory.Center,0,0,0,0);
             fill.gameObject.AddComponent<Image>().color = new Color32(123,236,91,255);
             var handle = ui.Icon(rail,Glyph.Circle,0,0,34,24);
@@ -489,8 +486,9 @@ namespace TrashEmpire
                 Settings();
             }, sound: Sound.Toggle);
             ui.Label(tutorial, text[model.Tutorial.Enabled ? "coach.disable" : "coach.enable"], 0, 0, 400, 49, 26);
-            var resume = ui.Button(card, HudFactory.Center, 0, -206, 414, 63, Close);
-            ui.Label(resume, text["resume"], 0, 0, 390, 49, 30);
+            bool removal=RemovalOption(card);
+            var resume = ui.Button(card,HudFactory.Center,removal?158:0,-206,removal?212:414,63,Close);
+            ui.Label(resume,text["resume"],0,0,removal?198:390,49,removal?22:30);
         }
 
         public void CarouselObjective()
@@ -770,6 +768,11 @@ namespace TrashEmpire
             {
                 var direct = ui.Button(card,HudFactory.Center,0,-122,490,63,()=>Accept(false));
                 ui.Label(direct,text.Format("order.direct",delivery.Value),0,0,470,58,25);
+                var trip=delivery.State;
+                int number=trip.completed;
+                if(trip.pendingBackhaul>0 && OffersDouble(ClaimVideo.Backhaul))
+                    VideoButton(card,ClaimVideo.Backhaul,trip.pendingBackhaul,()=>trip.ConsumeBackhaul(number),
+                        ()=>{ Close(); Order(); },-335,-192,670,56);
             }
         }
     }
