@@ -16,7 +16,18 @@ namespace TrashEmpire.Editor
             var path = Path.Combine(report.summary.outputPath, "index.html");
             var html = File.ReadAllText(path);
             var updated = EnableSync(html);
+#if YANDEX || ADS_YANDEX || PAY_YANDEX
+            updated = EnableYandex(updated);
+#endif
             if (updated != html) File.WriteAllText(path, updated);
+        }
+
+        internal static string EnableYandex(string html)
+        {
+            const string sdk = "<script src=\"/sdk.js\"></script>";
+            if (html.Contains(sdk)) return html;
+            if (!html.Contains("</head>")) throw new BuildFailedException("Web template has no head for Yandex SDK.");
+            return html.Replace("</head>", sdk + "\n  </head>");
         }
 
         internal static string EnableSync(string html)

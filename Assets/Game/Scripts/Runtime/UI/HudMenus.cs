@@ -48,9 +48,19 @@ namespace TrashEmpire
             this.joystick = joystick;
         }
 
+        System.Action refreshCatalog;
+        public void RefreshCatalog()
+        {
+            if(refreshCatalog==null || store.payments.LoadingCatalog) return;
+            var redraw=refreshCatalog;
+            Close();
+            redraw();
+        }
+
         public void Close()
         {
             if (!IsOpen) return;
+            refreshCatalog=null;
             rewardClock=null;
             showingRequests=false;
             if (projects.Preview>=0) projects.Show(-1);
@@ -457,6 +467,7 @@ namespace TrashEmpire
         public void Settings()
         {
             var card = Window(text["settings"], Glyph.Gear);
+            if(store?.payments?.LoadingCatalog==true) refreshCatalog=Settings;
             card.sizeDelta = new Vector2(580,560);
             foreach (RectTransform child in card)
                 if (child.anchorMax == HudFactory.Center) child.anchoredPosition += Vector2.up*94;

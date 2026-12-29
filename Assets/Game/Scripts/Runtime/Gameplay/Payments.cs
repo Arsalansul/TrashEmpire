@@ -14,6 +14,7 @@ namespace TrashEmpire
     internal interface IPaymentAdapter
     {
         string Provider { get; }
+        bool LoadingCatalog { get; }
         string Price(string product);
         void Buy(string product,Action<PurchaseResult,Receipt> complete);
         // Include owned permanent items at launch, even after a local save reset.
@@ -25,13 +26,13 @@ namespace TrashEmpire
     internal class DisabledPayments : IPaymentAdapter
     {
         public virtual string Provider=>"none";
+        public bool LoadingCatalog=>false;
         public virtual string Price(string product)=>null;
         public virtual void Buy(string product,Action<PurchaseResult,Receipt> complete)
             =>complete(PurchaseResult.Unavailable,default);
         public virtual void Recover(Action<Receipt> outstanding){}
         public virtual void Acknowledge(Receipt receipt){}
     }
-    internal sealed class YandexPayments : DisabledPayments { public override string Provider=>"yandex"; }
     internal sealed class ItchPayments : DisabledPayments { public override string Provider=>"itch"; }
 
 #if UNITY_EDITOR
@@ -43,31 +44,6 @@ namespace TrashEmpire
             =>complete(PurchaseResult.Granted,new Receipt(product,Guid.NewGuid().ToString("N")));
     }
 #endif
-    internal static class PaymentBindings
-    {
-        public static IPaymentAdapter Create()
-        {
-#if (YANDEX && ITCH) || (PAY_YANDEX && PAY_ITCH)
-#error Select only one payment provider
-#endif
-#if PAY_NONE
-            return new DisabledPayments();
-#elif PAY_YANDEX
-            return new YandexPayments();
-#elif PAY_ITCH
-            return new ItchPayments();
-#elif YANDEX
-            return new YandexPayments();
-#elif ITCH
-            return new ItchPayments();
-#elif UNITY_EDITOR
-            return new EditorPayments();
-#else
-            return new DisabledPayments();
-#endif
-        }
-    }
-
     internal interface IPurchaseInventory
     {
         bool Grant(string product);
@@ -79,6 +55,7 @@ namespace TrashEmpire
         readonly Playground yard;
         readonly ShiftSave save;
         public bool Busy { get; private set; }
+        public bool LoadingCatalog=>adapter.LoadingCatalog;
         public string Price(string id)=>adapter.Price(id);
         public Payments(IPaymentAdapter adapter,Playground yard,ShiftSave save)
         {

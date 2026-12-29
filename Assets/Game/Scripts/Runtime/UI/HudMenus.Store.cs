@@ -13,6 +13,7 @@ namespace TrashEmpire
         void ShowOffers(bool boosters)
         {
             Open();
+            if(!boosters && store.payments.LoadingCatalog) refreshCatalog=Store;
             overlay.gameObject.AddComponent<Image>().color=new Color(.01f,.02f,.09f,.72f);
             // Sample the shared header and one row from the original 1536 x 1024 artwork.
             const int header=114, split=544;

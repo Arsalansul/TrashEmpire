@@ -87,7 +87,7 @@ namespace TrashEmpire.Tests
         public void StoreSwitchPreservesOtherSymbolsAndIncrementsVersion()
         {
             var symbols = StoreBuildWindow.SelectSymbols(new[] { "ITCH", "GAME" }, StoreBuildWindow.Store.Yandex);
-            CollectionAssert.AreEqual(new[] { "GAME", "YANDEX" }, symbols);
+            CollectionAssert.AreEqual(new[] { "GAME", "YANDEX", "PAY_YANDEX", "ADS_YANDEX" }, symbols);
             Assert.AreEqual("1.2.4", StoreBuildWindow.NextVersion("1.2.3", StoreBuildWindow.Increment.Patch));
             Assert.AreEqual("1.3.0", StoreBuildWindow.NextVersion("1.2.3", StoreBuildWindow.Increment.Minor));
             Assert.AreEqual("2.0.0", StoreBuildWindow.NextVersion("1.2.3", StoreBuildWindow.Increment.Major));
@@ -103,15 +103,21 @@ namespace TrashEmpire.Tests
             Assert.False(StoreBuildWindow.MatchesStore(new[] { "ITCH", "PAY_NONE" }, StoreBuildWindow.Store.Itch));
             Assert.False(StoreBuildWindow.MatchesStore(new[] { "ITCH", "PAY_NONE", "ADS_NONE", "ADS_TEST" }, StoreBuildWindow.Store.Itch));
             CollectionAssert.AreEqual(itch, StoreBuildWindow.SelectSymbols(itch, StoreBuildWindow.Store.Itch));
-            CollectionAssert.AreEqual(new[] { "GAME", "YANDEX" },
+            CollectionAssert.AreEqual(new[] { "GAME", "YANDEX", "PAY_YANDEX", "ADS_YANDEX" },
                 StoreBuildWindow.SelectSymbols(itch, StoreBuildWindow.Store.Yandex));
         }
 
         [Test]
-        public void YandexKeepsIndependentProviderSettings()
+        public void YandexReplacesDisabledProvidersAndLoadsSdkOnce()
         {
             var current = new[] { "GAME", "PAY_YANDEX", "ADS_NONE", "YANDEX" };
-            CollectionAssert.AreEqual(current, StoreBuildWindow.SelectSymbols(current, StoreBuildWindow.Store.Yandex));
+            var preset=StoreBuildWindow.SelectSymbols(current, StoreBuildWindow.Store.Yandex);
+            CollectionAssert.AreEqual(new[] { "GAME", "YANDEX", "PAY_YANDEX", "ADS_YANDEX" },preset);
+            Assert.True(StoreBuildWindow.MatchesStore(preset, StoreBuildWindow.Store.Yandex));
+            Assert.False(StoreBuildWindow.MatchesStore(current, StoreBuildWindow.Store.Yandex));
+            string html=WebSaveSync.EnableYandex("<head></head>");
+            StringAssert.Contains("src=\"/sdk.js\"",html);
+            Assert.AreEqual(html,WebSaveSync.EnableYandex(html));
         }
 
         [Test]

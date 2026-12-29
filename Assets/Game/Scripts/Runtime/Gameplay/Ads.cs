@@ -27,24 +27,6 @@ namespace TrashEmpire
         void Show(AdFormat format,string placement,Action<AdResult> finished);
     }
 
-    internal static class AdBindings
-    {
-        public static IAdAdapter Create(){
-#if (ADS_YANDEX && ADS_ITCH) || (ADS_NONE && (ADS_YANDEX || ADS_ITCH || ADS_TEST)) || (ADS_TEST && (ADS_YANDEX || ADS_ITCH))
-#error Select only one ADS provider
-#endif
-#if ADS_YANDEX
-            return new DisabledAds("Yandex");
-#elif ADS_ITCH
-            return new DisabledAds("itch.io");
-#elif UNITY_EDITOR && ADS_TEST
-            return new EditorAds();
-#else
-            return new DisabledAds("None");
-#endif
-        }
-    }
-
     internal sealed class DisabledAds : IAdAdapter
     {
         public string Provider { get; }

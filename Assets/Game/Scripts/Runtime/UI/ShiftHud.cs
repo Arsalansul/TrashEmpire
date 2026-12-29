@@ -114,6 +114,7 @@ namespace TrashEmpire
 
         public void UpdateRequests()
         {
+            menus.RefreshCatalog();
             UpdateBoosts();
             AnimateRequests();
             long now=CityUpkeep.Now;

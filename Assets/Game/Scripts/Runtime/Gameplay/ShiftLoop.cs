@@ -43,6 +43,8 @@ namespace TrashEmpire
         float nextPickup, nextSale;
 
         DamageView damageView;
+        readonly IGamePlatform platform;
+        bool platformPaused;
         readonly StoreService store;
         readonly InterstitialPolicy interstitials;
         int openDistricts;
@@ -58,9 +60,10 @@ namespace TrashEmpire
             interstitials.AtBreak(point);
         }
         [VContainer.Inject]
-        public ShiftLoop(InterstitialPolicy interstitials,StoreService store,AirportView airport, AirportOpening firstFlight, SalvageSession salvage, SalvageAnimation salvageAnimation, WorldAudio world, CityNavigation navigation, ProjectOpening opening, PedestrianSystem pedestrians, CityUpkeep upkeep, GameText text, ShiftFeedback feedback, ShiftFinale finale, DeliverySession delivery, FactorySession factory, MarketSession market, ShiftAudio audio, Playground yard, ParkSession park, ShiftSave save, DistrictView district, ConveyorView conveyor, CityShift scene, ShiftConfig config, ShiftModel model, BottleField field,
+        public ShiftLoop(IGamePlatform platform,InterstitialPolicy interstitials,StoreService store,AirportView airport, AirportOpening firstFlight, SalvageSession salvage, SalvageAnimation salvageAnimation, WorldAudio world, CityNavigation navigation, ProjectOpening opening, PedestrianSystem pedestrians, CityUpkeep upkeep, GameText text, ShiftFeedback feedback, ShiftFinale finale, DeliverySession delivery, FactorySession factory, MarketSession market, ShiftAudio audio, Playground yard, ParkSession park, ShiftSave save, DistrictView district, ConveyorView conveyor, CityShift scene, ShiftConfig config, ShiftModel model, BottleField field,
             PlayerDriver player, AssistantDriver assistant, CollectorView avatar, ShiftHud hud, IShiftInput input)
         {
+            this.platform=platform;
             this.interstitials=interstitials;
             this.store=store;
             this.airport=airport;
@@ -136,6 +139,7 @@ namespace TrashEmpire
 
         public void Dispose()
         {
+            if(platformPaused) AudioListener.pause=false;
             damageView?.Dispose();
             text.Changed -= feedback.Translate;
             model.Changed -= feedback.OnChanged;
@@ -158,8 +162,15 @@ namespace TrashEmpire
 
         bool AdvanceShift()
         {
-            if (store.ads.Busy) { store.ads.Tick(); player.CancelDrag(); return false; }
-            if (save.Suspended) return false;
+            if(!save.Suspended) platform.Poll();
+            if(store.ads.Busy){ store.ads.Tick(); player.CancelDrag(); return false; }
+            bool pause=platform.Paused || store.payments.Busy;
+            if(platformPaused!=pause){
+                platformPaused=pause;
+                AudioListener.pause=pause;
+                if(pause) save.Flush();
+            }
+            if (save.Suspended || pause){ player.CancelDrag(); return false; }
             hud.UpdateRequests();
             audio.UpdateMenu(hud.IsOpen);
             if (opening.Tick(Time.deltaTime,input.PausePressed))

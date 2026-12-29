@@ -18,8 +18,7 @@ namespace TrashEmpire.Editor
 
         const string PendingKey = "TrashEmpire.PendingWebBuild";
         static readonly NamedBuildTarget Web = NamedBuildTarget.WebGL;
-        static readonly string[] Symbols = Enum.GetNames(typeof(Store))
-            .Select(name => name.ToUpperInvariant()).ToArray();
+        static readonly string[] YandexDefines = { "YANDEX", "PAY_YANDEX", "ADS_YANDEX" };
         Increment increment;
 
         [MenuItem("Tools/Trash Empire/Build Web")]
@@ -50,14 +49,8 @@ namespace TrashEmpire.Editor
 
         internal static string[] SelectSymbols(string[] current, Store store)
         {
-            var other = current.Where(s => !Symbols.Contains(s));
-            if (store == Store.Itch)
-                return other.Except(Providers).Except(ItchDefines).Concat(ItchDefines).ToArray();
-
-            // Clear only the overrides installed by the itch preset when leaving it.
-            if (current.Contains("ITCH"))
-                other = other.Except(ItchDefines);
-            return other.Append(Symbols[(int)store]).ToArray();
+            var preset = store == Store.Itch ? ItchDefines : YandexDefines;
+            return current.Except(Providers).Except(ItchDefines).Except(YandexDefines).Concat(preset).ToArray();
         }
 
         internal static bool MatchesStore(string[] current, Store store) =>
@@ -96,7 +89,7 @@ namespace TrashEmpire.Editor
                 foreach (Store store in Enum.GetValues(typeof(Store)))
                 {
                     string label = store == Store.Itch ? "itch.io" : "Yandex Games";
-                    string defines = store == Store.Itch ? string.Join(", ", ItchDefines) : Symbols[(int)store];
+                    string defines = string.Join(", ", store == Store.Itch ? ItchDefines : YandexDefines);
                     if (!GUILayout.Button($"Build {label} + ZIP  ({defines})")) continue;
                     increment = Increment.Patch;
                     Queue(store, version);

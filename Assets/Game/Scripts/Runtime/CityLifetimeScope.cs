@@ -16,6 +16,42 @@ namespace TrashEmpire
             gameplayCamera = sceneCamera;
         }
 
+        static void RegisterPlatform(IContainerBuilder builder,StorePlan plan)
+        {
+#if (YANDEX && ITCH) || (PAY_YANDEX && PAY_ITCH) || (PAY_NONE && (PAY_YANDEX || PAY_ITCH))
+#error Select only one store and one payment provider
+#endif
+#if (ADS_YANDEX && ADS_ITCH) || (ADS_NONE && (ADS_YANDEX || ADS_ITCH || ADS_TEST)) || (ADS_TEST && (ADS_YANDEX || ADS_ITCH))
+#error Select only one ADS provider
+#endif
+#if UNITY_WEBGL && !UNITY_EDITOR && (YANDEX || PAY_YANDEX || ADS_YANDEX)
+#if PAY_YANDEX || (YANDEX && !PAY_NONE && !PAY_ITCH)
+            var sdk=YandexSdk.Start(true);
+            builder.RegisterInstance<IPaymentAdapter>(new YandexPayments(sdk,plan));
+#else
+            var sdk=YandexSdk.Start(false);
+            builder.RegisterInstance<IPaymentAdapter>(new DisabledPayments());
+#endif
+            builder.RegisterInstance<IGamePlatform>(sdk);
+#else
+            builder.RegisterInstance<IGamePlatform>(new LocalPlatform());
+#if PAY_ITCH || (ITCH && !PAY_NONE)
+            builder.RegisterInstance<IPaymentAdapter>(new ItchPayments());
+#elif UNITY_EDITOR && !PAY_NONE
+            builder.RegisterInstance<IPaymentAdapter>(new EditorPayments());
+#else
+            builder.RegisterInstance<IPaymentAdapter>(new DisabledPayments());
+#endif
+#endif
+#if UNITY_WEBGL && !UNITY_EDITOR && ADS_YANDEX
+            builder.RegisterInstance<IAdAdapter>(new YandexAds(sdk));
+#elif UNITY_EDITOR && ADS_TEST
+            builder.RegisterInstance<IAdAdapter>(new EditorAds());
+#else
+            builder.RegisterInstance<IAdAdapter>(new DisabledAds("None"));
+#endif
+        }
+
         protected override void Configure(IContainerBuilder builder)
         {
             var scene = GetComponent<CityShift>();
@@ -46,8 +82,7 @@ namespace TrashEmpire
             builder.RegisterInstance(new CityStorage());
             builder.Register<PedestrianSystem>(Lifetime.Singleton);
             builder.Register<CityUpkeep>(Lifetime.Singleton);
-            builder.RegisterInstance<IPaymentAdapter>(PaymentBindings.Create());
-            builder.RegisterInstance<IAdAdapter>(AdBindings.Create());
+            RegisterPlatform(builder,config.store);
             builder.Register<AdService>(Lifetime.Singleton);
             builder.Register<InterstitialPolicy>(Lifetime.Singleton);
             builder.Register<StoreService>(Lifetime.Singleton);
