@@ -300,16 +300,16 @@ MonoBehaviour:
     starterId: starter
     removeAdsId: remove_interstitials
   rewards:
-    day1: 25
-    day2: 40
-    day3: 50
-    day4: 75
-    day5: 100
-    day6: 150
-    day7: 250
-    bronze: {trips: 1, cars: 3, flights: 1, requests: 5, payout: 500}
-    silver: {trips: 2, cars: 5, flights: 2, requests: 10, payout: 1000}
-    gold: {trips: 3, cars: 8, flights: 3, requests: 15, payout: 1500}
+    day1: 20
+    day2: 30
+    day3: 40
+    day4: 60
+    day5: 80
+    day6: 120
+    day7: 200
+    bronze: {trips: 1, cars: 3, flights: 1, requests: 5, payout: 400}
+    silver: {trips: 2, cars: 5, flights: 2, requests: 10, payout: 800}
+    gold: {trips: 3, cars: 8, flights: 3, requests: 15, payout: 1200}
   residents:
     requests:
       cooldownSeconds: 240

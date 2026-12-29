@@ -168,7 +168,7 @@ namespace TrashEmpire.Tests
             TripState.Accept(plan,true);
             float goods = plan.glass*c.trade.sortedGlass +
                 (float)plan.cardboard*c.trade.bale/c.playground.inputPerUnit;
-            Assert.LessOrEqual(TripState.Bonus(plan)+goods,freight*.15f);
+            Assert.LessOrEqual(2*TripState.Bonus(plan)+goods,freight*.15f);
             TripState.phase = Trip.Returning;
             TripState.waypoint = 0;
             TripState.position = plan.Point(0);

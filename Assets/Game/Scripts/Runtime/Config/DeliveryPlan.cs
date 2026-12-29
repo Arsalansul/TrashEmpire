@@ -5,7 +5,7 @@ namespace TrashEmpire
     [CreateAssetMenu(menuName = "Trash Empire/Delivery")]
     public sealed class DeliveryPlan : ScriptableObject
     {
-        [Min(1)] public int crates = 5, bonus = 300, repeatBonus = 100, cardboard = 5, glass = 5;
+        [Min(1)] public int crates = 5, bonus = 300, repeatBonus = 50, cardboard = 5, glass = 5;
         [Min(.01f)] public float scale = .57f, speed = 9, acceleration = 16, steering = 300,
             loadingSeconds = .35f, dockRadius = 2.3f, cameraSize = 11, lookAhead = 4;
         public Vector3 boarding = new(-35.5f,.1f,-20);

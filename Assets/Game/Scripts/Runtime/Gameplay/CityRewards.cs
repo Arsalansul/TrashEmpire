@@ -20,10 +20,10 @@ namespace TrashEmpire
     [Serializable]
     public sealed class RewardPlan
     {
-        [Min(1)] public int day1=25, day2=40, day3=50, day4=75, day5=100, day6=150, day7=250;
-        public RankTerms bronze=new(1,3,1,5,500);
-        public RankTerms silver=new(2,5,2,10,1000);
-        public RankTerms gold=new(3,8,3,15,1500);
+        [Min(1)] public int day1=20, day2=30, day3=40, day4=60, day5=80, day6=120, day7=200;
+        public RankTerms bronze=new(1,3,1,5,400);
+        public RankTerms silver=new(2,5,2,10,800);
+        public RankTerms gold=new(3,8,3,15,1200);
         public RankTerms Terms(int rank)=>rank==0?bronze:rank==1?silver:gold;
         public int Daily(int index)=>index switch {
             0=>day1, 1=>day2, 2=>day3, 3=>day4, 4=>day5, 5=>day6, _=>day7
