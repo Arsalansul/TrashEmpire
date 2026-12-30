@@ -6,6 +6,9 @@ namespace TrashEmpire
     internal sealed class ShiftHud : System.IDisposable
     {
         public Transform Play => play;
+        internal RectTransform ContextPanel { get; set; }
+        internal bool ActionBusy => upkeep.Work>0 || salvage.Busy ||
+            delivery.CanBoard || (delivery.AtDock && delivery.CanOrder);
         internal Rect PlayerBounds { get; private set; }
         public Transform Pack => bag;
         public Transform Money => wallet.transform.parent;
@@ -704,10 +707,12 @@ namespace TrashEmpire
             var player = Rect.MinMaxRect(origin.x-radius-10,origin.y-12,origin.x+radius+10,origin.y+head+10);
             PlayerBounds = player;
             float top = bounds.yMax - (cityPanel.AlertVisible ? 125 : key == null ? 80 : 215);
-            signs.Track(camera,play,delivery.Driving,player,top);
             cityPanel.Track(player,bounds,top,origin,delivery.Driving,worldFeet);
+            var context = upkeep.Work>0 ? cityPanel.RepairPanel : ContextPanel;
+            bool detail = signs.Track(camera,play,delivery.Driving,player,top,context,upkeep.Work>0 || salvage.Busy,bag);
+            cityPanel.AvoidDetail(signs.Detail,play);
             string gateKey = yard.GateHint(out var gatePoint);
-            bool showEntrance = !delivery.Driving && gateKey != null;
+            bool showEntrance = !delivery.Driving && gateKey != null && !detail && !ActionBusy && !context;
             if (entranceSign.gameObject.activeSelf != showEntrance) entranceSign.gameObject.SetActive(showEntrance);
             if (showEntrance)
             {

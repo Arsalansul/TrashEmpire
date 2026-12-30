@@ -181,11 +181,12 @@ namespace TrashEmpire
             noticeTime = 0;
         }
 
-        void MarketInfo()
+        void MarketInfo(bool available)
         {
             bool local = !delivery.Driving && yard.Inside && Vector3.Distance(city.worker.position,
                 model.Config.playground.origin+model.Config.playground.sale) < plan.stationRadius;
-            bool visible = delivery.Driving ? delivery.Position.z >= model.Config.passageEnd : market.Inside || local;
+            bool visible = available && (delivery.Driving ? delivery.Position.z >= model.Config.passageEnd : local ||
+                (market.Inside && Vector3.Distance(city.worker.position,city.marketSale.position)<plan.stationRadius));
             if (tradeInfo.gameObject.activeSelf != visible) tradeInfo.gameObject.SetActive(visible);
             if (!visible) return;
             var status = (delivery.Available,delivery.State.loaded,delivery.State.phase,local,market.Clear);
@@ -242,9 +243,13 @@ namespace TrashEmpire
                 building.localScale = Vector3.Scale(scale,new Vector3(1,Mathf.Max(.05f,rise),1));
                 if (buildTime<=0) { building.localScale = scale; building = null; }
             }
-            MarketInfo();
+            bool busy = hud.ActionBusy;
+            var station = delivery.Driving || busy ? default : StationStatus.Nearby(city,model,yard,factory,conveyor);
+            MarketInfo(!busy && station.Kind == Recipe.None);
             ProductionReadout.PlacePanel(tradeInfo,hud.PlayerBounds,157);
-            readout.Draw(delivery.Driving ? default : StationStatus.Nearby(city,model,yard,factory,conveyor),hud.PlayerBounds);
+            readout.Draw(station,hud.PlayerBounds);
+            hud.ContextPanel = station.Kind != Recipe.None ? readout.Card :
+                tradeInfo.gameObject.activeSelf ? tradeInfo : null;
         }
     }
 }

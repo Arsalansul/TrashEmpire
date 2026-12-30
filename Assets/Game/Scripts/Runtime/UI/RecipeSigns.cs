@@ -51,7 +51,7 @@ namespace TrashEmpire
         readonly CityNavigation nav;
         readonly GameText text;
         readonly ShiftConfig config;
-        readonly RectTransform[] signs;
+        readonly RectTransform[] signs, icons;
         readonly Text[] labels;
         readonly string[] shown;
         readonly Text automatic;
@@ -69,6 +69,7 @@ namespace TrashEmpire
             this.text=text;
             this.config=config;
             signs=new RectTransform[nav.Places.Length];
+            icons=new RectTransform[signs.Length];
             labels=new Text[signs.Length];
             marker=ui.Icon(play,Glyph.Circle,0,0,76,49).rectTransform;
             marker.GetComponent<Image>().color=new Color32(70,255,133,75);
@@ -77,6 +78,16 @@ namespace TrashEmpire
             for(int i=0;i<signs.Length;i++)
             {
                 var p=nav.Places[i];
+                var icon=icons[i]=ui.Icon(play,Glyph.Navy,0,0,46,46).rectTransform;
+                icon.GetComponent<Image>().color=HudFactory.Glass;
+                var glyph=p.Id switch {
+                    Stop.Crusher=>Glyph.Crusher, Stop.Press=>Glyph.Press, Stop.Sorter=>Glyph.Sorter,
+                    Stop.Molder=>Glyph.Mold, Stop.Depot or Stop.Dock=>Glyph.Truck,
+                    Stop.Carousel=>Glyph.Carousel, Stop.Festival=>Glyph.Party,
+                    Stop.Fountain=>Glyph.Fountain, _=>Glyph.Coin
+                };
+                ui.Icon(icon,glyph,0,0,34,34);
+                icon.gameObject.SetActive(false);
                 bool press=p.Id==Stop.Press;
                 var panel=signs[i]=ui.Icon(play,Glyph.Plate,0,0,186,press ? 116 : 81).rectTransform;
                 if(p.Id==Stop.Carousel){
@@ -160,7 +171,10 @@ namespace TrashEmpire
             return at;
         }
 
-        public void Track(Camera camera,RectTransform play,bool driving,Rect player, float top)
+        public RectTransform Detail { get; private set; }
+
+        public bool Track(Camera camera,RectTransform play,bool driving,Rect player,float top,
+            RectTransform context,bool busy,RectTransform bag)
         {
             bool board=!driving && delivery.CanBoard;
             bool offer=!driving && delivery.CanOrder;
@@ -172,14 +186,15 @@ namespace TrashEmpire
                 crate.anchoredPosition=new Vector2(0,board || offer ? 32 : 15);
                 signs[depot].sizeDelta=new Vector2(186,board || offer ? 118 : 81);
             }
-            bool focusDepot=board || (offer && delivery.AtDock);
+            bool focusDepot=!busy && (board || (offer && delivery.AtDock));
             int nearest=focusDepot ? depot : -1;
             float best=config.recipeRange*config.recipeRange;
-            for(int i=0;!focusDepot && !driving && i<signs.Length;i++)
+            for(int i=0;!focusDepot && !driving && !busy && !context && i<signs.Length;i++)
             {
                 var p=nav.Places[i];
                 float distance=(nav.Player-nav.Interaction(p)).sqrMagnitude;
-                if (distance>=best || nav.Locked(p)!=null) continue;
+                if (distance>=best || nav.Locked(p)!=null || nav.Broken(p)) continue;
+                if(nav.Action(p)==null && p.Id!=Stop.Carousel && nav.Selected!=p) continue;
                 nearest=i;
                 best=distance;
             }
@@ -189,11 +204,7 @@ namespace TrashEmpire
             {
                 var sign=signs[i];
                 var p=nav.Places[i];
-                // Only the nearby interaction needs a floating card. Keep the route marker
-                // and the depot controls available while a delivery is in progress.
-                bool visible=i==nearest && !driving && nav.Locked(p)==null &&
-                    (!nav.Broken(p) || p.Id==Stop.Molder) &&
-                    (focusDepot || nav.Action(p)!=null || p.Id==Stop.Carousel || nav.Selected==p);
+                bool visible=i==nearest && !driving;
                 if(sign.gameObject.activeSelf!=visible) sign.gameObject.SetActive(visible);
                 if(!visible) continue;
                 RectTransformUtility.ScreenPointToLocalPointInRectangle(play,
@@ -224,6 +235,38 @@ namespace TrashEmpire
                 }
             }
             if (marker.gameObject.activeSelf!=highlight) marker.gameObject.SetActive(highlight);
+            Detail=nearest>=0 ? signs[nearest] : context;
+            Rect reserved=PanelBounds(Detail,play);
+            // Let the player see the next stop before entering its interaction range.
+            var inventory=PanelBounds(bag,play);
+            float iconRange=config.recipeRange*1.75f;
+            for(int i=0;i<icons.Length;i++){
+                var p=nav.Places[i];
+                var icon=icons[i];
+                bool nearby=!driving && i!=nearest && nav.Locked(p)==null && !nav.Broken(p) &&
+                    (nav.Player-p.At).sqrMagnitude<=iconRange*iconRange;
+                if(nearby){
+                    var screen=camera.WorldToScreenPoint(p.At+Vector3.up*config.recipeHeight);
+                    RectTransformUtility.ScreenPointToLocalPointInRectangle(play,screen,null,out var at);
+                    var box=new Rect(at-Vector2.one*26,Vector2.one*52);
+                    nearby=screen.z>0 && box.yMax<=top && box.yMin>=bounds.yMin+110 &&
+                        box.xMin>=bounds.xMin+84 && box.xMax<=bounds.xMax-12 &&
+                        !box.Overlaps(player) && !box.Overlaps(reserved) && !box.Overlaps(inventory);
+                    for(int j=0;nearby && j<i;j++)
+                        if(icons[j].gameObject.activeSelf && (icons[j].anchoredPosition-at).sqrMagnitude<52*52) nearby=false;
+                    if(nearby) icon.anchoredPosition=at;
+                }
+                if(icon.gameObject.activeSelf!=nearby) icon.gameObject.SetActive(nearby);
+            }
+            return nearest>=0;
+        }
+
+        internal static Rect PanelBounds(RectTransform panel,RectTransform play)
+        {
+            if(!panel || !panel.gameObject.activeInHierarchy) return new Rect(-10000,-10000,0,0);
+            Vector2 size=panel.rect.size*panel.localScale.x;
+            Vector2 at=play.InverseTransformPoint(panel.position);
+            return new Rect(at-size*.5f,size);
         }
     }
 }

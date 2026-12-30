@@ -15,11 +15,11 @@ namespace TrashEmpire
         readonly Image dot;
         readonly int[] order=new int[ResidentState.Areas];
         readonly Camera camera;
-        readonly Text[] markers = new Text[ResidentState.Areas];
-        readonly Text[] instructions = new Text[ResidentState.Areas];
+        readonly RectTransform[] markers = new RectTransform[ResidentState.Areas];
         readonly Image[] zones = new Image[ResidentState.Areas];
         readonly RepairIndicator repair;
         readonly DistrictAlerts alerts;
+        public RectTransform RepairPanel => repair.Panel;
         public bool AlertVisible=>alerts.Visible;
         public void Dispose()
         {
@@ -27,10 +27,6 @@ namespace TrashEmpire
             repair.Dispose();
             alerts.Dispose();
         }
-        readonly int[] countdown=new int[ResidentState.Areas];
-        readonly string[] damage = new string[ResidentState.Areas];
-        readonly Color alert = HudFactory.Brick;
-        readonly Color concern = HudFactory.Ochre;
         readonly Color calm = HudFactory.Pine;
         (int area, int level, string locale, int failures,int trend,int risks,int clock,bool broken) last;
 
@@ -48,10 +44,9 @@ namespace TrashEmpire
                 zones[i]=ui.Icon(play,Glyph.Circle,0,0,1,1);
                 zones[i].transform.SetAsFirstSibling();
                 zones[i].gameObject.SetActive(false);
-                var badge=ui.Button(play,HudFactory.Center,0,0,232,74,()=>menus.Repair(index),Glyph.Plate);
-                markers[i] = ui.Label(badge,"",0,15,218,27,18);
-                instructions[i]=ui.Label(badge,"",0,-14,198,25,16);
-                markers[i].color = alert;
+                var badge=markers[i]=ui.Button(play,HudFactory.Center,0,0,54,54,()=>menus.Repair(index),Glyph.Navy);
+                badge.GetComponent<Image>().color=HudFactory.Glass;
+                ui.Icon(badge,Glyph.Wrench,0,0,39,39);
                 badge.gameObject.SetActive(false);
             }
             repair=new RepairIndicator(ui,play,text);
@@ -83,7 +78,7 @@ namespace TrashEmpire
             repair.Track(city,bounds,top,feet,driving);
             for (int i = 0; i < markers.Length; i++)
             {
-                var badge = (RectTransform)markers[i].transform.parent;
+                var badge = markers[i];
                 if (!zones[i].gameObject.activeSelf) continue;
                 var site=city.Site(i);
                 var center=camera.WorldToScreenPoint(site);
@@ -112,6 +107,21 @@ namespace TrashEmpire
             }
         }
 
+        public void AvoidDetail(RectTransform detail,RectTransform play)
+        {
+            if(!detail) return;
+            var occupied=RecipeSigns.PanelBounds(detail,play);
+            foreach(var badge in markers){
+                if(!badge.gameObject.activeSelf) continue;
+                var rect=RecipeSigns.PanelBounds(badge,play);
+                if(!occupied.Overlaps(rect)) continue;
+                float above=occupied.yMax+rect.height*.5f+6;
+                float below=occupied.yMin-rect.height*.5f-6;
+                badge.anchoredPosition=new Vector2(rect.center.x,
+                    above+rect.height*.5f<play.rect.yMax-140 ? above : below);
+            }
+        }
+
         public void Tick(int area)
         {
             int open = city.Open;
@@ -129,28 +139,12 @@ namespace TrashEmpire
             {
                 var d=city.State.districts[i];
                 bool broken=i<open && d.broken;
-                var badge = markers[i].transform.parent;
+                var badge = markers[i];
                 bool working=city.Target==i && city.Work>0;
                 bool visible=broken && !working;
                 if(badge.gameObject.activeSelf!=visible) badge.gameObject.SetActive(visible);
                 if(zones[i].gameObject.activeSelf!=broken) zones[i].gameObject.SetActive(broken);
-                if(!broken){
-                    damage[i]=null;
-                    continue;
-                }
-                zones[i].color=working ? new Color(0,1,.85f,.16f) : new Color(1,.48f,.03f,.42f);
-                if(working) continue;
-
-                string keyDamage=d.ruined?"decay.ruins":city.Damage(i);
-                int left=d.ruined?Mathf.CeilToInt(city.Duration(i)-d.rebuildWork):city.CollapseIn(i);
-                if(left!=countdown[i] || last.locale!=text["civic.title"] || damage[i]!=keyDamage){
-                    countdown[i]=left;
-                    damage[i]=keyDamage;
-                    markers[i].text=text[keyDamage];
-                    instructions[i].text=d.ruined ? text.Format("decay.work",left) :
-                        text.Format("decay.clock",left/60,left%60);
-                    instructions[i].color=concern;
-                }
+                if(broken) zones[i].color=working ? new Color(0,1,.85f,.16f) : new Color(1,.48f,.03f,.42f);
             }
             int local=area<0 || area>=open ? -1 : Mathf.FloorToInt(city.State.districts[area].anger);
             int direction=area<0?0:city.Trend(area);

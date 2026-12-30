@@ -7,6 +7,7 @@ namespace TrashEmpire
     internal sealed class RepairIndicator
     {
         readonly RectTransform root, panel, tool, check;
+        public RectTransform Panel => panel;
         readonly RepairRing ring;
         readonly RectTransform ground;
         readonly Canvas hud;

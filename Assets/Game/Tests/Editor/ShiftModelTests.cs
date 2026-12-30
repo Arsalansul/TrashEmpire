@@ -39,6 +39,25 @@ namespace TrashEmpire.Tests
             Assert.AreEqual(1, restored.EffectsGain);
         }
 
+        [Test]
+        public void DetailBoundsIncludeNestedOffsetAndScale()
+        {
+            var play=new GameObject("Play",typeof(RectTransform)).GetComponent<RectTransform>();
+            try {
+                var root=new GameObject("Feet",typeof(RectTransform)).GetComponent<RectTransform>();
+                root.SetParent(play,false);
+                root.anchoredPosition=new Vector2(15,-30);
+                var card=new GameObject("Repair",typeof(RectTransform)).GetComponent<RectTransform>();
+                card.SetParent(root,false);
+                card.anchoredPosition=new Vector2(200,40);
+                card.sizeDelta=new Vector2(240,80);
+                card.localScale=Vector3.one*.75f;
+                Assert.AreEqual(new Rect(125,-20,180,60),RecipeSigns.PanelBounds(card,play));
+            }
+            finally { UnityEngine.Object.DestroyImmediate(play.gameObject); }
+        }
+
+        [TestCase(392,208,212)]
         [TestCase(392,112,80)]
         [TestCase(423,98,74)]
         public void BottomPanelsClearThePlayerAndReturnWhenFree(float width,float height,float bottom)
@@ -53,7 +72,7 @@ namespace TrashEmpire.Tests
                 var panel = new Rect(at + Vector2.up * area.yMin - scaled/2,scaled);
                 Assert.False(panel.Overlaps(player));
             }
-            Assert.AreEqual(new Vector2(0,bottom),ProductionReadout.PanelPosition(area,new Rect(0,0,100,100),size,bottom).position);
+            Assert.AreEqual(new Vector2(0,bottom),ProductionReadout.PanelPosition(area,new Rect(0,60,100,100),size,bottom).position);
         }
 
         ShiftConfig config;

@@ -7,6 +7,7 @@ namespace TrashEmpire
     {
         readonly GameText text;
         readonly RectTransform card;
+        public RectTransform Card => card;
         readonly HudProgressBar bar;
         readonly Text recipe, quantity, routing;
         readonly Playground yard;
@@ -25,10 +26,11 @@ namespace TrashEmpire
             this.yard = yard;
             this.model = model;
             card = ui.Icon(parent,Glyph.Plate,0,157,392,112,new Vector2(.5f,0)).rectTransform;
-            recipe = ui.Label(card,"",0,29,365,32,22);
-            quantity = ui.Label(card,"",0,-2,359,28,19);
-            bar = new HudProgressBar(ui,card,0,-33);
-            choices = ui.Icon(parent,Glyph.Plate,-212,0,392,104,new Vector2(1,.5f)).rectTransform;
+            var details = ui.Rect(card,"Recipe",new Vector2(.5f,1),0,-56,392,112);
+            recipe = ui.Label(details,"",0,29,365,32,22);
+            quantity = ui.Label(details,"",0,-2,359,28,19);
+            bar = new HudProgressBar(ui,details,0,-33);
+            choices = ui.Rect(card,"Routing",new Vector2(.5f,0),0,51,392,102);
             choices.gameObject.SetActive(false);
             routing = ui.Label(choices,"",0,27,372,35,19);
             for (int i=0;i<labels.Length;i++)
@@ -72,7 +74,11 @@ namespace TrashEmpire
 
         void DrawRouting(bool visible)
         {
-            if (choices.gameObject.activeSelf != visible) choices.gameObject.SetActive(visible);
+            if (choices.gameObject.activeSelf != visible)
+            {
+                choices.gameObject.SetActive(visible);
+                card.sizeDelta = new Vector2(392, visible ? 208 : 112);
+            }
             if (!visible) return;
             var state = yard.State;
             int missing = state.MissingPlastic(model.Config.playground,model);
@@ -100,7 +106,7 @@ namespace TrashEmpire
             DrawRouting(s.Kind == Recipe.Plastic && model.Has(Upgrade.Conveyor));
             if (visible)
             {
-                PlacePanel(card,player,164);
+                PlacePanel(card,player,108 + card.rect.height / 2);
                 var warning = s.Warning(model);
                 bool changed = s.Kind != last.Kind || warning.action != lastAction;
                 if (changed)
