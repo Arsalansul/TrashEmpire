@@ -9,6 +9,8 @@ namespace TrashEmpire
         readonly Camera camera;
         readonly IShiftInput input;
         readonly Playground yard;
+        float lookOffset;
+        bool trackingWest;
         public Vector2 Stick { get; private set; }
 
         [VContainer.Inject]
@@ -109,6 +111,7 @@ namespace TrashEmpire
                 Mathf.Lerp(Mathf.Max(yard.Finished ? config.factory.focusLimit : config.focusLimit,p.z+Mathf.Lerp(config.focusAhead,config.marketLookAhead,market)),p.z+config.focusAhead,blend));
             if (config.salvage.Inside(p))
             {
+                trackingWest = false;
                 camera.transform.position = p + Vector3.forward*config.focusAhead - camera.transform.forward*config.cameraDistance;
                 return;
             }
@@ -119,6 +122,19 @@ namespace TrashEmpire
                 var approach = new Vector2(Mathf.Max(0,p.x + config.halfWidth),p.z - playground.origin.z);
                 float preview = Mathf.SmoothStep(1,0,approach.magnitude / playground.previewRange);
                 focus.x = Mathf.Lerp(focus.x,p.x - playground.previewOffset*(1-blend),preview);
+            }
+            // Filter the sideways framing change at the gate, without delaying player movement.
+            float offset = focus.x - p.x;
+            bool west = playground.previewRange > 0 && p.x < -config.halfWidth + playground.previewRange && blend < 1;
+            lookOffset = west && trackingWest
+                ? Mathf.Lerp(lookOffset, offset, 1 - Mathf.Exp(-10f * dt))
+                : offset;
+            trackingWest = west;
+            if (west)
+            {
+                float edge = Mathf.Min(-config.halfWidth + playground.previewRange - p.x,
+                    p.x - (playground.origin.x + playground.halfSize.x));
+                focus.x = Mathf.Lerp(focus.x, p.x + lookOffset, Mathf.SmoothStep(0, 1, edge / 2f));
             }
             camera.transform.position = focus - camera.transform.forward * config.cameraDistance;
         }

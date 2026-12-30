@@ -7,6 +7,17 @@ namespace TrashEmpire
     {
         readonly StoreService store;
 
+        RectTransform storeShade;
+
+        internal void FitStoreShade()
+        {
+            if (!storeShade) return;
+            // The panel stays inside the safe area. Only the shade reaches the canvas edges.
+            var size = ((RectTransform)root.parent).rect.size;
+            storeShade.offsetMin = -Vector2.Scale(root.anchorMin, size);
+            storeShade.offsetMax = Vector2.Scale(Vector2.one - root.anchorMax, size);
+        }
+
         public void Store()=>ShowOffers(false);
         public void Boosters()=>ShowOffers(true);
 
@@ -14,7 +25,14 @@ namespace TrashEmpire
         {
             Open();
             if(!boosters && store.payments.LoadingCatalog) refreshCatalog=Store;
-            overlay.GetComponent<Image>().color=new Color(.01f,.02f,.09f,.72f);
+            overlay.offsetMin = overlay.offsetMax = Vector2.zero;
+            overlay.GetComponent<Image>().color = Color.clear;
+            storeShade = new GameObject("Store shade", typeof(RectTransform), typeof(Image)).GetComponent<RectTransform>();
+            storeShade.SetParent(overlay, false);
+            storeShade.anchorMin = Vector2.zero;
+            storeShade.anchorMax = Vector2.one;
+            storeShade.GetComponent<Image>().color = new Color(.01f,.02f,.09f,.72f);
+            FitStoreShade();
             var panel=ui.Icon(overlay, UiId.HudMenus_ShowOffers_Panel).rectTransform;
             panel.name=boosters?"Boosters":"Store";
             ui.Icon(panel, UiId.HudMenus_ShowOffers_Plate);

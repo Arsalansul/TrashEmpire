@@ -385,6 +385,7 @@ namespace TrashEmpire
             canvas.scaleFactor = Mathf.Min(area.width / 950f, Mathf.Max(area.width / 1280f, area.height / 720f));
             root.anchorMin = new Vector2(area.xMin / screenWidth, area.yMin / screenHeight);
             root.anchorMax = new Vector2(area.xMax / screenWidth, area.yMax / screenHeight);
+            menus?.FitStoreShade();
             if(quest) FitHud();
         }
 
