@@ -73,18 +73,17 @@ namespace TrashEmpire
             camera.transform.position=Focus-camera.transform.forward*85
                 -units*(camera.transform.right*offset.x+camera.transform.up*offset.y);
 
-            var list=ui.Icon(overlay,Glyph.Ice,portrait ? 0 : width/2,portrait ? -height/2 : 0,
-                portrait ? size.x : 348,portrait ? 450 : 690).rectTransform;
+            var list=ui.Icon(overlay, UiId.NavigationMap_Draw_List, x: portrait ? 0 : width/2, y: portrait ? -height/2 : 0, width: portrait ? size.x : 348, height: portrait ? 450 : 690).rectTransform;
             list.localScale=Vector3.one*scale;
             float top=list.rect.height/2;
-            ui.Icon(list,Glyph.Navy,0,top-33,list.rect.width,66);
-            ui.Label(list,text["nav.title"],-23,top-33,250,45,28).color=Color.white;
-            var exit=ui.Button(list,Vector2.one,-39,-34,54,50,close,Glyph.Coral);
-            ui.Icon(exit,Glyph.Close,0,0,28,28);
-            notice=ui.Label(list,nav.Driving ? text["nav.driving"] :
-                nav.Selected==null ? text["nav.choose"] : text[nav.Selected.Name],0,-top+94,list.rect.width-30,54,19);
-            var reset=ui.Button(list,new Vector2(.5f,0),0,39,268,54,()=>Choose(null));
-            ui.Label(reset,text["nav.auto"],0,0,240,44,22);
+            ui.Icon(list, UiId.NavigationMap_Draw_Navy, y: top-33, width: list.rect.width);
+            ui.Label(list, UiId.NavigationMap_Draw_Navtitle, text["nav.title"], y: top-33).color=Color.white;
+            var exit=ui.Button(list, UiId.NavigationMap_Draw_Exit, close);
+            ui.Icon(exit, UiId.NavigationMap_Draw_Close);
+            notice=ui.Label(list, UiId.NavigationMap_Draw_Notice, nav.Driving ? text["nav.driving"] :
+                nav.Selected==null ? text["nav.choose"] : text[nav.Selected.Name], y: -top+94, width: list.rect.width-30);
+            var reset=ui.Button(list, UiId.NavigationMap_Draw_Reset, ()=>Choose(null));
+            ui.Label(reset, UiId.NavigationMap_Draw_Navauto, text["nav.auto"]);
 
             float rowWidth=portrait ? size.x/2-18 : 322;
             var pins=new Vector2[nav.Places.Length];
@@ -92,8 +91,8 @@ namespace TrashEmpire
             var occupied=new List<Rect>();
             void Reserve(Vector2 point,float w,float h)=>occupied.Add(new Rect(point-new Vector2(w,h)*.5f,new Vector2(w,h)));
             Reserve(player,34,34);
-            ui.Icon(overlay,Glyph.Circle,player.x,player.y,30,30);
-            ui.Icon(overlay,Glyph.Circle,player.x,player.y,21,21).color=good;
+            ui.Icon(overlay, UiId.NavigationMap_Draw_Circle, x: player.x, y: player.y);
+            ui.Icon(overlay, UiId.NavigationMap_Draw_Circle2, x: player.x, y: player.y).color=good;
             for(int i=0;i<nav.Places.Length;i++)
             {
                 var p=nav.Places[i];
@@ -104,15 +103,14 @@ namespace TrashEmpire
                 float x=portrait ? (i%2==0 ? -1 : 1)*size.x/4 : 0;
                 float step=portrait || !city.Festival ? 45 : 41;
                 float y=top-88-(portrait ? i/2 : i)*step;
-                var row=ui.Button(list,HudFactory.Center,x,y,rowWidth,step-1,()=>Choose(p),
-                    nav.Selected==p ? Glyph.Work : Glyph.Plate);
+                var row=ui.Button(list, UiId.NavigationMap_Draw_Row, ()=>Choose(p), glyph: nav.Selected==p ? Glyph.Work : Glyph.Plate, x: x, y: y, width: rowWidth, height: step-1);
                 string mark=(i+1).ToString();
-                ui.Label(row,mark,-rowWidth/2+24,0,36,38,20).color=tint;
-                ui.Label(row,(broken ? "! " : "")+text[p.Name],-32,0,rowWidth-161,39,19).color=tint;
+                ui.Label(row, UiId.NavigationMap_Draw_Label, mark, x: -rowWidth/2+24).color=tint;
+                ui.Label(row, UiId.NavigationMap_Draw_Label2, (broken ? "! " : "")+text[p.Name], width: rowWidth-161).color=tint;
                 if (locked)
-                    ui.Label(row,text["nav.locked"],rowWidth/2-60,0,102,36,16).color=Color.gray;
+                    ui.Label(row, UiId.NavigationMap_Draw_Navlocked, text["nav.locked"], x: rowWidth/2-60).color=Color.gray;
                 else if (broken)
-                    ui.Label(row,text["nav.repair"],rowWidth/2-60,0,102,36,17).color=warning;
+                    ui.Label(row, UiId.NavigationMap_Draw_Navrepair, text["nav.repair"], x: rowWidth/2-60).color=warning;
                 else Goods(row,p,rowWidth/2-58);
 
                 var at=Project(p.At);
@@ -131,14 +129,12 @@ namespace TrashEmpire
                 Reserve(at,pin+4,pin+4);
                 if (at!=origin)
                 {
-                    var line=ui.Rect(overlay,"Leader",HudFactory.Center,(at.x+origin.x)/2,(at.y+origin.y)/2,
-                        (at-origin).magnitude,3);
+                    var line=ui.Rect(overlay, UiId.NavigationMap_Draw_Line, x: (at.x+origin.x)/2, y: (at.y+origin.y)/2, width: (at-origin).magnitude);
                     line.localRotation=Quaternion.Euler(0,0,Vector2.SignedAngle(Vector2.right,at-origin));
-                    line.gameObject.AddComponent<Image>().raycastTarget=false;
+                    line.GetComponent<Image>().raycastTarget=false;
                 }
-                var button=ui.Button(overlay,HudFactory.Center,at.x,at.y,pin,pin,()=>Choose(p),
-                    locked || broken ? Glyph.Plate : Glyph.Navy);
-                ui.Label(button,mark,0,0,pin-3,pin-3,21).color=locked || broken ? tint : Color.white;
+                var button=ui.Button(overlay, UiId.NavigationMap_Draw_Button, ()=>Choose(p), glyph: locked || broken ? Glyph.Plate : Glyph.Navy, x: at.x, y: at.y, width: pin, height: pin);
+                ui.Label(button, UiId.NavigationMap_Draw_Label3, mark, width: pin-3, height: pin-3).color=locked || broken ? tint : Color.white;
             }
 
             void East(bool airport)
@@ -146,7 +142,7 @@ namespace TrashEmpire
                 var point=Project(nav.EastCenter(airport));
                 bool locked=!nav.EastOpen(airport);
                 Reserve(point,150*scale,(locked?72:46)*scale);
-                var button=ui.Button(overlay,HudFactory.Center,point.x,point.y,150*scale,(locked?72:46)*scale,()=>
+                var button=ui.Button(overlay, UiId.NavigationMap_Draw_Button2, ()=>
                 {
                     if(nav.Driving)
                     {
@@ -161,22 +157,22 @@ namespace TrashEmpire
                     }
                     nav.GuideEast(airport);
                     close();
-                },locked ? Glyph.Plate : Glyph.Blue);
-                ui.Label(button,text[airport?"scrap.airport":"scrap.yard"],0,locked?13*scale:0,140*scale,34*scale,18);
-                if(locked) ui.Label(button,text["east.how"],0,-14*scale,140*scale,28*scale,16).color=HudFactory.Ochre;
+                }, glyph: locked ? Glyph.Plate : Glyph.Blue, x: point.x, y: point.y, width: 150*scale, height: (locked?72:46)*scale);
+                ui.Label(button, UiId.NavigationMap_Draw_Scrapairport, text[airport?"scrap.airport":"scrap.yard"], y: locked?13*scale:0, width: 140*scale, height: 34*scale);
+                if(locked) ui.Label(button, UiId.NavigationMap_Draw_Easthow, text["east.how"], y: -14*scale, width: 140*scale, height: 28*scale).color=HudFactory.Ochre;
             }
             East(true);
             East(false);
             var mapBounds=new Rect(center-new Vector2(width,height)*.5f,new Vector2(width,height));
             DistrictNames(mapBounds,occupied);
             float requestWidth=Mathf.Clamp(width-242,130,240);
-            var board=ui.Button(overlay,Vector2.up,requestWidth/2+6,-34,requestWidth,56,requests,Glyph.Work);
-            var title=ui.Label(board,text["jobs.title"],0,0,requestWidth-10,44,20);
+            var board=ui.Button(overlay, UiId.NavigationMap_Draw_Board, requests, x: requestWidth/2+6, width: requestWidth);
+            var title=ui.Label(board, UiId.NavigationMap_Draw_Title, text["jobs.title"], width: requestWidth-10);
             if(city.Requests.HasReward) title.color=HudFactory.Ochre;
             if (projects!=null)
             {
-                var cityButton=ui.Button(overlay,Vector2.up,width-118,-34,224,56,projects,Glyph.Work);
-                ui.Label(cityButton,text["city.projects"],0,0,208,48,20);
+                var cityButton=ui.Button(overlay, UiId.NavigationMap_Draw_CityButton, projects, x: width-118);
+                ui.Label(cityButton, UiId.NavigationMap_Draw_Cityprojects, text["city.projects"]);
             }
         }
 
@@ -192,14 +188,14 @@ namespace TrashEmpire
                 var d=city.State.districts[i];
                 bool open=i<city.Open;
                 string name=text["civic.area"+i];
-                var label=ui.Label(overlay,name,0,0,230,30,19);
+                var label=ui.Label(overlay, UiId.NavigationMap_DistrictNames_Label, name);
                 float nameWidth=Mathf.Clamp(label.preferredWidth+8,65,205);
                 float w=nameWidth+(open?78:22);
                 var size=new Vector2(w,42)*scale;
                 var origin=Project(anchors[i]);
                 var point=LabelPosition(origin,size,bounds,occupied);
                 occupied.Add(new Rect(point-size*.5f-Vector2.one*3,size+Vector2.one*6));
-                var badge=ui.Icon(overlay,Glyph.Plate,point.x,point.y,w,42).rectTransform;
+                var badge=ui.Icon(overlay, UiId.NavigationMap_DistrictNames_Badge, x: point.x, y: point.y, width: w).rectTransform;
                 badge.name="District "+i;
                 badge.localScale=Vector3.one*scale;
                 label.rectTransform.SetParent(badge,false);
@@ -209,7 +205,7 @@ namespace TrashEmpire
                 label.rectTransform.anchoredPosition=new Vector2(open?-28:0,0);
                 if(!open) continue;
                 string status=(d.broken?"!":"")+CityPanel.Percent(Mathf.FloorToInt(d.anger),city.Trend(i));
-                ui.Label(badge,status,w*.5f-37,0,64,32,18).color=d.broken || d.anger>=city.Plan.warning ?
+                ui.Label(badge, UiId.NavigationMap_DistrictNames_Label2, status, x: w*.5f-37).color=d.broken || d.anger>=city.Plan.warning ?
                     warning : d.anger>=city.Plan.complaints ? HudFactory.Ochre : good;
             }
         }
@@ -235,19 +231,18 @@ namespace TrashEmpire
         void Goods(Transform row,CityNavigation.Place p,float center)
         {
             if (p.Id==Stop.Carousel){
-                if(nav.SeatsLeft>0) ui.Item(row,Cargo.Block,center-32,0,31);
-                var count=ui.Label(row,$"{nav.InstalledSeats}/{nav.InstalledSeats+nav.SeatsLeft}",
-                    center+(nav.SeatsLeft>0 ? 14 : 0),0,60,33,20);
+                if(nav.SeatsLeft>0) ui.Item(row, UiId.NavigationMap_Goods_Item, Cargo.Block, x: center-32);
+                var count=ui.Label(row, UiId.NavigationMap_Goods_Count, $"{nav.InstalledSeats}/{nav.InstalledSeats+nav.SeatsLeft}", x: center+(nav.SeatsLeft>0 ? 14 : 0));
                 if(nav.SeatsLeft==0) count.color=good;
             }
             else if (p.Counter==null && p.Goods.Length==2)
             {
-                ui.Item(row,p.Goods[0],center-32,0,31);
-                ui.Label(row,"→",center,0,29,34,21);
-                ui.Item(row,p.Goods[1],center+32,0,31);
+                ui.Item(row, UiId.NavigationMap_Goods_Item2, p.Goods[0], x: center-32);
+                ui.Label(row, UiId.NavigationMap_Goods_Label, "→", x: center);
+                ui.Item(row, UiId.NavigationMap_Goods_Item3, p.Goods[1], x: center+32);
             }
             else for(int j=0;j<p.Goods.Length;j++)
-                ui.Item(row,p.Goods[j],center+(j-(p.Goods.Length-1)*.5f)*31,0,31);
+                ui.Item(row, UiId.NavigationMap_Goods_Item4, p.Goods[j], x: center+(j-(p.Goods.Length-1)*.5f)*31);
         }
     }
 }

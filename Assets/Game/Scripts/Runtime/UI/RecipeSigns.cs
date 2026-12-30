@@ -15,11 +15,11 @@ namespace TrashEmpire
         {
             this.text=text;
             panel.sizeDelta=new Vector2(186,110);
-            title=ui.Label(panel,"",0,34,172,31,21);
+            title=ui.Label(panel, UiId.RecipeSigns_CarouselSign_Title, "");
             bar=new HudProgressBar(ui,panel,0,1,158);
-            progress=ui.Label(panel,"",0,1,156,28,18);
-            block=ui.Item(panel,Cargo.Block,-63,-32,29);
-            status=ui.Label(panel,"",0,-32,176,32,18);
+            progress=ui.Label(panel, UiId.RecipeSigns_CarouselSign_Progress, "");
+            block=ui.Item(panel, UiId.RecipeSigns_CarouselSign_Block, Cargo.Block);
+            status=ui.Label(panel, UiId.RecipeSigns_CarouselSign_Status, "");
             Translate();
         }
 
@@ -71,14 +71,14 @@ namespace TrashEmpire
             signs=new RectTransform[nav.Places.Length];
             icons=new RectTransform[signs.Length];
             labels=new Text[signs.Length];
-            marker=ui.Icon(play,Glyph.Circle,0,0,76,49).rectTransform;
+            marker=ui.Icon(play, UiId.RecipeSigns_Marker).rectTransform;
             marker.GetComponent<Image>().color=new Color32(70,255,133,75);
             marker.gameObject.SetActive(false);
             shown=new string[signs.Length];
             for(int i=0;i<signs.Length;i++)
             {
                 var p=nav.Places[i];
-                var icon=icons[i]=ui.Icon(play,Glyph.Navy,0,0,46,46).rectTransform;
+                var icon=icons[i]=ui.Icon(play, UiId.RecipeSigns_Icons).rectTransform;
                 icon.GetComponent<Image>().color=HudFactory.Glass;
                 var glyph=p.Id switch {
                     Stop.Crusher=>Glyph.Crusher, Stop.Press=>Glyph.Press, Stop.Sorter=>Glyph.Sorter,
@@ -86,51 +86,51 @@ namespace TrashEmpire
                     Stop.Carousel=>Glyph.Carousel, Stop.Festival=>Glyph.Party,
                     Stop.Fountain=>Glyph.Fountain, _=>Glyph.Coin
                 };
-                ui.Icon(icon,glyph,0,0,34,34);
+                ui.Icon(icon, UiId.RecipeSigns_Icon, glyph: glyph);
                 icon.gameObject.SetActive(false);
                 bool press=p.Id==Stop.Press;
-                var panel=signs[i]=ui.Icon(play,Glyph.Plate,0,0,186,press ? 116 : 81).rectTransform;
+                var panel=signs[i]=ui.Icon(play, UiId.RecipeSigns_Signs, height: press ? 116 : 81).rectTransform;
                 if(p.Id==Stop.Carousel){
                     carousel=new CarouselSign(ui,panel,text);
                     panel.gameObject.SetActive(false);
                     continue;
                 }
-                labels[i]=ui.Label(panel,"",0,press ? -36 : -19,172,32,19);
+                labels[i]=ui.Label(panel, UiId.RecipeSigns_Labels, "", y: press ? -36 : -19);
                 float y=press ? 34 : 15;
                 if (p.Counter.HasValue)
                 {
                     for(int j=0;j<p.Goods.Length;j++)
-                        ui.Item(panel,p.Goods[j],-16+(j-p.Goods.Length*.5f)*34,y,33);
-                    ui.Label(panel,"→",40,y,30,35,21);
-                    ui.Icon(panel,Glyph.Coin,69,y,32,32);
+                        ui.Item(panel, UiId.RecipeSigns_Item, p.Goods[j], x: -16+(j-p.Goods.Length*.5f)*34, y: y);
+                    ui.Label(panel, UiId.RecipeSigns_Label, "→", y: y);
+                    ui.Icon(panel, UiId.RecipeSigns_Coin, y: y);
                 }
                 else if (p.Goods.Length==2)
                 {
-                    ui.Item(panel,p.Goods[0],-58,y,36);
-                    ui.Label(panel,Recipe(p.Id),0,y,75,36,19);
-                    ui.Item(panel,p.Goods[1],58,y,36);
+                    ui.Item(panel, UiId.RecipeSigns_Item2, p.Goods[0], y: y);
+                    ui.Label(panel, UiId.RecipeSigns_Label2, Recipe(p.Id), y: y);
+                    ui.Item(panel, UiId.RecipeSigns_Item3, p.Goods[1], y: y);
                     if (press)
                     {
-                        ui.Item(panel,Cargo.Flakes,-58,0,32);
-                        automatic=ui.Label(panel,"",0,0,82,32,16);
-                        ui.Item(panel,Cargo.Block,58,0,32);
+                        ui.Item(panel, UiId.RecipeSigns_Item4, Cargo.Flakes);
+                        automatic=ui.Label(panel, UiId.RecipeSigns_Automatic, "");
+                        ui.Item(panel, UiId.RecipeSigns_Item5, Cargo.Block);
                     }
                 }
                 else if (p.Id==Stop.Depot)
                 {
                     depot=i;
-                    crate=ui.Item(panel,Cargo.Crate,0,y,35).rectTransform;
-                    driveButton=ui.Button(panel,HudFactory.Center,0,-21,170,62,delivery.Board);
+                    crate=ui.Item(panel, UiId.RecipeSigns_Crate, Cargo.Crate, y: y).rectTransform;
+                    driveButton=ui.Button(panel, UiId.RecipeSigns_DriveButton, delivery.Board);
                     driveButton.name="Drive";
-                    driveLabel=ui.Label(driveButton,"",0,0,156,50,26);
+                    driveLabel=ui.Label(driveButton, UiId.RecipeSigns_DriveLabel, "");
                     driveButton.gameObject.SetActive(false);
-                    orderButton=ui.Button(panel,HudFactory.Center,0,-21,174,62,openOrder);
+                    orderButton=ui.Button(panel, UiId.RecipeSigns_OrderButton, openOrder);
                     orderButton.name="DepotOrder";
-                    orderLabel=ui.Label(orderButton,"",0,0,166,52,20);
+                    orderLabel=ui.Label(orderButton, UiId.RecipeSigns_OrderLabel, "");
                     orderButton.gameObject.SetActive(false);
                 }
-                else if (p.Goods.Length==1) ui.Item(panel,p.Goods[0],0,y,35);
-                else ui.Icon(panel,Glyph.Trees,0,y,36,34);
+                else if (p.Goods.Length==1) ui.Item(panel, UiId.RecipeSigns_Item6, p.Goods[0], y: y);
+                else ui.Icon(panel, UiId.RecipeSigns_Trees, y: y);
                 panel.gameObject.SetActive(false);
             }
             Translate();

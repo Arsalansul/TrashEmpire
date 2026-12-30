@@ -25,6 +25,14 @@ namespace TrashEmpire.Tests
         Playground yard;
         MarketSession market;
 
+        static RectTransform TestPanel(Transform parent,string name,float width,float height)
+        {
+            var rect=new GameObject(name,typeof(RectTransform)).GetComponent<RectTransform>();
+            rect.SetParent(parent,false);
+            rect.sizeDelta=new Vector2(width,height);
+            return rect;
+        }
+
         Transform Point(float x)
         {
             var t = new GameObject().transform;
@@ -261,8 +269,8 @@ namespace TrashEmpire.Tests
         public void ReadyMarkerIsReusableAndDoesNotBlockIconClicks()
         {
             using var ui=new HudFactory(new YardAudio());
-            var button=ui.Button(root.transform,HudFactory.Center,0,0,76,76,()=>{},Glyph.Navy);
-            var icon=ui.Icon(button,Glyph.Gift,0,0,52,52);
+            var button=ui.Button(root.transform,UiId.ShiftHud_RewardsButton,()=>{});
+            var icon=ui.Icon(button,UiId.ShiftHud_Gift);
             var motion=HudIconMotion.Attach(icon);
             Assert.IsFalse(motion.Ready);
             motion.SetReady(ui,true);
@@ -645,7 +653,7 @@ namespace TrashEmpire.Tests
             var canvas=new GameObject("Map canvas",typeof(Canvas)).GetComponent<Canvas>();
             canvas.transform.SetParent(root.transform,false);
             using var ui=new HudFactory(new YardAudio());
-            var panel=ui.Rect(canvas.transform,"Map",HudFactory.Center,0,0,width,height);
+            var panel=TestPanel(canvas.transform,"Map",width,height);
             var text=new GameText(city.config,new CityStorage());
             new NavigationMap(ui,text,nav,upkeep,cam,panel,()=>{},_=>{}).Draw(()=>{},_=>{},()=>{});
             Rect Bounds(RectTransform r){
@@ -905,7 +913,7 @@ namespace TrashEmpire.Tests
             var text=new GameText(city.config,new CityStorage());
             RenderMenu("carousel-status",(ui,parent,play,cam)=>{
                 for(int i=0;i<3;i++){
-                    var panel=ui.Icon(parent,Glyph.Plate,(i-1)*220,0,186,110).rectTransform;
+                    var panel=ui.Icon(parent,UiId.RecipeSigns_Signs,x:(i-1)*220,height:110).rectTransform;
                     var sign=new CarouselSign(ui,panel,text);
                     sign.Draw(2,5,0);
                     if(i>0) sign.Draw(5,5,i==1?3:0);
@@ -933,7 +941,7 @@ namespace TrashEmpire.Tests
                 canvas.planeDistance=1;
                 using var ui=new HudFactory(new YardAudio());
                 var parent=(RectTransform)canvas.transform;
-                var play=ui.Rect(parent,"Play",HudFactory.Center,0,0,100,100);
+                var play=TestPanel(parent,"Play",100,100);
                 Canvas.ForceUpdateCanvases();
                 draw(ui,parent,play,cam);
                 Canvas.ForceUpdateCanvases();
@@ -1157,7 +1165,8 @@ namespace TrashEmpire.Tests
             Assert.AreEqual(2*store.Plan.seconds-10,store.State.plant);
             store.State.Tick(2*store.Plan.seconds);
             Assert.AreEqual(1,model.PlantSpeed);
-            Assert.IsNotNull(Resources.Load<Texture2D>("StorePanel"));
+            var panel=Resources.Load<UiTheme>("UiTheme").templates.Single(t=>t.key==UiId.HudMenus_ShowOffers_Panel);
+            Assert.IsNotNull(panel.GetComponent<UnityEngine.UI.Image>().sprite);
         }
 
         [Test]
@@ -1491,7 +1500,7 @@ namespace TrashEmpire.Tests
                 canvas.planeDistance=1;
                 using var ui=new HudFactory(new YardAudio());
                 var parent=(RectTransform)canvas.transform;
-                var play=ui.Rect(parent,"Play",HudFactory.Center,0,0,100,100);
+                var play=TestPanel(parent,"Play",100,100);
                 var text=new GameText(city.config,new CityStorage());
                 city.marketSale=Point(15);
                 city.deliveryVan=Point(20);
@@ -1571,12 +1580,14 @@ namespace TrashEmpire.Tests
         [Test]
         public void RepairRingHasRendererAndTracksWork()
         {
-            var go=new GameObject("Repair progress",typeof(RectTransform));
-            go.transform.SetParent(root.transform);
-            var ring=go.AddComponent<RepairRing>();
-            Assert.IsNotNull(go.GetComponent<CanvasRenderer>());
+            using var ui=new HudFactory(new YardAudio());
+            var ring=ui.Rect(root.transform,UiId.RepairIndicator_Ring).GetComponent<RepairRing>();
+            Assert.IsNotNull(ring.GetComponent<CanvasRenderer>());
             ring.SetProgress(.5f,true,false);
-            Assert.IsTrue(ring.IsActive());
+            Assert.AreEqual(.5f,ring.progress.fillAmount);
+            Assert.AreEqual(UnityEngine.UI.Image.FillMethod.Radial360,ring.progress.fillMethod);
+            Assert.AreEqual((Color)RepairRing.Amber,ring.progress.color);
+            Assert.IsFalse(ring.progress.raycastTarget);
         }
 
         [Test]

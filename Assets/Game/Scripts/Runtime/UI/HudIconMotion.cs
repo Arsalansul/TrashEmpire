@@ -17,7 +17,7 @@ namespace TrashEmpire
 
         public static HudIconMotion Attach(Image image)
         {
-            var motion=image.transform.parent.gameObject.AddComponent<HudIconMotion>();
+            var motion=image.transform.parent.GetComponent<HudIconMotion>();
             motion.art=image.rectTransform;
             motion.origin=motion.art.anchoredPosition;
             motion.elapsed=1;
@@ -29,12 +29,12 @@ namespace TrashEmpire
             if(Ready==value) return;
             Ready=value;
             if(value && !dot){
-                var rim=ui.Icon(transform,Glyph.Circle,-9,-9,22,22,Vector2.one);
+                var rim=ui.Icon(transform, UiId.HudIconMotion_SetReady_Rim);
                 dot=rim.rectTransform;
                 dot.name="Action ready";
-                light=ui.Icon(dot,Glyph.Circle,0,0,17,17);
+                light=ui.Icon(dot, UiId.HudIconMotion_SetReady_Light);
                 light.color=new Color32(23,244,98,255);
-                ui.Icon(dot,Glyph.Circle,-3,3,5,5);
+                ui.Icon(dot, UiId.HudIconMotion_SetReady_Circle);
             }
             if(dot) dot.gameObject.SetActive(value);
             elapsed=0;

@@ -630,7 +630,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 489755622371338
-    m_Localized: +${0}
+    m_Localized: "+{0}"
     m_Metadata:
       m_Items: []
   - m_Id: 489755622371339

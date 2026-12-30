@@ -19,8 +19,8 @@ namespace TrashEmpire
         public HudProgressBar(HudFactory ui, Transform parent, float x, float y, float width = 274)
         {
             this.width = width;
-            Track = ui.Icon(parent, Glyph.Plate, x, y, width + 8, 29).rectTransform;
-            fill = ui.Icon(Track, Glyph.Green, 0, 0, width, 20);
+            Track = ui.Icon(parent, UiId.HudFactory_HudProgressBar_Track, x: x, y: y, width: width + 8).rectTransform;
+            fill = ui.Icon(Track, UiId.HudFactory_HudProgressBar_Fill, width: width);
             fill.type = Image.Type.Sliced;
             fill.pixelsPerUnitMultiplier = 6;
             fill.rectTransform.pivot = new Vector2(0, .5f);
@@ -38,117 +38,112 @@ namespace TrashEmpire
     internal sealed partial class HudFactory : System.IDisposable
     {
         readonly IGameAudio audio;
-        readonly Sprite[] cargo = new Sprite[8];
-        readonly Sprite[] sprites = new Sprite[System.Enum.GetValues(typeof(Glyph)).Length];
-        readonly Font font = Resources.Load<Font>("NunitoBold");
-        readonly Font display = Resources.Load<Font>("NunitoBlack");
+        readonly System.Collections.Generic.Dictionary<string,UiPart> templates = new();
+        static UiTheme theme;
+        static UiTheme Theme => theme ? theme : theme=Resources.Load<UiTheme>("UiTheme");
 
-        public static readonly Vector2 Center = new(.5f, .5f);
-        public static readonly Vector2 Top = new(.5f, 1);
+        public static readonly Vector2 Center = new(.5f,.5f);
+        public static readonly Vector2 Top = new(.5f,1);
 
         [VContainer.Inject]
         public HudFactory(IGameAudio audio)
         {
-            this.audio = audio;
-            var goods = Resources.Load<Texture2D>("CargoIcons");
-            for (int i=0;i<cargo.Length;i++)
-                cargo[i] = Sprite.Create(goods,new Rect(i*64,0,64,64),Center);
-            var atlas = Resources.Load<Texture2D>("CityHud");
-            for (int i = 0; i < 16; i++)
-            {
-                var rect = new Rect(i % 4 * 128, (3 - i / 4) * 128, 128, 128);
-                float edge = i == 0 ? 48 : i == 1 ? 40 : i == 14 ? 62 : 0;
-                sprites[i] = Sprite.Create(atlas, rect, Center, 100, 0, SpriteMeshType.FullRect, Vector4.one * edge);
-            }
-            BuildSkin();
+            this.audio=audio;
+            foreach(var part in Theme.templates)
+                templates.Add(part.key,part);
         }
 
-        public void Dispose()
+        // Sprite, font and prefab assets belong to Unity's resource loader.
+        public void Dispose() => templates.Clear();
+
+        public Canvas CanvasRoot()
         {
-            void Release(Sprite sprite){
-                if(Application.isPlaying) Object.Destroy(sprite);
-                else Object.DestroyImmediate(sprite);
-            }
-            if(stickerMaterial){
-                if(Application.isPlaying) Object.Destroy(stickerMaterial); else Object.DestroyImmediate(stickerMaterial);
-            }
-            foreach (var icon in cargo) Release(icon);
-            foreach (var sprite in sprites) Release(sprite);
-            if(Application.isPlaying) Object.Destroy(skin); else Object.DestroyImmediate(skin);
+            var canvas=Object.Instantiate(templates[UiId.ShiftHud_Root].transform.parent.GetComponent<Canvas>());
+            canvas.name="City HUD";
+            return canvas;
         }
 
-        public RectTransform Rect(Transform parent, string name, Vector2 anchor, float x, float y, float w, float h)
+        // Claim the authored child on the first bind. Repeating rows clone the same
+        // prefab subtree. Conditional children stay hidden until explicitly bound.
+        RectTransform Bind(Transform parent,string id,float? x,float? y,float? width,float? height)
         {
-            var rect = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
-            rect.SetParent(parent, false);
-            rect.anchorMin = rect.anchorMax = anchor;
-            rect.sizeDelta = new Vector2(w, h);
-            rect.anchoredPosition = new Vector2(x, y);
+            UiPart part=null;
+            if(parent){
+                foreach(Transform child in parent){
+                    if(child.TryGetComponent<UiPart>(out var candidate) && !candidate.bound && candidate.key==id){
+                        part=candidate;
+                        break;
+                    }
+                }
+            }
+            if(!part){
+                var source=templates[id];
+                part=Object.Instantiate(source,parent,false);
+                part.name=source.name;
+            }
+            part.bound=true;
+            var rect=(RectTransform)part.transform;
+            foreach(Transform child in rect)
+                if(child.TryGetComponent<UiPart>(out _)) child.gameObject.SetActive(false);
+            rect.SetAsLastSibling();
+            if(x.HasValue || y.HasValue)
+                rect.anchoredPosition=new Vector2(x??rect.anchoredPosition.x,y??rect.anchoredPosition.y);
+            if(width.HasValue || height.HasValue)
+                rect.sizeDelta=new Vector2(width??rect.sizeDelta.x,height??rect.sizeDelta.y);
+            part.gameObject.SetActive(true);
             return rect;
         }
 
-        public Image Item(Transform parent, Cargo kind, float x, float y, float size)
+        public RectTransform Rect(Transform parent,string id,string name=null,float? x=null,float? y=null,float? width=null,float? height=null)
         {
-            var image = Icon(parent,Glyph.Bottle,x,y,size,size);
-            image.sprite = cargo[(int)kind];
+            var rect=Bind(parent,id,x,y,width,height);
+            if(name!=null) rect.name=name;
+            return rect;
+        }
+
+        public Image Item(Transform parent,string id,Cargo kind,float? x=null,float? y=null,float? width=null,float? height=null)
+        {
+            var image=Bind(parent,id,x,y,width,height).GetComponent<Image>();
+            image.sprite=Theme.cargo[(int)kind];
             return image;
         }
 
-        public Image Icon(Transform parent, Glyph glyph, float x, float y, float w, float h, Vector2? anchor = null)
+        public Image Icon(Transform parent,string id,Glyph? glyph=null,float? x=null,float? y=null,float? width=null,float? height=null)
         {
-            var rect = Rect(parent, glyph.ToString(), anchor ?? Center, x, y, w, h);
-            var image = rect.gameObject.AddComponent<Image>();
-            image.sprite = sprites[(int)glyph];
-            image.raycastTarget = false;
-            if (IsSurface(glyph))
-            {
-                image.type = Image.Type.Sliced;
-                image.pixelsPerUnitMultiplier = Mathf.Max(1.12f,60f/Mathf.Min(w,h));
+            var image=Bind(parent,id,x,y,width,height).GetComponent<Image>();
+            if(glyph.HasValue) image.sprite=Theme.icons[(int)glyph.Value];
+            if(image.type==Image.Type.Sliced && (width.HasValue || height.HasValue)){
+                Vector2 size=image.rectTransform.sizeDelta;
+                image.pixelsPerUnitMultiplier=Mathf.Max(1.12f,60f/Mathf.Max(1,Mathf.Min(size.x,size.y)));
             }
             return image;
         }
 
-        public Text Label(Transform parent, string value, float x, float y, float w, float h, int size)
+        public Text Label(Transform parent,string id,string value,float? x=null,float? y=null,float? width=null,float? height=null,int? size=null)
         {
-            var rect = Rect(parent, "Label", Center, x, y, w, h);
-            var text = rect.gameObject.AddComponent<Text>();
-            text.font = size>=20 ? display : font;
-            text.fontStyle = FontStyle.Normal;
-            text.color = Ink;
-            text.fontSize = size;
-            text.resizeTextForBestFit = true;
-            text.resizeTextMaxSize = size;
-            text.resizeTextMinSize = Mathf.RoundToInt(size * .75f);
-            text.horizontalOverflow = HorizontalWrapMode.Wrap;
-            text.alignment = TextAnchor.MiddleCenter;
-            text.raycastTarget = false;
-            text.text = value;
-            for(var node=parent;node;node=node.parent)
-                if(node.TryGetComponent<Image>(out var surface) && IsLight(surface.sprite)){
-                    if(surface.sprite==sprites[(int)Glyph.Navy] || surface.sprite==sprites[(int)Glyph.Aqua] || surface.sprite==sprites[(int)Glyph.Coral])
-                        text.color=Color.white;
-                    return text;
-                }
-            text.color = Color.white;
-            var outline = rect.gameObject.AddComponent<Outline>();
-            outline.effectDistance = new Vector2(.8f, -1f);
-            outline.effectColor = new Color32(5, 15, 49, 215);
-            return text;
+            var label=Bind(parent,id,x,y,width,height).GetComponent<Text>();
+            label.text=value;
+            if(size.HasValue){
+                label.fontSize=label.resizeTextMaxSize=size.Value;
+                label.resizeTextMinSize=Mathf.RoundToInt(size.Value*.75f);
+            }
+            label.font=label.fontSize>=20 ? Theme.display : Theme.body;
+            var surface=parent.GetComponentInParent<Image>(true);
+            if(surface && (surface.sprite==Theme.icons[(int)Glyph.Navy] ||
+                surface.sprite==Theme.icons[(int)Glyph.Aqua] || surface.sprite==Theme.icons[(int)Glyph.Coral]))
+                label.color=Color.white;
+            else if(surface && (surface.sprite==Theme.icons[(int)Glyph.Ice] ||
+                surface.sprite==Theme.icons[(int)Glyph.Paper] || surface.sprite==Theme.icons[(int)Glyph.Plate]))
+                label.color=Theme.ink;
+            return label;
         }
 
-        public RectTransform Button(Transform parent, Vector2 anchor, float x, float y, float w, float h, UnityAction callback, Glyph background = Glyph.Blue, Sound sound = Sound.Click)
+        public RectTransform Button(Transform parent,string id,UnityAction callback,Glyph? glyph=null,
+            Sound sound=Sound.Click,float? x=null,float? y=null,float? width=null,float? height=null)
         {
-            var image = Icon(parent, background, x, y, w, h, anchor);
-            image.raycastTarget = true;
-            if(background==Glyph.Blue) image.sprite=sprites[(int)Glyph.Aqua];
-            var button=image.gameObject.AddComponent<Button>();
-            var colors=button.colors;
-            colors.pressedColor=new Color32(198,218,231,255);
-            colors.fadeDuration=.07f;
-            button.colors=colors;
-            button.targetGraphic = image;
-            button.navigation = new Navigation { mode = Navigation.Mode.None };
-            button.onClick.AddListener(() => audio.Play(sound));
+            var image=Icon(parent,id,glyph==Glyph.Blue ? Glyph.Aqua : glyph,x,y,width,height);
+            var button=image.GetComponent<Button>();
+            button.onClick.AddListener(()=>audio.Play(sound));
             button.onClick.AddListener(callback);
             return image.rectTransform;
         }

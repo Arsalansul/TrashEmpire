@@ -44,6 +44,7 @@ namespace TrashEmpire
         readonly Text requestLabel;
         readonly HudIconMotion rewardMotion, requestMotion, shopMotion, teamMotion;
         readonly RectTransform rewardsButton;
+        readonly Vector2 rewardsHome, requestHome, missionHome;
 
         void UpdateRewards(long now)
         {
@@ -54,13 +55,14 @@ namespace TrashEmpire
             bool rank=yard.State.airportRestored && state.Ready(model.Config.rewards.Terms(state.rank));
             bool daily=state.DailyReady(model,now);
             rewardMotion.SetReady(ui,rank || daily);
-            rewardsButton.anchoredPosition=new Vector2(54,projectButton.gameObject.activeSelf?-210:-124);
+            rewardsButton.anchoredPosition=projectButton.gameObject.activeSelf ? rewardsHome : projectButton.anchoredPosition;
         }
         readonly RectTransform requestButton;
         int lastReward=-1, activeRequests, readyRequests;
         float requestPulse;
 
-        float RequestY=>-124-(projectButton.gameObject.activeSelf?86:0)-(rewardsButton.gameObject.activeSelf?86:0);
+        float RequestY => !rewardsButton.gameObject.activeSelf ? rewardsButton.anchoredPosition.y :
+            projectButton.gameObject.activeSelf ? requestHome.y : rewardsHome.y;
         void AnimateRequests()
         {
             if(requestPulse<=0 || !requestButton.gameObject.activeInHierarchy) return;
@@ -70,7 +72,7 @@ namespace TrashEmpire
             float bounce=wave*wave*Mathf.Sqrt(requestPulse);
             requestButton.localScale=Vector3.one*(1+plan.attentionScale*bounce);
 
-            requestButton.anchoredPosition=new Vector2(54,RequestY+4*bounce);
+            requestButton.anchoredPosition=new Vector2(requestHome.x,RequestY+4*bounce);
         }
 
         void RefreshRequestButton()
@@ -90,7 +92,7 @@ namespace TrashEmpire
             readyRequests=ready;
             var button=requestButton.gameObject;
             if(button.activeSelf!=unlocked) button.SetActive(unlocked);
-            if(requestPulse<=0) requestButton.anchoredPosition=new Vector2(54,RequestY);
+            if(requestPulse<=0) requestButton.anchoredPosition=new Vector2(requestHome.x,RequestY);
             requestMotion.SetReady(ui,ready!=0);
             if(lastReward==reward) return;
             lastReward=reward;
@@ -198,149 +200,147 @@ namespace TrashEmpire
             actor = scene.worker;
             this.ui = ui;
             this.camera = camera;
-            canvas = new GameObject("City HUD", typeof(Canvas), typeof(GraphicRaycaster)).GetComponent<Canvas>();
+            canvas = ui.CanvasRoot();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            root = ui.Rect(canvas.transform, "Safe area", HudFactory.Center, 0, 0, 0, 0);
-            play = ui.Rect(root, "Shift", HudFactory.Center, 0, 0, 0, 0);
+            root = ui.Rect(canvas.transform, UiId.ShiftHud_Root);
+            play = ui.Rect(root, UiId.ShiftHud_Play);
             play.anchorMin = Vector2.zero;
             play.anchorMax = Vector2.one;
             Resize();
 
             this.salvage=salvage;
-            salvageButton=ui.Button(play,new Vector2(.5f,0),0,147,372,76,() =>
+            salvageButton=ui.Button(play, UiId.ShiftHud_SalvageButton, () =>
             {
                 if (salvage.Price>0 && !salvage.Enabled) menus.EastRequirements(salvage.Inside);
                 else if(salvage.CanRestore) menus.Collection(salvage.Section/4);
                 else salvage.Act();
             });
-            salvageLabel=ui.Label(salvageButton,"",0,0,350,68,22);
+            salvageLabel=ui.Label(salvageButton, UiId.ShiftHud_SalvageLabel, "");
             salvageProgress=new HudProgressBar(ui,salvageButton,0,-22,310);
             salvageProgress.Track.gameObject.SetActive(false);
             salvageButton.gameObject.SetActive(false);
-            freightStatus=ui.Label(ui.Icon(play,Glyph.Plate,0,-183,340,54,HudFactory.Top).transform,"",0,0,320,44,20);
+            var freight=ui.Icon(play, UiId.ShiftHud_Freight).transform;
+            freightStatus=ui.Label(freight, UiId.ShiftHud_FreightStatus, "");
             freightStatus.color=HudFactory.Ochre;
             freightStatus.transform.parent.gameObject.SetActive(false);
-            entranceSign = ui.Icon(play,Glyph.Plate,0,0,246,70,Vector2.zero).rectTransform;
-            entranceHint = ui.Label(entranceSign,text["yard.unlock"],0,0,226,60,21);
+            entranceSign = ui.Icon(play, UiId.ShiftHud_EntranceSign).rectTransform;
+            entranceHint = ui.Label(entranceSign, UiId.ShiftHud_EntranceHint, text["yard.unlock"]);
             entranceHint.color = HudFactory.Ochre;
             entranceSign.gameObject.SetActive(false);
             signs = new RecipeSigns(ui,play,text,navigation,model.Config,delivery,OpenOrder);
-            var money=ui.Icon(play,Glyph.Navy,137,-43,256,64,Vector2.up).rectTransform;
+            var money=ui.Icon(play, UiId.ShiftHud_Money).rectTransform;
             money.name="Balance";
             money.GetComponent<Image>().color=HudFactory.Glass;
-            ui.Icon(money,Glyph.Coin,-94,0,50,50);
-            wallet=ui.Label(money,"",-4,1,132,54,34);
-            var mission=ui.Button(play,HudFactory.Top,0,-37,438,53,OpenObjective,Glyph.Paper);
-            ui.Sticker(mission,Glyph.DumpTruck,-194,2,55);
-            ui.Label(mission,"·",-10,1,19,42,28);
-            quest=ui.Label(mission,"",-90,1,146,48,23);
+            ui.Icon(money, UiId.ShiftHud_Coin);
+            wallet=ui.Label(money, UiId.ShiftHud_Wallet, "");
+            var mission=ui.Button(play, UiId.ShiftHud_Mission, OpenObjective);
+            ui.Icon(mission, UiId.ShiftHud_DumpTruck);
+            ui.Label(mission, UiId.ShiftHud_Label, "·");
+            quest=ui.Label(mission, UiId.ShiftHud_Quest, "");
             quest.resizeTextMinSize=13;
-            var objective=ui.Rect(mission,"Objective",HudFactory.Center,100,0,233,49);
-            orderButton=ui.Button(objective,HudFactory.Center,0,0,233,49,OpenOrder,Glyph.Work);
+            var objective=ui.Rect(mission, UiId.ShiftHud_Objective);
+            orderButton=ui.Button(objective, UiId.ShiftHud_OrderButton, OpenOrder);
             orderButton.name="ObjectiveOrder";
             orderButton.gameObject.SetActive(false);
-            bottleHint=ui.Icon(objective,Glyph.Bottle,-96,1,26,28);
-            cargoHint=ui.Icon(objective,Glyph.Pack,-96,1,26,28);
+            bottleHint=ui.Icon(objective, UiId.ShiftHud_BottleHint);
+            cargoHint=ui.Icon(objective, UiId.ShiftHud_CargoHint);
             cargoHint.enabled=false;
-            task=ui.Label(objective,"",14,1,197,48,22);
+            task=ui.Label(objective, UiId.ShiftHud_Task, "");
             task.resizeTextMinSize=14;
-            var status=ui.Icon(play,Glyph.Navy,-116,-112,213,40,Vector2.one).rectTransform;
+            var status=ui.Icon(play, UiId.ShiftHud_Status).rectTransform;
             status.GetComponent<Image>().color=HudFactory.Glass;
-            district=ui.Label(status,"",-29,0,141,39,19);
-            progress=ui.Label(status,"",71,0,60,37,19);
+            district=ui.Label(status, UiId.ShiftHud_District, "");
+            progress=ui.Label(status, UiId.ShiftHud_Progress, "");
 
-            coachCard = ui.Icon(play, Glyph.Plate, 0, -180, 340, 62, HudFactory.Top).rectTransform;
-            coach = ui.Label(coachCard, "", 0, 0, 318, 54, 19);
+            coachCard = ui.Icon(play, UiId.ShiftHud_CoachCard).rectTransform;
+            coach = ui.Label(coachCard, UiId.ShiftHud_Coach, "");
             coach.color = HudFactory.Ochre;
             coachCard.gameObject.SetActive(false);
-            joystick = ui.Icon(play, Glyph.Circle, 97, 96, 154, 154, Vector2.zero).rectTransform;
+            joystick = ui.Icon(play, UiId.ShiftHud_Joystick).rectTransform;
             joystick.GetComponent<Image>().color = new Color(1, 1, 1, .66f);
-            ui.Icon(joystick, Glyph.Circle, 0, 0, 145, 145).color = new Color(.12f, .19f, .36f, .48f);
+            ui.Icon(joystick, UiId.ShiftHud_Circle).color = new Color(.12f, .19f, .36f, .48f);
             for (int i = 0; i < 4; i++)
             {
                 var rotation = Quaternion.Euler(0, 0, i * 90);
                 var offset = rotation * Vector3.up * 58;
-                ui.Icon(joystick, Glyph.Tip, offset.x, offset.y, 24, 24).transform.localRotation = rotation;
+                ui.Icon(joystick, UiId.ShiftHud_Tip, x: offset.x, y: offset.y).transform.localRotation = rotation;
             }
-            knob = ui.Icon(joystick, Glyph.Stick, 0, 0, 70, 70).rectTransform;
-            bag = ui.Icon(play, Glyph.Navy, 0, 0, 124, 46, Vector2.zero).rectTransform;
+            knob = ui.Icon(joystick, UiId.ShiftHud_Knob).rectTransform;
+            bag = ui.Icon(play, UiId.ShiftHud_Bag).rectTransform;
             bag.GetComponent<Image>().color=HudFactory.Glass;
-            ui.Icon(bag,Glyph.Pack,-38,2,35,35);
-            load = ui.Label(bag, "", 19, 1, 76, 37, 23);
+            ui.Icon(bag, UiId.ShiftHud_Pack);
+            load = ui.Label(bag, UiId.ShiftHud_Load, "");
 
-            arrow = ui.Icon(play, Glyph.Arrow, 0, 0, 45, 45, Vector2.zero).rectTransform;
+            arrow = ui.Icon(play, UiId.ShiftHud_Arrow).rectTransform;
             menus = new HudMenus(store,navigation,ui, root, play, camera, model, joystick, text, yard, factory, delivery, upkeep, projects, opening,salvage);
-            AddButton(Glyph.Plus,Vector2.up,231,-43,57,57,"",menus.Store);
-            projectButton=AddButton(Glyph.Helmet,Vector2.up,54,-124,76,75,"",menus.Projects);
-            rewardsButton=AddButton(Glyph.Gift,Vector2.up,54,-210,76,75,"",menus.Rewards);
+            var plusButton=ui.Button(play, UiId.ShiftHud_PlusButton, menus.Store);
+            HudIconMotion.Attach(ui.Icon(plusButton, UiId.ShiftHud_Plus));
+            projectButton=ui.Button(play, UiId.ShiftHud_ProjectButton, menus.Projects);
+            HudIconMotion.Attach(ui.Icon(projectButton, UiId.ShiftHud_Helmet));
+            rewardsButton=ui.Button(play, UiId.ShiftHud_RewardsButton, menus.Rewards);
+            HudIconMotion.Attach(ui.Icon(rewardsButton, UiId.ShiftHud_Gift));
             rewardMotion=rewardsButton.GetComponent<HudIconMotion>();
             rewardsButton.gameObject.SetActive(false);
-            var collection=AddButton(Glyph.Truck,Vector2.up,54,-389,80,78,"",()=>menus.Collection(-1));
-            album=ui.Label(collection,"",0,-31,100,32,17);
-            HudFactory.Floating(album);
+            var collection=ui.Button(play, UiId.ShiftHud_Collection, ()=>menus.Collection(-1));
+            HudIconMotion.Attach(ui.Icon(collection, UiId.ShiftHud_Truck));
+            album=ui.Label(collection, UiId.ShiftHud_Album, "");
             collection.gameObject.SetActive(false);
             cityPanel=new CityPanel(ui,play,text,model,upkeep,menus,camera);
-            AddButton(Glyph.Map,Vector2.one,-142,-44,76,76,"",menus.Map);
-            requestButton=ui.Button(play,Vector2.up,54,-284,78,78,menus.Requests,Glyph.Navy);
+            var mapButton=ui.Button(play, UiId.ShiftHud_MapButton, menus.Map);
+            HudIconMotion.Attach(ui.Icon(mapButton, UiId.ShiftHud_Map));
+            requestButton=ui.Button(play, UiId.ShiftHud_RequestButton, menus.Requests);
+            rewardsHome=rewardsButton.anchoredPosition;
+            requestHome=requestButton.anchoredPosition;
+            missionHome=mission.anchoredPosition;
             requestButton.name="Resident requests";
             requestButton.GetComponent<Image>().color=HudFactory.Glass;
-            requestMotion=HudIconMotion.Attach(ui.Icon(requestButton,Glyph.Checklist,0,3,56,56));
-            var amount=ui.Icon(requestButton,Glyph.Paper,0,-23,76,29);
-            requestLabel=ui.Label(amount.transform,"",0,0,70,28,20);
+            requestMotion=HudIconMotion.Attach(ui.Icon(requestButton, UiId.ShiftHud_Checklist));
+            var amount=ui.Icon(requestButton, UiId.ShiftHud_Amount);
+            requestLabel=ui.Label(amount.transform, UiId.ShiftHud_RequestLabel, "");
             requestButton.gameObject.SetActive(false);
-            AddButton(Glyph.Gear, Vector2.one, -56, -44, 78, 76, "", menus.Settings);
-            shopButton = AddButton(Glyph.Shop, Vector2.right, -185, 65, 120, 110, text["shop"], menus.Shop);
-            teamButton = AddButton(Glyph.Team, Vector2.right, -64, 65, 116, 110, text["team"], menus.Team);
+            var gearButton=ui.Button(play, UiId.ShiftHud_GearButton, menus.Settings);
+            HudIconMotion.Attach(ui.Icon(gearButton, UiId.ShiftHud_Gear));
+            shopButton=ui.Button(play, UiId.ShiftHud_ShopButton, menus.Shop);
+            HudIconMotion.Attach(ui.Icon(shopButton, UiId.ShiftHud_Shop));
+            ui.Label(shopButton, UiId.ShiftHud_Label2, text["shop"]);
+            teamButton=ui.Button(play, UiId.ShiftHud_TeamButton, menus.Team);
+            HudIconMotion.Attach(ui.Icon(teamButton, UiId.ShiftHud_Team));
+            ui.Label(teamButton, UiId.ShiftHud_Label3, text["team"]);
             shopMotion=shopButton.GetComponent<HudIconMotion>();
             teamMotion=teamButton.GetComponent<HudIconMotion>();
-            pickup=ui.Icon(play,Glyph.Navy,-364,47,204,66,Vector2.right).rectTransform;
+            pickup=ui.Icon(play, UiId.ShiftHud_Pickup).rectTransform;
             pickup.GetComponent<Image>().color=HudFactory.Glass;
-            RectTransform Tool(float x,Glyph icon,UnityEngine.Events.UnityAction click){
-                var hit=ui.Button(pickup,HudFactory.Center,x,0,64,64,click,Glyph.Paper,Sound.Toggle);
-                hit.GetComponent<Image>().color=Color.clear;
-                HudIconMotion.Attach(ui.Icon(hit,icon,0,0,45,45));
-                return hit;
-            }
-            toggle=Tool(-68,Glyph.Magnet,()=>model.TogglePickup(PickupBlock.Paused));
-            strike=ui.Icon(toggle,Glyph.Coral,0,0,7,56);
+            toggle=ui.Button(pickup, UiId.ShiftHud_Toggle, ()=>model.TogglePickup(PickupBlock.Paused), sound: Sound.Toggle);
+            HudIconMotion.Attach(ui.Icon(toggle, UiId.ShiftHud_Magnet));
+            strike=ui.Icon(toggle, UiId.ShiftHud_Strike);
             strike.transform.localRotation=Quaternion.Euler(0,0,45);
-            var boosters=Tool(0,Glyph.Bolt,menus.Boosters);
+            var boosters=ui.Button(pickup, UiId.ShiftHud_Boosters, menus.Boosters, sound: Sound.Toggle);
+            HudIconMotion.Attach(ui.Icon(boosters, UiId.ShiftHud_Bolt));
             boosters.name="Boosters";
-            boosterTime=ui.Label(boosters,"",0,40,165,24,16);
-            HudFactory.Floating(boosterTime);
-            filters=Tool(68,Glyph.Filter,menus.PickupFilters);
-            filterMark=ui.Icon(filters,Glyph.Coral,20,20,16,16);
-            inventory=ui.Icon(pickup,Glyph.Navy,-114,0,218,47).rectTransform;
+            boosterTime=ui.Label(boosters, UiId.ShiftHud_BoosterTime, "");
+            filters=ui.Button(pickup, UiId.ShiftHud_Filters, menus.PickupFilters, sound: Sound.Toggle);
+            HudIconMotion.Attach(ui.Icon(filters, UiId.ShiftHud_Filter));
+            filterMark=ui.Icon(filters, UiId.ShiftHud_FilterMark);
+            inventory=ui.Icon(pickup, UiId.ShiftHud_Inventory).rectTransform;
             inventory.GetComponent<Image>().color=HudFactory.Glass;
             inventory.pivot=new Vector2(1,0);
             inventory.anchoredPosition=new Vector2(-114,0);
             for (int i=0;i<contents.Length;i++)
             {
-                var entry = contents[i] = ui.Rect(inventory,"Cargo",Vector2.right,0,0,70,42);
-                ui.Item(entry,(Cargo)i,-15,0,32);
-                quantities[i] = ui.Label(entry,"",15,0,32,34,21);
+                var entry = contents[i] = ui.Rect(inventory, UiId.ShiftHud_Contents);
+                ui.Item(entry, UiId.ShiftHud_Item, (Cargo)i);
+                quantities[i] = ui.Label(entry, UiId.ShiftHud_Quantities, "");
                 entry.gameObject.SetActive(false);
             }
             FitHud();
             text.Changed += Translate;
         }
 
-        RectTransform AddButton(Glyph icon, Vector2 anchor, int x, int y, int w, int h, string title, UnityEngine.Events.UnityAction action)
-        {
-            bool large = title.Length > 0;
-            var button=ui.Button(play,anchor,x,y,w,h,action,Glyph.Navy);
-            button.GetComponent<Image>().color=icon==Glyph.Plus?Color.clear:HudFactory.Glass;
-            float size=large?66:Mathf.Min(w,h)*.74f;
-            HudIconMotion.Attach(ui.Icon(button,icon,0,large?15:0,size,size));
-            if(large) ui.Label(button,title,0,-32,112,36,22);
-            return button;
-        }
-
         void FitHud()
         {
             float width=Screen.safeArea.width/canvas.scaleFactor;
             float shift=Mathf.Max(0,492-width/2);
-            quest.transform.parent.GetComponent<RectTransform>().anchoredPosition=new Vector2(shift,-37);
+            quest.transform.parent.GetComponent<RectTransform>().anchoredPosition=missionHome+Vector2.right*shift;
             pickup.localScale=Vector3.one*Mathf.Clamp((width-230f)/745f,.9f,1f);
         }
 
@@ -375,13 +375,13 @@ namespace TrashEmpire
         public void BeginTour(string key, UnityEngine.Events.UnityAction skip)
         {
             play.gameObject.SetActive(false);
-            finale = ui.Rect(root,"Finale",HudFactory.Center,0,0,0,0);
+            finale = ui.Rect(root, UiId.ShiftHud_BeginTour_Finale);
             finale.anchorMin = Vector2.zero;
             finale.anchorMax = Vector2.one;
-            var ribbon = ui.Icon(finale,Glyph.Plate,0,-64,560,76,HudFactory.Top);
-            caption = ui.Label(ribbon.transform,text[key],0,0,525,66,30);
-            var button = ui.Button(finale,Vector2.right,-125,56,210,64,skip);
-            ui.Label(button,text["end.skip"],0,0,195,50,23);
+            var ribbon = ui.Icon(finale, UiId.ShiftHud_BeginTour_Ribbon);
+            caption = ui.Label(ribbon.transform, UiId.ShiftHud_BeginTour_Caption, text[key]);
+            var button = ui.Button(finale, UiId.ShiftHud_BeginTour_Button, skip);
+            ui.Label(button, UiId.ShiftHud_BeginTour_Endskip, text["end.skip"]);
         }
 
         public void Caption(string key) => caption.text = text[key];
@@ -390,23 +390,22 @@ namespace TrashEmpire
         {
             EndTour();
             play.gameObject.SetActive(false);
-            finale = ui.Rect(root,"Shift results",HudFactory.Center,0,0,0,0);
+            finale = ui.Rect(root, UiId.ShiftHud_ShowResults_Finale);
             finale.anchorMin = Vector2.zero;
             finale.anchorMax = Vector2.one;
-            var shade = finale.gameObject.AddComponent<Image>();
+            var shade = finale.GetComponent<Image>();
             shade.color = new Color(.02f,.05f,.14f,.42f);
-            var card = ui.Icon(finale,Glyph.Plate,0,0,620,440).transform;
-            ui.Frame((RectTransform)card,129,82);
-            ui.Icon(card,Glyph.Checklist,0,218,95,95);
-            ui.Label(card,text["end.title"],0,129,410,65,36).color=Color.white;
-            var line = ui.Label(card,text.Format("end.cleaned",cleaned),0,66,570,47,28);
+            var card = ui.Icon(finale, UiId.ShiftHud_ShowResults_Card).transform;
+            ui.Icon(card, UiId.ShiftHud_ShowResults_Checklist);
+            ui.Label(card, UiId.ShiftHud_ShowResults_Endtitle, text["end.title"]).color=Color.white;
+            var line = ui.Label(card, UiId.ShiftHud_ShowResults_Line, text.Format("end.cleaned",cleaned));
             line.color = HudFactory.Pine;
-            ui.Label(card,text.Format("end.goods",factory.State.made,delivery.State.completed),0,13,562,48,25);
+            ui.Label(card, UiId.ShiftHud_ShowResults_Endgoods, text.Format("end.goods",factory.State.made,delivery.State.completed));
             string time = model.FullTimer ? text.Format("end.time",(int)model.Elapsed/60,(int)model.Elapsed%60)
                 : text["end.legacy"];
-            ui.Label(card,time,0,-39,550,46,25);
-            var next = ui.Button(card,HudFactory.Center,0,-138,455,86,resume);
-            ui.Label(next,text["end.play"],0,0,440,74,31);
+            ui.Label(card, UiId.ShiftHud_ShowResults_Label, time);
+            var next = ui.Button(card, UiId.ShiftHud_ShowResults_Next, resume);
+            ui.Label(next, UiId.ShiftHud_ShowResults_Endplay, text["end.play"]);
         }
 
         public void EndTour()

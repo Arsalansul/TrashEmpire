@@ -360,7 +360,6 @@ MonoBehaviour:
     collapseSeconds: 900
     rebuildSeconds: 90
     rebuildMultiplier: 5
-    alertSeconds: 8
     pulseSeconds: 1.2
     smokeCycle: 2
     carouselCost: 600

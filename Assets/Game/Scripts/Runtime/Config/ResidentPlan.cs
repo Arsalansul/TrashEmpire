@@ -45,7 +45,6 @@ namespace TrashEmpire
         [Min(1)] public int carouselCost = 600, festivalRepairCost = 750;
         [Min(1)] public float smokeSeconds=600, collapseSeconds=900, rebuildSeconds=90;
         [Min(1)] public int rebuildMultiplier=5;
-        [Min(.1f)] public float alertSeconds=8;
         [Min(.1f)] public float pulseSeconds=1.2f, smokeCycle=2;
         [Range(0,100)] public float complaints = 40, warning = 80, critical = 100, afterIncident = 60;
         [Min(0)] public float protectionSeconds = 600;

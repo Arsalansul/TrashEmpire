@@ -20,22 +20,21 @@ namespace TrashEmpire
         public RepairIndicator(HudFactory ui,Transform parent,GameText text)
         {
             this.text=text;
-            root=ui.Rect(parent,"Repair indicator",HudFactory.Center,0,0,0,0);
+            root=ui.Rect(parent, UiId.RepairIndicator_Root);
             hud=parent.GetComponentInParent<Canvas>();
-            ground=ui.Rect(null,"Repair ground",HudFactory.Center,0,0,112,112);
-            var canvas=ground.gameObject.AddComponent<Canvas>();
+            ground=ui.Rect(null, UiId.RepairIndicator_Ground);
+            var canvas=ground.GetComponent<Canvas>();
             canvas.renderMode=RenderMode.WorldSpace;
             ground.rotation=Quaternion.Euler(90,0,0);
-            ring=ui.Rect(ground,"Repair progress",HudFactory.Center,0,0,112,112).gameObject.AddComponent<RepairRing>();
+            ring=ui.Rect(ground, UiId.RepairIndicator_Ring).GetComponent<RepairRing>();
             ring.Bind(root,canvas);
-            ring.raycastTarget=false;
-            panel=ui.Icon(root,Glyph.Navy,0,0,257,79).rectTransform;
-            tool=ui.Icon(panel,Glyph.Wrench,-95,0,44,44).rectTransform;
-            title=ui.Label(panel,"",24,14,192,37,24);
-            hint=ui.Label(panel,"",24,-14,194,29,17);
-            check=ui.Icon(root,Glyph.Circle,0,82,52,52).rectTransform;
+            panel=ui.Icon(root, UiId.RepairIndicator_Panel).rectTransform;
+            tool=ui.Icon(panel, UiId.RepairIndicator_Tool).rectTransform;
+            title=ui.Label(panel, UiId.RepairIndicator_Title, "");
+            hint=ui.Label(panel, UiId.RepairIndicator_Hint, "");
+            check=ui.Icon(root, UiId.RepairIndicator_Check).rectTransform;
             check.GetComponent<Image>().color=new Color32(0,164,84,255);
-            ui.Label(check,"✓",0,2,51,50,36).color=Color.white;
+            ui.Label(check, UiId.RepairIndicator_Label, "✓").color=Color.white;
             root.gameObject.SetActive(false);
         }
 

@@ -11,6 +11,7 @@ namespace TrashEmpire
         readonly CityUpkeep city;
         readonly HudMenus menus;
         readonly RectTransform button;
+        readonly Vector2 summaryPosition, summarySize;
         readonly Text caption, threats, breakdowns;
         readonly Image dot;
         readonly int[] order=new int[ResidentState.Areas];
@@ -38,22 +39,24 @@ namespace TrashEmpire
             for (int i = 0; i < markers.Length; i++)
             {
                 int index=i;
-                zones[i]=ui.Icon(play,Glyph.Circle,0,0,1,1);
+                zones[i]=ui.Icon(play, UiId.CityPanel_Zones);
                 zones[i].transform.SetAsFirstSibling();
                 zones[i].gameObject.SetActive(false);
-                var badge=markers[i]=ui.Button(play,HudFactory.Center,0,0,54,54,()=>menus.Repair(index),Glyph.Navy);
+                var badge=markers[i]=ui.Button(play, UiId.CityPanel_Markers, ()=>menus.Repair(index));
                 badge.GetComponent<Image>().color=HudFactory.Glass;
-                ui.Icon(badge,Glyph.Wrench,0,0,39,39);
+                ui.Icon(badge, UiId.CityPanel_Wrench);
                 badge.gameObject.SetActive(false);
             }
             repair=new RepairIndicator(ui,play,text);
             city.RepairFinished+=repair.Complete;
-            button = ui.Button(play,Vector2.one,-116,-155,213,40,()=>Show(false),Glyph.Navy);
+            button = ui.Button(play, UiId.CityPanel_Button, ()=>Show(false));
+            summaryPosition=button.anchoredPosition;
+            summarySize=button.sizeDelta;
             button.GetComponent<Image>().color=HudFactory.Glass;
-            dot=ui.Icon(button,Glyph.Circle,-110,0,13,13);
-            caption=ui.Label(button,"",10,0,218,32,19);
-            threats=ui.Label(button,"",0,0,240,29,18);
-            breakdowns=ui.Label(button,"",0,0,240,29,18);
+            dot=ui.Icon(button, UiId.CityPanel_Dot);
+            caption=ui.Label(button, UiId.CityPanel_Caption, "");
+            threats=ui.Label(button, UiId.CityPanel_Threats, "");
+            breakdowns=ui.Label(button, UiId.CityPanel_Breakdowns, "");
             threats.color=new Color32(255,215,95,255);
             breakdowns.color=new Color32(255,143,126,255);
 
@@ -180,8 +183,8 @@ namespace TrashEmpire
         {
             int extra=(risks>0?1:0)+(failures>0?1:0);
             float y=extra*14;
-            button.sizeDelta=new Vector2(252,40+2*y);
-            button.anchoredPosition=new Vector2(-136,-155-y);
+            button.sizeDelta=summarySize+Vector2.up*(2*y);
+            button.anchoredPosition=summaryPosition-Vector2.up*y;
             dot.color=color;
             dot.rectTransform.anchoredPosition=new Vector2(-110,y);
             caption.rectTransform.anchoredPosition=new Vector2(10,y);
@@ -213,11 +216,11 @@ namespace TrashEmpire
             if (!report) model.Tutorial.Complete(Lessons.Residents);
             var card = menus.Districts(text[report ? "civic.away" : "civic.title"],!report,Glyph.Trees,spacious:true);
             var p = city.Plan;
-            var summary=ui.Icon(card,Glyph.Navy,0,196,788,64).rectTransform;
-            ui.Icon(summary,Glyph.MintLine,0,34,196,5);
+            var summary=ui.Icon(card, UiId.CityPanel_Show_Summary).rectTransform;
+            ui.Icon(summary, UiId.CityPanel_Show_MintLine);
             void Stat(int x,Glyph icon,string value){
-                ui.Icon(summary,icon,x-79,-3,44,44);
-                ui.Label(summary,value,x+22,-3,156,46,27);
+                ui.Icon(summary, UiId.CityPanel_Show_Icon, glyph: icon, x: x-79);
+                ui.Label(summary, UiId.CityPanel_Show_Label, value, x: x+22);
             }
             if(report){
                 string elapsed=city.AwaySeconds<60 ? city.AwaySeconds+(text.Russian?" сек":" sec") :
@@ -227,10 +230,10 @@ namespace TrashEmpire
                 Stat(258,Glyph.Coins,"+"+text.Format("cash",city.Earnings));
             }
             else {
-                ui.Label(summary,text.Format("civic.help",p.critical),-101,-3,558,46,21);
-                var wallet=ui.Icon(summary,Glyph.Ice,292,-2,184,48).rectTransform;
-                ui.Icon(wallet,Glyph.Coin,-67,0,37,37);
-                ui.Label(wallet,text.Format("cash",model.Cash),20,1,133,42,25).color=HudFactory.Ink;
+                ui.Label(summary, UiId.CityPanel_Show_Civichelp, text.Format("civic.help",p.critical));
+                var wallet=ui.Icon(summary, UiId.CityPanel_Show_Wallet).rectTransform;
+                ui.Icon(wallet, UiId.CityPanel_Show_Coin);
+                ui.Label(wallet, UiId.CityPanel_Show_Label2, text.Format("cash",model.Cash)).color=HudFactory.Ink;
             }
             for(int i=0;i<order.Length;i++) order[i]=i;
             if(!report) System.Array.Sort(order,(a,b)=>Priority(city,a).CompareTo(Priority(city,b)));
@@ -239,63 +242,63 @@ namespace TrashEmpire
                 int i=order[slot];
                 int area=i;
                 var d=city.State.districts[i];
-                var row=ui.Icon(card,Glyph.Paper,0,111-slot*80,820,78).rectTransform;
-                ui.Icon(row,(Glyph)((int)Glyph.Block+i),-353,3,91,76);
-                var name=ui.Label(row,text["civic.area"+i],-221,0,166,62,22);
+                var row=ui.Icon(card, UiId.CityPanel_Show_Row, y: 111-slot*80).rectTransform;
+                ui.Icon(row, UiId.CityPanel_Show_Icon2, glyph: (Glyph)((int)Glyph.Block+i));
+                var name=ui.Label(row, UiId.CityPanel_Show_Name, text["civic.area"+i]);
                 name.alignment=TextAnchor.MiddleLeft;
                 if(i==last.area && !report) name.color=calm;
                 if(i>=city.Open){
-                    ui.Label(row,text["civic.lock"],116,0,470,42,19).color=Color.gray;
+                    ui.Label(row, UiId.CityPanel_Show_Civiclock, text["civic.lock"]).color=Color.gray;
                     continue;
                 }
-                var percent=ui.Icon(row,Glyph.Navy,-94,0,81,45);
-                ui.Label(percent.transform,Percent(Mathf.FloorToInt(d.anger),city.Trend(i)),0,1,78,41,21);
+                var percent=ui.Icon(row, UiId.CityPanel_Show_Percent);
+                ui.Label(percent.transform, UiId.CityPanel_Show_Label3, Percent(Mathf.FloorToInt(d.anger),city.Trend(i)));
                 bool danger=AtRisk(city,i);
                 bool primary=report || (slot==0 && (d.broken || danger) && !Working(city,i));
                 Glyph emphasis=primary ? Glyph.Blue : Glyph.Ice;
-                var detail=danger ? ui.Button(row,HudFactory.Center,73,0,233,66,()=>{menus.Close();menus.Risk(area);},Glyph.Paper)
-                    : ui.Rect(row,"Condition",HudFactory.Center,73,0,233,66);
+                var detail=danger ? ui.Button(row, UiId.CityPanel_Show_Paper, ()=>{menus.Close();menus.Risk(area);})
+                    : ui.Rect(row, UiId.CityPanel_Show_Condition);
                 if(danger) detail.GetComponent<Image>().color=Color.clear;
-                ui.Icon(detail,d.broken?Glyph.Wrench:danger?Glyph.Warning:Glyph.Recycle,-92,0,36,36);
+                ui.Icon(detail, UiId.CityPanel_Show_Icon3, glyph: d.broken?Glyph.Wrench:danger?Glyph.Warning:Glyph.Recycle);
                 string info=d.broken?text[city.Damage(i)]:danger?text.Format("risk.target",text["risk.name"+city.RiskTarget(i)]):
                     text.Format("civic.trash",d.Count,p.litterSlots);
                 if(!d.broken && !danger && city.Bonus(i)) info+="\n"+text.Format("civic.bonus",p.amenityReduction);
-                var condition=ui.Label(detail,info,d.broken?-9:23,d.broken?15:0,d.broken?125:185,d.broken?33:64,21);
+                var condition=ui.Label(detail, UiId.CityPanel_Show_Condition2, info, x: d.broken?-9:23, y: d.broken?15:0, width: d.broken?125:185, height: d.broken?33:64);
                 condition.alignment=TextAnchor.MiddleLeft;
                 if(d.broken){
-                    var clock=ui.Icon(detail,Glyph.Coral,-13,-15,117,29);
+                    var clock=ui.Icon(detail, UiId.CityPanel_Show_Clock);
                     int left=city.CollapseIn(i);
-                    if(!d.ruined) ui.Icon(clock.transform,Glyph.Alarm,-39,1,22,22);
-                    ui.Label(clock.transform,d.ruined?text["decay.ruins"]:$"{left/60}:{left%60:00}",d.ruined?0:10,1,90,27,19);
+                    if(!d.ruined) ui.Icon(clock.transform, UiId.CityPanel_Show_Alarm);
+                    ui.Label(clock.transform, UiId.CityPanel_Show_Decayruins, d.ruined?text["decay.ruins"]:$"{left/60}:{left%60:00}", x: d.ruined?0:10);
                 }
                 if (d.broken)
                 {
-                    var guide = ui.Button(row,HudFactory.Center,187,0,126,50,() =>
+                    var guide = ui.Button(row, UiId.CityPanel_Show_Guide, () =>
                     {
                         menus.Close();
                         if (city.Target==area) city.Select(-1);
                         else menus.Repair(area);
-                    },!report && city.Target==i ? Glyph.Ice : emphasis);
-                    ui.Label(guide,text[city.Target == i ? "civic.cancel" : "repair.free"],0,0,120,44,18);
+                    }, glyph: !report && city.Target==i ? Glyph.Ice : emphasis);
+                    ui.Label(guide, UiId.CityPanel_Show_Civiccancel, text[city.Target == i ? "civic.cancel" : "repair.free"]);
                 }
                 else
                 {
                     if (d.litter == 0) continue;
-                    var path = ui.Button(row,HudFactory.Center,296,0,188,50,()=>menus.TrackLitter(area),!report && city.CleanupArea==area ? Glyph.Ice : emphasis);
-                    ui.Label(path,text[city.CleanupArea==area ? "civic.cancel" : "yard.path"],0,0,168,43,20);
+                    var path = ui.Button(row, UiId.CityPanel_Show_Path, ()=>menus.TrackLitter(area), glyph: !report && city.CleanupArea==area ? Glyph.Ice : emphasis);
+                    ui.Label(path, UiId.CityPanel_Show_Civiccancel2, text[city.CleanupArea==area ? "civic.cancel" : "yard.path"]);
                     continue;
                 }
                 int cost = city.RepairCost(i);
-                var action = ui.Button(row,HudFactory.Center,327,0,144,50,() =>
+                var action = ui.Button(row, UiId.CityPanel_Show_Action, () =>
                 {
                     if (!city.Service(area)) return;
                     menus.Close();
                     Show(false);
-                },report ? Glyph.Blue : Glyph.Ice);
+                }, glyph: report ? Glyph.Blue : Glyph.Ice);
                 action.GetComponent<Button>().interactable = model.Cash >= cost;
-                ui.Label(action,text.Format("civic.pay",cost),0,0,138,46,18);
+                ui.Label(action, UiId.CityPanel_Show_Civicpay, text.Format("civic.pay",cost));
             }
-            ui.Label(card,text.Format("decay.tip",p.repairSeconds,p.rebuildSeconds),0,-272,778,47,17);
+            ui.Label(card, UiId.CityPanel_Show_Decaytip, text.Format("decay.tip",p.repairSeconds,p.rebuildSeconds));
         }
     }
 }
