@@ -58,6 +58,7 @@ namespace TrashEmpire
                 this.parent = parent;
                 Items = new Transform[capacity];
                 for (int i = 0; i < capacity; i++) Items[i] = Instantiate(prefab, parent);
+                foreach (var item in Items) MobileShadows.SkipSmallItem(item);
                 pool = new ScenePool<Transform>(Items);
                 foreach (var item in Items) pool.Return(item);
             }

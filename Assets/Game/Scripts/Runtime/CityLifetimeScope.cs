@@ -78,8 +78,15 @@ namespace TrashEmpire
 
         protected override void Configure(IContainerBuilder builder)
         {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            Application.targetFrameRate = 60;
+#if DEVELOPMENT_BUILD || TRASH_FRAME_STATS
+            gameObject.AddComponent<FrameStats>();
+#endif
+#endif
             var scene = GetComponent<CityShift>();
             var config = scene.config;
+            ContactShadows.Setup(scene, gameplayCamera);
             builder.RegisterInstance(scene);
             builder.RegisterInstance(config);
             builder.RegisterInstance(config.audio);

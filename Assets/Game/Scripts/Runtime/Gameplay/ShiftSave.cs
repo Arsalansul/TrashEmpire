@@ -110,6 +110,7 @@ namespace TrashEmpire
         readonly BottleField field;
         readonly AssistantDriver assistant;
         readonly ShiftModel model;
+        System.Threading.Tasks.Task pendingWrite;
         bool active, dirty;
         float timer;
 
@@ -185,13 +186,24 @@ namespace TrashEmpire
 
         public void Tick(float dt)
         {
+            if (storage is AndroidSaveStorage)
+            {
+                // Menu ticks can pass zero even after an upgrade or purchase.
+                timer += Time.unscaledDeltaTime;
+                if ((dirty || dt > 0) && timer >= city.config.district.autosaveSeconds &&
+                    (pendingWrite == null || pendingWrite.IsCompleted))
+                    TryFlush(true);
+                return;
+            }
             timer += dt;
             if (dirty || timer >= city.config.district.autosaveSeconds) Flush();
         }
 
         public void Flush() => TryFlush();
 
-        internal bool TryFlush()
+        internal bool TryFlush() => TryFlush(false);
+
+        bool TryFlush(bool background)
         {
             if (Suspended || !active || !city || !city.worker || !city.helper) return false;
             var state = model.Capture();
@@ -210,7 +222,21 @@ namespace TrashEmpire
             state.assistantGate = assistant.GateStep;
             state.assistantRoute = assistant.Route;
             field.Capture(state);
-            try { storage.Write(CityStorage.Progress, JsonUtility.ToJson(state)); }
+            // Only immutable JSON leaves the Unity thread. Critical writes wait for
+            // the previous rename before touching the same .tmp and .bak files.
+            if (pendingWrite != null)
+            {
+                try { pendingWrite.GetAwaiter().GetResult(); }
+                catch (Exception e) { Debug.LogWarning("Previous autosave failed. " + e.Message); }
+                pendingWrite = null;
+            }
+            try
+            {
+                string json = JsonUtility.ToJson(state);
+                if (background)
+                    pendingWrite = System.Threading.Tasks.Task.Run(() => storage.Write(CityStorage.Progress, json));
+                else storage.Write(CityStorage.Progress, json);
+            }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or NotSupportedException)
             {
                 Debug.LogWarning("Progress write failed. Retrying at next autosave. " + e.Message);

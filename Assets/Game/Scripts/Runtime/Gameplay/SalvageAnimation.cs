@@ -91,6 +91,7 @@ namespace TrashEmpire
             var route=session.Hauler;
             if(!tug){
                 tug=Object.Instantiate(plan.airportTug,route.Press,Quaternion.identity,city.transform).transform;
+                ContactShadows.Vehicle(tug);
                 bale=Load(plan.compacted);
                 bars=Load(plan.ingots);
             }

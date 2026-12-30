@@ -80,6 +80,8 @@ namespace TrashEmpire
             fade = notice.GetComponent<CanvasGroup>();
             fade.alpha = 0;
             fade.blocksRaycasts = false;
+            hud.GroupAnimatedFeedback(coin, notice);
+            amount.enabled = pickup.enabled = false;
         }
 
         public void Remember()
@@ -125,7 +127,12 @@ namespace TrashEmpire
                 pickupTime = plan.collectionSeconds;
                 pickup.text = text.Format("fx.pick",collected);
             }
-            else if (last.count < old.count) pickupTime = 0;
+            else if (last.count < old.count)
+            {
+                pickupTime = 0;
+                pickup.enabled = false;
+                hud.Pack.localScale = Vector3.one;
+            }
 
             if (incident >= 0)
             {
@@ -181,6 +188,8 @@ namespace TrashEmpire
             readout.Invalidate();
             marketStatus = null;
             noticeTime = 0;
+            fade.alpha = 0;
+            notice.localScale = Vector3.one;
         }
 
         void MarketInfo(bool available)
@@ -223,20 +232,29 @@ namespace TrashEmpire
                     + Vector3.up*(plan.coinArc*Mathf.Sin(progress*Mathf.PI)*hud.Play.lossyScale.y);
                 if (coinTime<=0) coin.gameObject.SetActive(false);
             }
-            cashTime = Mathf.Max(0,cashTime-dt);
-            pickupTime = Mathf.Max(0,pickupTime-dt);
-            noticeTime = Mathf.Max(0,noticeTime-dt);
-            float cash = cashTime/plan.paymentSeconds;
-            float count = pickupTime/plan.collectionSeconds;
-            amount.enabled = cash>0;
-            pickup.enabled = count>0;
-            amount.rectTransform.anchoredPosition = amountOrigin + Vector2.up*(10*(1-cash));
-            pickup.rectTransform.anchoredPosition = new Vector2(85,36*(1-count));
-            hud.Money.localScale = Vector3.one*(1+plan.pulse*.45f*cash*cash);
-            hud.Pack.localScale = Vector3.one*(1+plan.pulse*count*count);
-            float t = noticeTime/plan.noticeSeconds;
-            fade.alpha = Mathf.Clamp01(t*5);
-            notice.localScale = Vector3.one*(1+plan.pulse*t*t);
+            if (cashTime > 0)
+            {
+                cashTime = Mathf.Max(0,cashTime-dt);
+                float cash = cashTime/plan.paymentSeconds;
+                amount.enabled = cashTime > 0;
+                amount.rectTransform.anchoredPosition = amountOrigin + Vector2.up*(10*(1-cash));
+                hud.Money.localScale = Vector3.one*(1+plan.pulse*.45f*cash*cash);
+            }
+            if (pickupTime > 0)
+            {
+                pickupTime = Mathf.Max(0,pickupTime-dt);
+                float count = pickupTime/plan.collectionSeconds;
+                pickup.enabled = pickupTime > 0;
+                pickup.rectTransform.anchoredPosition = new Vector2(85,36*(1-count));
+                hud.Pack.localScale = Vector3.one*(1+plan.pulse*count*count);
+            }
+            if (noticeTime > 0)
+            {
+                noticeTime = Mathf.Max(0,noticeTime-dt);
+                float t = noticeTime/plan.noticeSeconds;
+                fade.alpha = Mathf.Clamp01(t*5);
+                notice.localScale = Vector3.one*(1+plan.pulse*t*t);
+            }
             if (building)
             {
                 buildTime = Mathf.Max(0,buildTime-dt);

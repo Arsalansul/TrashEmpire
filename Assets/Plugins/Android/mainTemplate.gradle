@@ -6,13 +6,25 @@ apply from: '../shared/common.gradle'
 dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
 // Android Resolver Dependencies Start
-    implementation 'com.yandex.android:mobileads:8.8.0'
-    implementation 'com.yandex.ads.mediation:mobileads-mytarget:5.51.2.4'
-    implementation 'androidx.lifecycle:lifecycle-process:2.4.1'
-    implementation 'io.appmetrica.analytics:analytics:8.0.0'
+    implementation 'androidx.lifecycle:lifecycle-process:2.4.1' // Assets/YandexMobileAds/Editor/YandexMobileadsDependencies.xml:13
+    implementation 'com.yandex.ads.mediation:mobileads-mytarget:5.51.2.4' // Assets/YandexMobileAds/Editor/MobileadsMytargetMediationDependencies.xml:8
+    implementation 'com.yandex.android:mobileads:8.8.0' // Assets/YandexMobileAds/Editor/YandexMobileadsDependencies.xml:8
+    implementation 'io.appmetrica.analytics:analytics:8.0.0' // Assets/YandexMobileAds/Editor/YandexMobileadsDependencies.xml:18
 // Android Resolver Dependencies End
 **DEPS**}
 
+// Android Resolver Exclusions Start
+android {
+  packaging {
+      exclude ('/lib/armeabi/*' + '*')
+      exclude ('/lib/armeabi-v7a/*' + '*')
+      exclude ('/lib/mips/*' + '*')
+      exclude ('/lib/mips64/*' + '*')
+      exclude ('/lib/x86/*' + '*')
+      exclude ('/lib/x86_64/*' + '*')
+  }
+}
+// Android Resolver Exclusions End
 android {
     namespace "com.unity3d.player"
     ndkPath "**NDKPATH**"

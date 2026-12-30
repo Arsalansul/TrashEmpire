@@ -6,7 +6,7 @@
 
 ## Сборка
 
-В меню Tools → Trash Empire → RuStore выберите Development APK для телефона или Signed APK после настройки Publishing Settings. Результат появится в Builds/RuStore. Сборщик включает Addressables на время сборки. Для релиза проверьте иконку, версию, ориентацию экрана, ключ и псевдоним. Не сохраняйте пароли и keystore в репозитории.
+В меню Tools → Trash Empire → RuStore выберите Development APK для отладки, Signed APK (Demo Ads) для подписанного теста с двумя демоблоками или Signed APK (Release) для публикации. Оба подписанных варианта используют ключ из Publishing Settings и собираются без Development Build. Файлы signed-demo-ads предназначены только для тестов. Результат появится в Builds/RuStore. Сборщик включает Addressables на время сборки. Для релиза проверьте иконку, версию, ориентацию экрана, ключ и псевдоним. Не сохраняйте пароли и keystore в репозитории.
 
 ## Монетизация
 

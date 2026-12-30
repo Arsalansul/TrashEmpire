@@ -29,6 +29,7 @@ namespace TrashEmpire
         {
             if(tug) return;
             tug=Spawn(plan.airportTug,session.Freight.Bay);
+            ContactShadows.Vehicle(tug);
             panels=new Transform[city.airParts.Length];
             bounds=new Bounds[panels.Length];
             for(int i=0;i<panels.Length;i++){
@@ -77,6 +78,7 @@ namespace TrashEmpire
             lights=Spawn(plan.runwayLights,plan.Air(plan.runwayX,0));
             beacon=Spawn(plan.beacon,plan.Air(12,11)+Vector3.up*9.52f);
             plane=Spawn(plan.servicePlane,plan.Air(plan.runwayX,plan.startZ));
+            ContactShadows.Vehicle(plane,true);
             propeller=Object.Instantiate(plan.propeller.transform,plane,false);
             propeller.localPosition=new Vector3(0,1.24f,2.21f);
             plane.gameObject.SetActive(false);

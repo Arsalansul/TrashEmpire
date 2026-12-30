@@ -61,6 +61,7 @@ namespace TrashEmpire
         internal void Initialize(ShiftConfig.MotionSettings settings, Mesh reuse = null)
         {
             Settings = settings;
+            ContactShadows.Person(transform);
             torso = Joint(transform, "Spine", new Vector3(0, .58f, 0));
             head = Joint(torso, "Head", new Vector3(0, .67f, 0));
             for (int i = 0; i < 2; i++)

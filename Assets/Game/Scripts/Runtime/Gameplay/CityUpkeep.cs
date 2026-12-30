@@ -83,6 +83,7 @@ namespace TrashEmpire
                     _ => city.bottlePrefab
                 };
                 var item = litter[i,j] = Object.Instantiate(prefab, root);
+                MobileShadows.SkipSmallItem(item);
                 item.localRotation = Quaternion.Euler(0,j*137.5f,0);
                 pos.y = c.park.litterHeight;
                 item.position = pos;

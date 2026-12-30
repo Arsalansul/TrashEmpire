@@ -19,6 +19,15 @@ namespace TrashEmpire
         public Transform Seat(int i) => seats[i];
         float rideBoost;
 
+        // Use the same transforms in play mode and in the editor's sun bake.
+        internal static void PlaceScenery(PlaygroundPlan p, System.Func<Transform, Vector3, Transform> Place)
+        {
+            Place(p.ground, Vector3.zero);
+            Place(p.slide, new Vector3(-8,0,5));
+            Place(p.swing, new Vector3(-8,0,-5));
+            Place(p.kiosk, p.sale + Vector3.forward * 1.7f);
+        }
+
         public void Spin(float dt)
         {
             if (!Finished || model.Residents.districts[2].AmenityDown) return;
@@ -67,10 +76,7 @@ namespace TrashEmpire
                 t.localPosition = at;
                 return t;
             }
-            Place(p.ground, Vector3.zero);
-            Place(p.slide, new Vector3(-8,0,5));
-            Place(p.swing, new Vector3(-8,0,-5));
-            Place(p.kiosk, p.sale + Vector3.forward * 1.7f);
+            PlaceScenery(p, Place);
             Gates = new DistrictGates(root,model.Config);
             gate = Place(p.gate, Vector3.left * p.halfSize.x);
             ride = Place(p.ride, p.carousel);
@@ -79,6 +85,7 @@ namespace TrashEmpire
             bin = Place(p.bin, p.supply);
             stock = Place(p.cardboard, p.supply + Vector3.up);
             truck = Place(p.loader, Vector3.zero);
+            ContactShadows.Vehicle(truck);
             load = Object.Instantiate(model.Line.Recipe.product, truck);
             load.localPosition = new Vector3(0,1,.67f);
             Transform[] CreateStacks(Transform prefab, int columns, float z)

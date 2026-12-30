@@ -46,7 +46,9 @@ namespace TrashEmpire
             district = Root("Green belt").transform;
             Link();
             var sun = Root("Afternoon").AddComponent<Light>();
-            sun.type = LightType.Directional; sun.shadows = LightShadows.Soft;
+            sun.type = LightType.Directional; sun.shadows = LightShadows.None;
+            sun.lightmapBakeType = LightmapBakeType.Baked;
+            sun.enabled = false;
             sun.transform.rotation = Quaternion.Euler(54, -33, 0);
             var cam = Root("Main Camera").AddComponent<Camera>();
             cam.tag = "MainCamera"; cam.orthographic = true; cam.orthographicSize = 15.3f;

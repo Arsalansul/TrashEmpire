@@ -22,9 +22,18 @@ Material:
   m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
-    m_TexEnvs: []
+    m_TexEnvs:
+    - _CityLight:
+        m_Texture: {fileID: 2800000, guid: 24b3863a95560cd4b8624ac6bcd8feb9, type: 2}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _CityShade:
+        m_Texture: {fileID: 2800000, guid: 6143339c874505d49a225f3a119f1369, type: 2}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats: []
-    m_Colors: []
+    m_Colors:
+    - _Projection: {r: 0.39570343, g: -0.60932964, b: 0.0052083335, a: 0.00625}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

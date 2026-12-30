@@ -35,6 +35,7 @@ namespace TrashEmpire
             storage.SetParent(poolParent, false);
             for (int i = street.Length; i < items.Length; i++)
                 items[i] = UnityEngine.Object.Instantiate(bottlePrefab, storage);
+            foreach (var item in items) MobileShadows.SkipSmallItem(item);
             pool = new ScenePool<Transform>(items);
             for (int i = street.Length; i < items.Length; i++) pool.Return(items[i]);
         }

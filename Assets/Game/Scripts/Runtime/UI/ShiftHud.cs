@@ -6,6 +6,25 @@ namespace TrashEmpire
     internal sealed class ShiftHud : System.IDisposable
     {
         public Transform Play => play;
+
+        // Same rect and pivot as Play so screen-to-HUD positions stay valid.
+        // Keep input controls on the original raycast canvas.
+        internal void GroupAnimatedFeedback(RectTransform coin, RectTransform notice)
+        {
+            var layer = new GameObject("Animated HUD", typeof(RectTransform), typeof(Canvas))
+                .GetComponent<RectTransform>();
+            layer.SetParent(play, false);
+            layer.SetSiblingIndex(bag.GetSiblingIndex());
+            layer.anchorMin = Vector2.zero;
+            layer.anchorMax = Vector2.one;
+            layer.pivot = play.pivot;
+            layer.offsetMin = layer.offsetMax = Vector2.zero;
+            Money.SetParent(layer, false);
+            bag.SetParent(layer, false);
+            arrow.SetParent(layer, false);
+            coin.SetParent(layer, false);
+            notice.SetParent(layer, false);
+        }
         internal RectTransform ContextPanel { get; set; }
         internal bool ActionBusy => upkeep.Work>0 || salvage.Busy ||
             delivery.CanBoard || (delivery.AtDock && delivery.CanOrder);

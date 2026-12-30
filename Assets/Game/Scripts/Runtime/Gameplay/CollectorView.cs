@@ -42,6 +42,7 @@ namespace TrashEmpire
                 if (i==pool.Count)
                 {
                     var item = Object.Instantiate(templates[kind],motion.Load);
+                    MobileShadows.SkipSmallItem(item);
                     if (kind==(int)Cargo.Bottle) item.localRotation = Quaternion.Euler(0,0,90);
                     pool.Add(item);
                 }

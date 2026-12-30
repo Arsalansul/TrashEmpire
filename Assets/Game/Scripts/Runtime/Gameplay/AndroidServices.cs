@@ -3,6 +3,18 @@ using UnityEngine;
 
 namespace TrashEmpire
 {
+    internal static class MobileShadows
+    {
+        [System.Diagnostics.Conditional("UNITY_ANDROID")]
+        public static void SkipSmallItem(Component item)
+        {
+#if !UNITY_EDITOR
+            foreach (var mesh in item.GetComponentsInChildren<MeshRenderer>(true))
+                mesh.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+#endif
+        }
+    }
+
     // A stale primary file would mask a newer PlayerPrefs fallback after a failed write.
     internal sealed class AndroidSaveStorage : FileSaveStorage
     {
