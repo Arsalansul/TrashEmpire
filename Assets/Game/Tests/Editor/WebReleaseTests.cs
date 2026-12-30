@@ -41,6 +41,18 @@ namespace TrashEmpire.Tests
         }
 
         [Test]
+        public void AndroidWriteFailureDoesNotReportSuccessWithStalePrimary()
+        {
+            var old = new FileSaveStorage(Path.Combine(mount, "legacy"));
+            old.Write(CityStorage.Progress, "old");
+            var storage = new AndroidSaveStorage(mount, old);
+            Assert.AreEqual("old", storage.Read(CityStorage.Progress, s => true));
+            Directory.CreateDirectory(Path.Combine(mount, "city-v1.json.tmp"));
+            Assert.Catch(() => storage.Write(CityStorage.Progress, "new"));
+            Assert.AreEqual("old", old.Read(CityStorage.Progress, s => true));
+        }
+
+        [Test]
         public void RepeatedPauseNotificationsResumeOnlyOnce()
         {
             var lifecycle = new UnityLifecycle();

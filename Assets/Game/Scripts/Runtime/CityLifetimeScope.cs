@@ -29,6 +29,15 @@ namespace TrashEmpire
 
         static void RegisterPlatform(IContainerBuilder builder,StorePlan plan)
         {
+#if RUSTORE && (!UNITY_ANDROID || YANDEX || ITCH || PAY_YANDEX || PAY_ITCH || ADS_YANDEX || ADS_ITCH)
+#error RUSTORE requires Android and native providers
+#endif
+#if PAY_RUSTORE && (!RUSTORE || PAY_NONE)
+#error PAY_RUSTORE requires RUSTORE and excludes PAY_NONE
+#endif
+#if ADS_YANDEX_MOBILE && (!UNITY_ANDROID || ADS_NONE || ADS_TEST || ADS_YANDEX || ADS_ITCH)
+#error Select Android and only one ad provider
+#endif
 #if (YANDEX && ITCH) || (PAY_YANDEX && PAY_ITCH) || (PAY_NONE && (PAY_YANDEX || PAY_ITCH))
 #error Select only one store and one payment provider
 #endif
@@ -46,7 +55,9 @@ namespace TrashEmpire
             builder.RegisterInstance<IGamePlatform>(sdk);
 #else
             builder.RegisterInstance<IGamePlatform>(new LocalPlatform());
-#if PAY_ITCH || (ITCH && !PAY_NONE)
+#if UNITY_ANDROID && !UNITY_EDITOR && RUSTORE && PAY_RUSTORE
+            builder.RegisterInstance<IPaymentAdapter>(new RuStorePayments(plan));
+#elif UNITY_WEBGL && (PAY_ITCH || (ITCH && !PAY_NONE))
             builder.RegisterInstance<IPaymentAdapter>(new ItchPayments());
 #elif UNITY_EDITOR && !PAY_NONE
             builder.RegisterInstance<IPaymentAdapter>(new EditorPayments());
@@ -56,6 +67,8 @@ namespace TrashEmpire
 #endif
 #if UNITY_WEBGL && !UNITY_EDITOR && ADS_YANDEX
             builder.RegisterInstance<IAdAdapter>(new YandexAds(sdk));
+#elif UNITY_ANDROID && !UNITY_EDITOR && ADS_YANDEX_MOBILE
+            builder.Register<MobileAdsAdapter>(Lifetime.Singleton).As<IAdAdapter>();
 #elif UNITY_EDITOR && ADS_TEST
             builder.RegisterInstance<IAdAdapter>(new EditorAds());
 #else
@@ -94,13 +107,17 @@ namespace TrashEmpire
 #if UNITY_WEBGL && !UNITY_EDITOR
             ISaveStorage storage = new WebGLSaveStorage("/idbfs", prefs);
 #elif UNITY_ANDROID && !UNITY_EDITOR
-            ISaveStorage storage = new FileSaveStorage(Application.persistentDataPath, prefs);
+            ISaveStorage storage = new AndroidSaveStorage(Application.persistentDataPath, prefs);
 #else
             ISaveStorage storage = prefs;
 #endif
             builder.RegisterInstance<ISaveStorage>(storage);
             builder.RegisterInstance<IApplicationLifecycle>(lifecycle);
+#if UNITY_ANDROID && !UNITY_EDITOR
+            builder.Register<ITimeProvider, AndroidTimeProvider>(Lifetime.Singleton);
+#else
             builder.Register<ITimeProvider, SystemTimeProvider>(Lifetime.Singleton);
+#endif
             builder.Register<PedestrianSystem>(Lifetime.Singleton);
             builder.Register<CityUpkeep>(Lifetime.Singleton);
             RegisterPlatform(builder,config.store);

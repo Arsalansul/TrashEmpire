@@ -65,6 +65,7 @@ namespace TrashEmpire
             return legacy;
         }
 
+        protected virtual bool AllowFallbackWrite => true;
         protected virtual string FindLegacy(string key, Func<string, bool> valid) => null;
 
         public void Write(string key, string value)
@@ -79,7 +80,7 @@ namespace TrashEmpire
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or NotSupportedException)
             {
-                if (fallback == null) throw;
+                if (!AllowFallbackWrite || fallback == null) throw;
                 Debug.LogWarning("File save failed, using fallback. " + e.Message);
                 fallback.Write(key, value);
             }

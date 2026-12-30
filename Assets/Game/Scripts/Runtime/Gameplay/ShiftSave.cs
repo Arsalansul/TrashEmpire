@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using UnityEngine;
 
 namespace TrashEmpire
@@ -188,9 +189,11 @@ namespace TrashEmpire
             if (dirty || timer >= city.config.district.autosaveSeconds) Flush();
         }
 
-        public void Flush()
+        public void Flush() => TryFlush();
+
+        internal bool TryFlush()
         {
-            if (Suspended || !active || !city || !city.worker || !city.helper) return;
+            if (Suspended || !active || !city || !city.worker || !city.helper) return false;
             var state = model.Capture();
             state.industrialRoute = true;
             state.residents = model.Residents;
@@ -207,9 +210,17 @@ namespace TrashEmpire
             state.assistantGate = assistant.GateStep;
             state.assistantRoute = assistant.Route;
             field.Capture(state);
-            storage.Write(CityStorage.Progress, JsonUtility.ToJson(state));
+            try { storage.Write(CityStorage.Progress, JsonUtility.ToJson(state)); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or NotSupportedException)
+            {
+                Debug.LogWarning("Progress write failed. Retrying at next autosave. " + e.Message);
+                dirty = false;
+                timer = 0;
+                return false;
+            }
             dirty = false;
             timer = 0;
+            return true;
         }
 
         public void Dispose()

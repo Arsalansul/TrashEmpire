@@ -75,8 +75,7 @@ namespace TrashEmpire
                 if(!inventory.Grant(receipt.Product)) return PurchaseResult.Failed;
                 ledger.Add(key);
             }
-            if(save!=null && !save.Suspended){
-                save.Flush();
+            if(save!=null && save.TryFlush()){
                 adapter.Acknowledge(receipt);
             }
             return duplicate ? PurchaseResult.Duplicate : PurchaseResult.Granted;
