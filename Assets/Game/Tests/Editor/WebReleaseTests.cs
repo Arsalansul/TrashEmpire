@@ -18,6 +18,46 @@ namespace TrashEmpire.Tests
         public void TearDown() => Directory.Delete(mount, true);
 
         [Test]
+        public void WebStorageReadsExistingFilesWithoutMigration()
+        {
+            var root = Directory.CreateDirectory(Path.Combine(mount, "arsalansul-trash-empire")).FullName;
+            File.WriteAllText(Path.Combine(root, "city-v1.json"), "existing");
+            File.WriteAllText(Path.Combine(root, "language.txt"), "ru");
+            ISaveStorage storage = new WebGLSaveStorage(mount);
+            Assert.AreEqual("existing", storage.Read(CityStorage.Progress, s => s == "existing"));
+            Assert.AreEqual("ru", storage.Read(CityStorage.Language, s => s == "ru"));
+        }
+
+        [Test]
+        public void NativeStorageImportsOnceAndRecoversBackup()
+        {
+            var old = new FileSaveStorage(Path.Combine(mount, "old"));
+            old.Write(CityStorage.Progress, "original");
+            ISaveStorage storage = new FileSaveStorage(mount, old);
+            Assert.AreEqual("original", storage.Read(CityStorage.Progress, s => s == "original"));
+            old.Write(CityStorage.Progress, "obsolete");
+            storage.Write(CityStorage.Progress, "broken");
+            Assert.AreEqual("original", new FileSaveStorage(mount).Read(CityStorage.Progress, s => s != "broken"));
+        }
+
+        [Test]
+        public void RepeatedPauseNotificationsResumeOnlyOnce()
+        {
+            var lifecycle = new UnityLifecycle();
+            int resumes = 0, pauses = 0, quits = 0;
+            lifecycle.ActiveChanged += active => { if (active) resumes++; else pauses++; };
+            lifecycle.Quitting += () => quits++;
+            lifecycle.SetActive(true);
+            lifecycle.SetActive(false);
+            lifecycle.SetActive(false);
+            Assert.IsFalse(lifecycle.Active);
+            lifecycle.SetActive(true);
+            lifecycle.SetActive(true);
+            lifecycle.Quit();
+            Assert.AreEqual((1, 1, 1), (resumes, pauses, quits));
+        }
+
+        [Test]
         public void WebSavePreservesPartlyInstalledCarouselAndMixedBag()
         {
             var bag=new Backpack();
@@ -27,9 +67,9 @@ namespace TrashEmpire.Tests
                 workshop=new Workshop { installed=2,cleared=new[]{true,false} },
                 count=bag.Count,contents=bag.Capture(),cargo=bag.Primary
             };
-            var storage=new CityStorage(mount);
+            var storage=new WebGLSaveStorage(mount);
             storage.Write(CityStorage.Progress,UnityEngine.JsonUtility.ToJson(state));
-            var json=new CityStorage(mount).Read(CityStorage.Progress,s=>!string.IsNullOrEmpty(s));
+            var json=new WebGLSaveStorage(mount).Read(CityStorage.Progress,s=>!string.IsNullOrEmpty(s));
             var loaded=UnityEngine.JsonUtility.FromJson<ShiftSnapshot>(json);
             var restored=new Backpack();
             restored.Restore(loaded);
@@ -56,18 +96,18 @@ namespace TrashEmpire.Tests
                 writer.Write(CityStorage.Language);
                 writer.Write("en");
             }
-            var store = new CityStorage(mount);
+            var store = new WebGLSaveStorage(mount);
             Assert.AreEqual(json, store.Read(CityStorage.Progress, s => s == json));
             Assert.AreEqual("en", store.Read(CityStorage.Language, s => s == "en"));
             store.Write(CityStorage.Progress, "new");
-            Assert.AreEqual("new", new CityStorage(mount).Read(CityStorage.Progress, s => !string.IsNullOrEmpty(s)));
+            Assert.AreEqual("new", new WebGLSaveStorage(mount).Read(CityStorage.Progress, s => !string.IsNullOrEmpty(s)));
             Assert.IsTrue(File.Exists(file));
         }
 
         [Test]
         public void InvalidCurrentFileFallsBackToLastGoodSave()
         {
-            var store = new CityStorage(mount);
+            var store = new WebGLSaveStorage(mount);
             store.Write(CityStorage.Progress, "first");
             store.Write(CityStorage.Progress, "second");
             store.Write(CityStorage.Progress, "invalid");
@@ -87,7 +127,7 @@ namespace TrashEmpire.Tests
         public void ExplicitLanguageOverridesSdkAndAutoSelectionIsNotSaved()
         {
             var config=UnityEditor.AssetDatabase.LoadAssetAtPath<ShiftConfig>("Assets/Game/Configs/Shift.asset");
-            var storage=new CityStorage(mount);
+            var storage=new WebGLSaveStorage(mount);
             GameText Launch(string lang)=>new GameText(config,storage,new YandexSdk(false,null,null,lang));
             const string ru="Настройки", en="Settings";
             foreach(var lang in new[]{"en","tr","de"}) Assert.AreEqual(en,Launch(lang)["settings"]);

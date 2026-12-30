@@ -50,8 +50,9 @@ namespace TrashEmpire
         public bool Report { get; set; }
 
         [VContainer.Inject]
-        public CityUpkeep(CityShift city, ShiftModel model, ParkSession park, Playground yard, MarketSession market)
+        public CityUpkeep(CityShift city, ShiftModel model, ParkSession park, Playground yard, MarketSession market, ITimeProvider clock)
         {
+            this.clock = clock;
             this.city = city;
             this.model = model;
             this.park = park;
@@ -217,7 +218,8 @@ namespace TrashEmpire
         }
 
         public DistrictRequests Requests=>yard.State.requests;
-        public static long Now=>System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        readonly ITimeProvider clock;
+        public long Now => clock.UnixSeconds;
         public bool RefreshRequests(long now)
         {
             var s=yard.State;

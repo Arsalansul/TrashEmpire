@@ -6,37 +6,48 @@ using UnityEngine;
 
 namespace TrashEmpire
 {
-    // Keep the WebGL identity independent of the store, version and URL directory.
-    internal sealed class CityStorage
+    internal interface ISaveStorage
+    {
+        string Read(string key, Func<string, bool> valid);
+        void Write(string key, string value);
+    }
+
+    internal static class CityStorage
     {
         internal const string Progress = "TrashEmpire.City.v1";
         internal const string Language = "TrashEmpire.Language";
-        readonly string mount, root;
-        readonly bool usePlayerPrefs;
+    }
 
-        public CityStorage()
+    internal sealed class PlayerPrefsStorage : ISaveStorage
+    {
+        public string Read(string key, Func<string, bool> valid)
         {
-            usePlayerPrefs=true;
-#if UNITY_WEBGL && !UNITY_EDITOR
-            mount = "/idbfs";
-            root = Path.Combine(mount, "arsalansul-trash-empire");
-#endif
+            string value = PlayerPrefs.GetString(key, "");
+            return valid(value) ? value : null;
         }
 
-        // A separate mount must not read or overwrite the editor's own profile.
-        internal CityStorage(string mount)
+        public void Write(string key, string value)
         {
-            this.mount = mount;
-            root = Path.Combine(mount, "arsalansul-trash-empire");
+            PlayerPrefs.SetString(key, value);
+            PlayerPrefs.Save();
+        }
+    }
+
+    internal class FileSaveStorage : ISaveStorage
+    {
+        readonly string root;
+        readonly ISaveStorage fallback;
+
+        internal FileSaveStorage(string root, ISaveStorage fallback = null)
+        {
+            this.root = root;
+            this.fallback = fallback;
         }
 
-        string PathFor(string key) => Path.Combine(root, key == Progress ? "city-v1.json" : "language.txt");
+        string PathFor(string key) => Path.Combine(root, key == CityStorage.Progress ? "city-v1.json" : "language.txt");
 
         public string Read(string key, Func<string, bool> valid)
         {
-            string local = usePlayerPrefs ? PlayerPrefs.GetString(key, "") : "";
-            if (root == null) return valid(local) ? local : null;
-
             string path = PathFor(key);
             foreach (string candidate in new[] { path, path + ".bak" })
             {
@@ -49,14 +60,44 @@ namespace TrashEmpire
                 catch (IOException e) { Debug.LogWarning(e.Message); }
             }
 
-            // A deployment may have changed the URL before the first migration.
-            string legacy = FindLegacy(key, valid);
-            if (legacy == null && valid(local)) legacy = local;
+            string legacy = FindLegacy(key, valid) ?? fallback?.Read(key, valid);
             if (legacy != null) Write(key, legacy);
             return legacy;
         }
 
-        string FindLegacy(string key, Func<string, bool> valid)
+        protected virtual string FindLegacy(string key, Func<string, bool> valid) => null;
+
+        public void Write(string key, string value)
+        {
+            try
+            {
+                Directory.CreateDirectory(root);
+                string path = PathFor(key);
+                File.WriteAllText(path + ".tmp", value);
+                if (File.Exists(path)) File.Replace(path + ".tmp", path, path + ".bak");
+                else File.Move(path + ".tmp", path);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or NotSupportedException)
+            {
+                if (fallback == null) throw;
+                Debug.LogWarning("File save failed, using fallback. " + e.Message);
+                fallback.Write(key, value);
+            }
+        }
+    }
+
+    internal sealed class WebGLSaveStorage : FileSaveStorage
+    {
+        readonly string mount;
+
+        internal WebGLSaveStorage(string mount, ISaveStorage fallback = null)
+            : base(Path.Combine(mount, "arsalansul-trash-empire"), fallback)
+        {
+            this.mount = mount;
+        }
+
+        // A deployment may have changed the URL before the first migration.
+        protected override string FindLegacy(string key, Func<string, bool> valid)
         {
             try
             {
@@ -98,29 +139,6 @@ namespace TrashEmpire
                 return Encoding.UTF8.GetString(bytes, start, size);
             }
             return null;
-        }
-
-        public void Write(string key, string value)
-        {
-            if (root != null)
-            {
-                try
-                {
-                    Directory.CreateDirectory(root);
-                    string path = PathFor(key);
-                    File.WriteAllText(path + ".tmp", value);
-                    if (File.Exists(path)) File.Replace(path + ".tmp", path, path + ".bak");
-                    else File.Move(path + ".tmp", path);
-                    return;
-                }
-                catch (Exception e) when (e is IOException or UnauthorizedAccessException or NotSupportedException)
-                {
-                    if(!usePlayerPrefs) throw;
-                    Debug.LogWarning("Web save failed, using PlayerPrefs. " + e.Message);
-                }
-            }
-            PlayerPrefs.SetString(key, value);
-            PlayerPrefs.Save();
         }
     }
 }

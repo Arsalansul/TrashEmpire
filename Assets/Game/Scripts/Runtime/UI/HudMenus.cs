@@ -162,7 +162,7 @@ namespace TrashEmpire
 
         public void Requests()
         {
-            long now=CityUpkeep.Now;
+            long now=upkeep.Now;
             upkeep.RefreshRequests(now);
             var card=Districts(text["jobs.title"]);
             showingRequests=true;
@@ -189,7 +189,7 @@ namespace TrashEmpire
                     continue;
                 }
                 RewardButtons(row,ClaimVideo.Request,job.reward,
-                    ()=>yard.State.ClaimRequest(area,model,CityUpkeep.Now),Requests,video?242:302,0,video?296:176,46);
+                    ()=>yard.State.ClaimRequest(area,model,upkeep.Now),Requests,video?242:302,0,video?296:176,46);
             }
             UpdateRequests(now,false);
         }

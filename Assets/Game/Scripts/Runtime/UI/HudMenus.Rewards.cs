@@ -26,7 +26,7 @@ namespace TrashEmpire
                 text["rewards.title"]+" · "+text[state.rank==1?"rewards.bronze":state.rank==2?"rewards.silver":"rewards.gold"]+" "+state.rank;
             var card=Districts(earned,false);
             var p=model.Config.rewards;
-            long now=CityUpkeep.Now;
+            long now=upkeep.Now;
             bool ready=state.DailyReady(model,now);
             int today=ready ? state.day : (state.day+CityRewards.Days-1)%CityRewards.Days;
             for(int i=0;i<CityRewards.Days;i++){
@@ -41,7 +41,7 @@ namespace TrashEmpire
             ui.Label(card, UiId.HudMenus_Rewards_Rewardskeep, text["rewards.keep"], x: video?-237:-148, width: video?300:462);
             if(ready){
                 RewardButtons(card,ClaimVideo.Daily,p.Daily(today),
-                    ()=>state.ClaimDay(model,CityUpkeep.Now),Rewards,video?150:235,6,video?464:282,54);
+                    ()=>state.ClaimDay(model,upkeep.Now),Rewards,video?150:235,6,video?464:282,54);
             } else {
                 rewardClock=ui.Label(card, UiId.HudMenus_Rewards_RewardClock, "");
                 rewardClock.color=Gold;

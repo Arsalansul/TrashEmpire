@@ -125,7 +125,7 @@ namespace TrashEmpire
             menus.RefreshCatalog();
             UpdateBoosts();
             AnimateRequests();
-            long now=CityUpkeep.Now;
+            long now=upkeep.Now;
             if(now==lastRequestSecond) return;
             lastRequestSecond=now;
             UpdateRewards(now);
@@ -454,7 +454,7 @@ namespace TrashEmpire
         public void Refresh()
         {
             RefreshRequestButton();
-            UpdateRewards(CityUpkeep.Now);
+            UpdateRewards(upkeep.Now);
             salvage.Refresh();
             previousJob=null;
             projects.Refresh();

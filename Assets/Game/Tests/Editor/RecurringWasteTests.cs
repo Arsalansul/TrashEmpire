@@ -59,7 +59,7 @@ namespace TrashEmpire.Tests
             park = new ParkSession(model,city,c.park);
             yard = new Playground(c.playground,park,model,city);
             market = new MarketSession(city,model,yard);
-            upkeep = new CityUpkeep(city,model,park,yard,market);
+            upkeep = new CityUpkeep(city,model,park,yard,market,new SystemTimeProvider());
             field = new BottleField(city.plastic,new[] {Point(-40)},city.bottlePrefab,root.transform,c,upkeep);
             foreach (var item in city.plastic) field.Take(item);
             model.Restore(new ShiftSnapshot {street=new bool[40],completed=c.district.quests.Length,next=Upgrade.Complete});
@@ -654,7 +654,7 @@ namespace TrashEmpire.Tests
             canvas.transform.SetParent(root.transform,false);
             using var ui=new HudFactory(new YardAudio());
             var panel=TestPanel(canvas.transform,"Map",width,height);
-            var text=new GameText(city.config,new CityStorage());
+            var text=new GameText(city.config,new PlayerPrefsStorage());
             new NavigationMap(ui,text,nav,upkeep,cam,panel,()=>{},_=>{}).Draw(()=>{},_=>{},()=>{});
             Rect Bounds(RectTransform r){
                 var size=Vector2.Scale(r.rect.size,r.localScale);
@@ -789,7 +789,7 @@ namespace TrashEmpire.Tests
             string name=boosters?"boosters":paymentsEnabled?"store-check":"store-off";
             RenderMenu(name,(ui,parent,play,cam)=>{
                 var store=new StoreService(model,new Payments(paymentsEnabled?new EditorPayments():new DisabledPayments(),yard,null));
-                var text=new GameText(city.config,new CityStorage());
+                var text=new GameText(city.config,new PlayerPrefsStorage());
                 model.ContractIncome(2480);
                 var menus=new HudMenus(store,null,ui,parent,play,cam,model,null,text,yard,null,null,upkeep,null,null,null);
                 if(boosters) menus.Boosters(); else menus.Store();
@@ -823,7 +823,7 @@ namespace TrashEmpire.Tests
                 }
                 using var ads=new AdService(available?new VideoStub():new DisabledAds("None"),model,park,null);
                 var store=new StoreService(model,new Payments(available?new EditorPayments():new DisabledPayments(),yard,null),ads);
-                var text=new GameText(city.config,new CityStorage());
+                var text=new GameText(city.config,new PlayerPrefsStorage());
                 RenderMenu(menu+(available?"-ads":"-none"),(ui,parent,play,cam)=>{
                     var menus=new HudMenus(store,null,ui,parent,play,cam,model,play,text,yard,null,null,upkeep,null,null,null);
                     if(menu=="requests") menus.Requests();
@@ -865,7 +865,7 @@ namespace TrashEmpire.Tests
             Assert.True(session.FlightReady);
             using var ads=new AdService(new DisabledAds("None"),model,park,null);
             var store=new StoreService(model,new Payments(new DisabledPayments(),yard,null),ads);
-            var text=new GameText(city.config,new CityStorage());
+            var text=new GameText(city.config,new PlayerPrefsStorage());
             if(frame) s.unclaimedFrame=city.config.salvage.frameReward;
             RenderMenu(frame?"frame-payment":"hangar-payment",(ui,parent,play,cam)=>{
                 var menus=new HudMenus(store,null,ui,parent,play,cam,model,play,text,yard,null,null,upkeep,null,null,session);
@@ -886,7 +886,7 @@ namespace TrashEmpire.Tests
         {
             using var ads=new AdService(new DisabledAds("None"),model,park,null);
             var store=new StoreService(model,new Payments(new DisabledPayments(),yard,null),ads);
-            var text=new GameText(city.config,new CityStorage());
+            var text=new GameText(city.config,new PlayerPrefsStorage());
             city.deliveryVan=Point(20);
             var factory=new FactorySession(upkeep,city,city.config.factory,model,yard,park,market,null);
             var delivery=new DeliverySession(city,null,model,factory,yard,null,null,city.config.delivery);
@@ -910,7 +910,7 @@ namespace TrashEmpire.Tests
         [Test]
         public void CarouselSignShowsEachRemainingRequirement()
         {
-            var text=new GameText(city.config,new CityStorage());
+            var text=new GameText(city.config,new PlayerPrefsStorage());
             RenderMenu("carousel-status",(ui,parent,play,cam)=>{
                 for(int i=0;i<3;i++){
                     var panel=ui.Icon(parent,UiId.RecipeSigns_Signs,x:(i-1)*220,height:110).rectTransform;
@@ -1501,7 +1501,7 @@ namespace TrashEmpire.Tests
                 using var ui=new HudFactory(new YardAudio());
                 var parent=(RectTransform)canvas.transform;
                 var play=TestPanel(parent,"Play",100,100);
-                var text=new GameText(city.config,new CityStorage());
+                var text=new GameText(city.config,new PlayerPrefsStorage());
                 city.marketSale=Point(15);
                 city.deliveryVan=Point(20);
                 var factory=new FactorySession(upkeep,city,city.config.factory,model,yard,park,market,null);
@@ -1744,7 +1744,7 @@ namespace TrashEmpire.Tests
                 model = new ShiftModel(40,config,new ProductionLine(config.crusherRecipe));
                 var park = new ParkSession(model,city,config.park);
                 var yard = new Playground(config.playground,park,model,city);
-                upkeep = new CityUpkeep(city,model,park,yard,new MarketSession(city,model,yard));
+                upkeep = new CityUpkeep(city,model,park,yard,new MarketSession(city,model,yard),new SystemTimeProvider());
                 field = new BottleField(city.plastic,new[] {Point(-40)},city.bottlePrefab,root.transform,config,upkeep);
                 foreach (var item in city.plastic) field.Take(item);
                 model.Restore(new ShiftSnapshot {street=new bool[40],completed=config.district.quests.Length,

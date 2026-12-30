@@ -7,14 +7,14 @@ namespace TrashEmpire
 {
     internal sealed class GameText
     {
-        readonly CityStorage storage;
+        readonly ISaveStorage storage;
         readonly ShiftConfig config;
         StringTable table;
         CultureInfo culture;
         public event Action Changed;
 
         [VContainer.Inject]
-        public GameText(ShiftConfig config, CityStorage storage, IGamePlatform platform=null)
+        public GameText(ShiftConfig config, ISaveStorage storage, IGamePlatform platform=null)
         {
             this.config = config;
             this.storage = storage;

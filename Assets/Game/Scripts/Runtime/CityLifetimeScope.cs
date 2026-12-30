@@ -9,6 +9,17 @@ namespace TrashEmpire
     [RequireComponent(typeof(CityShift))]
     public sealed class CityLifetimeScope : LifetimeScope
     {
+        readonly UnityLifecycle lifecycle = new UnityLifecycle();
+
+        void OnApplicationQuit() => lifecycle.Quit();
+
+#if UNITY_ANDROID && !UNITY_EDITOR
+        // Opening the Android keyboard can change focus without suspending the game.
+        void OnApplicationPause(bool paused) => lifecycle.SetActive(!paused);
+#else
+        void OnApplicationFocus(bool focused) => lifecycle.SetActive(focused);
+#endif
+
         [SerializeField] Camera gameplayCamera;
 
         public void BindCamera(Camera sceneCamera)
@@ -79,7 +90,17 @@ namespace TrashEmpire
             builder.Register<Playground>(Lifetime.Singleton);
             builder.Register<ParkSession>(Lifetime.Singleton);
             builder.Register<DistrictView>(Lifetime.Singleton);
-            builder.RegisterInstance(new CityStorage());
+            var prefs = new PlayerPrefsStorage();
+#if UNITY_WEBGL && !UNITY_EDITOR
+            ISaveStorage storage = new WebGLSaveStorage("/idbfs", prefs);
+#elif UNITY_ANDROID && !UNITY_EDITOR
+            ISaveStorage storage = new FileSaveStorage(Application.persistentDataPath, prefs);
+#else
+            ISaveStorage storage = prefs;
+#endif
+            builder.RegisterInstance<ISaveStorage>(storage);
+            builder.RegisterInstance<IApplicationLifecycle>(lifecycle);
+            builder.Register<ITimeProvider, SystemTimeProvider>(Lifetime.Singleton);
             builder.Register<PedestrianSystem>(Lifetime.Singleton);
             builder.Register<CityUpkeep>(Lifetime.Singleton);
             RegisterPlatform(builder,config.store);

@@ -58,7 +58,7 @@ namespace TrashEmpire.Tests
             park=new ParkSession(m,city,c.park);
             yard=new Playground(p,park,m,city);
             market=new MarketSession(city,m,yard);
-            upkeep=new CityUpkeep(city,m,park,yard,market);
+            upkeep=new CityUpkeep(city,m,park,yard,market,new SystemTimeProvider());
             field=new BottleField(city.plastic,city.supplies,city.bottlePrefab,city.transform,c,upkeep);
             helper=new AssistantDriver(city.helper,this,field,m,city.sale,city.marketSale);
             factory=new FactorySession(upkeep,city,c.factory,m,yard,park,market,this);

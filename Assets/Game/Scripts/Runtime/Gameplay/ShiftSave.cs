@@ -3,6 +3,39 @@ using UnityEngine;
 
 namespace TrashEmpire
 {
+    internal interface ITimeProvider
+    {
+        long UnixSeconds { get; }
+    }
+
+    internal sealed class SystemTimeProvider : ITimeProvider
+    {
+        public long UnixSeconds => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+    }
+
+    internal interface IApplicationLifecycle
+    {
+        bool Active { get; }
+        event Action<bool> ActiveChanged;
+        event Action Quitting;
+    }
+
+    internal sealed class UnityLifecycle : IApplicationLifecycle
+    {
+        public bool Active { get; private set; } = true;
+        public event Action<bool> ActiveChanged;
+        public event Action Quitting;
+
+        internal void SetActive(bool active)
+        {
+            if (Active == active) return;
+            Active = active;
+            ActiveChanged?.Invoke(active);
+        }
+
+        internal void Quit() => Quitting?.Invoke();
+    }
+
     [Serializable]
     internal sealed class BinSave
     {
@@ -67,8 +100,8 @@ namespace TrashEmpire
     {
         readonly CityUpkeep upkeep;
         public bool Suspended { get; private set; }
-        static long Now => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-        readonly CityStorage storage;
+        readonly IApplicationLifecycle lifecycle;
+        readonly ISaveStorage storage;
         readonly ParkSession park;
         readonly MarketSession market;
         readonly Playground yard;
@@ -80,13 +113,14 @@ namespace TrashEmpire
         float timer;
 
         [VContainer.Inject]
-        public ShiftSave(CityUpkeep upkeep, MarketSession market, Playground yard, ParkSession park, CityStorage storage, CityShift city, BottleField field, AssistantDriver assistant, ShiftModel model)
+        public ShiftSave(CityUpkeep upkeep, MarketSession market, Playground yard, ParkSession park, ISaveStorage storage, IApplicationLifecycle lifecycle, CityShift city, BottleField field, AssistantDriver assistant, ShiftModel model)
         {
             this.upkeep = upkeep;
             this.market = market;
             this.yard = yard;
             this.park = park;
             this.storage = storage;
+            this.lifecycle = lifecycle;
             this.city = city;
             this.field = field;
             this.assistant = assistant;
@@ -124,12 +158,13 @@ namespace TrashEmpire
                     state.assistantGate, state.assistantRoute);
             }
             active = true;
-            upkeep.Resume(Now, field);
+            upkeep.Resume(upkeep.Now, field);
             Flush();
             upkeep.Serviced += Flush;
             model.Changed += MarkDirty;
-            Application.focusChanged += Focus;
-            Application.quitting += Flush;
+            lifecycle.ActiveChanged += Focus;
+            lifecycle.Quitting += Flush;
+            Suspended = !lifecycle.Active;
         }
 
         void MarkDirty() => dirty = true;
@@ -143,7 +178,7 @@ namespace TrashEmpire
                 return;
             }
             Suspended = false;
-            upkeep.Resume(Now, field);
+            upkeep.Resume(upkeep.Now, field);
             Flush();
         }
 
@@ -159,7 +194,7 @@ namespace TrashEmpire
             var state = model.Capture();
             state.industrialRoute = true;
             state.residents = model.Residents;
-            state.residents.utc = Math.Max(state.residents.utc, Now);
+            state.residents.utc = Math.Max(state.residents.utc, upkeep.Now);
             state.park = park.Capture();
             state.workshop = yard.State;
             state.marketCollected = market.Capture();
@@ -183,8 +218,8 @@ namespace TrashEmpire
             active = false;
             upkeep.Serviced -= Flush;
             model.Changed -= MarkDirty;
-            Application.focusChanged -= Focus;
-            Application.quitting -= Flush;
+            lifecycle.ActiveChanged -= Focus;
+            lifecycle.Quitting -= Flush;
         }
     }
 }
