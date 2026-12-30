@@ -602,7 +602,7 @@ namespace TrashEmpire
 
             if (!delivery.Driving && stick != Vector2.zero) model.Tutorial.Complete(Lessons.Movement);
             if (yard.State.installed > 0) model.Tutorial.Complete(Lessons.Press);
-            var key = cityPanel.AlertVisible || (salvage.AtAirport && salvage.Freight.Pending) ? null : model.Tutorial.Hint(model,goal,prompt,delivery.State,delivery.Ready,upkeep.Open);
+            var key = salvage.AtAirport && salvage.Freight.Pending ? null : model.Tutorial.Hint(model,goal,prompt,delivery.State,delivery.Ready,upkeep.Open);
             if (key != lesson)
             {
                 lesson = key;
@@ -706,7 +706,7 @@ namespace TrashEmpire
             float head = bag.gameObject.activeSelf ? bag.anchoredPosition.y - feet.y + bag.rect.height / 2 : model.Config.bagOffset;
             var player = Rect.MinMaxRect(origin.x-radius-10,origin.y-12,origin.x+radius+10,origin.y+head+10);
             PlayerBounds = player;
-            float top = bounds.yMax - (cityPanel.AlertVisible ? 125 : key == null ? 80 : 215);
+            float top = bounds.yMax - (key == null ? 80 : 215);
             cityPanel.Track(player,bounds,top,origin,delivery.Driving,worldFeet);
             var context = upkeep.Work>0 ? cityPanel.RepairPanel : ContextPanel;
             bool detail = signs.Track(camera,play,delivery.Driving,player,top,context,upkeep.Work>0 || salvage.Busy,bag);

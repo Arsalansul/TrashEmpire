@@ -2223,7 +2223,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 620736891187217
-    m_Localized: "At {0}% the facility stops until repaired \xB7 ${1}"
+    m_Localized: "At {0}% the facility stops until repaired"
     m_Metadata:
       m_Items: []
   - m_Id: 620736891187218

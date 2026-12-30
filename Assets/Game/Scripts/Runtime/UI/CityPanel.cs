@@ -18,14 +18,11 @@ namespace TrashEmpire
         readonly RectTransform[] markers = new RectTransform[ResidentState.Areas];
         readonly Image[] zones = new Image[ResidentState.Areas];
         readonly RepairIndicator repair;
-        readonly DistrictAlerts alerts;
         public RectTransform RepairPanel => repair.Panel;
-        public bool AlertVisible=>alerts.Visible;
         public void Dispose()
         {
             city.RepairFinished-=repair.Complete;
             repair.Dispose();
-            alerts.Dispose();
         }
         readonly Color calm = HudFactory.Pine;
         (int area, int level, string locale, int failures,int trend,int risks,int clock,bool broken) last;
@@ -61,7 +58,6 @@ namespace TrashEmpire
             breakdowns.color=new Color32(255,143,126,255);
 
             button.gameObject.SetActive(false);
-            alerts=new DistrictAlerts(ui,play,text,city,menus,model);
         }
 
         internal static string Percent(int level,int trend)
@@ -133,7 +129,7 @@ namespace TrashEmpire
                 Show(true);
                 return;
             }
-            alerts.Tick();
+            DistrictAlerts.TeachRepair(city,model,menus);
             var summary=Summary(city);
             for (int i=0;i<markers.Length;i++)
             {
@@ -157,14 +153,19 @@ namespace TrashEmpire
                 local<0 ? Color.white : new Color32(99,248,159,255),summary.risks,summary.failures,summary.clock);
         }
 
+        static bool AtRisk(CityUpkeep city,int i) =>
+            !city.State.districts[i].broken && city.State.districts[i].anger>=city.Plan.warning && city.Trend(i)>0;
+
+        static bool Working(CityUpkeep city,int i) => city.Target==i && city.Work>0;
+
         internal static (int risks,int failures,int clock) Summary(CityUpkeep city)
         {
             int risks=0,failures=0,clock=-1;
             for(int i=0;i<city.Open;i++){
-                if(city.Target==i && city.Work>0) continue;
+                if(Working(city,i)) continue;
                 var d=city.State.districts[i];
                 if(!d.broken){
-                    if(d.anger>=city.Plan.warning && city.Trend(i)>0) risks++;
+                    if(AtRisk(city,i)) risks++;
                     continue;
                 }
                 failures++;
@@ -200,10 +201,11 @@ namespace TrashEmpire
 
         internal static (int group,float priority,int index) Priority(CityUpkeep city,int i)
         {
-            if(i>=city.Open) return (4,0,i);
+            if(i>=city.Open) return (5,0,i);
+            if(Working(city,i)) return (4,0,i);
             var d=city.State.districts[i];
             if(d.broken) return d.ruined ? (1,0,i) : (0,city.CollapseIn(i),i);
-            return (d.anger>=city.Plan.warning && city.Trend(i)>0 ? 2 : 3,-d.anger,i);
+            return (AtRisk(city,i) ? 2 : 3,-d.anger,i);
         }
 
         void Show(bool report)
@@ -224,7 +226,12 @@ namespace TrashEmpire
                 Stat(0,Glyph.Recycle,(text.Russian?"Убрано ":"Cleaned ")+city.Collected);
                 Stat(258,Glyph.Coins,"+"+text.Format("cash",city.Earnings));
             }
-            else ui.Label(summary,text.Format("civic.help",p.critical,model.Cash),0,-3,776,46,21);
+            else {
+                ui.Label(summary,text.Format("civic.help",p.critical),-101,-3,558,46,21);
+                var wallet=ui.Icon(summary,Glyph.Ice,292,-2,184,48).rectTransform;
+                ui.Icon(wallet,Glyph.Coin,-67,0,37,37);
+                ui.Label(wallet,text.Format("cash",model.Cash),20,1,133,42,25).color=HudFactory.Ink;
+            }
             for(int i=0;i<order.Length;i++) order[i]=i;
             if(!report) System.Array.Sort(order,(a,b)=>Priority(city,a).CompareTo(Priority(city,b)));
             for(int slot=0;slot<order.Length;slot++)
@@ -243,7 +250,9 @@ namespace TrashEmpire
                 }
                 var percent=ui.Icon(row,Glyph.Navy,-94,0,81,45);
                 ui.Label(percent.transform,Percent(Mathf.FloorToInt(d.anger),city.Trend(i)),0,1,78,41,21);
-                bool danger=!d.broken && d.anger>=p.warning;
+                bool danger=AtRisk(city,i);
+                bool primary=report || (slot==0 && (d.broken || danger) && !Working(city,i));
+                Glyph emphasis=primary ? Glyph.Blue : Glyph.Ice;
                 var detail=danger ? ui.Button(row,HudFactory.Center,73,0,233,66,()=>{menus.Close();menus.Risk(area);},Glyph.Paper)
                     : ui.Rect(row,"Condition",HudFactory.Center,73,0,233,66);
                 if(danger) detail.GetComponent<Image>().color=Color.clear;
@@ -266,13 +275,13 @@ namespace TrashEmpire
                         menus.Close();
                         if (city.Target==area) city.Select(-1);
                         else menus.Repair(area);
-                    });
+                    },!report && city.Target==i ? Glyph.Ice : emphasis);
                     ui.Label(guide,text[city.Target == i ? "civic.cancel" : "repair.free"],0,0,120,44,18);
                 }
                 else
                 {
                     if (d.litter == 0) continue;
-                    var path = ui.Button(row,HudFactory.Center,296,0,188,50,()=>menus.TrackLitter(area));
+                    var path = ui.Button(row,HudFactory.Center,296,0,188,50,()=>menus.TrackLitter(area),!report && city.CleanupArea==area ? Glyph.Ice : emphasis);
                     ui.Label(path,text[city.CleanupArea==area ? "civic.cancel" : "yard.path"],0,0,168,43,20);
                     continue;
                 }
@@ -282,7 +291,7 @@ namespace TrashEmpire
                     if (!city.Service(area)) return;
                     menus.Close();
                     Show(false);
-                });
+                },report ? Glyph.Blue : Glyph.Ice);
                 action.GetComponent<Button>().interactable = model.Cash >= cost;
                 ui.Label(action,text.Format("civic.pay",cost),0,0,138,46,18);
             }

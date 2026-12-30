@@ -1,40 +1,8 @@
-using UnityEngine;
-using UnityEngine.UI;
-
 namespace TrashEmpire
 {
-    internal sealed class DistrictAlerts
+    internal static class DistrictAlerts
     {
         internal enum Stage { Safe, Risk, Broken, Urgent, Ruins }
-        readonly CityUpkeep city;
-        readonly HudMenus menus;
-        readonly GameText text;
-        readonly ShiftModel model;
-        readonly RectTransform card;
-        readonly Text title, action;
-        readonly (Stage stage,int target)[] shown=new (Stage,int)[ResidentState.Areas];
-        int current=-1, lastSecond=-1;
-        float left;
-        public bool Visible=>card.gameObject.activeSelf;
-
-        public DistrictAlerts(HudFactory ui,Transform play,GameText text,CityUpkeep city,HudMenus menus,ShiftModel model)
-        {
-            this.city=city;
-            this.menus=menus;
-            this.text=text;
-            this.model=model;
-            card=ui.Button(play,HudFactory.Top,0,-94,455,48,Inspect,Glyph.Paper);
-            ui.Icon(card,Glyph.Warning,-199,1,36,36);
-            title=ui.Label(card,"",-19,1,315,41,20);
-            action=ui.Label(card,"",172,1,94,39,22);
-            action.color=HudFactory.Brick;
-            card.gameObject.SetActive(false);
-            text.Changed+=Translate;
-        }
-
-        void Translate()=>lastSecond=-1;
-        public void Dispose()=>text.Changed-=Translate;
-
         internal static Stage StageOf(Neighborhood d,ResidentPlan p)
         {
             if(!d.broken) return d.anger>=p.warning && p.AngerRate(d.Count)>0 ? Stage.Risk : Stage.Safe;
@@ -50,62 +18,17 @@ namespace TrashEmpire
             return text.Format("risk.loss"+target,growth).TrimEnd();
         }
 
-        void Inspect()
+        internal static void TeachRepair(CityUpkeep city,ShiftModel model,HudMenus menus)
         {
-            if(current<0 || menus.IsOpen) return;
-            if(city.State.districts[current].broken) menus.Repair(current);
-            else menus.Risk(current);
-            left=0;
-        }
-
-        public void Tick()
-        {
-            if(menus.IsOpen) return;
-            var p=city.Plan;
-            left-=Time.deltaTime;
-            int next=-1;
-            Stage priority=Stage.Safe;
+            if(menus.IsOpen || !model.Tutorial.Enabled || (model.Tutorial.Progress & Lessons.Vandalism)!=0) return;
             for(int i=0;i<city.Open;i++){
                 var d=city.State.districts[i];
-                var stage=city.Work>0 && city.Target==i ? Stage.Safe : StageOf(d,p);
-                var target=city.RiskTarget(i);
-                if(i==current && (stage,target)!=shown[i]) left=0;
-                if(stage==Stage.Safe){shown[i]=default;continue;}
-                if(d.broken && !d.ruined && model.Tutorial.Enabled && (model.Tutorial.Progress & Lessons.Vandalism)==0){
-                    model.Tutorial.Complete(Lessons.Vandalism);
-                    shown[i]=(stage,target);
-                    menus.Repair(i,true);
-                    model.ParkChanged();
-                    return;
-                }
-                if(shown[i]!=(stage,target) && (int)stage>(int)priority){
-                    next=i;
-                    priority=stage;
-                }
+                if(!d.broken || d.ruined || (city.Target==i && city.Work>0)) continue;
+                model.Tutorial.Complete(Lessons.Vandalism);
+                menus.Repair(i,true);
+                model.ParkChanged();
+                return;
             }
-            if(left>0 && current>=0 && (int)priority>(int)shown[current].stage){
-                shown[current]=default;
-                left=0;
-            }
-            if(left<=0){
-                current=next;
-                if(Visible!=(current>=0)) card.gameObject.SetActive(current>=0);
-                if(current<0) return;
-                shown[current]=(priority,city.RiskTarget(current));
-                left=p.alertSeconds;
-                lastSecond=-1;
-            }
-            if(current<0) return;
-            var (state,id)=shown[current];
-            int seconds=city.CollapseIn(current);
-            if(seconds==lastSecond) return;
-            lastSecond=seconds;
-            string name=text["risk.name"+id];
-            title.text=text["civic.area"+current]+" · "+(state==Stage.Urgent ? text.Format("risk.urgent",name) : state==Stage.Risk ? text.Format("risk.target",name) :
-                state==Stage.Ruins ? text.Format("risk.lost",name) : text[city.Damage(current)]);
-            action.text=state is Stage.Broken or Stage.Urgent ? $"{seconds/60}:{seconds%60:00}" :
-                state==Stage.Ruins ? text.Format("cash",city.RebuildCost(current)) :
-                Mathf.FloorToInt(city.State.districts[current].anger)+"%";
         }
     }
 }

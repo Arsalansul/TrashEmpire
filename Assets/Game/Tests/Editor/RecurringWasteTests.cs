@@ -1585,12 +1585,14 @@ namespace TrashEmpire.Tests
             model.AdvanceProduction(plan.tutorialSeconds);
             var d=model.Residents.districts[0];
             d.broken=true;
+            Assert.AreEqual(0,CityPanel.Priority(upkeep,0).group);
             Assert.AreEqual((0,1,upkeep.CollapseIn(0)),CityPanel.Summary(upkeep));
             int completed=0;
             upkeep.RepairFinished+=()=>completed++;
             city.worker.position=upkeep.Site(0)+Vector3.right*(plan.repairRadius*.9f);
             upkeep.Tick(1,false,null,field);
             Assert.Greater(upkeep.Work,0);
+            Assert.Greater(CityPanel.Priority(upkeep,0).group,2);
             Assert.AreEqual((0,0,-1),CityPanel.Summary(upkeep));
             Assert.Greater(upkeep.RepairDistance,plan.repairRadius*.8f);
             city.worker.position+=Vector3.right*plan.repairRadius;
