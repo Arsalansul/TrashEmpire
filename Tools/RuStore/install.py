@@ -44,18 +44,26 @@ if args.pay:
     })
     refs.extend(["RuStoreCore", "RuStorePay"])
 
-if args.ads:
-    with tarfile.open(here / "yandex-mobileads-lite-8.8.0.unitypackage") as ads:
+def stage_ads(package):
+    with tarfile.open(here / package) as ads:
         members = {m.name.removeprefix("./"): ads.extractfile(m).read() for m in ads if m.isfile()}
     for key, value in members.items():
         if not key.endswith("/pathname"):
             continue
         name = value.decode().strip()
+        if name == "Assets":
+            continue
         guid = key.split("/")[0]
         for part, suffix in [("asset", ""), ("asset.meta", ".meta")]:
             data = members.get(guid + "/" + part)
             if data is not None:
                 stage(name + suffix, data)
+
+if args.ads:
+    stage_ads("yandex-mobileads-lite-8.8.0.unitypackage")
+    stage_ads("mobileads-mytarget-mediation-8.8.0.unitypackage")
+    if not any(path.name == "MobileadsMytargetMediationDependencies.xml" for path in files):
+        raise ValueError("Missing VK mediation dependencies")
     if not any(path.name == "YandexMobileAds.asmdef" for path in files):
         raise ValueError("Missing YandexMobileAds assembly")
     refs.append("YandexMobileAds")
