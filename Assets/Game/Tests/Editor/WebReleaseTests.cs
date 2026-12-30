@@ -138,6 +138,34 @@ namespace TrashEmpire.Tests
         }
 
         [Test]
+        public void WebShaderOverridesAreScopedToTheBuild()
+        {
+            const string path="Assets/Settings/UniversalRenderPipelineGlobalSettings.asset";
+            var asset=UnityEditor.AssetDatabase.LoadMainAssetAtPath(path);
+            string[] Shaders()
+            {
+                using var settings=new UnityEditor.SerializedObject(asset);
+                var p=settings.GetIterator();
+                var names=new System.Collections.Generic.List<string>();
+                while(p.Next(true))
+                    if(p.propertyType==UnityEditor.SerializedPropertyType.ObjectReference &&
+                       p.objectReferenceValue is UnityEngine.Shader shader)
+                        names.Add(shader.name);
+                return names.ToArray();
+            }
+            var original=Shaders();
+            using(new WebShaderScope())
+            {
+                var web=Shaders();
+                CollectionAssert.Contains(web,"Hidden/TrashEmpire/WebCopy");
+                CollectionAssert.Contains(web,"Hidden/TrashEmpire/WebStencilDither");
+                CollectionAssert.DoesNotContain(web,"Hidden/CoreSRP/CoreCopy");
+                CollectionAssert.DoesNotContain(web,"Hidden/Universal Render Pipeline/StencilDitherMaskSeed");
+            }
+            CollectionAssert.AreEquivalent(original,Shaders());
+        }
+
+        [Test]
         public void WebArchiveHasIndexAndAddressablesAtRoot()
         {
             var root = Directory.CreateDirectory(Path.Combine(mount, "release")).FullName;

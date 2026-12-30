@@ -157,6 +157,7 @@ namespace TrashEmpire.Editor
                 Directory.CreateDirectory(Path.GetDirectoryName(staging));
                 PlayerSettings.bundleVersion = version;
                 settings.BuildAddressablesWithPlayerBuild = AddressableAssetSettings.PlayerBuildOption.BuildWithPlayer;
+                using var shaders = new WebShaderScope();
                 var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
                 {
                     target = BuildTarget.WebGL,
