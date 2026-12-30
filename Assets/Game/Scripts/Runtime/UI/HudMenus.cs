@@ -76,6 +76,29 @@ namespace TrashEmpire
             }
         }
 
+        RectTransform menuShade;
+
+        internal void FitMenuShade()
+        {
+            if (!menuShade) return;
+            // The panel stays inside the safe area. Only the shade reaches the canvas edges.
+            var size = ((RectTransform)root.parent).rect.size;
+            menuShade.offsetMin = -Vector2.Scale(root.anchorMin, size);
+            menuShade.offsetMax = Vector2.Scale(Vector2.one - root.anchorMax, size);
+        }
+
+        void SetShade(Color color)
+        {
+            overlay.offsetMin = overlay.offsetMax = Vector2.zero;
+            overlay.GetComponent<Image>().color = Color.clear;
+            menuShade = new GameObject("Menu shade", typeof(RectTransform), typeof(Image)).GetComponent<RectTransform>();
+            menuShade.SetParent(overlay, false);
+            menuShade.anchorMin = Vector2.zero;
+            menuShade.anchorMax = Vector2.one;
+            menuShade.GetComponent<Image>().color = color;
+            FitMenuShade();
+        }
+
         void Open()
         {
             position = camera.transform.position;
@@ -90,7 +113,7 @@ namespace TrashEmpire
         internal RectTransform Districts(string title,bool work=true,Glyph icon=Glyph.Gift,bool spacious=false)
         {
             Open();
-            overlay.GetComponent<Image>().color = new Color(.02f, .05f, .17f, .65f);
+            SetShade(new Color(.02f, .05f, .17f, .65f));
             float height=spacious?610:486;
             float y=height/2-39;
             var card = ui.Icon(overlay, UiId.HudMenus_Districts_Card, height: height).rectTransform;
@@ -109,8 +132,7 @@ namespace TrashEmpire
         RectTransform Window(string title, Glyph icon, bool closable=true)
         {
             Open();
-            var shade = overlay.GetComponent<Image>();
-            shade.color = new Color(.02f, .05f, .17f, .58f);
+            SetShade(new Color(.02f, .05f, .17f, .58f));
             var card = ui.Icon(overlay, UiId.HudMenus_Window_Card).rectTransform;
             ui.Icon(card, UiId.HudMenus_Window_Icon, glyph: icon);
             ui.Label(card, UiId.HudMenus_Window_Label, title).color=Color.white;
@@ -613,7 +635,7 @@ namespace TrashEmpire
         void Catalog(CatalogTab tab, Product? focus=null)
         {
             Open();
-            overlay.GetComponent<Image>().color = new Color(.02f,.05f,.17f,.64f);
+            SetShade(new Color(.02f,.05f,.17f,.64f));
             var card = ui.Icon(overlay, UiId.HudMenus_Catalog_Card).rectTransform;
             card.name = "Catalog";
             ui.Icon(card, UiId.HudMenus_Catalog_Icon, glyph: tab==CatalogTab.Team?Glyph.Team:Glyph.Market);

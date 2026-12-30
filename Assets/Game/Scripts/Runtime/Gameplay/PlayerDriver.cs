@@ -9,8 +9,8 @@ namespace TrashEmpire
         readonly Camera camera;
         readonly IShiftInput input;
         readonly Playground yard;
-        float lookOffset;
-        bool trackingWest;
+        Vector3 previousTarget;
+        bool following;
         public Vector2 Stick { get; private set; }
 
         [VContainer.Inject]
@@ -105,38 +105,40 @@ namespace TrashEmpire
             float zoom = Mathf.Lerp(Mathf.Lerp(config.zoom, config.introZoom, intro), config.marketZoom, market);
             camera.orthographicSize = Mathf.Lerp(camera.orthographicSize, zoom, 1 - Mathf.Exp(-config.zoomSpeed * dt));
             float blend = Mathf.InverseLerp(-config.halfWidth, config.playground.origin.x+config.playground.halfSize.x,p.x);
-            if (yard.Finished && p.z<config.playground.origin.z-config.playground.halfSize.y && p.x< -config.halfWidth+5)
-                blend = Mathf.Max(blend,Mathf.InverseLerp(-config.halfWidth+5,-config.halfWidth,p.x));
+            var playground = config.playground;
+            if (yard.Finished)
+            {
+                // Cross the south edge continuously, including when walking along the fence.
+                float south = playground.origin.z - playground.halfSize.y;
+                float industry = Mathf.SmoothStep(0, 1, (south + 3 - p.z) / 6);
+                blend = Mathf.Max(blend, industry * Mathf.InverseLerp(-config.halfWidth+5,-config.halfWidth,p.x));
+            }
             var focus = new Vector3(Mathf.Lerp(p.x*config.horizontalFollow,p.x,Mathf.Max(blend,Mathf.InverseLerp(0,config.halfWidth,p.x))),config.focusHeight,
                 Mathf.Lerp(Mathf.Max(yard.Finished ? config.factory.focusLimit : config.focusLimit,p.z+Mathf.Lerp(config.focusAhead,config.marketLookAhead,market)),p.z+config.focusAhead,blend));
             if (config.salvage.Inside(p))
             {
-                trackingWest = false;
+                following = false;
                 camera.transform.position = p + Vector3.forward*config.focusAhead - camera.transform.forward*config.cameraDistance;
                 return;
             }
-            // Ease towards the playground at the west crossing, then resume normal follow inside.
-            var playground = config.playground;
-            if (playground.previewRange > 0 && blend < 1)
+            // At the west gate, follow the player one-to-one. Walking parallel to
+            // the fence must not pan the camera sideways towards the playground.
+            float west = playground.previewRange > 0
+                ? Mathf.SmoothStep(0, 1, 1 - (p.x + config.halfWidth) / playground.previewRange)
+                : 0;
+            focus.x = Mathf.Lerp(focus.x, p.x, west);
+            var target = focus - camera.transform.forward * config.cameraDistance;
+            // Filter both axes near the crossing, but snap on teleports and cutscene returns.
+            var current = camera.transform.position;
+            if (following && (target - previousTarget).sqrMagnitude < 9 && (current - previousTarget).sqrMagnitude < 9)
             {
-                var approach = new Vector2(Mathf.Max(0,p.x + config.halfWidth),p.z - playground.origin.z);
-                float preview = Mathf.SmoothStep(1,0,approach.magnitude / playground.previewRange);
-                focus.x = Mathf.Lerp(focus.x,p.x - playground.previewOffset*(1-blend),preview);
+                float gate = west * Mathf.Clamp01((p.x - playground.origin.x - playground.halfSize.x) / 3);
+                current = Vector3.Lerp(target, current, gate * Mathf.Exp(-12f * dt));
             }
-            // Filter the sideways framing change at the gate, without delaying player movement.
-            float offset = focus.x - p.x;
-            bool west = playground.previewRange > 0 && p.x < -config.halfWidth + playground.previewRange && blend < 1;
-            lookOffset = west && trackingWest
-                ? Mathf.Lerp(lookOffset, offset, 1 - Mathf.Exp(-10f * dt))
-                : offset;
-            trackingWest = west;
-            if (west)
-            {
-                float edge = Mathf.Min(-config.halfWidth + playground.previewRange - p.x,
-                    p.x - (playground.origin.x + playground.halfSize.x));
-                focus.x = Mathf.Lerp(focus.x, p.x + lookOffset, Mathf.SmoothStep(0, 1, edge / 2f));
-            }
-            camera.transform.position = focus - camera.transform.forward * config.cameraDistance;
+            else current = target;
+            camera.transform.position = current;
+            previousTarget = target;
+            following = true;
         }
     }
 }
